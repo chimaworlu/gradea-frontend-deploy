@@ -85,15 +85,6 @@
   opacity: var(--opacity-disabled);
 }
 
-.comingSoon {
-  padding: 0 var(--space-8);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-container);
-  color: var(--color-on-surface-variant);
-  font: var(--font-label-small);
-  letter-spacing: var(--font-label-small-letter-spacing);
-}
-
 .switchHelper {
   margin-top: var(--space-8);
   color: var(--color-on-surface-variant);
@@ -285,9 +276,79 @@
   opacity: 1;
 }
 
+/* "From a link": the 48 input, 16 inside, the same outline and states as the paste box. */
+.jobLink {
+  display: block;
+  width: 100%;
+  min-height: var(--size-input);
+  margin-top: var(--space-12);
+  padding: 0 var(--space-16);
+  border: var(--border-width) solid var(--color-border-input);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container-lowest);
+  color: var(--color-on-surface);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+  transition: border-color var(--duration-fast) var(--easing-standard);
+}
+
+.jobLink::placeholder {
+  color: var(--color-on-surface-variant);
+  opacity: 1;
+}
+
 .jobText:hover,
-.jobText:focus-visible {
+.jobText:focus-visible,
+.jobLink:hover,
+.jobLink:focus-visible {
   border-color: var(--color-primary);
+}
+
+/* Reading, found or failed, in place of the sites line: a 16 icon, 8 to the words, then the
+   text button 16 along (A1 "Job-specific link" frames). On a narrow screen the words wrap
+   beside the icon, which stays on the first line. */
+.linkStatus {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  margin-top: var(--space-8);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+.linkStatus svg {
+  flex-shrink: 0;
+  width: var(--space-16);
+  height: var(--space-16);
+  margin-top: calc((var(--font-body-small-line-height) - var(--space-16)) / 2);
+}
+
+.linkFound {
+  color: var(--color-primary);
+}
+
+.linkFailed {
+  color: var(--color-error);
+}
+
+/* "Review text" and "Paste text": navy semibold words, no box. */
+.linkAction {
+  margin-left: var(--space-16);
+  white-space: nowrap;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-primary);
+  font: var(--font-label-large);
+  letter-spacing: var(--font-label-large-letter-spacing);
+  cursor: pointer;
+}
+
+.linkAction:hover,
+.linkAction:active {
+  text-decoration: underline;
+  text-decoration-thickness: var(--border-width);
 }
 
 .jobTextInvalid,
@@ -708,8 +769,20 @@
     min-height: var(--size-touch-target);
   }
 
-  .jobText {
+  .jobText,
+  .jobLink {
     font-size: var(--font-text-input-size-phone);
+  }
+
+  /* Drawn as words, tapped at 44 (design-system-rules section 4). */
+  .linkAction {
+    position: relative;
+  }
+
+  .linkAction::after {
+    content: "";
+    position: absolute;
+    inset: calc((var(--size-touch-target) - var(--font-label-large-line-height)) / -2) 0;
   }
 }
 

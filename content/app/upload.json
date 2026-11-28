@@ -39,8 +39,17 @@
     "waysLabel": "How to add the job description",
     "pasteText": "Paste text",
     "fromLink": "From a link",
-    "comingSoon": "Coming soon",
     "placeholder": "Paste the job description here",
+    "link": {
+      "label": "Link to the job post",
+      "placeholder": "Paste a link to the job post",
+      "helper": "Works with Greenhouse, Lever, BambooHR and similar sites.",
+      "reading": "Reading the job post...",
+      "found": "Job description found.",
+      "reviewText": "Review text",
+      "cut": "The post was long, so we kept the first part. Review it before you scan.",
+      "pasteText": "Paste text"
+    },
     "helper": "We keep this with your scan so AutoFix can use it.",
     "missing": "Add a job description to continue"
   },
