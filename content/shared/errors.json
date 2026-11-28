@@ -34,7 +34,10 @@
     "job_description_too_short": "That looks too short to be a job description. Paste the full post.",
     "job_description_too_long": "That's too long. Paste only the job description.",
     "feedback_message_required": "Write a message before you send it.",
-    "feedback_message_too_long": "Keep your message to 2,000 characters or fewer."
+    "feedback_message_too_long": "Keep your message to 2,000 characters or fewer.",
+    "job_link_invalid": "That doesn't look like a link. Check it and try again.",
+    "job_link_not_supported": "We couldn't read that link. Paste the job description text instead.",
+    "job_link_unreadable": "We couldn't read that link. Paste the job description text instead."
   },
   "network": "We couldn't reach Gradea. Check your connection and try again.",
   "screen": {
