@@ -4,14 +4,12 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
 import type { CareerLevel, UsageResponse } from "../../lib/api/shared";
 import { errorMessage, getContent } from "../../lib/content";
-import { currentScoreLabel, rescoreCheck } from "../../lib/scan/rescore";
+import { currentScoreLabel, rescoreCheck, sendRescore } from "../../lib/scan/rescore";
 import {
   UPLOAD_PATH,
   checkFiles,
   checkJobDescription,
   fileProblemMessage,
-  rescanCv,
-  uploadCv,
   uploadOutcome,
   type ScanType,
 } from "../../lib/scan/upload";
@@ -122,8 +120,7 @@ export function RescorePopup({
     setUploading(true);
     setFailure(undefined);
     const fields = { careerLevel: level, jobDescription };
-    const result =
-      file === undefined ? await rescanCv(scanSessionId, fields) : await uploadCv(file, fields);
+    const result = await sendRescore(scanSessionId, file, fields);
     inFlight.current = false;
     setUploading(false);
     const outcome = uploadOutcome(result);

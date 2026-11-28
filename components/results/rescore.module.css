@@ -97,23 +97,6 @@
   align-items: center;
 }
 
-/* "Opening your General results" or the not found message, in a row under the top bar. */
-.notice {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-8);
-  padding: var(--space-8) var(--space-page-gutter);
-  background: var(--color-surface-container-lowest);
-  color: var(--color-on-surface);
-  font: var(--font-body-small);
-  letter-spacing: var(--font-body-small-letter-spacing);
-}
-
-.noticeError {
-  color: var(--color-error);
-}
-
 @media (width < 640px) {
   .actions {
     justify-content: stretch;
