@@ -1,14 +1,44 @@
 import { fillPlaceholders, getContent } from "../content";
-import { checkJobDescription, type ScanType } from "./upload";
+import type { ApiResult } from "../api/client";
+import type { CareerLevel, ScanUploadResponse } from "../api/shared";
+import { checkJobDescription, rescanCv, uploadCv, type ScanType } from "./upload";
 
 // The results top bar (Build Plan Phase 3, PRD FR-28): the General / Job-specific switch and the
 // B6 Re-score popup. Scanning the same mode again needs a new file (B6 dev notes); moving to the
 // other mode can scan the CV from these results again, sent by its scan_session_id.
 
+/**
+ * What a tap on the top bar switch does: open the B6 popup on that mode, or nothing. It never
+ * scans: every scan counts toward the Free limit (SRS Section 7), so it starts only from the
+ * popup's "Scan my CV". With the popup open, the switch and the popup's own switch are one.
+ */
+export function switchAction(input: {
+  option: ScanType;
+  pageType: ScanType;
+  popupMode: ScanType | undefined;
+}): { kind: "none" } | { kind: "open"; mode: ScanType } {
+  const current = input.popupMode ?? input.pageType;
+  return input.option === current ? { kind: "none" } : { kind: "open", mode: input.option };
+}
+
+/**
+ * "Scan my CV" in the popup: the new file when one was chosen, otherwise the CV from these results
+ * by its scan_session_id. One request either way.
+ */
+export function sendRescore(
+  scanSessionId: string,
+  file: (Blob & { name: string }) | undefined,
+  fields: { careerLevel?: CareerLevel; jobDescription?: string },
+  fetchFn?: typeof fetch,
+): Promise<ApiResult<ScanUploadResponse>> {
+  return file === undefined
+    ? rescanCv(scanSessionId, fields, fetchFn)
+    : uploadCv(file, fields, fetchFn);
+}
+
 /** Why "Scan my CV" is off, if it is: no CV for a re-score, or no job description. */
 export type RescoreCheck =
-  | { kind: "ready" }
-  | { kind: "blocked"; reason: "file" | "jobDescription" };
+  { kind: "ready" } | { kind: "blocked"; reason: "file" | "jobDescription" };
 
 /**
  * The button's state for the popup's mode. As on A1, an empty job description turns the button

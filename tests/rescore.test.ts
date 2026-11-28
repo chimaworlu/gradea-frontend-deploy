@@ -1,14 +1,17 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { RescorePopup, type RescorePopupProps } from "../components/results/RescorePopup";
 import { GUEST_TOKEN_HEADER, type UsageResponse } from "../lib/api/shared";
 import { errorMessage, getContent } from "../lib/content";
-import { currentScoreLabel, rescoreCheck } from "../lib/scan/rescore";
+import { currentScoreLabel, rescoreCheck, sendRescore, switchAction } from "../lib/scan/rescore";
 import { rescanCv, uploadOutcome } from "../lib/scan/upload";
 
 const text = getContent("app/rescore");
 const upload = getContent("app/upload");
+const ROOT = join(__dirname, "..");
 const JOB = "Product Designer on a payments team. ".repeat(5);
 
 function answer(status: number, body: unknown) {
@@ -23,10 +26,31 @@ function sent(fetchFn: ReturnType<typeof answer>) {
   return { path: new URL(String(url)).pathname, form: body, headers: new Headers(init?.headers) };
 }
 
-describe("the switch scans the same CV again by its id, with no file", () => {
-  it("to General: the scan id alone, to /api/scan/general", async () => {
+describe("the top bar switch opens the popup and never scans by itself", () => {
+  it("Job-specific to General: the popup on General, and no request until Scan my CV", () => {
+    expect(
+      switchAction({ option: "general", pageType: "smart_target", popupMode: undefined }),
+    ).toEqual({ kind: "open", mode: "general" });
+    // General to Job-specific is unchanged: the popup on Job-specific.
+    expect(
+      switchAction({ option: "smart_target", pageType: "general", popupMode: undefined }),
+    ).toEqual({ kind: "open", mode: "smart_target" });
+    // The page's own mode, or the popup's mode while it is open: nothing.
+    expect(
+      switchAction({ option: "smart_target", pageType: "smart_target", popupMode: undefined }),
+    ).toEqual({ kind: "none" });
+    expect(
+      switchAction({ option: "general", pageType: "smart_target", popupMode: "general" }),
+    ).toEqual({ kind: "none" });
+    // The top bar has no way to send a scan: only the popup's Scan my CV does.
+    const topBar = readFileSync(join(ROOT, "components", "results", "ResultsTopBar.tsx"), "utf8");
+    expect(topBar).not.toMatch(/rescanCv|uploadCv|sendRescore|apiRequest|fetch\(/);
+  });
+
+  it("Scan my CV with no file: one request, the scan id alone, to /api/scan/general", async () => {
     const fetchFn = answer(201, { scan_session_id: "scan2", guest: null });
-    const result = await rescanCv("scan1", {}, fetchFn);
+    const result = await sendRescore("scan1", undefined, { careerLevel: "mid" }, fetchFn);
+    expect(fetchFn).toHaveBeenCalledTimes(1);
     const { path, form, headers } = sent(fetchFn);
     expect(path).toBe("/api/scan/general");
     expect(form.get("scan_session_id")).toBe("scan1");
@@ -38,6 +62,30 @@ describe("the switch scans the same CV again by its id, with no file", () => {
       path: "/scan/scan2",
       scanSessionId: "scan2",
     });
+  });
+
+  it("Scan my CV with a new file: one request with the file and no scan id", async () => {
+    const fetchFn = answer(201, { scan_session_id: "scan4", guest: null });
+    await sendRescore("scan1", new File(["x"], "new-cv.pdf"), { careerLevel: "mid" }, fetchFn);
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+    const { path, form } = sent(fetchFn);
+    expect(path).toBe("/api/scan/general");
+    expect(form.has("file")).toBe(true);
+    expect(form.has("scan_session_id")).toBe(false);
+  });
+
+  it("no scans left: the limit answer, for the limit popup", async () => {
+    const result = await sendRescore(
+      "scan1",
+      undefined,
+      {},
+      answer(403, {
+        code: "scan_limit_reached",
+        message: "x",
+        reset_at: "2026-11-30T23:00:00.000Z",
+      }),
+    );
+    expect(uploadOutcome(result)).toEqual({ kind: "limit", resetAt: "2026-11-30T23:00:00.000Z" });
   });
 
   it("to Job-specific: the scan id and the job description, to /api/scan/smart-target", async () => {
@@ -152,6 +200,14 @@ describe("B6 Re-score popup: what it shows", () => {
     expect(html).not.toContain(text.popup.fileMissing);
     // The text area never offers to keep the text (PRD FR-54).
     expect(html).toMatch(/<textarea[^>]*autoComplete="off"[^>]*spellcheck="false"/i);
+  });
+
+  it("General from Job-specific shows the empty box with the same-CV line, button on", () => {
+    const html = render({ pageType: "smart_target", mode: "general", score: "72%" });
+    expect(html).toContain(upload.uploadBox.title);
+    expect(html).toContain(text.popup.sameCv);
+    expect(html).not.toContain(text.popup.fileMissing);
+    expect(html).not.toMatch(/disabled=""[^>]*aria-describedby="rescore-note"/);
   });
 
   it("PRO: no scans line", () => {

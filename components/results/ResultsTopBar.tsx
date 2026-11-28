@@ -1,25 +1,16 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { UsageResponse } from "../../lib/api/shared";
-import { errorMessage, getContent } from "../../lib/content";
+import { getContent } from "../../lib/content";
 import { resultsFeedbackPage } from "../../lib/feedback";
 import { saveScanFileInfo } from "../../lib/scan/scan-file-info";
 import { rememberScanType } from "../../lib/scan/scan-type";
-import {
-  UPLOAD_PATH,
-  fetchViewer,
-  rescanCv,
-  uploadOutcome,
-  viewerFrom,
-  type ScanType,
-  type Viewer,
-} from "../../lib/scan/upload";
+import { switchAction } from "../../lib/scan/rescore";
+import { fetchViewer, viewerFrom, type ScanType, type Viewer } from "../../lib/scan/upload";
 import { fetchUsage } from "../../lib/scan/usage";
 import { AppTopBar } from "../app/AppTopBar";
-import { FieldIcon } from "../icons/FieldIcon";
 import { LimitPopup } from "../scan/LimitPopup";
 import uploadStyles from "../scan/upload.module.css";
 import { FeedbackPopup } from "./FeedbackPopup";
@@ -27,14 +18,12 @@ import { MoreMenu } from "./MoreMenu";
 import { RescorePopup, type RescoreStarted } from "./RescorePopup";
 import styles from "./rescore.module.css";
 
-type Notice = { kind: "working" } | { kind: "error"; message: string; offerUpload: boolean };
-
 /**
  * The results top bar (B3 and C1): the General / Job-specific switch after the logo and Re-score
- * before the avatar (Build Plan Phase 3, PRD FR-28). Moving to General scans the CV from these
- * results again at once, by its scan_session_id, with no upload. Moving to Job-specific needs a
- * job description first, so it opens the B6 popup on Job-specific. Each is a new scan and goes
- * through the processing screen. The session is asked once, on load (AGENTS.md section 5), and
+ * before the avatar (Build Plan Phase 3, PRD FR-28). Tapping the other mode opens the B6 popup on
+ * it, and nothing is scanned until its "Scan my CV": a scan counts toward the Free limit (SRS
+ * Section 7). With no file chosen, the popup scans the CV from these results by its
+ * scan_session_id. Each scan is new and goes through the processing screen. The session is asked once, on load (AGENTS.md section 5), and
  * the usage once, the first time it is needed.
  */
 export function ResultsTopBar({
@@ -56,9 +45,7 @@ export function ResultsTopBar({
   const [limit, setLimit] = useState<{ resetAt: string; scanType: ScanType } | undefined>(
     undefined,
   );
-  const [notice, setNotice] = useState<Notice | undefined>(undefined);
   const usageAsked = useRef(false);
-  const inFlight = useRef(false);
   // The button that opened a popup, so closing it puts focus back there. Kept here, not read
   // from the page's focus, because a click does not focus a button in every browser.
   const opener = useRef<HTMLButtonElement | null>(null);
@@ -114,50 +101,14 @@ export function ResultsTopBar({
     router.push(path);
   }
 
-  /** Job-specific to General: the same CV, scanned again at once. */
-  async function switchToGeneral() {
-    if (inFlight.current) return;
-    inFlight.current = true;
-    setNotice({ kind: "working" });
-    const outcome = uploadOutcome(await rescanCv(scanSessionId, {}));
-    inFlight.current = false;
-    switch (outcome.kind) {
-      case "processing":
-        started({ ...outcome, scanType: "general", file: undefined });
-        return;
-      case "limit":
-        setNotice(undefined);
-        setLimit({ resetAt: outcome.resetAt, scanType: "general" });
-        return;
-      case "scanNotFound":
-        setNotice({ kind: "error", message: outcome.message, offerUpload: true });
-        return;
-      case "failed":
-        setNotice({ kind: "error", message: outcome.message, offerUpload: false });
-        return;
-      default:
-        // Nothing else fits a scan sent by its id: the generic wording, with the upload page.
-        setNotice({ kind: "error", message: errorMessage("internal_error"), offerUpload: true });
-        return;
-    }
-  }
-
   function onSwitch(option: ScanType) {
-    if (popupMode !== undefined) {
-      // The popup is open: the top bar switch and the popup's switch are one (B6 dev notes).
-      if (option !== popupMode) void openOn(option);
-      return;
-    }
-    if (option === scanType || notice?.kind === "working") return;
-    setNotice(undefined);
-    if (option === "general") void switchToGeneral();
-    else void openOn("smart_target");
+    const action = switchAction({ option, pageType: scanType, popupMode });
+    if (action.kind === "open") void openOn(action.mode);
   }
 
   const signedIn = viewer?.kind === "signedIn";
   // While the popup is open the switch shows its mode; Cancel puts back the page's own.
   const shownMode = popupMode ?? scanType;
-  const working = notice?.kind === "working";
 
   const modeSwitch = signedIn ? (
     <div className={styles.modeSwitch} role="group" aria-label={text.modeSwitchLabel}>
@@ -167,7 +118,6 @@ export function ResultsTopBar({
           type="button"
           className={`${uploadStyles.switchOption} ${styles.modeOption} ${shownMode === option ? uploadStyles.switchSelected : ""}`}
           aria-pressed={shownMode === option}
-          aria-busy={working && option === "general" ? true : undefined}
           onClick={(event) => {
             if (popupMode === undefined) opener.current = event.currentTarget;
             onSwitch(option);
@@ -189,7 +139,6 @@ export function ResultsTopBar({
         opener.current = event.currentTarget;
         void openOn(scanType);
       }}
-      disabled={working}
     >
       <span>{text.rescore}</span>
     </button>
@@ -206,29 +155,6 @@ export function ResultsTopBar({
   return (
     <>
       <AppTopBar viewer={viewer} afterLogo={modeSwitch} beforeAccount={accountSide} />
-      {notice !== undefined ? (
-        <p
-          className={`${styles.notice} ${notice.kind === "error" ? styles.noticeError : ""}`}
-          role={notice.kind === "error" ? "alert" : "status"}
-        >
-          {notice.kind === "working" ? (
-            <>
-              <FieldIcon name="loader" className={uploadStyles.spinner} />
-              {text.switching}
-            </>
-          ) : (
-            <>
-              <FieldIcon name="alert" />
-              {notice.message}
-              {notice.offerUpload ? (
-                <Link className={styles.uploadLink} href={UPLOAD_PATH}>
-                  {text.uploadLink}
-                </Link>
-              ) : null}
-            </>
-          )}
-        </p>
-      ) : null}
       {popupMode !== undefined && viewer?.kind === "signedIn" ? (
         <RescorePopup
           pageType={scanType}
