@@ -39,3 +39,6 @@ export const SCAN_GIVE_UP_SECONDS = 135;
  * 2,000.
  */
 export const FEEDBACK_MESSAGE_MAX_LENGTH = 2_000;
+
+/** A1 and B6: a job link still reading after this many seconds counts as failed (A1 dev notes). */
+export const JOB_LINK_READ_TIMEOUT_SECONDS = 8;

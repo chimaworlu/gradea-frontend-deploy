@@ -92,9 +92,7 @@ describe("B6 Re-score popup: when Scan my CV is on", () => {
 
   it("the chip names the score's mode once the popup is on the other one", () => {
     expect(currentScoreLabel("74", "general", "general")).toBe("Current score: 74");
-    expect(currentScoreLabel("74", "general", "smart_target")).toBe(
-      "Current score: 74 (General)",
-    );
+    expect(currentScoreLabel("74", "general", "smart_target")).toBe("Current score: 74 (General)");
     expect(currentScoreLabel("72%", "smart_target", "general")).toBe(
       "Current score: 72% (Job-specific)",
     );
@@ -141,11 +139,12 @@ describe("B6 Re-score popup: what it shows", () => {
     expect(html).not.toContain(text.popup.sameCv);
   });
 
-  it("Job-specific from General: the job description box, From a link off, and no file needed", () => {
+  it("Job-specific from General: the job description box, From a link on, and no file needed", () => {
     const html = render({ mode: "smart_target" });
     expect(html).toContain(upload.jobDescription.label);
     expect(html).toContain(upload.modeSwitch.jobSpecificHelper);
-    expect(html).toMatch(/aria-pressed="false" disabled=""><span>From a link/);
+    // The link tab is live, as on A1 (same component).
+    expect(html).toMatch(/aria-pressed="false"><span>From a link/);
     expect(html).toContain("Current score: 74 (General)");
     expect(html).toContain(text.popup.sameCv);
     expect(html).toContain("1 of 1 Job-specific scan left this month.");

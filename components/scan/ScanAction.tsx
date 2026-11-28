@@ -14,6 +14,8 @@ export type ScanActionProps = {
   status: "idle" | "uploading" | "failed";
   /** Job-specific with nothing pasted yet: the button is off, with the reason beside it. */
   jobDescriptionMissing: boolean;
+  /** The job link line already says why there is no text (reading or failed): no note here. */
+  hideMissingNote?: boolean;
   onScan: () => void;
   button?: RefObject<HTMLButtonElement | null>;
 };
@@ -31,11 +33,13 @@ export function ScanAction({
   hasFile,
   status,
   jobDescriptionMissing,
+  hideMissingNote = false,
   onScan,
   button,
 }: ScanActionProps) {
   const text = getContent("app/upload");
   const uploading = status === "uploading";
+  const showNote = jobDescriptionMissing && !hideMissingNote;
   const guestGeneral = viewer.kind === "guest" && scanType === "general";
   if (!hasFile || (guestGeneral && status !== "idle")) return null;
 
@@ -48,7 +52,7 @@ export function ScanAction({
         onClick={onScan}
         disabled={uploading || jobDescriptionMissing}
         aria-busy={uploading ? true : undefined}
-        aria-describedby={jobDescriptionMissing ? "job-description-missing" : undefined}
+        aria-describedby={showNote ? "job-description-missing" : undefined}
       >
         {uploading ? (
           <>
@@ -59,7 +63,7 @@ export function ScanAction({
           scanButtonLabel(viewer, scanType)
         )}
       </button>
-      {jobDescriptionMissing ? (
+      {showNote ? (
         <p id="job-description-missing" className={styles.actionNote}>
           {text.jobDescription.missing}
         </p>

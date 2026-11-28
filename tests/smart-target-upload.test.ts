@@ -4,6 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { JobDescriptionField } from "../components/scan/JobDescriptionField";
+import { jobField } from "./job-field";
 import { LimitPopup } from "../components/scan/LimitPopup";
 import { ScanAction } from "../components/scan/ScanAction";
 import {
@@ -68,9 +69,7 @@ describe("the job description check", () => {
     const field = (problem: "job_description_too_short" | undefined) =>
       renderToStaticMarkup(
         createElement(JobDescriptionField, {
-          value: "Designer wanted",
-          onValueChange: () => undefined,
-          problem,
+          job: jobField({ pasteText: "Designer wanted" }, problem),
         }),
       );
     expect(field("job_description_too_short")).toContain('aria-invalid="true"');
@@ -199,11 +198,7 @@ describe("the job description is never stored", () => {
 
   it("is not kept by the browser's own form restore or sent to an online spell checker", () => {
     const html = renderToStaticMarkup(
-      createElement(JobDescriptionField, {
-        value: "",
-        onValueChange: () => undefined,
-        problem: undefined,
-      }),
+      createElement(JobDescriptionField, { job: jobField({}, undefined) }),
     );
     expect(html).toMatch(/<textarea[^>]*autoComplete="off"/i);
     expect(html).toMatch(/<textarea[^>]*spellcheck="false"/i);

@@ -13,14 +13,13 @@ import {
   rescanCv,
   uploadCv,
   uploadOutcome,
-  type JobDescriptionCode,
   type ScanType,
 } from "../../lib/scan/upload";
 import { usageLine } from "../../lib/scan/usage";
 import { FieldIcon } from "../icons/FieldIcon";
 import { CareerLevelMenu } from "../scan/CareerLevelMenu";
 import { CvUploadBox } from "../scan/CvUploadBox";
-import { JobDescriptionField } from "../scan/JobDescriptionField";
+import { JobDescriptionField, useJobDescription } from "../scan/JobDescriptionField";
 import uploadStyles from "../scan/upload.module.css";
 import styles from "./rescore.module.css";
 
@@ -75,14 +74,13 @@ export function RescorePopup({
   const [file, setFile] = useState<File | undefined>(undefined);
   const [boxProblem, setBoxProblem] = useState<string | undefined>(undefined);
   const [dragging, setDragging] = useState(false);
-  const [jobText, setJobText] = useState("");
-  const [jobProblem, setJobProblem] = useState<JobDescriptionCode | undefined>(undefined);
+  // Signed in only, so a link read sends no bot token (SRS Section 4).
+  const job = useJobDescription();
   const [level, setLevel] = useState<CareerLevel>(careerLevel);
   const [uploading, setUploading] = useState(false);
   const [failure, setFailure] = useState<Failure | undefined>(undefined);
   const dialog = useRef<HTMLDivElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
-  const jobTextArea = useRef<HTMLTextAreaElement>(null);
   // A ref as well as state, so a double click never sends two scans.
   const inFlight = useRef(false);
   const dragDepth = useRef(0);
@@ -93,7 +91,7 @@ export function RescorePopup({
   }, []);
 
   const jobSpecific = mode === "smart_target";
-  const check = rescoreCheck({ pageType, mode, hasFile: file !== undefined, jobText });
+  const check = rescoreCheck({ pageType, mode, hasFile: file !== undefined, jobText: job.text });
   const usageText = usage === undefined ? undefined : usageLine(usage, mode);
 
   function takeFiles(files: readonly File[]) {
@@ -113,10 +111,9 @@ export function RescorePopup({
     if (inFlight.current || check.kind === "blocked") return;
     let jobDescription: string | undefined;
     if (jobSpecific) {
-      const checked = checkJobDescription(jobText);
+      const checked = checkJobDescription(job.text);
       if (checked.kind === "problem") {
-        setJobProblem(checked.code);
-        jobTextArea.current?.focus();
+        job.showProblem(checked.code);
         return;
       }
       jobDescription = checked.text;
@@ -126,9 +123,7 @@ export function RescorePopup({
     setFailure(undefined);
     const fields = { careerLevel: level, jobDescription };
     const result =
-      file === undefined
-        ? await rescanCv(scanSessionId, fields)
-        : await uploadCv(file, fields);
+      file === undefined ? await rescanCv(scanSessionId, fields) : await uploadCv(file, fields);
     inFlight.current = false;
     setUploading(false);
     const outcome = uploadOutcome(result);
@@ -154,8 +149,7 @@ export function RescorePopup({
         setBoxProblem(errorMessage(outcome.code));
         return;
       case "jobDescriptionError":
-        setJobProblem(outcome.code);
-        jobTextArea.current?.focus();
+        job.showProblem(outcome.code);
         return;
       case "scanNotFound":
         setFailure({ message: outcome.message, offerUpload: true });
@@ -298,18 +292,7 @@ export function RescorePopup({
           <p className={styles.sameCv}>{text.sameCv}</p>
         ) : null}
 
-        {jobSpecific ? (
-          <JobDescriptionField
-            value={jobText}
-            onValueChange={(value) => {
-              setJobText(value);
-              setJobProblem(undefined);
-            }}
-            problem={jobProblem}
-            readOnly={uploading}
-            textArea={jobTextArea}
-          />
-        ) : null}
+        {jobSpecific ? <JobDescriptionField job={job} readOnly={uploading} /> : null}
 
         <div className={styles.career}>
           <CareerLevelMenu

@@ -17,7 +17,6 @@ import {
   uploadCv,
   uploadOutcome,
   viewerFrom,
-  type JobDescriptionCode,
   type ScanErrorCode,
   type ScanType,
   type Viewer,
@@ -37,7 +36,7 @@ import { BotCheck } from "../auth/BotCheck";
 import { FieldIcon } from "../icons/FieldIcon";
 import { CareerLevelMenu } from "./CareerLevelMenu";
 import { CvUploadBox } from "./CvUploadBox";
-import { JobDescriptionField } from "./JobDescriptionField";
+import { JobDescriptionField, useJobDescription } from "./JobDescriptionField";
 import { LimitPopup } from "./LimitPopup";
 import { ScanAction } from "./ScanAction";
 import { ScanErrorView } from "./ScanErrorView";
@@ -69,20 +68,23 @@ export function UploadFlow() {
   const [failedMessage, setFailedMessage] = useState<string | undefined>(undefined);
   const [dragging, setDragging] = useState(false);
   const [scanType, setScanType] = useState<ScanType>("general");
-  // In memory only, never stored or logged (PRD FR-54). Kept when the tab is switched.
-  const [jobText, setJobText] = useState("");
-  const [jobProblem, setJobProblem] = useState<JobDescriptionCode | undefined>(undefined);
   const [limit, setLimit] = useState<LimitState | undefined>(undefined);
   const [careerLevel, setCareerLevel] = useState<CareerLevel | undefined>(undefined);
   const [wall, setWall] = useState<WallState | undefined>(undefined);
   const [botToken, setBotToken] = useState<string | undefined>(undefined);
   const [botResetKey, setBotResetKey] = useState(0);
+  // The pasted text and the job link: in memory only, never stored or logged (PRD FR-54), and
+  // kept when the tab is switched. A guest's link read uses the bot token, so the scan then gets
+  // a fresh one (a token works once).
+  const job = useJobDescription({
+    botToken: viewer?.kind === "guest" ? botToken : undefined,
+    onBotTokenUsed: () => setBotResetKey((key) => key + 1),
+  });
   // B2 for a file the server read but could not use; D1 for a guest scan gone or out of time.
   const [scanError, setScanError] = useState<ScanErrorCode | undefined>(undefined);
   const [expired, setExpired] = useState(false);
   const [usage, setUsage] = useState<UsageResponse | undefined>(undefined);
   const router = useRouter();
-  const jobTextArea = useRef<HTMLTextAreaElement>(null);
   const scanButton = useRef<HTMLButtonElement>(null);
   // A ref as well as state, so a double click or a second drop never sends two uploads.
   const inFlight = useRef(false);
@@ -144,10 +146,10 @@ export function UploadFlow() {
       void upload(chosen, who, undefined);
       return;
     }
-    const checked = checkJobDescription(jobText);
+    // The same 100 to 15,000 character check whether the text was pasted or read from a link.
+    const checked = checkJobDescription(job.text);
     if (checked.kind === "problem") {
-      setJobProblem(checked.code);
-      jobTextArea.current?.focus();
+      job.showProblem(checked.code);
       return;
     }
     void upload(chosen, who, checked.text);
@@ -204,8 +206,7 @@ export function UploadFlow() {
       case "jobDescriptionError":
         // The server's check won: the same line under the text area.
         setStatus("idle");
-        setJobProblem(outcome.code);
-        jobTextArea.current?.focus();
+        job.showProblem(outcome.code);
         return;
       case "fileError":
         setStatus("idle");
@@ -366,7 +367,7 @@ export function UploadFlow() {
   const uploading = status === "uploading";
   const jobSpecific = scanType === "smart_target";
   const usageText = usage === undefined ? undefined : usageLine(usage, scanType);
-  const checkedJob = jobSpecific ? checkJobDescription(jobText) : undefined;
+  const checkedJob = jobSpecific ? checkJobDescription(job.text) : undefined;
   const jobDescriptionMissing =
     checkedJob?.kind === "problem" && checkedJob.code === "job_description_required";
 
@@ -411,18 +412,7 @@ export function UploadFlow() {
           onRemove={removeFile}
         />
 
-        {jobSpecific ? (
-          <JobDescriptionField
-            value={jobText}
-            onValueChange={(value) => {
-              setJobText(value);
-              setJobProblem(undefined);
-            }}
-            problem={jobProblem}
-            readOnly={uploading}
-            textArea={jobTextArea}
-          />
-        ) : null}
+        {jobSpecific ? <JobDescriptionField job={job} readOnly={uploading} /> : null}
 
         {viewer?.kind === "signedIn" && careerLevel !== undefined && file !== undefined ? (
           <>
@@ -443,6 +433,7 @@ export function UploadFlow() {
             hasFile={file !== undefined}
             status={status}
             jobDescriptionMissing={jobDescriptionMissing}
+            hideMissingNote={jobSpecific && job.linkExplains}
             onScan={() => {
               if (file !== undefined) scan(file, viewer);
             }}
