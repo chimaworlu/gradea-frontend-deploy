@@ -54,6 +54,12 @@ export const ErrorCode = z.enum([
   // The feedback form (D4).
   "feedback_message_required",
   "feedback_message_too_long",
+  // Reading a job from a link (26 Nov). The A1 screen shows its own text for each: not a link;
+  // a site Gradea cannot read yet; and could not read it, for every other reason. The last two
+  // offer the paste box instead.
+  "job_link_invalid",
+  "job_link_not_supported",
+  "job_link_unreadable",
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 
@@ -93,6 +99,9 @@ export const ERROR_STATUSES = {
   scan_not_scored: [409],
   feedback_message_required: [400],
   feedback_message_too_long: [400],
+  job_link_invalid: [400],
+  job_link_not_supported: [422],
+  job_link_unreadable: [422],
 } as const satisfies Record<ErrorCode, readonly number[]>;
 
 // Every error from every route has this body. `message` is safe to show, but the frontend
@@ -743,6 +752,36 @@ export const FeedbackRequest = z.strictObject({
 export type FeedbackRequest = z.input<typeof FeedbackRequest>;
 export const FeedbackResponse = OkResponse;
 export type FeedbackResponse = z.infer<typeof FeedbackResponse>;
+
+// ---- Job description from a link (A1, 26 Nov, SRS Section 4) -------------------------------
+
+// POST /api/job/read-link. Guests and signed-in users. The server reads the job post at `link`
+// (an https link on an allowed job board) and answers with its text, for the paste box, where
+// the person checks it; the scan itself is still POST /api/scan/smart-target with that text.
+// Nothing is stored, and the link and the text are never logged. A link that is not a link is
+// 400 job_link_invalid, a site not on the list 422 job_link_not_supported, and any other failure
+// 422 job_link_unreadable; an error never carries the link or the page.
+export const JOB_LINK_MAX_LENGTH = 2_048;
+export const JobLinkRequest = z.strictObject({
+  link: z.preprocess(
+    trim,
+    z
+      .string({ error: "job_link_invalid" })
+      .min(1, { error: "job_link_invalid" })
+      .max(JOB_LINK_MAX_LENGTH, { error: "job_link_invalid" }),
+  ),
+  // Required for guests when the bot check is on. Signed-in users skip it.
+  bot_token: BotToken,
+});
+export type JobLinkRequest = z.input<typeof JobLinkRequest>;
+// 200. `job_description` is 100 to 15,000 characters, cleaned as a pasted one is. `cut` is true
+// when the page had more and the text was cut at a line end, so the screen can ask the person to
+// check it.
+export const JobLinkResponse = z.strictObject({
+  job_description: z.string().min(JOB_DESCRIPTION_MIN_LENGTH).max(JOB_DESCRIPTION_MAX_LENGTH),
+  cut: z.boolean(),
+});
+export type JobLinkResponse = z.infer<typeof JobLinkResponse>;
 
 // ---- Usage (SRS Section 7) ------------------------------------------------------------------
 
