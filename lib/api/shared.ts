@@ -60,6 +60,15 @@ export const ErrorCode = z.enum([
   "job_link_invalid",
   "job_link_not_supported",
   "job_link_unreadable",
+  // AutoFix (29 Nov, C3 to C6). autofix_failed: no safe draft could be written (the AI failed, or
+  // both drafts failed the never-fabricate check); nothing changed and no free try was used.
+  // autofix_trial_used: a Free user's one AutoFix (and its one other version) is spent.
+  // autofix_line_changed: the line already has an approved change in the working copy.
+  // autofix_draft_closed: the change was already decided the other way, or was replaced.
+  "autofix_failed",
+  "autofix_trial_used",
+  "autofix_line_changed",
+  "autofix_draft_closed",
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 
@@ -102,6 +111,10 @@ export const ERROR_STATUSES = {
   job_link_invalid: [400],
   job_link_not_supported: [422],
   job_link_unreadable: [422],
+  autofix_failed: [503],
+  autofix_trial_used: [403],
+  autofix_line_changed: [409],
+  autofix_draft_closed: [409],
 } as const satisfies Record<ErrorCode, readonly number[]>;
 
 // Every error from every route has this body. `message` is safe to show, but the frontend
@@ -782,6 +795,78 @@ export const JobLinkResponse = z.strictObject({
   cut: z.boolean(),
 });
 export type JobLinkResponse = z.infer<typeof JobLinkResponse>;
+
+// ---- AutoFix (C3 to C6, 29 Nov, PRD Section 13, SRS Section 4) -----------------------------
+
+// The scan and one of its flagged lines: a General scan's flagged line, or a Job-specific scan's
+// line to tailor, that the caller may see (a Free user: only the open category or group).
+export const AutoFixParams = z.strictObject({
+  id: ScanIdParams.shape.id,
+  lineId: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),
+});
+export type AutoFixParams = z.infer<typeof AutoFixParams>;
+
+// POST /api/scan/:id/autofix/:lineId. Signed-in owner only. An empty body asks for a draft; after
+// a question (C5), `facts` carries what the person typed, used as written and never added to.
+// Asking again for a line that already has a draft gives another version (C4 "Try another
+// version"); the earlier draft is then closed. 403 autofix_trial_used when a Free user has no try
+// left, 409 autofix_line_changed when the line is already changed in the working copy, 409
+// scan_not_scored before the line detail is done, 503 autofix_failed when no safe draft could be
+// written. 404 not_found for any line the caller cannot see.
+export const AUTOFIX_FACT_MAX_LENGTH = 300;
+export const AUTOFIX_FACTS_MAX = 3;
+export const AutoFixRequest = z.strictObject({
+  facts: z
+    .array(z.preprocess(trim, z.string().min(1).max(AUTOFIX_FACT_MAX_LENGTH)))
+    .min(1)
+    .max(AUTOFIX_FACTS_MAX)
+    .optional(),
+});
+export type AutoFixRequest = z.input<typeof AutoFixRequest>;
+
+export const AutoFixStatus = z.enum(["draft", "approved", "rejected"]);
+export type AutoFixStatus = z.infer<typeof AutoFixStatus>;
+
+// One AutoFix change. `draft_text` always passed the never-fabricate check. `in_working_copy`
+// is true while it is approved: the working copy shows it in place of the line, and the
+// original CV is never changed.
+export const AutoFixChange = z.strictObject({
+  change_id: z.string().min(1),
+  line_id: z.string().min(1),
+  original_text: z.string().min(1),
+  draft_text: z.string().min(1),
+  status: AutoFixStatus,
+  in_working_copy: z.boolean(),
+});
+export type AutoFixChange = z.infer<typeof AutoFixChange>;
+
+// Either a draft (C4) or one question for a missing fact (C5). `free_tries_left` is for a Free
+// user's trial: 1 after the first draft (one other version left), 0 after that; null on PRO.
+export const AutoFixResponse = z.discriminatedUnion("outcome", [
+  z.strictObject({
+    outcome: z.literal("draft"),
+    change: AutoFixChange,
+    free_tries_left: z.int().min(0).nullable(),
+  }),
+  z.strictObject({
+    outcome: z.literal("question"),
+    line_id: z.string().min(1),
+    question: z.string().min(1),
+  }),
+]);
+export type AutoFixResponse = z.infer<typeof AutoFixResponse>;
+
+// POST /api/scan/:id/autofix/:lineId/respond. Signed-in owner only. "approve" writes the draft to
+// the working copy ("Use this version"); "reject" closes it. Repeating the same decision answers
+// the change as it is. 409 autofix_draft_closed for a change decided the other way or replaced;
+// 409 autofix_line_changed when another change of the line is already approved.
+export const AutoFixRespondRequest = z.strictObject({
+  change_id: z.string().regex(/^[a-z0-9]{1,64}$/),
+  decision: z.enum(["approve", "reject"]),
+});
+export type AutoFixRespondRequest = z.input<typeof AutoFixRespondRequest>;
+export const AutoFixRespondResponse = z.strictObject({ change: AutoFixChange });
+export type AutoFixRespondResponse = z.infer<typeof AutoFixRespondResponse>;
 
 // ---- Usage (SRS Section 7) ------------------------------------------------------------------
 
