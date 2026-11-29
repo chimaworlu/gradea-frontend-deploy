@@ -37,7 +37,11 @@
     "feedback_message_too_long": "Keep your message to 2,000 characters or fewer.",
     "job_link_invalid": "That doesn't look like a link. Check it and try again.",
     "job_link_not_supported": "We couldn't read that link. Paste the job description text instead.",
-    "job_link_unreadable": "We couldn't read that link. Paste the job description text instead."
+    "job_link_unreadable": "We couldn't read that link. Paste the job description text instead.",
+    "autofix_failed": "We couldn't write a safe version. Nothing was changed on your CV.",
+    "autofix_trial_used": "No free tries left. Get PRO to AutoFix more lines.",
+    "autofix_line_changed": "This line already has a change you approved. Refresh the page to see it.",
+    "autofix_draft_closed": "This version is already closed. Refresh the page to see the latest one."
   },
   "network": "We couldn't reach Gradea. Check your connection and try again.",
   "screen": {
