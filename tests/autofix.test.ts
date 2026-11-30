@@ -115,6 +115,7 @@ function result(plan: "free" | "pro"): ScanResultResponse {
     ],
     passed_checks: [],
     working_copy: [],
+    autofix_trial_used: false,
     retry_after: null,
   };
 }
@@ -448,6 +449,8 @@ describe("C1 PRO and the ATS line", () => {
       },
     ],
     cv: result("pro").cv,
+    working_copy: [],
+    autofix_trial_used: false,
     retry_after: null,
   };
 

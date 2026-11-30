@@ -78,6 +78,8 @@ function job(changes: Partial<ScoredJobResult> = {}): ScoredJobResult {
         ],
       },
     ],
+    working_copy: [],
+    autofix_trial_used: false,
     retry_after: null,
     ...changes,
   };
@@ -104,6 +106,7 @@ const general: ScanResultResponse = {
   cv: [],
   passed_checks: [],
   working_copy: [],
+  autofix_trial_used: false,
   retry_after: null,
 };
 

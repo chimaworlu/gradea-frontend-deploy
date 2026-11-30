@@ -654,6 +654,11 @@ export const ScanResultResponse = z.strictObject({
   // The approved changes in the working copy, oldest first, once the overview is scored (empty
   // before). The person's own changes, on every tier.
   working_copy: z.array(WorkingCopyChange),
+  // True once a signed-in Free user's lifetime AutoFix try is spent (30 Nov, FR-25): a try is
+  // spent only when a checked draft is stored and shown, the AutoFix route's own rule. Always
+  // false on PRO. Sent from the first answer, before scoring. The one other version of that same
+  // line may still be left (C3); the AutoFix route decides.
+  autofix_trial_used: z.boolean(),
   // Seconds to wait before asking again while the overview or line detail is still running;
   // null once both are settled. Also sent as the Retry-After header.
   retry_after: z.int().min(1).nullable(),
@@ -710,6 +715,11 @@ export const JobResultResponse = z.strictObject({
   // The whole CV for the CV panel, once the scan is scored (empty before), built as for General.
   // Nothing is flagged in a Job-specific result, so every line has flagged false.
   cv: z.array(CvPanelSection),
+  // The approved changes in the working copy (30 Nov), the same shape and rules as on a General
+  // result: oldest first, once scored (empty before), on every tier.
+  working_copy: z.array(WorkingCopyChange),
+  // As on a General result: true once a Free user's lifetime AutoFix try is spent.
+  autofix_trial_used: z.boolean(),
   retry_after: z.int().min(1).nullable(),
 });
 export type JobResultResponse = z.infer<typeof JobResultResponse>;

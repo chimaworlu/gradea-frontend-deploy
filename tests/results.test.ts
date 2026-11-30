@@ -51,6 +51,7 @@ function result(
     cv: [],
     passed_checks: [],
     working_copy: [],
+    autofix_trial_used: false,
     retry_after: lineDetail === "done" ? null : 3,
   };
 }
