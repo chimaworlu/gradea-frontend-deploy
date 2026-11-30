@@ -88,6 +88,7 @@ function result(summary: string | null): ScanResultResponse {
     ],
     passed_checks: ["contact_details_present", "every_role_has_dates"],
     working_copy: [],
+    autofix_trial_used: false,
     retry_after: null,
   };
 }
