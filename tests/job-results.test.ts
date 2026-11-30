@@ -99,9 +99,11 @@ const general: ScanResultResponse = {
     lines: [],
     summary: null,
     file_issues: [],
+    categories: [],
   },
   cv: [],
   passed_checks: [],
+  working_copy: [],
   retry_after: null,
 };
 

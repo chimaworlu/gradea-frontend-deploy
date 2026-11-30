@@ -46,9 +46,11 @@ function result(
         lineDetail === "done" ? Array.from({ length: counts[0] }, (_, index) => line(index)) : [],
       summary: null,
       file_issues: [],
+      categories: [],
     },
     cv: [],
     passed_checks: [],
+    working_copy: [],
     retry_after: lineDetail === "done" ? null : 3,
   };
 }
