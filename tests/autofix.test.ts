@@ -66,6 +66,7 @@ function line(category: number, index: number): FlaggedLine {
     text: `Line ${index} of category ${category}.`,
     issue: "duty_not_result",
     reason: `Reason ${index} of category ${category}.`,
+    autofixable: true,
   };
 }
 
@@ -445,7 +446,7 @@ describe("C1 PRO and the ATS line", () => {
         group: "hard_skills",
         line_count: 1,
         locked: false,
-        lines: [{ line_id: "c0l0", reason: "Why." }],
+        lines: [{ line_id: "c0l0", reason: "Why.", autofixable: true }],
       },
     ],
     cv: result("pro").cv,

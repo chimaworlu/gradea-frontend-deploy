@@ -279,7 +279,7 @@ describe("C1 lines to tailor", () => {
   }));
   const cv: ScoredJobResult["cv"] = [...job().cv, { section: "experience", lines: bullets }];
   const lines = (ids: number[]) =>
-    ids.map((id) => ({ line_id: `e${id}`, reason: `Reason for line ${id}.` }));
+    ids.map((id) => ({ line_id: `e${id}`, reason: `Reason for line ${id}.`, autofixable: true }));
   const free = job({
     cv,
     tailor_groups: [
@@ -385,7 +385,7 @@ describe("C1 lines to tailor", () => {
           group: "hard_skills",
           line_count: 1,
           locked: false,
-          lines: [{ line_id: "gone", reason: "A reason with no line." }],
+          lines: [{ line_id: "gone", reason: "A reason with no line.", autofixable: true }],
         },
       ],
     });

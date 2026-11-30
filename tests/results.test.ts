@@ -17,6 +17,7 @@ function line(index: number): FlaggedLine {
     text: `Responsible for the checkout flow ${index}.`,
     issue: "duty_not_result",
     reason: `"Responsible for" says what you did, not what changed ${index}. Add a result.`,
+    autofixable: true,
   };
 }
 

@@ -35,6 +35,7 @@ function result(summary: string | null): ScanResultResponse {
           issue: "duty_not_result",
           reason: '"Responsible for" says what you did. Add a result.',
           role: "Product Designer at Acme",
+          autofixable: true,
         },
       ],
       summary,
