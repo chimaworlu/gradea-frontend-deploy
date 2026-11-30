@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   JobResultResponse,
   ScanResultResponse,
+  type CategoryLineDetail,
   type CvPanelLine,
   type FlaggedLine,
   type JobKeywordGroup,
@@ -112,11 +113,14 @@ export type CategoryRow = {
 };
 
 /**
- * The open category is the one line detail opened (line_detail.category). Any other category
- * with flagged lines is locked, as the server sent no lines for it. A category with no flagged
- * line shows "No issues" and no lock, so when all four have none, nothing is locked.
+ * A category is open when the server sent its line detail (Free: line_detail.category, PRO: every
+ * entry of line_detail.categories) or did not lock it; otherwise it is locked, and the server sent
+ * no lines for it (PRD Section 12.1). A category with no flagged line shows "No issues" and no
+ * lock, so when all four have none, nothing is locked.
  */
 export function categoryRows(result: ScanResultResponse): CategoryRow[] {
+  const sent = new Set<ScoreCategory>(result.line_detail.categories.map((item) => item.category));
+  if (result.line_detail.category !== null) sent.add(result.line_detail.category);
   return result.categories.map((item: ResultCategory) => ({
     category: item.category,
     score: item.score,
@@ -124,15 +128,45 @@ export function categoryRows(result: ScanResultResponse): CategoryRow[] {
     state:
       item.flagged_count === 0
         ? "noIssues"
-        : item.category === result.line_detail.category
+        : sent.has(item.category) || !item.locked
           ? "open"
           : "locked",
   }));
 }
 
-/** The open category's lines, in CV order. */
-export function openLines(result: ScanResultResponse): FlaggedLine[] {
-  return [...result.line_detail.lines].sort((a, b) => a.index - b.index);
+/** What line detail says about one category: its flagged lines, file issues and summary. */
+export type CategoryDetail = {
+  lines: FlaggedLine[];
+  fileIssues: CategoryLineDetail["file_issues"];
+  summary: string | null;
+};
+
+/**
+ * The line detail of a category the caller may see, from line_detail.categories (Free: the open
+ * category only; PRO: all four). The open category's detail is also in the fields beside it, which
+ * an answer from before line_detail.categories carries alone. Lines in CV order; nothing for a
+ * locked category, as the server sent nothing for it.
+ */
+export function categoryDetail(
+  result: ScanResultResponse,
+  category: ScoreCategory,
+): CategoryDetail {
+  const entry = result.line_detail.categories.find((item) => item.category === category);
+  const own =
+    entry ??
+    (category === result.line_detail.category
+      ? {
+          lines: result.line_detail.lines,
+          file_issues: result.line_detail.file_issues,
+          summary: result.line_detail.summary,
+        }
+      : undefined);
+  if (own === undefined) return { lines: [], fileIssues: [], summary: null };
+  return {
+    lines: [...own.lines].sort((a, b) => a.index - b.index),
+    fileIssues: own.file_issues,
+    summary: own.summary,
+  };
 }
 
 /** How many lines show before "Show N more" (the B3 Open category frame shows three). */

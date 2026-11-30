@@ -1,0 +1,52 @@
+{
+  "id": "C3",
+  "title": "AutoFix",
+  "close": "Close",
+  "trialConfirm": {
+    "title": "Use your free AutoFix?",
+    "intro": "We'll rewrite this line:",
+    "note": "You'll see the rewrite before anything changes. Your free try is only used if we show you one. After this, AutoFix needs PRO.",
+    "rewrite": "Rewrite this line",
+    "cancel": "Cancel"
+  },
+  "loading": {
+    "title": "Writing a safe version...",
+    "checking": "Checking every detail against your CV.",
+    "time": "This usually takes a few seconds."
+  },
+  "draft": {
+    "title": "Here's a rewrite",
+    "before": "Before",
+    "after": "After",
+    "fromCv": "Every detail comes from your CV.",
+    "use": "Use this version",
+    "reject": "Reject",
+    "tryAnother": "Try another version",
+    "triesLeft": {
+      "one": "{count} free try left",
+      "other": "{count} free tries left"
+    },
+    "noTriesLeft": "No free tries left."
+  },
+  "question": {
+    "title": "One quick question",
+    "intro": "We need one fact to rewrite this line well. We won't guess.",
+    "placeholder": "Add the real result",
+    "helper": "We only use what you type.",
+    "rewrite": "Rewrite with this",
+    "dontKnow": "I don't know"
+  },
+  "dontKnow": {
+    "title": "No problem. Pick another flagged line.",
+    "dismiss": "Dismiss"
+  },
+  "failed": {
+    "title": "AutoFix",
+    "heading": "We couldn't write a safe version",
+    "body": "Nothing was changed on your CV. This line stays as it is.",
+    "freeTry": "This didn't use your free try.",
+    "originalLine": "Original line",
+    "tryAgain": "Try again",
+    "close": "Close"
+  }
+}

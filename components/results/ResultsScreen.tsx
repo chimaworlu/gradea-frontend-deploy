@@ -17,14 +17,15 @@ import {
   passedCheckLabel,
   scoreCategoryLabel,
 } from "../../lib/content";
+import { autoFixButton } from "../../lib/scan/autofix";
 import {
   LINES_SHOWN_FIRST,
+  categoryDetail,
   categoryRows,
   cvPanelNote,
   getScanResult,
   issuesLabel,
   lineMeta,
-  openLines,
   resultScanType,
   resultView,
   retryLineDetail,
@@ -34,13 +35,21 @@ import {
 import { knownScanType, rememberScanType } from "../../lib/scan/scan-type";
 import { isTakingLonger } from "../../lib/scan/status";
 import { readScanFileInfo, type ScanFileInfo } from "../../lib/scan/scan-file-info";
-import { UPLOAD_PATH } from "../../lib/scan/upload";
+import { UPLOAD_PATH, fetchViewer, viewerFrom, type Viewer } from "../../lib/scan/upload";
 import { AppTopBar } from "../app/AppTopBar";
 import { ViewerTopBar } from "../app/ViewerTopBar";
 import { FieldIcon } from "../icons/FieldIcon";
 import { ProcessingMain } from "../scan/ScanProcessing";
 import { SessionExpired } from "../scan/SessionExpired";
 import scanStyles from "../scan/scan.module.css";
+import {
+  ChangesMadeButton,
+  DontKnowNote,
+  LineCard,
+  TrialCard,
+  useAutoFix,
+  type AutoFixContext,
+} from "./AutoFix";
 import { CvPage, cvLineId } from "./CvPage";
 import { JobResults } from "./JobResults";
 import { ResultsTopBar } from "./ResultsTopBar";
@@ -72,6 +81,18 @@ export function ResultsScreen({ scanSessionId }: { scanSessionId: string }) {
   const [round, setRound] = useState(0);
   const [retrying, setRetrying] = useState(false);
   const [retryError, setRetryError] = useState<string | undefined>(undefined);
+  // The session, asked once for the page (AGENTS.md section 5): the top bar and AutoFix share it.
+  const [viewer, setViewer] = useState<Viewer | undefined>(undefined);
+
+  useEffect(() => {
+    let current = true;
+    void fetchViewer().then((result) => {
+      if (current) setViewer(viewerFrom(result));
+    });
+    return () => {
+      current = false;
+    };
+  }, []);
 
   useEffect(() => {
     const startedAt = Date.now();
@@ -199,6 +220,7 @@ export function ResultsScreen({ scanSessionId }: { scanSessionId: string }) {
         <ResultsTopBar
           scanSessionId={scanSessionId}
           scanType="smart_target"
+          viewer={viewer}
           score={fillPlaceholders(getContent("app/job-results").rail.percent, {
             score: view.result.relevancy_score,
           })}
@@ -207,15 +229,67 @@ export function ResultsScreen({ scanSessionId }: { scanSessionId: string }) {
         <ResultsTopBar
           scanSessionId={scanSessionId}
           scanType="general"
+          viewer={viewer}
           score={String(view.result.overall_score ?? 0)}
         />
       )}
       {view.kind === "jobReady" ? (
-        <JobResults result={view.result} />
+        <ReadyJobResults scanSessionId={scanSessionId} result={view.result} viewer={viewer} />
       ) : (
-        <Results result={view.result} />
+        <ReadyResults scanSessionId={scanSessionId} result={view.result} viewer={viewer} />
       )}
     </div>
+  );
+}
+
+/** B3 with AutoFix: the working copy starts from the result's own. */
+function ReadyResults({
+  scanSessionId,
+  result,
+  viewer,
+}: {
+  scanSessionId: string;
+  result: ScanResultResponse;
+  viewer: Viewer | undefined;
+}) {
+  const { context, popups } = useAutoFix({
+    scanSessionId,
+    viewer,
+    initialWorkingCopy: result.working_copy,
+    cv: result.cv,
+  });
+  return (
+    <>
+      <Results result={result} autofix={context} />
+      {popups}
+    </>
+  );
+}
+
+/**
+ * C1 with AutoFix. The Job-specific result carries no working copy, so Changes made lists only
+ * the changes approved on this page.
+ */
+function ReadyJobResults({
+  scanSessionId,
+  result,
+  viewer,
+}: {
+  scanSessionId: string;
+  result: ScoredJobResult;
+  viewer: Viewer | undefined;
+}) {
+  const { context, popups } = useAutoFix({
+    scanSessionId,
+    viewer,
+    initialWorkingCopy: [],
+    cv: result.cv,
+  });
+  return (
+    <>
+      <JobResults result={result} autofix={context} />
+      {popups}
+    </>
   );
 }
 
@@ -261,8 +335,18 @@ function DetailsFailed({
   );
 }
 
-/** The rail and the selected category, once line detail is done. */
-export function Results({ result }: { result: ScanResultResponse }) {
+/**
+ * The rail and the selected category, once line detail is done. Free opens one category, PRO all
+ * four (the server decides, PRD Section 12.1). Without AutoFix (a guest, or before the session is
+ * known) the cards have no AutoFix button.
+ */
+export function Results({
+  result,
+  autofix,
+}: {
+  result: ScanResultResponse;
+  autofix?: AutoFixContext;
+}) {
   const rows = categoryRows(result);
   const opened = result.line_detail.category ?? rows[0]?.category;
   const [selected, setSelected] = useState<ScoreCategory | undefined>(opened);
@@ -291,6 +375,7 @@ export function Results({ result }: { result: ScanResultResponse }) {
             setSelected(category);
             setActiveLine(undefined);
           }}
+          autofix={autofix}
         />
         {current !== undefined ? (
           <CategoryDetail
@@ -299,11 +384,12 @@ export function Results({ result }: { result: ScanResultResponse }) {
             result={result}
             activeLine={activeLine}
             onLineSelect={setActiveLine}
+            autofix={autofix}
           />
         ) : null}
       </div>
       {current !== undefined ? (
-        <CvPanel result={result} row={current} activeLine={activeLine} />
+        <CvPanel result={result} row={current} activeLine={activeLine} changed={autofix?.changed} />
       ) : null}
     </div>
   );
@@ -314,11 +400,13 @@ function Rail({
   rows,
   selected,
   onSelect,
+  autofix,
 }: {
   overallScore: number;
   rows: CategoryRow[];
   selected: ScoreCategory | undefined;
   onSelect: (category: ScoreCategory) => void;
+  autofix: AutoFixContext | undefined;
 }) {
   const text = getContent("app/results").leftRail;
   return (
@@ -358,7 +446,10 @@ function Rail({
           </li>
         ))}
       </ul>
-      {/* "Try AutoFix free" and Magic Write come with their features (Build Plan Phase 4). */}
+      {/* Free: the one AutoFix try (C3, C4 Applied). PRO: Changes made. Magic Write comes with
+          its feature. */}
+      {autofix?.plan === "free" ? <TrialCard trial={autofix.trial} /> : null}
+      {autofix?.plan === "pro" ? <ChangesMadeButton context={autofix} /> : null}
     </aside>
   );
 }
@@ -368,23 +459,24 @@ function CategoryDetail({
   result,
   activeLine,
   onLineSelect,
+  autofix,
 }: {
   row: CategoryRow;
   result: ScanResultResponse;
   activeLine: string | undefined;
   onLineSelect: (lineId: string) => void;
+  autofix: AutoFixContext | undefined;
 }) {
   const text = getContent("app/results").middleDetail;
   const [showAll, setShowAll] = useState(false);
-  const lines = row.state === "open" ? openLines(result) : [];
+  const detail = categoryDetail(result, row.category);
+  const lines = row.state === "open" ? detail.lines : [];
   const shown = showAll ? lines : lines.slice(0, LINES_SHOWN_FIRST);
   const hidden = lines.length - shown.length;
-  // ATS issues in the file itself, only when ATS & Formatting is the open category. They never
-  // change a count here: the server's flagged_count is shown as it is, and thin_cv is not in it.
-  const fileIssues =
-    row.category === "ats_formatting" && row.category === result.line_detail.category
-      ? result.line_detail.file_issues
-      : [];
+  const button = autofix === undefined ? "none" : autoFixButton(autofix.plan, autofix.trial);
+  // ATS issues in the file itself, only on ATS & Formatting. They never change a count here: the
+  // server's flagged_count is shown as it is, and thin_cv is not in it.
+  const fileIssues = row.category === "ats_formatting" ? detail.fileIssues : [];
   // The same card as a flagged line, with the issue's label and the server's reason. Not a
   // button, as there is no CV line to highlight.
   const fileIssueCards = fileIssues.map((item) => (
@@ -406,9 +498,9 @@ function CategoryDetail({
           : issuesLabel(row.flaggedCount)}
       </p>
 
-      {/* The open category's one-sentence summary, from line detail, when the server kept one. */}
-      {row.state === "open" && result.line_detail.summary !== null ? (
-        <p className={styles.detailBody}>{result.line_detail.summary}</p>
+      {/* The category's one-sentence summary, from line detail, when the server kept one. */}
+      {row.state === "open" && detail.summary !== null ? (
+        <p className={styles.detailBody}>{detail.summary}</p>
       ) : null}
 
       {/* No counted issue, but the file can still carry a message (thin_cv): its card shows in
@@ -457,24 +549,25 @@ function CategoryDetail({
       {row.state === "open" ? (
         <>
           <h2 className={styles.sectionTitle}>{text.flaggedLines}</h2>
+          {autofix !== undefined ? <DontKnowNote context={autofix} /> : null}
           <ul className={styles.lines}>
-            {shown.map((line) => (
-              <li key={line.line_id}>
-                {/* The whole card picks the line: the CV panel scrolls to it and highlights it. */}
-                <button
-                  type="button"
-                  className={styles.lineCard}
-                  aria-pressed={activeLine === line.line_id}
-                  aria-describedby="show-on-cv"
-                  onClick={() => onLineSelect(line.line_id)}
-                >
-                  <span className={styles.lineSection}>{lineMeta(line)}</span>
-                  <span className={styles.lineText}>{line.text}</span>
-                  <span className={styles.lineReason}>{line.reason}</span>
-                </button>
-                {/* "AutoFix this line" comes with AutoFix (Build Plan Phase 4). */}
-              </li>
-            ))}
+            {shown.map((line) => {
+              const card = { lineId: line.line_id, meta: lineMeta(line), text: line.text };
+              return (
+                // The whole card picks the line: the CV panel scrolls to it and highlights it.
+                <LineCard
+                  key={line.line_id}
+                  line={card}
+                  reason={line.reason}
+                  pressed={activeLine === line.line_id}
+                  describedBy="show-on-cv"
+                  onSelect={() => onLineSelect(line.line_id)}
+                  changedText={autofix?.changed.get(line.line_id)}
+                  button={button}
+                  onAutoFix={(opener) => autofix?.start(card, opener)}
+                />
+              );
+            })}
             {fileIssueCards}
           </ul>
           <span id="show-on-cv" className={scanStyles.visuallyHidden}>
@@ -515,32 +608,45 @@ export function PassedChecks({ checks }: { checks: readonly PassedCheck[] }) {
 }
 
 /**
- * The CV panel: the whole CV from result.cv, section by section. Only when the open category is
+ * The CV panel: the whole CV from result.cv, section by section. Only when an open category is
  * selected are its flagged lines highlighted; a locked or clean category marks nothing (the
- * server never marks a locked category's lines either).
+ * server never sends a locked category's lines either). An approved change shows in place of
+ * its line (C4 Applied).
  */
 export function CvPanel({
   result,
   row,
   activeLine,
+  changed,
 }: {
   result: ScanResultResponse;
   row: CategoryRow;
   activeLine: string | undefined;
+  changed?: ReadonlyMap<string, string>;
 }) {
   const text = getContent("app/results").cvPanel;
   if (result.cv.length === 0) return null;
   const note = cvPanelNote(row.state, scoreCategoryLabel(row.category));
   const highlight = row.state === "open" ? "flagged" : "none";
+  const flaggedIds = new Set(
+    categoryDetail(result, row.category).lines.map((line) => line.line_id),
+  );
   return (
     <section className={styles.cvPanel} aria-label={text.label}>
+      <p className={styles.cvAts}>{text.atsReads}</p>
       {note !== undefined ? (
         <p className={styles.cvNote} data-kind={note.kind}>
           <FieldIcon name={note.kind === "flagged" ? "flag" : "lock"} />
           {note.text}
         </p>
       ) : null}
-      <CvPage cv={result.cv} highlight={highlight} activeLine={activeLine} />
+      <CvPage
+        cv={result.cv}
+        highlight={highlight}
+        activeLine={activeLine}
+        flaggedIds={flaggedIds}
+        changed={changed}
+      />
     </section>
   );
 }
