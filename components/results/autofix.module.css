@@ -1,0 +1,469 @@
+/* AutoFix on B3 and C1 (C3 to C6, Changes made). Token variables only (design-system-rules). */
+
+/* ---- Popups ---- */
+
+/* About 440 wide and 24 inside, as in C3 to C6; scrolls inside on a short screen. Doubled class
+   so it wins over the A1 popup whatever order the style files load in. */
+.popup.popup {
+  max-height: calc(100dvh - var(--space-page-gutter) * 2);
+  overflow-y: auto;
+}
+
+/* Changes made is wider, 520 in the design. */
+.changesPopup.changesPopup {
+  max-width: calc(var(--layout-max-width-auth) + var(--space-48) - var(--space-8));
+}
+
+/* "Use your free AutoFix?", "Here's a rewrite": 20px bold. */
+.title {
+  padding-right: var(--space-48);
+  color: var(--color-on-surface);
+  font: var(--font-title-large);
+  letter-spacing: var(--font-title-large-letter-spacing);
+  text-wrap: balance;
+}
+
+.intro {
+  margin-top: var(--space-12);
+  color: var(--color-on-surface);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+  text-wrap: pretty;
+}
+
+/* The line being fixed, with the flagged edge, as on the line cards. */
+.quote {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin-top: var(--space-12);
+  padding: var(--space-16);
+  border: var(--border-width) solid var(--color-border-card);
+  border-left: var(--border-width-selected) solid var(--color-warning);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container-lowest);
+  color: var(--color-on-surface);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+  overflow-wrap: anywhere;
+}
+
+/* The rewrite: the navy edge on the light navy tint (C4). */
+.after {
+  border-color: var(--color-primary-soft);
+  border-left-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.quoteMeta {
+  color: var(--color-on-surface-variant);
+  font: var(--font-label-small);
+  letter-spacing: var(--font-label-small-letter-spacing);
+}
+
+/* "Before" and "After": 14px semibold. */
+.label {
+  margin-top: var(--space-16);
+  color: var(--color-on-surface);
+  font: var(--font-label-large);
+  letter-spacing: var(--font-label-large-letter-spacing);
+}
+
+.label + .quote {
+  margin-top: var(--space-8);
+}
+
+.note {
+  margin-top: var(--space-24);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+  text-wrap: pretty;
+}
+
+/* "Every detail comes from your CV.": the shield in navy. */
+.fromCv {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin-top: var(--space-24);
+  color: var(--color-on-surface);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+.fromCv svg {
+  flex-shrink: 0;
+  width: var(--space-16);
+  height: var(--space-16);
+  color: var(--color-primary);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-24);
+  margin-top: var(--space-24);
+}
+
+/* "Try another version" under a divider, with the tries left beside it. */
+.another {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-16);
+  margin-top: var(--space-16);
+  padding-top: var(--space-16);
+  border-top: var(--border-width) solid var(--color-border-card);
+}
+
+.triesLeft,
+.triesNote {
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+  font-variant-numeric: tabular-nums;
+}
+
+.triesNote {
+  margin-top: var(--space-16);
+}
+
+/* "Writing a safe version...": the spinner and the line, then the time note. */
+.checking {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  margin-top: var(--space-16);
+  color: var(--color-on-surface);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}
+
+.time {
+  margin-top: var(--space-12);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+/* C5: the server's question, the one box and its note. */
+.questionLabel {
+  display: block;
+  margin-top: var(--space-24);
+  color: var(--color-on-surface);
+  font: var(--font-label-large);
+  letter-spacing: var(--font-label-large-letter-spacing);
+}
+
+/* 48 tall with the input outline; 16px so a phone does not zoom in. */
+.input {
+  display: block;
+  width: 100%;
+  min-height: var(--size-input);
+  margin-top: var(--space-12);
+  padding: 0 var(--space-16);
+  border: var(--border-width) solid var(--color-border-input);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container-lowest);
+  color: var(--color-on-surface);
+  font: var(--font-body-large);
+  letter-spacing: var(--font-body-large-letter-spacing);
+}
+
+.input::placeholder {
+  color: var(--color-on-surface-variant);
+}
+
+.helper {
+  margin-top: var(--space-12);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+/* C6: the red alert icon and the heading; red is for this real error only. */
+.failedHeading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  margin-top: var(--space-16);
+  color: var(--color-on-surface);
+  font: var(--font-label-large);
+  letter-spacing: var(--font-label-large-letter-spacing);
+}
+
+.failedHeading svg {
+  flex-shrink: 0;
+  width: var(--space-24);
+  height: var(--space-24);
+  color: var(--color-error);
+}
+
+.failedHeading + .intro {
+  margin-top: var(--space-8);
+}
+
+.originalLabel {
+  margin-top: var(--space-24);
+  color: var(--color-on-surface);
+  font: var(--font-label-medium);
+  letter-spacing: var(--font-label-medium-letter-spacing);
+}
+
+.originalText {
+  margin-top: var(--space-4);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+  overflow-wrap: anywhere;
+}
+
+.error[hidden] {
+  display: none;
+}
+
+/* ---- Changes made ---- */
+
+.changes {
+  margin: var(--space-16) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.change {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-16) 0;
+}
+
+.change + .change {
+  border-top: var(--border-width) solid var(--color-border-card);
+}
+
+.changeLabel {
+  margin-top: var(--space-8);
+  color: var(--color-on-surface);
+  font: var(--font-label-medium);
+  letter-spacing: var(--font-label-medium-letter-spacing);
+}
+
+.changeText {
+  color: var(--color-on-surface);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+  overflow-wrap: anywhere;
+}
+
+.undo {
+  align-self: flex-end;
+  margin-top: var(--space-16);
+}
+
+.closeRow {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-8);
+}
+
+/* ---- Buttons ---- */
+
+/* The small secondary button: white with the input outline and navy text, 36 tall on desktop
+   inside cards, 44 on phones (design-system-rules section 6). */
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  min-height: var(--size-button-small);
+  padding: 0 var(--space-16);
+  border: var(--border-width) solid var(--color-border-input);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container-lowest);
+  color: var(--color-primary);
+  font: var(--font-label-large);
+  letter-spacing: var(--font-label-large-letter-spacing);
+  cursor: pointer;
+}
+
+.secondary:hover:not(:disabled) {
+  background: var(--color-primary-soft);
+}
+
+.secondary:active:not(:disabled) {
+  background: var(--color-primary-container);
+}
+
+.secondary:disabled {
+  cursor: not-allowed;
+}
+
+.secondary:disabled > span {
+  opacity: var(--opacity-disabled);
+}
+
+/* ---- Line cards ---- */
+
+.lineItem {
+  position: relative;
+}
+
+/* Room under the reason for the AutoFix button, which sits inside the card as its own control. */
+.withAction.withAction {
+  padding-bottom: calc(var(--space-16) + var(--space-24) + var(--size-button-small));
+}
+
+.lineAction {
+  position: absolute;
+  bottom: var(--space-16);
+  left: calc(var(--space-16) + var(--border-width-selected));
+}
+
+/* "AutoFix this line" locked to PRO: the lock, the words and the PRO tag. */
+.lockedLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.lockedLabel svg {
+  width: var(--space-16);
+  height: var(--space-16);
+}
+
+/* A changed line: the navy edge, and "Updated in your CV copy." with a navy check (C4 Applied). */
+.applied.applied,
+.applied.applied:hover {
+  border-left-color: var(--color-primary);
+}
+
+.updated {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--color-on-surface);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+.updated svg {
+  flex-shrink: 0;
+  width: var(--space-16);
+  height: var(--space-16);
+  color: var(--color-primary);
+}
+
+/* "No problem. Pick another flagged line." on the light navy tint, with its own close. */
+.dontKnow {
+  position: relative;
+  margin-top: var(--space-16);
+  padding: var(--space-16) var(--space-48) var(--space-16) var(--space-16);
+  border-radius: var(--radius-md);
+  background: var(--color-primary-soft);
+}
+
+.dontKnowTitle {
+  color: var(--color-on-surface);
+  font: var(--font-label-large);
+  letter-spacing: var(--font-label-large-letter-spacing);
+}
+
+.dontKnowClose {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-touch-target);
+  height: var(--size-touch-target);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-on-surface-variant);
+  cursor: pointer;
+}
+
+/* ---- Rail ---- */
+
+.trialCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin-top: var(--space-16);
+  padding: var(--space-16);
+  border: var(--border-width) solid var(--color-border-card);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container-lowest);
+}
+
+.trialTitle {
+  color: var(--color-on-surface);
+  font: var(--font-label-large);
+  letter-spacing: var(--font-label-large-letter-spacing);
+}
+
+.trialBody {
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+  text-wrap: pretty;
+}
+
+.trialButton {
+  width: 100%;
+  margin-top: var(--space-8);
+}
+
+/* "Changes made": the undo icon, the name and a chevron, 44 tall. Open: the light navy fill. */
+.railRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  width: 100%;
+  min-height: var(--size-touch-target);
+  margin-top: var(--space-16);
+  padding: 0 var(--space-12);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-on-surface);
+  font: var(--font-label-large);
+  letter-spacing: var(--font-label-large-letter-spacing);
+  text-align: left;
+  cursor: pointer;
+}
+
+.railRow:hover {
+  background: var(--color-surface-container-low);
+}
+
+.railRow[aria-expanded="true"] {
+  background: var(--color-primary-container);
+}
+
+.railRow svg {
+  flex-shrink: 0;
+  width: var(--space-16);
+  height: var(--space-16);
+}
+
+.railRowLabel {
+  flex: 1;
+}
+
+@media (width < 640px) {
+  .secondary {
+    min-height: var(--size-touch-target);
+  }
+
+  .withAction.withAction {
+    padding-bottom: calc(var(--space-16) + var(--space-24) + var(--size-touch-target));
+  }
+
+  .buttons > button {
+    flex: 1 1 100%;
+  }
+}

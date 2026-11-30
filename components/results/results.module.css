@@ -768,6 +768,33 @@ button.lineCard:hover {
   height: var(--space-16);
 }
 
+/* A line with an approved change: the working copy text on the grey tint, with a navy check in
+   the margin (C4 Applied). The words of the line say it changed, not the colour alone. */
+.cvLine[data-changed="true"] .cvLineText {
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-container-highest);
+}
+
+.cvChanged {
+  color: var(--color-primary);
+}
+
+/* "This is how an ATS reads your CV." above the CV. */
+.cvAts {
+  padding-top: var(--space-32);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}
+
+.cvAts + .cvNote {
+  padding-top: var(--space-8);
+}
+
+.cvAts + .cvPage {
+  margin-top: var(--space-16);
+}
+
 @media (width < 1024px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
@@ -799,6 +826,10 @@ button.lineCard:hover {
 
   .cvNote {
     position: static;
+    padding-top: var(--space-24);
+  }
+
+  .cvAts {
     padding-top: var(--space-24);
   }
 

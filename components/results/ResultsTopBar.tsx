@@ -1,14 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { UsageResponse } from "../../lib/api/shared";
 import { getContent } from "../../lib/content";
 import { resultsFeedbackPage } from "../../lib/feedback";
 import { saveScanFileInfo } from "../../lib/scan/scan-file-info";
 import { rememberScanType } from "../../lib/scan/scan-type";
 import { switchAction } from "../../lib/scan/rescore";
-import { fetchViewer, viewerFrom, type ScanType, type Viewer } from "../../lib/scan/upload";
+import type { ScanType, Viewer } from "../../lib/scan/upload";
 import { fetchUsage } from "../../lib/scan/usage";
 import { AppTopBar } from "../app/AppTopBar";
 import { LimitPopup } from "../scan/LimitPopup";
@@ -23,23 +23,26 @@ import styles from "./rescore.module.css";
  * before the avatar (Build Plan Phase 3, PRD FR-28). Tapping the other mode opens the B6 popup on
  * it, and nothing is scanned until its "Scan my CV": a scan counts toward the Free limit (SRS
  * Section 7). With no file chosen, the popup scans the CV from these results by its
- * scan_session_id. Each scan is new and goes through the processing screen. The session is asked once, on load (AGENTS.md section 5), and
- * the usage once, the first time it is needed.
+ * scan_session_id. Each scan is new and goes through the processing screen. The session comes
+ * from the page, which asks once on load (AGENTS.md section 5), and the usage is asked once, the
+ * first time it is needed.
  */
 export function ResultsTopBar({
   scanSessionId,
   scanType,
+  viewer,
   score,
 }: {
   scanSessionId: string;
   scanType: ScanType;
+  /** The session, asked once by the page; undefined while it loads. */
+  viewer: Viewer | undefined;
   /** The score as the page shows it, for the popup's chip. */
   score: string;
 }) {
   const text = getContent("app/rescore").topBar;
   const upload = getContent("app/upload");
   const router = useRouter();
-  const [viewer, setViewer] = useState<Viewer | undefined>(undefined);
   const [usage, setUsage] = useState<UsageResponse | undefined>(undefined);
   const [popupMode, setPopupMode] = useState<ScanType | undefined>(undefined);
   const [limit, setLimit] = useState<{ resetAt: string; scanType: ScanType } | undefined>(
@@ -57,16 +60,6 @@ export function ResultsTopBar({
     setLimit(undefined);
     opener.current?.focus();
   }
-
-  useEffect(() => {
-    let current = true;
-    void fetchViewer().then((result) => {
-      if (current) setViewer(viewerFrom(result));
-    });
-    return () => {
-      current = false;
-    };
-  }, []);
 
   /** The usage, asked once. A failure leaves it unknown: the server still checks the limit. */
   async function knownUsage(): Promise<UsageResponse | undefined> {

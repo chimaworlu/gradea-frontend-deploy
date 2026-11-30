@@ -14,7 +14,30 @@
     "noIssues": "No issues",
     "pro": "PRO",
     "proLabel": "Locked. The lines unlock with PRO.",
-    "categoriesLabel": "Categories"
+    "categoriesLabel": "Categories",
+    "autofixTrial": {
+      "available": {
+        "title": "Try AutoFix free",
+        "body": "Pick one flagged line and we'll rewrite it. You get one free try.",
+        "pickLine": "Pick a line"
+      },
+      "used": {
+        "title": "Your free AutoFix is used",
+        "body": "Get PRO to fix every flagged line.",
+        "seePlans": "See PRO plans"
+      }
+    },
+    "changesMade": "Changes made"
+  },
+  "changesMade": {
+    "title": "Changes made",
+    "intro": "Undo any change to get your original line back.",
+    "empty": "No changes yet. Approved AutoFix and Magic Write changes show up here.",
+    "source": "AutoFix · {line}",
+    "before": "Before",
+    "after": "After",
+    "undo": "Undo",
+    "close": "Close"
   },
   "middleDetail": {
     "summary": "{score} out of 100",
@@ -41,6 +64,9 @@
     },
     "lineMeta": "{section}, {role}",
     "showOnCv": "Show this line on your CV",
+    "autofix": "AutoFix this line",
+    "autofixLocked": "AutoFix this line. Locked, needs PRO.",
+    "updated": "Updated in your CV copy.",
     "fileIssues": {
       "columns": "Text in columns",
       "tables": "Tables",
@@ -74,6 +100,8 @@
     "label": "Your CV",
     "flaggedIn": "Flagged in {category}",
     "lockedHighlights": "Highlights for {category} unlock with PRO",
-    "flaggedLine": "Flagged line"
+    "flaggedLine": "Flagged line",
+    "updatedLine": "Updated line",
+    "atsReads": "This is how an ATS reads your CV."
   }
 }

@@ -1,0 +1,487 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+import {
+  AutoFixPopup,
+  ChangesMadePopup,
+  LineCard,
+  type AutoFixContext,
+  type AutoFixStep,
+} from "../components/results/AutoFix";
+import { CvPage } from "../components/results/CvPage";
+import { JobResults } from "../components/results/JobResults";
+import { Results } from "../components/results/ResultsScreen";
+import type {
+  AuthUser,
+  AutoFixChange,
+  FlaggedLine,
+  ScanResultResponse,
+  ScoreCategory,
+  WorkingCopyChange,
+} from "../lib/api/shared";
+import { getContent } from "../lib/content";
+import {
+  autoFixButton,
+  autoFixOutcome,
+  autoFixPlan,
+  changedLines,
+  freeTrial,
+  requestAutoFix,
+  respondAutoFix,
+  undoChange,
+  withApproved,
+  withoutChange,
+} from "../lib/scan/autofix";
+import { categoryDetail, categoryRows, type ScoredJobResult } from "../lib/scan/result";
+
+const text = getContent("app/autofix");
+const results = getContent("app/results");
+const ROOT = join(__dirname, "..");
+const CATEGORIES: readonly ScoreCategory[] = [
+  "impact_achievements",
+  "brevity_style",
+  "leadership_growth",
+  "ats_formatting",
+];
+
+function answer(status: number, body: unknown) {
+  return vi.fn<typeof fetch>(async () => new Response(JSON.stringify(body), { status }));
+}
+
+/** The path and JSON body of the one request sent. */
+function sent(fetchFn: ReturnType<typeof answer>) {
+  const [url, init] = fetchFn.mock.calls[0] ?? [];
+  const body = typeof init?.body === "string" ? JSON.parse(init.body) : init?.body;
+  return { path: new URL(String(url)).pathname, method: init?.method, body };
+}
+
+function line(category: number, index: number): FlaggedLine {
+  return {
+    line_id: `c${category}l${index}`,
+    section: "experience",
+    index: category * 10 + index,
+    index_in_section: index,
+    text: `Line ${index} of category ${category}.`,
+    issue: "duty_not_result",
+    reason: `Reason ${index} of category ${category}.`,
+  };
+}
+
+/** A result as Free sees it (one open category) or PRO (all four, none locked). */
+function result(plan: "free" | "pro"): ScanResultResponse {
+  const detail = CATEGORIES.map((category, index) => ({
+    category,
+    lines: [line(index, 0), line(index, 1)],
+    file_issues: [],
+    summary: `Summary of category ${index}.`,
+  }));
+  const shown = plan === "pro" ? detail : detail.slice(0, 1);
+  return {
+    scan_session_id: "scan1",
+    status: "done",
+    failure: null,
+    career_level_used: "mid",
+    overall_score: 64,
+    categories: CATEGORIES.map((category, index) => ({
+      category,
+      score: 60 + index,
+      flagged_count: 2,
+      locked: plan === "free" && index !== 0,
+    })),
+    line_detail: {
+      status: "done",
+      category: "impact_achievements",
+      lines: detail[0]?.lines ?? [],
+      summary: detail[0]?.summary ?? null,
+      file_issues: [],
+      categories: shown,
+    },
+    cv: [
+      {
+        section: "experience",
+        lines: CATEGORIES.flatMap((_category, index) =>
+          [0, 1].map((n) => ({
+            line_id: `c${index}l${n}`,
+            section: "experience" as const,
+            index_in_section: n,
+            kind: "bullet" as const,
+            text: `Line ${n} of category ${index}.`,
+            flagged: index === 0,
+          })),
+        ),
+      },
+    ],
+    passed_checks: [],
+    working_copy: [],
+    retry_after: null,
+  };
+}
+
+function context(overrides: Partial<AutoFixContext>): AutoFixContext {
+  return {
+    plan: "pro",
+    trial: "available",
+    changed: new Map(),
+    dontKnow: false,
+    changesOpen: false,
+    start: () => undefined,
+    dismissDontKnow: () => undefined,
+    openChanges: () => undefined,
+    ...overrides,
+  };
+}
+
+function user(status: AuthUser["subscription_status"]): AuthUser {
+  return {
+    id: "u1",
+    email: "person@example.test",
+    career_level: "mid",
+    subscription_status: status,
+    subscription_plan: null,
+    subscription_expires_at: null,
+    grace_until: null,
+    region: "international",
+    role: "user",
+    created_at: "2026-11-01T00:00:00.000Z",
+  };
+}
+
+const change: AutoFixChange = {
+  change_id: "ch1",
+  line_id: "c0l0",
+  original_text: "Line 0 of category 0.",
+  draft_text: "Rewritten line 0, from the CV.",
+  status: "draft",
+  in_working_copy: false,
+};
+
+const autofixLine = { lineId: "c0l0", meta: "Experience", text: "Line 0 of category 0." };
+
+/** The popup on one step, with apostrophes as written (React escapes them in markup). */
+function popup(step: AutoFixStep, plan: "free" | "pro" = "pro"): string {
+  const html = renderToStaticMarkup(
+    createElement(AutoFixPopup, {
+      scanSessionId: "scan1",
+      line: autofixLine,
+      plan,
+      confirmFirst: false,
+      onDraftShown: () => undefined,
+      onTrialUsed: () => undefined,
+      onApproved: () => undefined,
+      onDontKnow: () => undefined,
+      onClose: () => undefined,
+      initialStep: step,
+    }),
+  );
+  return html.replaceAll("&#x27;", "'");
+}
+
+describe("PRO sees four categories, Free sees one (PRD Section 12.1)", () => {
+  it("PRO: every category open, each with its own lines, and an AutoFix button on each line", () => {
+    const data = result("pro");
+    expect(categoryRows(data).map((row) => row.state)).toEqual(["open", "open", "open", "open"]);
+    for (const [index, category] of CATEGORIES.entries()) {
+      expect(categoryDetail(data, category).lines.map((item) => item.line_id)).toEqual([
+        `c${index}l0`,
+        `c${index}l1`,
+      ]);
+      expect(categoryDetail(data, category).summary).toBe(`Summary of category ${index}.`);
+    }
+    const html = renderToStaticMarkup(
+      createElement(Results, { result: data, autofix: context({ plan: "pro" }) }),
+    );
+    expect(html).not.toContain(">PRO<");
+    expect(html.match(/data-autofix="ready"/g)).toHaveLength(2);
+    expect(html).toContain(results.leftRail.changesMade);
+    expect(html).not.toContain(results.leftRail.autofixTrial.available.title);
+  });
+
+  it("Free: one open category, nothing for the locked three, and the free try card", () => {
+    const data = result("free");
+    expect(categoryRows(data).map((row) => row.state)).toEqual([
+      "open",
+      "locked",
+      "locked",
+      "locked",
+    ]);
+    expect(categoryDetail(data, "brevity_style").lines).toEqual([]);
+    const html = renderToStaticMarkup(
+      createElement(Results, {
+        result: data,
+        autofix: context({ plan: "free", trial: "available" }),
+      }),
+    );
+    expect(html).toContain(results.leftRail.autofixTrial.available.title);
+    expect(html).toContain(results.leftRail.autofixTrial.available.pickLine);
+    expect(html).not.toContain(results.leftRail.changesMade);
+    expect(html.match(/data-autofix="ready"/g)).toHaveLength(2);
+  });
+
+  it("Free with the try used: the used card with See PRO plans off, and every button locked", () => {
+    const html = renderToStaticMarkup(
+      createElement(Results, {
+        result: result("free"),
+        autofix: context({ plan: "free", trial: "used" }),
+      }),
+    );
+    expect(html).toContain(results.leftRail.autofixTrial.used.title);
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*><span>See PRO plans<\/span>/);
+    expect(html).not.toContain('data-autofix="ready"');
+    expect(html.match(/aria-label="AutoFix this line. Locked, needs PRO."/g)).toHaveLength(2);
+  });
+
+  it("a guest, or a page with no session yet, shows no AutoFix at all", () => {
+    expect(autoFixPlan(undefined)).toBe("none");
+    expect(autoFixPlan({ kind: "guest" })).toBe("none");
+    expect(autoFixPlan({ kind: "signedIn", user: user("free") })).toBe("free");
+    expect(autoFixPlan({ kind: "signedIn", user: user("pro") })).toBe("pro");
+    expect(autoFixButton("none", "available")).toBe("none");
+    const html = renderToStaticMarkup(createElement(Results, { result: result("pro") }));
+    expect(html).not.toContain(results.middleDetail.autofix);
+  });
+});
+
+describe("the free try (C3)", () => {
+  it("is used once a change is approved or a draft was shown here", () => {
+    expect(freeTrial([], false)).toBe("available");
+    expect(freeTrial([], true)).toBe("used");
+    expect(
+      freeTrial([{ change_id: "ch1", line_id: "c0l0", source: "autofix", text: "x" }], false),
+    ).toBe("used");
+    expect(autoFixButton("free", "available")).toBe("ready");
+    expect(autoFixButton("free", "used")).toBe("locked");
+    expect(autoFixButton("pro", "used")).toBe("ready");
+  });
+
+  it("confirms first: the line, the note and Rewrite this line, with nothing sent yet", () => {
+    const html = popup({ kind: "confirm" }, "free");
+    expect(html).toContain(text.trialConfirm.title);
+    expect(html).toContain(autofixLine.text);
+    expect(html).toContain(text.trialConfirm.note);
+    expect(html).toContain(text.trialConfirm.rewrite);
+    expect(html).toContain(text.trialConfirm.cancel);
+  });
+
+  it("the server's answers map to the popup's states", () => {
+    expect(
+      autoFixOutcome({
+        kind: "ok",
+        data: { outcome: "draft", change, free_tries_left: 1 },
+      }),
+    ).toEqual({ kind: "draft", change, freeTriesLeft: 1 });
+    expect(autoFixOutcome({ kind: "error", code: "autofix_failed" })).toEqual({ kind: "failed" });
+    expect(autoFixOutcome({ kind: "error", code: "autofix_trial_used" })).toEqual({
+      kind: "trialUsed",
+      message: getContent("shared/errors").byCode.autofix_trial_used,
+    });
+  });
+});
+
+describe("C4 drafts", () => {
+  it("Free with one try left: Try another version and 1 free try left", () => {
+    const html = popup({ kind: "draft", change, freeTriesLeft: 1 }, "free");
+    expect(html).toContain(text.draft.title);
+    expect(html).toContain(change.original_text);
+    expect(html).toContain(change.draft_text);
+    expect(html).toContain(text.draft.fromCv);
+    expect(html).toContain(text.draft.tryAnother);
+    expect(html).toContain("1 free try left");
+  });
+
+  it("the last draft: no other version, and No free tries left", () => {
+    const html = popup({ kind: "draft", change, freeTriesLeft: 0 }, "free");
+    expect(html).not.toContain(text.draft.tryAnother);
+    expect(html).toContain(text.draft.noTriesLeft);
+  });
+
+  it("PRO: another version with no count", () => {
+    const html = popup({ kind: "draft", change, freeTriesLeft: null });
+    expect(html).toContain(text.draft.tryAnother);
+    expect(html).not.toContain("free try");
+  });
+
+  it("Use this version: the approve request, then the card and CV show the new text", async () => {
+    const fetchFn = answer(200, {
+      change: { ...change, status: "approved", in_working_copy: true },
+    });
+    await respondAutoFix("scan1", "c0l0", "ch1", "approve", fetchFn);
+    expect(sent(fetchFn)).toEqual({
+      path: "/api/scan/scan1/autofix/c0l0/respond",
+      method: "POST",
+      body: { change_id: "ch1", decision: "approve" },
+    });
+    const copy = withApproved([], change);
+    expect(copy).toEqual([
+      { change_id: "ch1", line_id: "c0l0", source: "autofix", text: change.draft_text },
+    ]);
+    const card = renderToStaticMarkup(
+      createElement(LineCard, {
+        line: autofixLine,
+        reason: "Reason.",
+        pressed: false,
+        describedBy: "x",
+        onSelect: () => undefined,
+        changedText: change.draft_text,
+        button: "ready",
+        onAutoFix: () => undefined,
+      }),
+    );
+    expect(card).toContain(change.draft_text);
+    expect(card).toContain(results.middleDetail.updated);
+    expect(card).not.toContain("Reason.");
+    expect(card).not.toContain(results.middleDetail.autofix);
+    const cv = renderToStaticMarkup(
+      createElement(CvPage, {
+        cv: result("free").cv,
+        highlight: "flagged",
+        activeLine: undefined,
+        changed: changedLines(copy),
+      }),
+    );
+    expect(cv).toContain(change.draft_text);
+    expect(cv).not.toContain(change.original_text);
+    expect(cv.match(/data-changed="true"/g)).toHaveLength(1);
+  });
+});
+
+describe("C5 question", () => {
+  it("shows the question with one box, and the button stays off until something is typed", () => {
+    const html = popup({ kind: "question", question: "What improved because of the work?" });
+    expect(html).toContain(text.question.title);
+    expect(html).toContain("What improved because of the work?");
+    expect(html.match(/<input/g)).toHaveLength(1);
+    expect(html).toContain(text.question.helper);
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Rewrite with this<\/button>/);
+    expect(html).toContain(text.question.dontKnow);
+  });
+
+  it("sends the answer as the one fact; a first ask sends no fact", async () => {
+    const draft = answer(200, { outcome: "draft", change, free_tries_left: null });
+    await requestAutoFix("scan1", "c0l0", ["Cut support tickets by 30%"], draft);
+    expect(sent(draft)).toEqual({
+      path: "/api/scan/scan1/autofix/c0l0",
+      method: "POST",
+      body: { facts: ["Cut support tickets by 30%"] },
+    });
+    const first = answer(200, { outcome: "question", line_id: "c0l0", question: "What?" });
+    expect(autoFixOutcome(await requestAutoFix("scan1", "c0l0", undefined, first))).toEqual({
+      kind: "question",
+      question: "What?",
+    });
+    expect(sent(first).body).toEqual({});
+  });
+
+  it("I don't know: the note to pick another line, above the lines", () => {
+    const html = renderToStaticMarkup(
+      createElement(Results, { result: result("pro"), autofix: context({ dontKnow: true }) }),
+    );
+    expect(html).toContain(text.dontKnow.title);
+  });
+});
+
+describe("C6 failed", () => {
+  it("Free says the try was not used; PRO does not mention it", () => {
+    const free = popup({ kind: "failed" }, "free");
+    expect(free).toContain(text.failed.heading);
+    expect(free).toContain(text.failed.freeTry);
+    expect(free).toContain(autofixLine.text);
+    expect(free).toContain(text.failed.tryAgain);
+    expect(popup({ kind: "failed" }, "pro")).not.toContain(text.failed.freeTry);
+  });
+});
+
+describe("Changes made and Undo", () => {
+  const copy: WorkingCopyChange[] = [
+    { change_id: "ch1", line_id: "c0l0", source: "autofix", text: "Rewritten line 0." },
+  ];
+
+  it("lists each change with its original line and Undo, or the empty state", () => {
+    const lines = new Map([["c0l0", { lineId: "c0l0", meta: "Experience", text: "Line 0." }]]);
+    const props = {
+      scanSessionId: "scan1",
+      lines,
+      onUndone: () => undefined,
+      onClose: () => undefined,
+    };
+    const html = renderToStaticMarkup(createElement(ChangesMadePopup, { ...props, changes: copy }));
+    expect(html).toContain("AutoFix · Experience");
+    expect(html).toContain("Line 0.");
+    expect(html).toContain("Rewritten line 0.");
+    expect(html).toContain(`<span>${results.changesMade.undo}</span>`);
+    const empty = renderToStaticMarkup(createElement(ChangesMadePopup, { ...props, changes: [] }));
+    expect(empty).toContain(results.changesMade.empty);
+  });
+
+  it("Undo: one request for the change, then the line shows its original text", async () => {
+    const fetchFn = answer(200, {
+      change: { ...change, status: "approved", in_working_copy: false },
+    });
+    await undoChange("scan1", "ch1", fetchFn);
+    expect(sent(fetchFn)).toEqual({
+      path: "/api/scan/scan1/changes/ch1/undo",
+      method: "POST",
+      body: undefined,
+    });
+    expect(withoutChange(copy, "ch1")).toEqual([]);
+  });
+});
+
+describe("C1 PRO and the ATS line", () => {
+  const job: ScoredJobResult = {
+    scan_type: "smart_target",
+    scan_session_id: "scan2",
+    status: "done",
+    failure: null,
+    career_level_used: "mid",
+    relevancy_score: 72,
+    summary: null,
+    keyword_groups: [],
+    missing_locked: false,
+    tailor_groups: [
+      {
+        group: "hard_skills",
+        line_count: 1,
+        locked: false,
+        lines: [{ line_id: "c0l0", reason: "Why." }],
+      },
+    ],
+    cv: result("pro").cv,
+    retry_after: null,
+  };
+
+  it("PRO gets AutoFix on the lines to tailor and Changes made; Free gets neither", () => {
+    const pro = renderToStaticMarkup(
+      createElement(JobResults, { result: job, autofix: context({}) }),
+    );
+    expect(pro).toContain('data-autofix="ready"');
+    expect(pro).toContain(results.leftRail.changesMade);
+    const free = renderToStaticMarkup(
+      createElement(JobResults, { result: job, autofix: context({ plan: "free" }) }),
+    );
+    expect(free).not.toContain(results.middleDetail.autofix);
+    expect(free).not.toContain(results.leftRail.changesMade);
+  });
+
+  it("says how an ATS reads the CV above the CV on both results pages", () => {
+    const line = results.cvPanel.atsReads;
+    expect(renderToStaticMarkup(createElement(JobResults, { result: job }))).toContain(line);
+    expect(renderToStaticMarkup(createElement(Results, { result: result("free") }))).toContain(
+      line,
+    );
+  });
+});
+
+describe("line text stays in the AutoFix requests (PRD Section 19)", () => {
+  it("is never logged, stored in the browser or sent to analytics", () => {
+    for (const file of [
+      join(ROOT, "components", "results", "AutoFix.tsx"),
+      join(ROOT, "lib", "scan", "autofix.ts"),
+    ]) {
+      expect(readFileSync(file, "utf8")).not.toMatch(
+        /console\.|localStorage|sessionStorage|from "[^"]*(analytics|observability)[^"]*"/,
+      );
+    }
+  });
+});

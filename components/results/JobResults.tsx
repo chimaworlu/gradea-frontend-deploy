@@ -14,16 +14,24 @@ import {
 } from "../../lib/scan/result";
 import { FieldIcon } from "../icons/FieldIcon";
 import scanStyles from "../scan/scan.module.css";
+import { ChangesMadeButton, DontKnowNote, LineCard, type AutoFixContext } from "./AutoFix";
 import { CvPage, cvLineId } from "./CvPage";
 import { ScoreRing } from "./ScoreRing";
 import styles from "./results.module.css";
 
 /**
- * C1 Job-specific results, Free (Build Plan Phase 3, PRD FR-36). The server sends a Free user no
+ * C1 Job-specific results (Build Plan Phases 3 and 4, PRD FR-36). The server sends a Free user no
  * missing keyword, only counts. A PRO answer does carry them; they are not rendered until C2 is
- * built. AutoFix, Magic Write, Re-score and "Unlock with PRO" come later.
+ * built. PRO gets AutoFix on the lines to tailor and Changes made (C1 PRO); the Free design has
+ * neither. Magic Write and "Unlock with PRO" come later.
  */
-export function JobResults({ result }: { result: ScoredJobResult }) {
+export function JobResults({
+  result,
+  autofix,
+}: {
+  result: ScoredJobResult;
+  autofix?: AutoFixContext;
+}) {
   const text = getContent("app/job-results");
   const rows = keywordRows(result.keyword_groups);
   const totals = keywordTotals(rows);
@@ -55,6 +63,7 @@ export function JobResults({ result }: { result: ScoredJobResult }) {
             />
             <p className={styles.overallLabel}>{text.rail.relevancyScore}</p>
           </div>
+          {autofix?.plan === "pro" ? <ChangesMadeButton context={autofix} /> : null}
         </aside>
         <section
           className={`${styles.detail} ${styles.jobDetail}`}
@@ -78,7 +87,12 @@ export function JobResults({ result }: { result: ScoredJobResult }) {
           </ul>
 
           {tailor !== undefined ? (
-            <TailorSection view={tailor} activeLine={activeLine} onLineSelect={setActiveLine} />
+            <TailorSection
+              view={tailor}
+              activeLine={activeLine}
+              onLineSelect={setActiveLine}
+              autofix={autofix}
+            />
           ) : null}
 
           {result.missing_locked && totals.missing > 0 ? (
@@ -108,9 +122,15 @@ export function JobResults({ result }: { result: ScoredJobResult }) {
       </div>
       {result.cv.length > 0 ? (
         <section className={styles.cvPanel} aria-label={getContent("app/results").cvPanel.label}>
+          <p className={styles.cvAts}>{getContent("app/results").cvPanel.atsReads}</p>
           {/* Plain: highlights would need the locked breakdown (C1 dev notes). Only the line
               picked from a tailor card gets the General highlight. */}
-          <CvPage cv={result.cv} highlight="picked" activeLine={activeLine} />
+          <CvPage
+            cv={result.cv}
+            highlight="picked"
+            activeLine={activeLine}
+            changed={autofix?.changed}
+          />
         </section>
       ) : null}
     </div>
@@ -168,10 +188,12 @@ function TailorSection({
   view,
   activeLine,
   onLineSelect,
+  autofix,
 }: {
   view: TailorView;
   activeLine: string | undefined;
   onLineSelect: (lineId: string) => void;
+  autofix: AutoFixContext | undefined;
 }) {
   const text = getContent("app/job-results").tailor;
   // Group names only when more than one group shows; the Free design is one plain list.
@@ -179,6 +201,7 @@ function TailorSection({
   return (
     <>
       <h2 className={styles.sectionTitle}>{text.heading}</h2>
+      {autofix !== undefined ? <DontKnowNote context={autofix} /> : null}
       {view.open.map((item) => (
         <TailorGroup
           key={item.group}
@@ -186,6 +209,7 @@ function TailorSection({
           cards={item.cards}
           activeLine={activeLine}
           onLineSelect={onLineSelect}
+          autofix={autofix}
         />
       ))}
       <span id="tailor-show-on-cv" className={scanStyles.visuallyHidden}>
@@ -200,11 +224,13 @@ function TailorGroup({
   cards,
   activeLine,
   onLineSelect,
+  autofix,
 }: {
   name: string | undefined;
   cards: readonly TailorCard[];
   activeLine: string | undefined;
   onLineSelect: (lineId: string) => void;
+  autofix: AutoFixContext | undefined;
 }) {
   const text = getContent("app/job-results").tailor;
   const [showAll, setShowAll] = useState(false);
@@ -214,22 +240,23 @@ function TailorGroup({
     <>
       {name !== undefined ? <h3 className={styles.tailorGroupName}>{name}</h3> : null}
       <ul className={styles.lines}>
-        {shown.map((card) => (
-          <li key={card.lineId}>
-            {/* The whole card picks the line: the CV panel scrolls to it and outlines it. */}
-            <button
-              type="button"
-              className={styles.lineCard}
-              aria-pressed={activeLine === card.lineId}
-              aria-describedby="tailor-show-on-cv"
-              onClick={() => onLineSelect(card.lineId)}
-            >
-              <span className={styles.lineSection}>{card.meta}</span>
-              <span className={styles.lineText}>{card.text}</span>
-              <span className={styles.lineReason}>{card.reason}</span>
-            </button>
-          </li>
-        ))}
+        {shown.map((card) => {
+          const line = { lineId: card.lineId, meta: card.meta, text: card.text };
+          return (
+            // The whole card picks the line: the CV panel scrolls to it and outlines it.
+            <LineCard
+              key={card.lineId}
+              line={line}
+              reason={card.reason}
+              pressed={activeLine === card.lineId}
+              describedBy="tailor-show-on-cv"
+              onSelect={() => onLineSelect(card.lineId)}
+              changedText={autofix?.changed.get(card.lineId)}
+              button={autofix?.plan === "pro" ? "ready" : "none"}
+              onAutoFix={(opener) => autofix?.start(line, opener)}
+            />
+          );
+        })}
       </ul>
       {hidden > 0 ? (
         <button type="button" className={styles.showMore} onClick={() => setShowAll(true)}>

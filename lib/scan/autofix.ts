@@ -1,0 +1,181 @@
+import { apiRequest, type ApiResult } from "../api/client";
+import {
+  AutoFixRespondResponse,
+  AutoFixResponse,
+  UndoChangeResponse,
+  type AutoFixChange,
+  type AutoFixRequest,
+  type AutoFixRespondRequest,
+  type CvPanelSection,
+  type ErrorCode,
+  type WorkingCopyChange,
+} from "../api/shared";
+import { errorMessage, getContent } from "../content";
+import { lineMeta } from "./result";
+import type { Viewer } from "./upload";
+
+// AutoFix on the results page (Build Plan Phase 4, PRD Section 13, C3 to C6). The server writes
+// every draft and checks it against the CV; the page only shows it. A line's text and the facts
+// typed into C5 go out in these requests only: never logged, stored in the browser, put in the
+// address or sent to analytics (PRD Section 19).
+
+/**
+ * Who can use AutoFix on this page. The server checks the plan on every request (a Free user with
+ * no try left gets autofix_trial_used); this only decides what the page shows.
+ */
+export type AutoFixPlan = "pro" | "free" | "none";
+
+export function autoFixPlan(viewer: Viewer | undefined): AutoFixPlan {
+  if (viewer?.kind !== "signedIn") return "none";
+  return viewer.user.subscription_status === "free" ? "free" : "pro";
+}
+
+/** The line a popup works on: its id, its place on the CV and its own text. */
+export type AutoFixLine = { lineId: string; meta: string; text: string };
+
+/** The approved text of each changed line, by line id, for the cards and the CV panel. */
+export function changedLines(workingCopy: readonly WorkingCopyChange[]): Map<string, string> {
+  return new Map(workingCopy.map((change) => [change.line_id, change.text]));
+}
+
+/** The working copy after "Use this version": the change replaces any earlier one of its line. */
+export function withApproved(
+  workingCopy: readonly WorkingCopyChange[],
+  change: AutoFixChange,
+): WorkingCopyChange[] {
+  return [
+    ...workingCopy.filter((item) => item.line_id !== change.line_id),
+    {
+      change_id: change.change_id,
+      line_id: change.line_id,
+      source: "autofix",
+      text: change.draft_text,
+    },
+  ];
+}
+
+/** The working copy after an Undo. */
+export function withoutChange(
+  workingCopy: readonly WorkingCopyChange[],
+  changeId: string,
+): WorkingCopyChange[] {
+  return workingCopy.filter((item) => item.change_id !== changeId);
+}
+
+/**
+ * A Free user's one try: available, or used. The result does not say whether a try was spent on a
+ * draft that was rejected, so it counts as used once the working copy has a change, a draft was
+ * shown on this page, or the server answered autofix_trial_used.
+ */
+export type FreeTrial = "available" | "used";
+
+export function freeTrial(workingCopy: readonly WorkingCopyChange[], usedHere: boolean): FreeTrial {
+  return usedHere || workingCopy.length > 0 ? "used" : "available";
+}
+
+/** What a line's AutoFix button looks like: usable, locked to PRO, or not there. */
+export type AutoFixButtonState = "ready" | "locked" | "none";
+
+export function autoFixButton(plan: AutoFixPlan, trial: FreeTrial): AutoFixButtonState {
+  if (plan === "pro") return "ready";
+  if (plan === "free") return trial === "available" ? "ready" : "locked";
+  return "none";
+}
+
+/** Each CV line's text and place, by id, so a change can show its original line. */
+export function cvLinesById(cv: readonly CvPanelSection[]): Map<string, AutoFixLine> {
+  const lines = new Map<string, AutoFixLine>();
+  for (const section of cv) {
+    for (const line of section.lines) {
+      lines.set(line.line_id, { lineId: line.line_id, meta: lineMeta(line), text: line.text });
+    }
+  }
+  return lines;
+}
+
+/**
+ * POST /api/scan/:id/autofix/:lineId: a draft, or one question. After C5 the answer goes in
+ * `facts`, used as written. Asking again for the same line gives another version.
+ */
+export function requestAutoFix(
+  scanSessionId: string,
+  lineId: string,
+  facts: readonly string[] | undefined,
+  fetchFn?: typeof fetch,
+): Promise<ApiResult<AutoFixResponse>> {
+  const body: AutoFixRequest = facts === undefined ? {} : { facts: [...facts] };
+  return apiRequest({
+    method: "POST",
+    path: `/api/scan/${encodeURIComponent(scanSessionId)}/autofix/${encodeURIComponent(lineId)}`,
+    body,
+    response: AutoFixResponse,
+    fetchFn,
+  });
+}
+
+/** POST /api/scan/:id/autofix/:lineId/respond: "Use this version" or "Reject". */
+export function respondAutoFix(
+  scanSessionId: string,
+  lineId: string,
+  changeId: string,
+  decision: AutoFixRespondRequest["decision"],
+  fetchFn?: typeof fetch,
+): Promise<ApiResult<AutoFixRespondResponse>> {
+  const body: AutoFixRespondRequest = { change_id: changeId, decision };
+  return apiRequest({
+    method: "POST",
+    path: `/api/scan/${encodeURIComponent(scanSessionId)}/autofix/${encodeURIComponent(lineId)}/respond`,
+    body,
+    response: AutoFixRespondResponse,
+    fetchFn,
+  });
+}
+
+/** POST /api/scan/:id/changes/:changeId/undo: the line shows its original text again. */
+export function undoChange(
+  scanSessionId: string,
+  changeId: string,
+  fetchFn?: typeof fetch,
+): Promise<ApiResult<UndoChangeResponse>> {
+  return apiRequest({
+    method: "POST",
+    path: `/api/scan/${encodeURIComponent(scanSessionId)}/changes/${encodeURIComponent(changeId)}/undo`,
+    response: UndoChangeResponse,
+    fetchFn,
+  });
+}
+
+/** What the popup shows after a request for a draft. */
+export type AutoFixOutcome =
+  | { kind: "draft"; change: AutoFixChange; freeTriesLeft: number | null }
+  | { kind: "question"; question: string }
+  | { kind: "failed" }
+  | { kind: "trialUsed"; message: string }
+  | { kind: "error"; message: string };
+
+export function autoFixOutcome(result: ApiResult<AutoFixResponse>): AutoFixOutcome {
+  if (result.kind === "ok") {
+    const data = result.data;
+    return data.outcome === "draft"
+      ? { kind: "draft", change: data.change, freeTriesLeft: data.free_tries_left }
+      : { kind: "question", question: data.question };
+  }
+  if (result.kind === "network") {
+    return { kind: "error", message: getContent("shared/errors").network };
+  }
+  // No safe draft: nothing changed and no try was used (C6).
+  if (result.code === "autofix_failed") return { kind: "failed" };
+  if (result.code === "autofix_trial_used") {
+    return { kind: "trialUsed", message: errorMessage(result.code) };
+  }
+  return { kind: "error", message: errorMessage(result.code) };
+}
+
+/** The wording for a failed "Use this version", "Reject" or Undo. */
+export function problemText(
+  result: { kind: "error"; code: ErrorCode } | { kind: "network" },
+): string {
+  return result.kind === "network"
+    ? getContent("shared/errors").network
+    : errorMessage(result.code);
+}

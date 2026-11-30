@@ -20,15 +20,25 @@ export function cvLineId(lineId: string): string {
  */
 export type CvHighlight = "flagged" | "none" | "picked";
 
-/** The CV page inside the CV panel, section by section (B3 and C1). */
+const NO_CHANGES: ReadonlyMap<string, string> = new Map();
+
+/**
+ * The CV page inside the CV panel, section by section (B3 and C1). A line with an approved change
+ * shows the working copy text with a check, in place of its own (C4 Applied); the CV itself is
+ * never changed. With "flagged", flaggedIds names the lines to highlight: the selected category's.
+ */
 export function CvPage({
   cv,
   highlight,
   activeLine,
+  flaggedIds,
+  changed = NO_CHANGES,
 }: {
   cv: readonly CvPanelSection[];
   highlight: CvHighlight;
   activeLine: string | undefined;
+  flaggedIds?: ReadonlySet<string>;
+  changed?: ReadonlyMap<string, string>;
 }) {
   const text = getContent("app/results").cvPanel;
   return (
@@ -44,12 +54,15 @@ export function CvPage({
                 group.section !== "contact" && index === 0 && line.kind === "heading"
               }
               flagged={
-                highlight === "flagged"
-                  ? line.flagged
-                  : highlight === "picked" && line.line_id === activeLine
+                !changed.has(line.line_id) &&
+                (highlight === "flagged"
+                  ? (flaggedIds?.has(line.line_id) ?? line.flagged)
+                  : highlight === "picked" && line.line_id === activeLine)
               }
               active={highlight !== "picked" && line.line_id === activeLine}
+              changedText={changed.get(line.line_id)}
               flaggedLabel={text.flaggedLine}
+              updatedLabel={text.updatedLine}
             />
           ))}
         </div>
@@ -64,14 +77,18 @@ function CvLine({
   isSectionHeading,
   flagged,
   active,
+  changedText,
   flaggedLabel,
+  updatedLabel,
 }: {
   line: CvPanelLine;
   isName: boolean;
   isSectionHeading: boolean;
   flagged: boolean;
   active: boolean;
+  changedText: string | undefined;
   flaggedLabel: string;
+  updatedLabel: string;
 }) {
   const kindClass = isName
     ? styles.cvName
@@ -84,7 +101,11 @@ function CvLine({
           : styles.cvText;
   // A job, project or study heading: the title bold on the left, its dates on the right.
   const entry =
-    !isName && !isSectionHeading && line.kind === "heading" && hasDatedEntries(line.section)
+    changedText === undefined &&
+    !isName &&
+    !isSectionHeading &&
+    line.kind === "heading" &&
+    hasDatedEntries(line.section)
       ? splitEntryHeading(line.text)
       : undefined;
   if (entry !== undefined) {
@@ -111,15 +132,24 @@ function CvLine({
       id={cvLineId(line.line_id)}
       className={`${styles.cvLine} ${kindClass}`}
       data-flagged={flagged ? "true" : undefined}
+      data-changed={changedText !== undefined ? "true" : undefined}
       data-active={active ? "true" : undefined}
     >
+      {changedText !== undefined ? (
+        <span className={`${styles.cvFlag} ${styles.cvChanged}`}>
+          <FieldIcon name="check" />
+          <span className={scanStyles.visuallyHidden}>{updatedLabel}</span>
+        </span>
+      ) : null}
       {flagged ? (
         <span className={styles.cvFlag}>
           <FieldIcon name="flag" />
           <span className={scanStyles.visuallyHidden}>{flaggedLabel}</span>
         </span>
       ) : null}
-      <span className={styles.cvLineText}>{cvDisplayText(line, isSectionHeading)}</span>
+      <span className={styles.cvLineText}>
+        {changedText ?? cvDisplayText(line, isSectionHeading)}
+      </span>
     </p>
   );
 }
