@@ -69,6 +69,9 @@ export const ErrorCode = z.enum([
   "autofix_trial_used",
   "autofix_line_changed",
   "autofix_draft_closed",
+  // Undo (30 Nov, B3 Changes made): the change is not in the working copy (a draft or a rejected
+  // version), so there is nothing to undo.
+  "change_not_applied",
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 
@@ -115,6 +118,7 @@ export const ERROR_STATUSES = {
   autofix_trial_used: [403],
   autofix_line_changed: [409],
   autofix_draft_closed: [409],
+  change_not_applied: [409],
 } as const satisfies Record<ErrorCode, readonly number[]>;
 
 // Every error from every route has this body. `message` is safe to show, but the frontend
@@ -509,10 +513,11 @@ export const ScanStatusResponse = z.strictObject({
 export type ScanStatusResponse = z.infer<typeof ScanStatusResponse>;
 
 // GET /api/scan/:id/result, and the answer of POST /api/scan/:id/retry-detail. Signed-in owner
-// only. It answers as soon as the overview is scored; line detail (the flagged lines of the one
-// open category) follows, with its own status, so the screen polls this every retry_after
-// seconds until line_detail is done or failed. Tier gating is done here, never in the browser
-// (PRD Section 12.1): a locked category carries only its score and issue count, never a line.
+// only. It answers as soon as the overview is scored; line detail follows, with its own status,
+// so the screen polls this every retry_after seconds until line_detail is done or failed. Tier
+// gating is done here, never in the browser (PRD Section 12.1): Free sees the lines of the one
+// open category, and a locked category carries only its score and issue count, never a line.
+// PRO (30 Nov, B3 PRO) sees the lines of all four categories, none locked, in the same shape.
 export const ResultCategory = z.strictObject({
   category: ScoreCategory,
   score: z.int().min(0).max(100),
@@ -527,7 +532,8 @@ export type ResultCategory = z.infer<typeof ResultCategory>;
 export const ROLE_LABEL_MAX_LENGTH = 80;
 const RoleLabel = z.string().min(1).max(ROLE_LABEL_MAX_LENGTH);
 
-// A flagged line of the open category. index and index_in_section place it on the CV (from 0).
+// A flagged line of a category the caller may see. index and index_in_section place it on the
+// CV (from 0).
 export const FlaggedLine = z.strictObject({
   line_id: z.string(),
   section: CvSection,
@@ -547,6 +553,30 @@ export const FlaggedFileIssue = z.strictObject({
   reason: z.string(),
 });
 export type FlaggedFileIssue = z.infer<typeof FlaggedFileIssue>;
+
+// The line detail of one category the caller may see (30 Nov): its flagged lines, the file's own
+// ATS issues (ats_formatting only) and its one-sentence summary, as for the open category below.
+export const CategoryLineDetail = z.strictObject({
+  category: ScoreCategory,
+  lines: z.array(FlaggedLine),
+  file_issues: z.array(FlaggedFileIssue),
+  summary: z.string().min(1).nullable(),
+});
+export type CategoryLineDetail = z.infer<typeof CategoryLineDetail>;
+
+// One approved change in the working copy (30 Nov, B3 Changes made): `text` is shown in place of
+// the line's own text, which stays as it is in `cv` (the original CV is never changed).
+// `change_id` is what POST /api/scan/:id/changes/:changeId/undo takes. Only AutoFix makes
+// changes for now.
+export const ChangeSource = z.enum(["autofix"]);
+export type ChangeSource = z.infer<typeof ChangeSource>;
+export const WorkingCopyChange = z.strictObject({
+  change_id: z.string().min(1),
+  line_id: z.string().min(1),
+  source: ChangeSource,
+  text: z.string().min(1),
+});
+export type WorkingCopyChange = z.infer<typeof WorkingCopyChange>;
 
 // One line of the CV panel, in document order. It is the person's own CV, so every line is sent
 // on every tier, with its personal details as written. `flagged` is true only for a flagged line
@@ -612,11 +642,18 @@ export const ScanResultResponse = z.strictObject({
     // detail answer, once line detail is done. Null when that category has no flagged line or
     // the server's checks dropped it. A locked category never has one.
     summary: z.string().min(1).nullable(),
+    // Every category the caller may see, once line detail is done (empty before), in the fixed
+    // category order: Free only the open category, PRO all four (30 Nov). The open category's
+    // entry holds the same lines, file issues and summary as the fields above.
+    categories: z.array(CategoryLineDetail),
   }),
   // The whole CV for the CV panel, once the overview is scored (empty before).
   cv: z.array(CvPanelSection),
   // Once line detail is done (empty before).
   passed_checks: z.array(PassedCheck),
+  // The approved changes in the working copy, oldest first, once the overview is scored (empty
+  // before). The person's own changes, on every tier.
+  working_copy: z.array(WorkingCopyChange),
   // Seconds to wait before asking again while the overview or line detail is still running;
   // null once both are settled. Also sent as the Retry-After header.
   retry_after: z.int().min(1).nullable(),
@@ -867,6 +904,19 @@ export const AutoFixRespondRequest = z.strictObject({
 export type AutoFixRespondRequest = z.input<typeof AutoFixRespondRequest>;
 export const AutoFixRespondResponse = z.strictObject({ change: AutoFixChange });
 export type AutoFixRespondResponse = z.infer<typeof AutoFixRespondResponse>;
+
+// POST /api/scan/:id/changes/:changeId/undo (30 Nov, B3 Changes made). Signed-in owner only, no
+// body. Takes the change out of the working copy, so the line shows its original text again; the
+// change itself is kept as history (approved, in_working_copy false), and the original CV is
+// never changed. Undoing a change already undone answers it as it is. 409 change_not_applied for
+// a draft or a rejected version; 404 not_found for any change that is not the caller's.
+export const UndoChangeParams = z.strictObject({
+  id: ScanIdParams.shape.id,
+  changeId: z.string().regex(/^[a-z0-9]{1,64}$/),
+});
+export type UndoChangeParams = z.infer<typeof UndoChangeParams>;
+export const UndoChangeResponse = z.strictObject({ change: AutoFixChange });
+export type UndoChangeResponse = z.infer<typeof UndoChangeResponse>;
 
 // ---- Usage (SRS Section 7) ------------------------------------------------------------------
 
