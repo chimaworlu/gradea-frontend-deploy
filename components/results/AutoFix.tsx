@@ -17,10 +17,12 @@ import {
 } from "../../lib/api/shared";
 import { fillPlaceholders, getContent } from "../../lib/content";
 import {
+  autoFixCategory,
   autoFixOutcome,
   autoFixPlan,
   changedLines,
   cvLinesById,
+  fixedInCode,
   freeTrial,
   problemText,
   requestAutoFix,
@@ -241,7 +243,12 @@ export function AutoFixPopup({
     facts.current = withFacts;
     setStep({ kind: "loading" });
     setActionError(undefined);
-    const outcome = autoFixOutcome(await requestAutoFix(scanSessionId, line.lineId, withFacts));
+    const outcome = autoFixOutcome(
+      await requestAutoFix(scanSessionId, line.lineId, {
+        facts: withFacts,
+        category: autoFixCategory(plan, line),
+      }),
+    );
     if (!open.current) return;
     switch (outcome.kind) {
       case "draft":
@@ -419,9 +426,10 @@ export function AutoFixPopup({
               </button>
             </div>
             <ActionError message={actionError} />
+            {/* A draft made in code is the same every time: no other version to ask for. */}
             {step.freeTriesLeft === 0 ? (
               <p className={styles.triesNote}>{text.draft.noTriesLeft}</p>
-            ) : (
+            ) : fixedInCode(line) ? null : (
               <div className={styles.another}>
                 <button
                   type="button"
