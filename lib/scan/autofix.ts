@@ -100,14 +100,18 @@ export function withoutChange(
 }
 
 /**
- * A Free user's one try: available, or used. The result does not say whether a try was spent on a
- * draft that was rejected, so it counts as used once the working copy has a change, a draft was
- * shown on this page, or the server answered autofix_trial_used.
+ * A Free user's one try: available, or used. Used when the result says so (autofix_trial_used,
+ * PRD FR-25), and also once the working copy has a change, a draft was shown on this page, or the
+ * server answered autofix_trial_used, so the page never waits for a reload to show it.
  */
 export type FreeTrial = "available" | "used";
 
-export function freeTrial(workingCopy: readonly WorkingCopyChange[], usedHere: boolean): FreeTrial {
-  return usedHere || workingCopy.length > 0 ? "used" : "available";
+export function freeTrial(
+  workingCopy: readonly WorkingCopyChange[],
+  usedHere: boolean,
+  usedOnServer: boolean,
+): FreeTrial {
+  return usedOnServer || usedHere || workingCopy.length > 0 ? "used" : "available";
 }
 
 /** What a line's AutoFix button looks like: usable, locked to PRO, or not there. */

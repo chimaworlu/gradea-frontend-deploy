@@ -86,17 +86,21 @@ export type AutoFixContext = {
 
 /**
  * The AutoFix state of one results page: the working copy (from the result, then changed by
- * "Use this version" and Undo), the Free try and the open popup.
+ * "Use this version" and Undo), the Free try (from the result, then spent on this page) and the
+ * open popup. PRO has no try to spend, so trialUsed changes nothing there.
  */
 export function useAutoFix({
   scanSessionId,
   viewer,
   initialWorkingCopy,
+  trialUsed,
   cv,
 }: {
   scanSessionId: string;
   viewer: Viewer | undefined;
   initialWorkingCopy: readonly WorkingCopyChange[];
+  /** The result's autofix_trial_used. */
+  trialUsed: boolean;
   cv: readonly CvPanelSection[];
 }): { context: AutoFixContext; popups: ReactNode } {
   const plan = autoFixPlan(viewer);
@@ -116,7 +120,7 @@ export function useAutoFix({
   // A Free draft shown in the open popup spends the try; the page shows that once it closes, as
   // the C4 frames keep "Try AutoFix free" behind the popup.
   const spentInPopup = useRef(false);
-  const trial = freeTrial(workingCopy, usedHere);
+  const trial = freeTrial(workingCopy, usedHere, trialUsed);
   const changed = useMemo(() => changedLines(workingCopy), [workingCopy]);
   const lines = useMemo(() => cvLinesById(cv), [cv]);
 

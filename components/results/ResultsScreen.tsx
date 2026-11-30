@@ -242,8 +242,8 @@ export function ResultsScreen({ scanSessionId }: { scanSessionId: string }) {
   );
 }
 
-/** B3 with AutoFix: the working copy starts from the result's own. */
-function ReadyResults({
+/** B3 with AutoFix: the working copy and the Free try start from the result's own. */
+export function ReadyResults({
   scanSessionId,
   result,
   viewer,
@@ -256,6 +256,7 @@ function ReadyResults({
     scanSessionId,
     viewer,
     initialWorkingCopy: result.working_copy,
+    trialUsed: result.autofix_trial_used,
     cv: result.cv,
   });
   return (
@@ -267,10 +268,10 @@ function ReadyResults({
 }
 
 /**
- * C1 with AutoFix. The Job-specific result carries no working copy, so Changes made lists only
- * the changes approved on this page.
+ * C1 with AutoFix: the working copy and the Free try start from the result's own, as on B3, so
+ * approved changes show on the cards, in the CV panel and in Changes made after a reload.
  */
-function ReadyJobResults({
+export function ReadyJobResults({
   scanSessionId,
   result,
   viewer,
@@ -282,7 +283,8 @@ function ReadyJobResults({
   const { context, popups } = useAutoFix({
     scanSessionId,
     viewer,
-    initialWorkingCopy: [],
+    initialWorkingCopy: result.working_copy,
+    trialUsed: result.autofix_trial_used,
     cv: result.cv,
   });
   return (

@@ -12,7 +12,7 @@ import {
 } from "../components/results/AutoFix";
 import { CvPage } from "../components/results/CvPage";
 import { JobResults } from "../components/results/JobResults";
-import { Results } from "../components/results/ResultsScreen";
+import { ReadyJobResults, ReadyResults, Results } from "../components/results/ResultsScreen";
 import type {
   AuthUser,
   AutoFixChange,
@@ -253,18 +253,53 @@ describe("PRO sees four categories, Free sees one (PRD Section 12.1)", () => {
 });
 
 describe("the free try (C3)", () => {
-  it("is used once a change is approved or a draft was shown here", () => {
-    expect(freeTrial([], false)).toBe("available");
-    expect(freeTrial([], true)).toBe("used");
+  it("is used when the result says so, once a change is approved or a draft was shown here", () => {
+    expect(freeTrial([], false, false)).toBe("available");
+    expect(freeTrial([], false, true)).toBe("used");
+    expect(freeTrial([], true, false)).toBe("used");
     expect(
       freeTrial(
         [{ change_id: "ch1", line_id: "c0l0", source: "autofix", placement: null, text: "x" }],
+        false,
         false,
       ),
     ).toBe("used");
     expect(autoFixButton("free", "available")).toBe("ready");
     expect(autoFixButton("free", "used")).toBe("locked");
     expect(autoFixButton("pro", "used")).toBe("ready");
+  });
+
+  it("a result with autofix_trial_used shows the used card and locked buttons on load", () => {
+    const freeViewer = { kind: "signedIn" as const, user: user("free") };
+    const used = renderToStaticMarkup(
+      createElement(ReadyResults, {
+        scanSessionId: "scan1",
+        result: { ...result("free"), autofix_trial_used: true },
+        viewer: freeViewer,
+      }),
+    );
+    expect(used).toContain(results.leftRail.autofixTrial.used.title);
+    expect(used).not.toContain(results.leftRail.autofixTrial.available.title);
+    expect(used).not.toContain('data-autofix="ready"');
+    expect(used.match(/aria-label="AutoFix this line. Locked, needs PRO."/g)).toHaveLength(2);
+    const fresh = renderToStaticMarkup(
+      createElement(ReadyResults, {
+        scanSessionId: "scan1",
+        result: result("free"),
+        viewer: freeViewer,
+      }),
+    );
+    expect(fresh).toContain(results.leftRail.autofixTrial.available.title);
+    // PRO has no try to spend: the flag changes nothing.
+    const pro = renderToStaticMarkup(
+      createElement(ReadyResults, {
+        scanSessionId: "scan1",
+        result: { ...result("pro"), autofix_trial_used: true },
+        viewer: { kind: "signedIn", user: user("pro") },
+      }),
+    );
+    expect(pro.match(/data-autofix="ready"/g)).toHaveLength(2);
+    expect(pro).not.toContain(results.leftRail.autofixTrial.used.title);
   });
 
   it("confirms first: the line, the note and Rewrite this line, with nothing sent yet", () => {
@@ -543,6 +578,33 @@ describe("C1 PRO and the ATS line", () => {
     );
     expect(free).not.toContain(results.middleDetail.autofix);
     expect(free).not.toContain(results.leftRail.changesMade);
+  });
+
+  it("a result with working_copy shows the change on the card and in the CV after load", () => {
+    const html = renderToStaticMarkup(
+      createElement(ReadyJobResults, {
+        scanSessionId: "scan2",
+        result: {
+          ...job,
+          working_copy: [
+            {
+              change_id: "ch9",
+              line_id: "c0l0",
+              source: "autofix",
+              placement: null,
+              text: "Saved rewrite of line 0.",
+            },
+          ],
+        },
+        viewer: { kind: "signedIn", user: user("pro") },
+      }),
+    );
+    // The card shows the approved text, and the CV panel shows it in place of the line.
+    expect(html).toContain(results.middleDetail.updated);
+    expect(html.match(/Saved rewrite of line 0./g)).toHaveLength(2);
+    expect(html.match(/data-changed="true"/g)).toHaveLength(1);
+    expect(html).not.toContain("Line 0 of category 0.");
+    expect(html).toContain(results.leftRail.changesMade);
   });
 
   it("says how an ATS reads the CV above the CV on both results pages", () => {
