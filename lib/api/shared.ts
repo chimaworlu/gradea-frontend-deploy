@@ -65,10 +65,14 @@ export const ErrorCode = z.enum([
   // autofix_trial_used: a Free user's one AutoFix (and its one other version) is spent.
   // autofix_line_changed: the line already has an approved change in the working copy.
   // autofix_draft_closed: the change was already decided the other way, or was replaced.
+  // autofix_line_not_fixable (30 Nov): the line does not describe work (a heading, a section
+  // label or a contact line), so there is nothing to rewrite; its result line has autofixable
+  // false.
   "autofix_failed",
   "autofix_trial_used",
   "autofix_line_changed",
   "autofix_draft_closed",
+  "autofix_line_not_fixable",
   // Undo (30 Nov, B3 Changes made): the change is not in the working copy (a draft or a rejected
   // version), so there is nothing to undo.
   "change_not_applied",
@@ -117,6 +121,7 @@ export const ERROR_STATUSES = {
   autofix_failed: [503],
   autofix_trial_used: [403],
   autofix_line_changed: [409],
+  autofix_line_not_fixable: [422],
   autofix_draft_closed: [409],
   change_not_applied: [409],
 } as const satisfies Record<ErrorCode, readonly number[]>;
@@ -533,7 +538,9 @@ export const ROLE_LABEL_MAX_LENGTH = 80;
 const RoleLabel = z.string().min(1).max(ROLE_LABEL_MAX_LENGTH);
 
 // A flagged line of a category the caller may see. index and index_in_section place it on the
-// CV (from 0).
+// CV (from 0). autofixable (30 Nov): false for a line that does not describe work (a job or
+// project heading, a section label, a contact line), which AutoFix refuses, so the screen hides
+// its AutoFix button. The flag and the score are unchanged.
 export const FlaggedLine = z.strictObject({
   line_id: z.string(),
   section: CvSection,
@@ -543,6 +550,7 @@ export const FlaggedLine = z.strictObject({
   role: RoleLabel.optional(),
   issue: LineIssue,
   reason: z.string(),
+  autofixable: z.boolean(),
 });
 export type FlaggedLine = z.infer<typeof FlaggedLine>;
 
@@ -686,8 +694,13 @@ export type JobKeywordGroup = z.infer<typeof JobKeywordGroup>;
 // Lines to tailor for this job (26 Nov, FR-36), in the four keyword groups. A line is named by its
 // id in `cv`, with a reason of two short plain sentences. Free sees the lines of the first group, in
 // the fixed order, that has any; the others are locked and carry only their count, like the missing
-// keywords. A reason Free sees never names a missing keyword.
-export const TailorLine = z.strictObject({ line_id: z.string(), reason: z.string().min(1) });
+// keywords. A reason Free sees never names a missing keyword. autofixable (30 Nov) as on a
+// General flagged line.
+export const TailorLine = z.strictObject({
+  line_id: z.string(),
+  reason: z.string().min(1),
+  autofixable: z.boolean(),
+});
 export type TailorLine = z.infer<typeof TailorLine>;
 export const JobTailorGroup = z.strictObject({
   group: KeywordGroup,
@@ -857,7 +870,8 @@ export type AutoFixParams = z.infer<typeof AutoFixParams>;
 // a question (C5), `facts` carries what the person typed, used as written and never added to.
 // Asking again for a line that already has a draft gives another version (C4 "Try another
 // version"); the earlier draft is then closed. 403 autofix_trial_used when a Free user has no try
-// left, 409 autofix_line_changed when the line is already changed in the working copy, 409
+// left, 409 autofix_line_changed when the line is already changed in the working copy, 422
+// autofix_line_not_fixable for a line that does not describe work (autofixable false), 409
 // scan_not_scored before the line detail is done, 503 autofix_failed when no safe draft could be
 // written. 404 not_found for any line the caller cannot see.
 export const AUTOFIX_FACT_MAX_LENGTH = 300;
