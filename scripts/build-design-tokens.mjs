@@ -95,7 +95,8 @@
  *                                        --font-<style>-<size>-{family,size,weight,
  *                                        line-height,letter-spacing} and a
  *                                        --font-<style>-<size> `font` shorthand
- *   font > phone sizes                   overrides inside the phone media query
+ *   font > phone sizes                   phone sizes and the width range of the fluid
+ *                                        display, headline and title sizes (clamp)
  *   spacing                              --space-<px>, plus semantic gutters/padding
  *   shape > corner radius scale          --radius-sm|md|lg|full
  *   shape > depth                        --shadow-floating
@@ -111,13 +112,18 @@
  *     - Font sizes, line heights and letter spacing: px -> rem (16px root), so
  *       text respects the user's browser font-size setting. At the default root
  *       size the rendered px are exactly the JSON values.
+ *     - Display, headline and title sizes are fluid: clamp(phone size,
+ *       rem + vw, desktop size), the phone size at 390 wide and the desktop size
+ *       at 1440 wide (font > phone sizes > fluid range), in a straight line
+ *       between. Their line heights are unitless ratios, so they scale too.
  *     - Spacing and layout sizes: rem as well, for the same reason.
  *     - Radii, border widths, icon stroke, breakpoints: px (they should not
  *       scale with text size).
  *
  *   Responsive and preference overrides are emitted as media blocks on :root:
- *     - Phone (`width < 640px`, from layout > breakpoints): smaller display and
- *       headline sizes, 16px card padding and gutters, smaller section gaps.
+ *     - Phone (`width < 640px`, from layout > breakpoints): 16px card padding
+ *       and gutters, smaller section gaps. (Font sizes need no override: the
+ *       fluid sizes reach their phone size on their own.)
  *     - `prefers-reduced-motion: reduce`: every duration becomes 0ms, per
  *       motion > reduced motion. JS-driven animation (e.g. the score count-up)
  *       must still check `matchMedia` itself.
@@ -575,7 +581,7 @@ function buildGradients(tokens, css, primitives) {
 // Typography
 // -----------------------------------------------------------------------------
 
-function buildTypography(tokens, css, phoneScope) {
+function buildTypography(tokens, css) {
   const font = get(tokens, 'font');
   const STYLE_GROUPS = ['display', 'headline', 'title', 'body', 'label'];
 
@@ -601,6 +607,46 @@ function buildTypography(tokens, css, phoneScope) {
     familySection.add(`--font-weight-${label}`, weight);
   }
 
+  // Fluid sizes: a style with a phone size under "font > phone sizes" scales in a straight line
+  // from that size at the phone width to its own size at the desktop width (CSS clamp), and
+  // its lineHeight is a ratio of the font size, so it scales too.
+  const phone = get(font, 'phone sizes');
+  const range = get(phone, 'fluid range');
+  const [from, to] = [get(range, 'from'), get(range, 'to')];
+  if (typeof from !== 'number' || typeof to !== 'number' || from >= to) {
+    throw new TokenError('font > phone sizes > fluid range', 'Expected numbers with from below to.');
+  }
+  const FLUID_GROUPS = ['display', 'headline', 'title'];
+  for (const group of Object.keys(phone)) {
+    if (['note', 'fluid range', 'text input'].includes(group)) continue;
+    if (!FLUID_GROUPS.includes(group)) {
+      throw new TokenError(`font > phone sizes > ${group}`, `Only ${FLUID_GROUPS.join(', ')} are fluid.`);
+    }
+    for (const size of Object.keys(get(phone, group))) get(get(font, group), size);
+  }
+  /** The phone size of a style, or undefined when the style has one size everywhere. */
+  const phoneSize = (group, size) => {
+    if (!FLUID_GROUPS.includes(group) || !(group in phone) || !(size in phone[group])) return undefined;
+    const v = get(get(get(phone, group), size), 'fontSize');
+    if (typeof v !== 'number') throw new TokenError(`font > phone sizes > ${group} > ${size}`, 'Expected a number.');
+    return v;
+  };
+  /**
+   * clamp(phone, rem + vw, desktop): the phone size at `from` wide, the desktop size at `to`
+   * wide, and a straight line between. One size everywhere stays a plain rem.
+   */
+  const fluidSize = (min, max, path) => {
+    if (min === max) return rem(max);
+    if (min > max) throw new TokenError(path, 'The phone size is larger than the desktop size.');
+    const slope = (max - min) / (to - from);
+    const base = min - slope * from;
+    const middle =
+      base < 0
+        ? `${round(slope * 100)}vw - ${rem(-base)}`
+        : `${rem(base)} + ${round(slope * 100)}vw`;
+    return `clamp(${rem(min)}, ${middle}, ${rem(max)})`;
+  };
+
   // The scale: one documented section per group (display, headline, ...).
   for (const group of STYLE_GROUPS) {
     const section = css.section(':root', `TYPOGRAPHY: ${group}`, [
@@ -618,33 +664,34 @@ function buildTypography(tokens, css, phoneScope) {
         return v;
       };
       section.add(`${p}-family`, `var(--font-family-${slug(get(style, 'fontFamily'))})`);
-      section.add(`${p}-size`, rem(num('fontSize')), `${num('fontSize')}px`);
+      const min = phoneSize(group, size);
+      if (min === undefined) {
+        section.add(`${p}-size`, rem(num('fontSize')), `${num('fontSize')}px`);
+      } else {
+        section.add(
+          `${p}-size`,
+          fluidSize(min, num('fontSize'), path),
+          min === num('fontSize')
+            ? 'the same at every width'
+            : `${rem(num('fontSize'))} at ${to} wide, ${rem(min)} at ${from} wide`,
+        );
+      }
       section.add(`${p}-weight`, String(num('fontWeight')));
-      section.add(`${p}-line-height`, rem(num('lineHeight')), `${num('lineHeight')}px`);
+      if (min === undefined) {
+        section.add(`${p}-line-height`, rem(num('lineHeight')), `${num('lineHeight')}px`);
+      } else {
+        const ratio = num('lineHeight');
+        if (ratio < 1 || ratio > 2) {
+          throw new TokenError(`${path} > lineHeight`, 'A fluid style needs a lineHeight ratio from 1 to 2.');
+        }
+        section.add(`${p}-line-height`, round(ratio), 'a ratio of the font size');
+      }
       section.add(`${p}-letter-spacing`, rem(num('letterSpacing')), `${num('letterSpacing')}px`);
       section.add(p, `var(${p}-weight) var(${p}-size)/var(${p}-line-height) var(${p}-family)`);
     }
   }
 
-  // Phone overrides: only display and headline change (title/body/label do not).
-  const phone = get(font, 'phone sizes');
-  const phoneSection = css.section(phoneScope, 'TYPOGRAPHY: phone sizes', [
-    'Source: "font > phone sizes". Display and headline shrink on phones.',
-    'Title, body and label sizes do not change. The `font` shorthands above',
-    'pick these up automatically.',
-  ]);
-  for (const group of ['display', 'headline']) {
-    for (const [size, style] of Object.entries(get(phone, group))) {
-      const p = `--font-${group}-${slug(size)}`;
-      for (const [suffix, key] of [['size', 'fontSize'], ['line-height', 'lineHeight']]) {
-        if (!css.hasRoot(`${p}-${suffix}`)) {
-          throw new TokenError(`font > phone sizes > ${group} > ${size}`, `No desktop token ${p}-${suffix} to override.`);
-        }
-        const v = get(style, key);
-        phoneSection.add(`${p}-${suffix}`, rem(v), `${v}px`);
-      }
-    }
-  }
+  // No phone override for font sizes: the fluid sizes above already reach their phone size.
 
   // Text inputs: a hard minimum on phones so iOS/Android do not zoom on focus.
   const input = get(phone, 'text input');
@@ -859,7 +906,7 @@ function generate(tokens, inputPath, outputPath) {
   const primitives = buildPrimitives(tokens, css);
   buildRoles(tokens, css, primitives);
   buildGradients(tokens, css, primitives);
-  buildTypography(tokens, css, PHONE);
+  buildTypography(tokens, css);
   buildSpacing(tokens, css, PHONE);
   buildShape(tokens, css);
   buildLayout(tokens, css);
