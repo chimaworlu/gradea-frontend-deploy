@@ -338,21 +338,21 @@
    * (letter-spacing is not part of the CSS `font` shorthand, set it too.)
    * ---------------------------------------------------------------------- */
   --font-display-large-family:          var(--font-family-lora);
-  --font-display-large-size:            3.75rem; /* 60px */
+  --font-display-large-size:            clamp(2.125rem, 1.8rem + 1.33333vw, 3rem); /* 3rem at 1440 wide, 2.125rem at 390 wide */
   --font-display-large-weight:          700;
-  --font-display-large-line-height:     4.125rem; /* 66px */
+  --font-display-large-line-height:     1.1; /* a ratio of the font size */
   --font-display-large-letter-spacing:  -0.09375rem; /* -1.5px */
   --font-display-large:                 var(--font-display-large-weight) var(--font-display-large-size)/var(--font-display-large-line-height) var(--font-display-large-family);
   --font-display-medium-family:         var(--font-family-lora);
-  --font-display-medium-size:           3rem; /* 48px */
+  --font-display-medium-size:           clamp(1.875rem, 1.64286rem + 0.95238vw, 2.5rem); /* 2.5rem at 1440 wide, 1.875rem at 390 wide */
   --font-display-medium-weight:         700;
-  --font-display-medium-line-height:    3.4375rem; /* 55px */
+  --font-display-medium-line-height:    1.1458; /* a ratio of the font size */
   --font-display-medium-letter-spacing: -0.0625rem; /* -1px */
   --font-display-medium:                var(--font-display-medium-weight) var(--font-display-medium-size)/var(--font-display-medium-line-height) var(--font-display-medium-family);
   --font-display-small-family:          var(--font-family-lora);
-  --font-display-small-size:            2.5rem; /* 40px */
+  --font-display-small-size:            clamp(1.625rem, 1.48571rem + 0.57143vw, 2rem); /* 2rem at 1440 wide, 1.625rem at 390 wide */
   --font-display-small-weight:          700;
-  --font-display-small-line-height:     2.9375rem; /* 47px */
+  --font-display-small-line-height:     1.175; /* a ratio of the font size */
   --font-display-small-letter-spacing:  -0.03125rem; /* -0.5px */
   --font-display-small:                 var(--font-display-small-weight) var(--font-display-small-size)/var(--font-display-small-line-height) var(--font-display-small-family);
 
@@ -364,21 +364,21 @@
    * (letter-spacing is not part of the CSS `font` shorthand, set it too.)
    * ---------------------------------------------------------------------- */
   --font-headline-large-family:          var(--font-family-lora);
-  --font-headline-large-size:            2.25rem; /* 36px */
+  --font-headline-large-size:            clamp(1.625rem, 1.53214rem + 0.38095vw, 1.875rem); /* 1.875rem at 1440 wide, 1.625rem at 390 wide */
   --font-headline-large-weight:          700;
-  --font-headline-large-line-height:     2.75rem; /* 44px */
+  --font-headline-large-line-height:     1.2222; /* a ratio of the font size */
   --font-headline-large-letter-spacing:  0; /* 0px */
   --font-headline-large:                 var(--font-headline-large-weight) var(--font-headline-large-size)/var(--font-headline-large-line-height) var(--font-headline-large-family);
   --font-headline-medium-family:         var(--font-family-lora);
-  --font-headline-medium-size:           2rem; /* 32px */
+  --font-headline-medium-size:           clamp(1.5rem, 1.40714rem + 0.38095vw, 1.75rem); /* 1.75rem at 1440 wide, 1.5rem at 390 wide */
   --font-headline-medium-weight:         700;
-  --font-headline-medium-line-height:    2.5rem; /* 40px */
+  --font-headline-medium-line-height:    1.25; /* a ratio of the font size */
   --font-headline-medium-letter-spacing: 0; /* 0px */
   --font-headline-medium:                var(--font-headline-medium-weight) var(--font-headline-medium-size)/var(--font-headline-medium-line-height) var(--font-headline-medium-family);
   --font-headline-small-family:          var(--font-family-lora);
-  --font-headline-small-size:            1.5rem; /* 24px */
+  --font-headline-small-size:            clamp(1.25rem, 1.20357rem + 0.19048vw, 1.375rem); /* 1.375rem at 1440 wide, 1.25rem at 390 wide */
   --font-headline-small-weight:          700;
-  --font-headline-small-line-height:     2rem; /* 32px */
+  --font-headline-small-line-height:     1.3333; /* a ratio of the font size */
   --font-headline-small-letter-spacing:  0; /* 0px */
   --font-headline-small:                 var(--font-headline-small-weight) var(--font-headline-small-size)/var(--font-headline-small-line-height) var(--font-headline-small-family);
 
@@ -390,15 +390,15 @@
    * (letter-spacing is not part of the CSS `font` shorthand, set it too.)
    * ---------------------------------------------------------------------- */
   --font-title-large-family:          var(--font-family-inter);
-  --font-title-large-size:            1.25rem; /* 20px */
+  --font-title-large-size:            1.125rem; /* the same at every width */
   --font-title-large-weight:          700;
-  --font-title-large-line-height:     1.75rem; /* 28px */
+  --font-title-large-line-height:     1.4; /* a ratio of the font size */
   --font-title-large-letter-spacing:  0; /* 0px */
   --font-title-large:                 var(--font-title-large-weight) var(--font-title-large-size)/var(--font-title-large-line-height) var(--font-title-large-family);
   --font-title-medium-family:         var(--font-family-inter);
-  --font-title-medium-size:           1.125rem; /* 18px */
+  --font-title-medium-size:           1rem; /* the same at every width */
   --font-title-medium-weight:         700;
-  --font-title-medium-line-height:    1.75rem; /* 28px */
+  --font-title-medium-line-height:    1.5556; /* a ratio of the font size */
   --font-title-medium-letter-spacing: 0; /* 0px */
   --font-title-medium:                var(--font-title-medium-weight) var(--font-title-medium-size)/var(--font-title-medium-line-height) var(--font-title-medium-family);
   --font-title-small-family:          var(--font-family-inter);
@@ -555,25 +555,6 @@
 
 @media (width < 640px) {
   :root {
-    /* ----------------------------------------------------------------------
-     * TYPOGRAPHY: phone sizes
-     * Source: "font > phone sizes". Display and headline shrink on phones.
-     * Title, body and label sizes do not change. The `font` shorthands above
-     * pick these up automatically.
-     * ---------------------------------------------------------------------- */
-    --font-display-large-size:          2.5rem; /* 40px */
-    --font-display-large-line-height:   2.875rem; /* 46px */
-    --font-display-medium-size:         2.125rem; /* 34px */
-    --font-display-medium-line-height:  2.5rem; /* 40px */
-    --font-display-small-size:          1.875rem; /* 30px */
-    --font-display-small-line-height:   2.25rem; /* 36px */
-    --font-headline-large-size:         1.75rem; /* 28px */
-    --font-headline-large-line-height:  2.25rem; /* 36px */
-    --font-headline-medium-size:        1.625rem; /* 26px */
-    --font-headline-medium-line-height: 2.125rem; /* 34px */
-    --font-headline-small-size:         1.375rem; /* 22px */
-    --font-headline-small-line-height:  1.875rem; /* 30px */
-
     /* ----------------------------------------------------------------------
      * SPACING: semantic, phone
      * Source: "spacing > rules".

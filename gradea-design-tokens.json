@@ -77,63 +77,63 @@
     "display": {
       "large": {
         "fontFamily": "Lora",
-        "fontSize": 60,
+        "fontSize": 48,
         "fontWeight": 700,
         "letterSpacing": -1.5,
-        "lineHeight": 66
+        "lineHeight": 1.1
       },
       "medium": {
         "fontFamily": "Lora",
-        "fontSize": 48,
+        "fontSize": 40,
         "fontWeight": 700,
         "letterSpacing": -1,
-        "lineHeight": 55
+        "lineHeight": 1.1458
       },
       "small": {
         "fontFamily": "Lora",
-        "fontSize": 40,
+        "fontSize": 32,
         "fontWeight": 700,
         "letterSpacing": -0.5,
-        "lineHeight": 47
+        "lineHeight": 1.175
       }
     },
     "headline": {
       "large": {
         "fontFamily": "Lora",
-        "fontSize": 36,
+        "fontSize": 30,
         "fontWeight": 700,
         "letterSpacing": 0,
-        "lineHeight": 44
+        "lineHeight": 1.2222
       },
       "medium": {
         "fontFamily": "Lora",
-        "fontSize": 32,
+        "fontSize": 28,
         "fontWeight": 700,
         "letterSpacing": 0,
-        "lineHeight": 40
+        "lineHeight": 1.25
       },
       "small": {
         "fontFamily": "Lora",
-        "fontSize": 24,
+        "fontSize": 22,
         "fontWeight": 700,
         "letterSpacing": 0,
-        "lineHeight": 32
+        "lineHeight": 1.3333
       }
     },
     "title": {
       "large": {
         "fontFamily": "Inter",
-        "fontSize": 20,
-        "fontWeight": 700,
-        "letterSpacing": 0,
-        "lineHeight": 28
-      },
-      "medium": {
-        "fontFamily": "Inter",
         "fontSize": 18,
         "fontWeight": 700,
         "letterSpacing": 0,
-        "lineHeight": 28
+        "lineHeight": 1.4
+      },
+      "medium": {
+        "fontFamily": "Inter",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "letterSpacing": 0,
+        "lineHeight": 1.5556
       },
       "small": {
         "fontFamily": "Inter",
@@ -190,34 +190,24 @@
       }
     },
     "phone sizes": {
-      "note": "Apply below the tablet breakpoint (under 640). Title, body and label sizes do not change.",
+      "note": "Display, headline and title sizes are fluid: the size in the scale above is the desktop size at 1440 wide, the size here is the phone size at 390 wide, and between the two the size scales in a straight line (CSS clamp). Their lineHeight is a ratio of the font size, so it scales with it. Body and label sizes do not change.",
+      "fluid range": {
+        "from": 390,
+        "to": 1440
+      },
       "display": {
-        "large": {
-          "fontSize": 40,
-          "lineHeight": 46
-        },
-        "medium": {
-          "fontSize": 34,
-          "lineHeight": 40
-        },
-        "small": {
-          "fontSize": 30,
-          "lineHeight": 36
-        }
+        "large": { "fontSize": 34 },
+        "medium": { "fontSize": 30 },
+        "small": { "fontSize": 26 }
       },
       "headline": {
-        "large": {
-          "fontSize": 28,
-          "lineHeight": 36
-        },
-        "medium": {
-          "fontSize": 26,
-          "lineHeight": 34
-        },
-        "small": {
-          "fontSize": 22,
-          "lineHeight": 30
-        }
+        "large": { "fontSize": 26 },
+        "medium": { "fontSize": 24 },
+        "small": { "fontSize": 20 }
+      },
+      "title": {
+        "large": { "fontSize": 18 },
+        "medium": { "fontSize": 16 }
       },
       "text input": {
         "fontFamily": "Inter",
@@ -682,7 +672,7 @@
   "marketing site": {
     "note": "Rules learned while designing G1 to G9 and the coming-soon pages. Desktop is designed in Figma. Phones are built responsive in code from these rules.",
     "frame": "1440 wide. Nav 64 tall. Content column 1120, centered.",
-    "section rhythm": "48 top and bottom padding per section (96 between sections). Section title Lora Bold 32/40, then 8 to subline, then 32 to content.",
+    "section rhythm": "48 top and bottom padding per section (96 between sections). Section title Lora Bold, headline medium (28 desktop, 24 phone), then 8 to subline, then 32 to content.",
     "buttons and inputs": "Buttons 48 tall and inputs 48 tall on marketing pages (44 in the app).",
     "cards": "No outline. Radius 10. Padding 24 to 32.",
     "accent": "Navy only. Green only for strong or passed. Amber only for flagged or missing. Red only for delete and form errors. Ink is used for text only (not for buttons or backgrounds) until the post-MVP accent decision.",

@@ -31,7 +31,7 @@ Source of truth: `styles/tokens.css`, generated from `gradea-design-tokens.json`
 - Prices, counts and tables are always Inter with `font-variant-numeric: tabular-nums`. Lora has no naira sign.
 - Use the `--font-*` shorthand and set its `letter-spacing` token too.
 - Minimum text size is 12px. Phone inputs are 16px or larger.
-- Do not make up sizes. Display and headline sizes switch on phones through the tokens, with no extra code.
+- Do not make up sizes. Display, headline and title sizes are fluid through the tokens (`clamp()`: the phone size at 390 wide, the desktop size at 1440 wide), with no extra code.
 
 ## 4. Layout
 - Marketing content column is `--layout-max-width-marketing` (1120), centered. App pages use `--layout-max-width-app`. Text pages (About, Privacy, Terms) use `--layout-max-width-text`.
