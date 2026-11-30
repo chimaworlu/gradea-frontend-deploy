@@ -39,6 +39,7 @@ function result(summary: string | null): ScanResultResponse {
       ],
       summary,
       file_issues: [],
+      categories: [],
     },
     cv: [
       {
@@ -86,6 +87,7 @@ function result(summary: string | null): ScanResultResponse {
       },
     ],
     passed_checks: ["contact_details_present", "every_role_has_dates"],
+    working_copy: [],
     retry_after: null,
   };
 }

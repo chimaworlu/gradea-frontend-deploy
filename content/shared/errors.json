@@ -41,7 +41,8 @@
     "autofix_failed": "We couldn't write a safe version. Nothing was changed on your CV.",
     "autofix_trial_used": "No free tries left. Get PRO to AutoFix more lines.",
     "autofix_line_changed": "This line already has a change you approved. Refresh the page to see it.",
-    "autofix_draft_closed": "This version is already closed. Refresh the page to see the latest one."
+    "autofix_draft_closed": "This version is already closed. Refresh the page to see the latest one.",
+    "change_not_applied": "This change can't be undone because it was never applied."
   },
   "network": "We couldn't reach Gradea. Check your connection and try again.",
   "screen": {
