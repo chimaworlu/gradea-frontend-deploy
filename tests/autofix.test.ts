@@ -24,14 +24,17 @@ import type {
 import { getContent } from "../lib/content";
 import {
   autoFixButton,
+  autoFixCategory,
   autoFixOutcome,
   autoFixPlan,
   changedLines,
+  fixedInCode,
   freeTrial,
   requestAutoFix,
   respondAutoFix,
   undoChange,
   withApproved,
+  type AutoFixLine,
   withoutChange,
 } from "../lib/scan/autofix";
 import { categoryDetail, categoryRows, type ScoredJobResult } from "../lib/scan/result";
@@ -162,11 +165,15 @@ const change: AutoFixChange = {
 const autofixLine = { lineId: "c0l0", meta: "Experience", text: "Line 0 of category 0." };
 
 /** The popup on one step, with apostrophes as written (React escapes them in markup). */
-function popup(step: AutoFixStep, plan: "free" | "pro" = "pro"): string {
+function popup(
+  step: AutoFixStep,
+  plan: "free" | "pro" = "pro",
+  line: AutoFixLine = autofixLine,
+): string {
   const html = renderToStaticMarkup(
     createElement(AutoFixPopup, {
       scanSessionId: "scan1",
-      line: autofixLine,
+      line,
       plan,
       confirmFirst: false,
       onDraftShown: () => undefined,
@@ -281,6 +288,61 @@ describe("the free try (C3)", () => {
   });
 });
 
+describe("which flag to fix, and drafts made in code", () => {
+  const flagged: AutoFixLine = {
+    ...autofixLine,
+    issue: "date_ambiguous",
+    category: "ats_formatting",
+  };
+
+  it("PRO sends the category of the card; Free and a Job-specific line do not", async () => {
+    expect(autoFixCategory("pro", flagged)).toBe("ats_formatting");
+    expect(autoFixCategory("free", flagged)).toBeUndefined();
+    expect(autoFixCategory("pro", autofixLine)).toBeUndefined();
+    const pro = answer(200, { outcome: "draft", change, free_tries_left: null });
+    await requestAutoFix("scan1", "c0l0", { category: autoFixCategory("pro", flagged) }, pro);
+    expect(sent(pro).body).toEqual({ category: "ats_formatting" });
+    const free = answer(200, { outcome: "draft", change, free_tries_left: 1 });
+    await requestAutoFix("scan1", "c0l0", { category: autoFixCategory("free", flagged) }, free);
+    expect(sent(free).body).toEqual({});
+  });
+
+  it("a date or section name fix has no Try another version, on PRO and on Free", () => {
+    for (const issue of [
+      "date_format_inconsistent",
+      "date_ambiguous",
+      "section_name_nonstandard",
+    ] as const) {
+      const line = { ...flagged, issue };
+      expect(fixedInCode(line)).toBe(true);
+      expect(popup({ kind: "draft", change, freeTriesLeft: null }, "pro", line)).not.toContain(
+        text.draft.tryAnother,
+      );
+      const free = popup({ kind: "draft", change, freeTriesLeft: 1 }, "free", line);
+      expect(free).not.toContain(text.draft.tryAnother);
+      expect(free).not.toContain("1 free try left");
+      expect(free).toContain(text.draft.use);
+    }
+  });
+
+  it("a draft written by the AI still has Try another version", () => {
+    const line = {
+      ...flagged,
+      issue: "duty_not_result" as const,
+      category: "impact_achievements" as const,
+    };
+    expect(fixedInCode(line)).toBe(false);
+    expect(popup({ kind: "draft", change, freeTriesLeft: null }, "pro", line)).toContain(
+      text.draft.tryAnother,
+    );
+    expect(popup({ kind: "draft", change, freeTriesLeft: 1 }, "free", line)).toContain(
+      "1 free try left",
+    );
+    // A line to tailor has no issue: its drafts come from the AI.
+    expect(fixedInCode(autofixLine)).toBe(false);
+  });
+});
+
 describe("C4 drafts", () => {
   it("Free with one try left: Try another version and 1 free try left", () => {
     const html = popup({ kind: "draft", change, freeTriesLeft: 1 }, "free");
@@ -361,14 +423,14 @@ describe("C5 question", () => {
 
   it("sends the answer as the one fact; a first ask sends no fact", async () => {
     const draft = answer(200, { outcome: "draft", change, free_tries_left: null });
-    await requestAutoFix("scan1", "c0l0", ["Cut support tickets by 30%"], draft);
+    await requestAutoFix("scan1", "c0l0", { facts: ["Cut support tickets by 30%"] }, draft);
     expect(sent(draft)).toEqual({
       path: "/api/scan/scan1/autofix/c0l0",
       method: "POST",
       body: { facts: ["Cut support tickets by 30%"] },
     });
     const first = answer(200, { outcome: "question", line_id: "c0l0", question: "What?" });
-    expect(autoFixOutcome(await requestAutoFix("scan1", "c0l0", undefined, first))).toEqual({
+    expect(autoFixOutcome(await requestAutoFix("scan1", "c0l0", {}, first))).toEqual({
       kind: "question",
       question: "What?",
     });

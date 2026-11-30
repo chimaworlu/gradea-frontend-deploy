@@ -552,7 +552,13 @@ function CategoryDetail({
           {autofix !== undefined ? <DontKnowNote context={autofix} /> : null}
           <ul className={styles.lines}>
             {shown.map((line) => {
-              const card = { lineId: line.line_id, meta: lineMeta(line), text: line.text };
+              const card = {
+                lineId: line.line_id,
+                meta: lineMeta(line),
+                text: line.text,
+                issue: line.issue,
+                category: row.category,
+              };
               return (
                 // The whole card picks the line: the CV panel scrolls to it and highlights it.
                 <LineCard

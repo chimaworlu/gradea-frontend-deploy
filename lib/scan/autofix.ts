@@ -8,6 +8,8 @@ import {
   type AutoFixRespondRequest,
   type CvPanelSection,
   type ErrorCode,
+  type LineIssue,
+  type ScoreCategory,
   type WorkingCopyChange,
 } from "../api/shared";
 import { errorMessage, getContent } from "../content";
@@ -30,8 +32,41 @@ export function autoFixPlan(viewer: Viewer | undefined): AutoFixPlan {
   return viewer.user.subscription_status === "free" ? "free" : "pro";
 }
 
-/** The line a popup works on: its id, its place on the CV and its own text. */
-export type AutoFixLine = { lineId: string; meta: string; text: string };
+/**
+ * The line a popup works on: its id, its place on the CV and its own text. A General flagged line
+ * also carries its issue and the category its card is shown under; a line to tailor has neither.
+ */
+export type AutoFixLine = {
+  lineId: string;
+  meta: string;
+  text: string;
+  issue?: LineIssue;
+  category?: ScoreCategory;
+};
+
+/**
+ * The category sent with an AutoFix request: on PRO, the one whose card the line is shown under,
+ * since PRO sees a line's flags in every category (SRS Section 4). Free sees one category, and a
+ * Job-specific line has none, so neither sends it.
+ */
+export function autoFixCategory(plan: AutoFixPlan, line: AutoFixLine): ScoreCategory | undefined {
+  return plan === "pro" ? line.category : undefined;
+}
+
+/**
+ * The issues AutoFix fixes in Gradea's own code, with no AI: asking again gives the same draft,
+ * so the draft has no "Try another version". The contract has no field that says a draft was
+ * made by code, so this goes by the line's issue.
+ */
+const CODE_FIXED_ISSUES: readonly LineIssue[] = [
+  "date_format_inconsistent",
+  "date_ambiguous",
+  "section_name_nonstandard",
+];
+
+export function fixedInCode(line: AutoFixLine): boolean {
+  return line.issue !== undefined && CODE_FIXED_ISSUES.includes(line.issue);
+}
 
 /** The approved text of each changed line, by line id, for the cards and the CV panel. */
 export function changedLines(workingCopy: readonly WorkingCopyChange[]): Map<string, string> {
@@ -95,15 +130,19 @@ export function cvLinesById(cv: readonly CvPanelSection[]): Map<string, AutoFixL
 
 /**
  * POST /api/scan/:id/autofix/:lineId: a draft, or one question. After C5 the answer goes in
- * `facts`, used as written. Asking again for the same line gives another version.
+ * `facts`, used as written; `category` says which of the line's flags to fix (PRO, General only).
+ * Asking again for the same line gives another version.
  */
 export function requestAutoFix(
   scanSessionId: string,
   lineId: string,
-  facts: readonly string[] | undefined,
+  options: { facts?: readonly string[]; category?: ScoreCategory },
   fetchFn?: typeof fetch,
 ): Promise<ApiResult<AutoFixResponse>> {
-  const body: AutoFixRequest = facts === undefined ? {} : { facts: [...facts] };
+  const body: AutoFixRequest = {
+    ...(options.facts === undefined ? {} : { facts: [...options.facts] }),
+    ...(options.category === undefined ? {} : { category: options.category }),
+  };
   return apiRequest({
     method: "POST",
     path: `/api/scan/${encodeURIComponent(scanSessionId)}/autofix/${encodeURIComponent(lineId)}`,
