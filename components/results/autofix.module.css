@@ -176,6 +176,27 @@
   color: var(--color-on-surface-variant);
 }
 
+/* A link box's label (C5 link_without_address): the word as written in the CV, 14px semibold,
+   16 above, the same as the one answer box's question. */
+.linkLabel {
+  display: block;
+  margin-top: var(--space-16);
+  color: var(--color-on-surface);
+  font: var(--font-label-large);
+  letter-spacing: var(--font-label-large-letter-spacing);
+}
+
+/* A refused address: the red outline on its box, with the message under it (design-system-rules
+   section 6). */
+.input[aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+
+/* The server's message for a refused address, right under its box. */
+.linkError.linkError {
+  margin-top: var(--space-8);
+}
+
 .helper {
   margin-top: var(--space-12);
   color: var(--color-on-surface-variant);

@@ -25,10 +25,11 @@ export function apiUrl(path: `/${string}`): string {
 /**
  * What a call can end in. A network failure never reached the server, so it has no code.
  * resetAt is there only with scan_limit_reached: when the monthly allowance starts again.
+ * field is there only with autofix_link_invalid: the address box whose address is not valid.
  */
 export type ApiResult<T> =
   | { kind: "ok"; data: T }
-  | { kind: "error"; code: ErrorCode; resetAt?: string }
+  | { kind: "error"; code: ErrorCode; resetAt?: string; field?: string }
   | { kind: "network" };
 
 export type ApiRequest<S extends z.ZodType> = {
@@ -84,8 +85,13 @@ export async function apiRequest<S extends z.ZodType>(
 
   const error = ErrorResponse.safeParse(json);
   if (!error.success) return { kind: "error", code: "internal_error" };
-  const { code, reset_at: resetAt } = error.data;
-  return resetAt === undefined ? { kind: "error", code } : { kind: "error", code, resetAt };
+  const { code, reset_at: resetAt, field } = error.data;
+  return {
+    kind: "error",
+    code,
+    ...(resetAt === undefined ? {} : { resetAt }),
+    ...(field === undefined ? {} : { field }),
+  };
 }
 
 /**

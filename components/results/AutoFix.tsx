@@ -11,18 +11,24 @@ import {
 } from "react";
 import {
   AUTOFIX_FACT_MAX_LENGTH,
+  AUTOFIX_LINK_MAX_LENGTH,
+  type AutoFixLinkKey,
   type AutoFixChange,
   type CvPanelSection,
+  type ScoreCategory,
   type WorkingCopyChange,
 } from "../../lib/api/shared";
 import { fillPlaceholders, getContent } from "../../lib/content";
 import {
   autoFixCategory,
   autoFixOutcome,
+  canSendLinks,
   autoFixPlan,
   changedLines,
   cvLinesById,
   dontKnowOffersMagicWrite,
+  filledLinks,
+  fixedByCategory,
   fixedInCode,
   freeTrial,
   problemText,
@@ -35,6 +41,8 @@ import {
   type AutoFixButtonState,
   type AutoFixLine,
   type AutoFixPlan,
+  type LinkAnswers,
+  type LinkField,
   type FreeTrial,
 } from "../../lib/scan/autofix";
 import {
@@ -79,6 +87,8 @@ export type AutoFixContext = {
   /** Whether that note offers Magic Write: not after an ATS flag. */
   dontKnowMagicWrite: boolean;
   changesOpen: boolean;
+  /** How many approved AutoFix changes fixed a flag in each category, for the issue counts. */
+  fixed: ReadonlyMap<ScoreCategory, number>;
   /** How many approved changes the working copy has (AutoFix and Magic Write). */
   workingCopyCount: number;
   /** The Magic Write bullets of the working copy, by the CV line they come after. */
@@ -147,6 +157,7 @@ export function useAutoFix({
   const trial = freeTrial(workingCopy, usedHere, trialUsed);
   const changed = useMemo(() => changedLines(workingCopy), [workingCopy]);
   const added = useMemo(() => addedBullets(workingCopy), [workingCopy]);
+  const fixed = useMemo(() => fixedByCategory(workingCopy), [workingCopy]);
   const lines = useMemo(() => cvLinesById(cv), [cv]);
 
   useEffect(() => {
@@ -197,6 +208,7 @@ export function useAutoFix({
     dontKnowMagicWrite: dontKnowLine !== undefined && dontKnowOffersMagicWrite(dontKnowLine),
     changesOpen,
     workingCopyCount: workingCopy.length,
+    fixed,
     added,
     magicWriteOpen: magicWrite !== undefined,
     start: (line, opener) => {
@@ -236,7 +248,10 @@ export function useAutoFix({
             if (plan === "free") spentInPopup.current = true;
           }}
           onTrialUsed={() => setUsedHere(true)}
-          onApproved={(change) => setWorkingCopy((current) => withApproved(current, change))}
+          onApproved={(change) =>
+            // The category of the card it was approved from; a line to tailor has none.
+            setWorkingCopy((current) => withApproved(current, change, active.line.category ?? null))
+          }
           onDontKnow={() => {
             noteNext.current = true;
             setDontKnowLine(active.line);
@@ -295,9 +310,12 @@ export type AutoFixStep =
   | { kind: "confirm" }
   | { kind: "loading" }
   | { kind: "draft"; change: AutoFixChange; freeTriesLeft: number | null }
-  | { kind: "question"; question: string }
+  | { kind: "question"; question: string; fields?: LinkField[] }
   | { kind: "failed" }
   | { kind: "error"; message: string };
+
+/** What a request answers with: nothing (a first ask), the C5 fact, or the link addresses. */
+type Answer = { facts?: string[]; links?: LinkAnswers } | undefined;
 
 /**
  * The AutoFix popup for one line: C3 confirm (Free), the C4 loading and draft states, the C5
@@ -314,6 +332,8 @@ export function AutoFixPopup({
   onDontKnow,
   onClose,
   initialStep,
+  initialLinks,
+  initialLinkError,
 }: {
   scanSessionId: string;
   line: AutoFixLine;
@@ -326,6 +346,9 @@ export function AutoFixPopup({
   onClose: () => void;
   /** Opens on a given step; for rendering each state on its own in tests. */
   initialStep?: AutoFixStep;
+  /** The link boxes as typed, and a refused address; for rendering that state in tests. */
+  initialLinks?: LinkAnswers;
+  initialLinkError?: { field: AutoFixLinkKey | undefined; message: string };
 }) {
   const text = getContent("app/autofix");
   const [step, setStep] = useState<AutoFixStep>(
@@ -336,17 +359,25 @@ export function AutoFixPopup({
   const [answer, setAnswer] = useState("");
   const dialog = useRef<HTMLDivElement>(null);
   const open = useRef(true);
-  // The facts sent with the last request, so Try again and Try another version send them again.
-  const facts = useRef<string[] | undefined>(undefined);
+  // The answer sent with the last request, so Try again and Try another version send it again.
+  const lastAnswer = useRef<Answer>(undefined);
+  // The link boxes (C5, link_without_address): what was typed, kept after a refused address, and
+  // the server's message for the box it named.
+  const [links, setLinks] = useState<LinkAnswers>(initialLinks ?? {});
+  const [linkError, setLinkError] = useState<
+    { field: AutoFixLinkKey | undefined; message: string } | undefined
+  >(initialLinkError);
+  const lastQuestion = useRef<Extract<AutoFixStep, { kind: "question" }> | undefined>(undefined);
   const started = useRef(false);
 
-  async function ask(withFacts: string[] | undefined) {
-    facts.current = withFacts;
+  async function ask(withAnswer: Answer) {
+    lastAnswer.current = withAnswer;
     setStep({ kind: "loading" });
     setActionError(undefined);
+    setLinkError(undefined);
     const outcome = autoFixOutcome(
       await requestAutoFix(scanSessionId, line.lineId, {
-        facts: withFacts,
+        ...withAnswer,
         category: autoFixCategory(plan, line),
       }),
     );
@@ -356,9 +387,21 @@ export function AutoFixPopup({
         onDraftShown();
         setStep({ kind: "draft", change: outcome.change, freeTriesLeft: outcome.freeTriesLeft });
         return;
-      case "question":
+      case "question": {
         setAnswer("");
-        setStep({ kind: "question", question: outcome.question });
+        setLinks({});
+        const question: Extract<AutoFixStep, { kind: "question" }> =
+          outcome.fields === undefined
+            ? { kind: "question", question: outcome.question }
+            : { kind: "question", question: outcome.question, fields: outcome.fields };
+        lastQuestion.current = question;
+        setStep(question);
+        return;
+      }
+      case "linkError":
+        // Back to the boxes as typed, with the message under the box the server named.
+        setLinkError({ field: outcome.field, message: outcome.message });
+        setStep(lastQuestion.current ?? { kind: "error", message: outcome.message });
         return;
       case "failed":
         setStep({ kind: "failed" });
@@ -535,7 +578,7 @@ export function AutoFixPopup({
                 <button
                   type="button"
                   className={styles.secondary}
-                  onClick={() => void ask(facts.current)}
+                  onClick={() => void ask(lastAnswer.current)}
                   disabled={busy !== undefined}
                 >
                   <span>{text.draft.tryAnother}</span>
@@ -562,33 +605,57 @@ export function AutoFixPopup({
             </h2>
             <p className={styles.intro}>{text.question.intro}</p>
             <LineQuote line={line} />
-            <label className={styles.questionLabel} htmlFor="autofix-fact">
-              {step.question}
-            </label>
-            <input
-              id="autofix-fact"
-              className={styles.input}
-              type="text"
-              value={answer}
-              onChange={(event) => setAnswer(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" && answer.trim() !== "") void ask([answer.trim()]);
-              }}
-              placeholder={text.question.placeholder[questionPlaceholder(line)]}
-              maxLength={AUTOFIX_FACT_MAX_LENGTH}
-              autoComplete="off"
-              aria-describedby="autofix-fact-helper"
-              data-autofocus
-            />
-            <p id="autofix-fact-helper" className={styles.helper}>
-              {text.question.helper}
-            </p>
+            {step.fields !== undefined ? (
+              <LinkBoxes
+                question={step.question}
+                fields={step.fields}
+                values={links}
+                error={linkError}
+                placeholder={text.question.placeholder.link}
+                onChange={(key, value) => {
+                  setLinks((current) => ({ ...current, [key]: value }));
+                  if (linkError?.field === key) setLinkError(undefined);
+                }}
+                onSend={() => {
+                  if (canSendLinks(links)) void ask({ links: filledLinks(links) });
+                }}
+              />
+            ) : (
+              <>
+                <label className={styles.questionLabel} htmlFor="autofix-fact">
+                  {step.question}
+                </label>
+                <input
+                  id="autofix-fact"
+                  className={styles.input}
+                  type="text"
+                  value={answer}
+                  onChange={(event) => setAnswer(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" && answer.trim() !== "")
+                      void ask({ facts: [answer.trim()] });
+                  }}
+                  placeholder={text.question.placeholder[questionPlaceholder(line)]}
+                  maxLength={AUTOFIX_FACT_MAX_LENGTH}
+                  autoComplete="off"
+                  aria-describedby="autofix-fact-helper"
+                  data-autofocus
+                />
+                <p id="autofix-fact-helper" className={styles.helper}>
+                  {text.question.helper}
+                </p>
+              </>
+            )}
             <div className={styles.buttons}>
               <button
                 type="button"
                 className={uploadStyles.primary}
-                onClick={() => void ask([answer.trim()])}
-                disabled={answer.trim() === ""}
+                onClick={() =>
+                  void (step.fields === undefined
+                    ? ask({ facts: [answer.trim()] })
+                    : ask({ links: filledLinks(links) }))
+                }
+                disabled={step.fields === undefined ? answer.trim() === "" : !canSendLinks(links)}
               >
                 {text.question.rewrite}
               </button>
@@ -624,7 +691,7 @@ export function AutoFixPopup({
               <button
                 type="button"
                 className={uploadStyles.primary}
-                onClick={() => void ask(facts.current)}
+                onClick={() => void ask(lastAnswer.current)}
                 data-autofocus
               >
                 {text.failed.tryAgain}
@@ -656,6 +723,86 @@ export function AutoFixPopup({
         ) : null}
       </div>
     </div>
+  );
+}
+
+/**
+ * The address boxes of a link question (C5, link_without_address): one box per link word the
+ * line names, each with the word as written as its label, in the same style as the one answer
+ * box. A box may stay empty; the server's message for a refused address shows under that box,
+ * and focus starts there, with what was typed kept.
+ */
+function LinkBoxes({
+  question,
+  fields,
+  values,
+  error,
+  placeholder,
+  onChange,
+  onSend,
+}: {
+  question: string;
+  fields: readonly LinkField[];
+  values: LinkAnswers;
+  error: { field: AutoFixLinkKey | undefined; message: string } | undefined;
+  placeholder: string;
+  onChange: (key: AutoFixLinkKey, value: string) => void;
+  onSend: () => void;
+}) {
+  const text = getContent("app/autofix").question;
+  const focusKey = error?.field ?? fields[0]?.key;
+  return (
+    <>
+      <p id="autofix-link-question" className={styles.questionLabel}>
+        {question}
+      </p>
+      {fields.map((field) => {
+        const id = `autofix-link-${field.key}`;
+        const invalid = error?.field === field.key;
+        return (
+          <div key={field.key}>
+            <label className={styles.linkLabel} htmlFor={id}>
+              {field.label}
+            </label>
+            <input
+              id={id}
+              className={styles.input}
+              type="text"
+              inputMode="url"
+              value={values[field.key] ?? ""}
+              onChange={(event) => onChange(field.key, event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") onSend();
+              }}
+              placeholder={placeholder}
+              maxLength={AUTOFIX_LINK_MAX_LENGTH}
+              autoComplete="off"
+              spellCheck={false}
+              aria-invalid={invalid ? true : undefined}
+              aria-describedby={invalid ? `${id}-error autofix-fact-helper` : "autofix-fact-helper"}
+              data-autofocus={field.key === focusKey ? true : undefined}
+            />
+            {invalid ? (
+              <p
+                id={`${id}-error`}
+                className={`${uploadStyles.failed} ${styles.linkError}`}
+                role="alert"
+              >
+                <FieldIcon name="alert" />
+                {error.message}
+              </p>
+            ) : null}
+          </div>
+        );
+      })}
+      <p id="autofix-fact-helper" className={styles.helper}>
+        {text.helper}
+      </p>
+      {/* A message for no box in particular (every box was empty). */}
+      <ActionError
+        message={error !== undefined && error.field === undefined ? error.message : undefined}
+      />
+    </>
   );
 }
 

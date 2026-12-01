@@ -17,7 +17,7 @@ import {
   passedCheckLabel,
   scoreCategoryLabel,
 } from "../../lib/content";
-import { autoFixButton } from "../../lib/scan/autofix";
+import { autoFixButton, shownIssueCount } from "../../lib/scan/autofix";
 import type { AddedBullet } from "../../lib/scan/magic-write";
 import {
   LINES_SHOWN_FIRST,
@@ -258,6 +258,27 @@ export function ResultsScreen({ scanSessionId }: { scanSessionId: string }) {
 }
 
 /**
+ * The rows with their issue counts as shown: each category less the approved AutoFix changes that
+ * fixed one of its flags (from the working copy, so after a reload too, and back after an Undo),
+ * never below the lines it still has flagged. Scores never change; only a new scan scores again.
+ */
+export function shownRows(
+  rows: CategoryRow[],
+  result: ScanResultResponse,
+  autofix: AutoFixContext | undefined,
+): CategoryRow[] {
+  if (autofix === undefined) return rows;
+  return rows.map((row) => {
+    const fixed = autofix.fixed.get(row.category) ?? 0;
+    if (fixed === 0) return row;
+    const stillFlagged = categoryDetail(result, row.category).lines.filter(
+      (line) => !autofix.changed.has(line.line_id),
+    ).length;
+    return { ...row, flaggedCount: shownIssueCount(row.flaggedCount, fixed, stillFlagged) };
+  });
+}
+
+/**
  * "Or re-score my working copy" is offered on PRO only, and only with at least one approved change
  * (PRD FR-39). Free never sees it, so the server's pro_required never reaches a Free user here.
  */
@@ -380,7 +401,7 @@ export function Results({
   result: ScanResultResponse;
   autofix?: AutoFixContext;
 }) {
-  const rows = categoryRows(result);
+  const rows = shownRows(categoryRows(result), result, autofix);
   const opened = result.line_detail.category ?? rows[0]?.category;
   const [selected, setSelected] = useState<ScoreCategory | undefined>(opened);
   const current = rows.find((row) => row.category === selected) ?? rows[0];
