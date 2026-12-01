@@ -4,7 +4,12 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
 import type { CareerLevel, UsageResponse } from "../../lib/api/shared";
 import { errorMessage, getContent } from "../../lib/content";
-import { currentScoreLabel, rescoreCheck, sendRescore } from "../../lib/scan/rescore";
+import {
+  currentScoreLabel,
+  rescoreCheck,
+  rescoreWorkingCopy,
+  sendRescore,
+} from "../../lib/scan/rescore";
 import {
   UPLOAD_PATH,
   checkFiles,
@@ -43,6 +48,11 @@ export type RescorePopupProps = {
   onClose: () => void;
   onStarted: (started: RescoreStarted) => void;
   onLimit: (resetAt: string, scanType: ScanType) => void;
+  /**
+   * PRO with at least one approved change: offers "Or re-score my working copy" (PRD FR-39). Free
+   * never gets it, so no pro_required can come from this popup.
+   */
+  workingCopyAvailable?: boolean;
 };
 
 type Failure = { message: string; offerUpload: boolean };
@@ -66,6 +76,7 @@ export function RescorePopup({
   onClose,
   onStarted,
   onLimit,
+  workingCopyAvailable = false,
 }: RescorePopupProps) {
   const text = getContent("app/rescore").popup;
   const upload = getContent("app/upload");
@@ -82,6 +93,19 @@ export function RescorePopup({
   // A ref as well as state, so a double click never sends two scans.
   const inFlight = useRef(false);
   const dragDepth = useRef(0);
+  // "Or re-score my working copy" swaps the upload box for the working copy card, and back.
+  const [source, setSource] = useState<"upload" | "workingCopy">("upload");
+  const workingCopy = workingCopyAvailable && source === "workingCopy";
+  const toWorkingCopy = useRef<HTMLButtonElement>(null);
+  const toUpload = useRef<HTMLButtonElement>(null);
+  const swapped = useRef(false);
+
+  // The link pressed is replaced by the other one, so focus moves to it and is never lost.
+  useEffect(() => {
+    if (!swapped.current) return;
+    swapped.current = false;
+    (source === "workingCopy" ? toUpload : toWorkingCopy).current?.focus();
+  }, [source]);
 
   // Focus moves in on open. The top bar puts it back on the button that opened the popup.
   useEffect(() => {
@@ -89,11 +113,18 @@ export function RescorePopup({
   }, []);
 
   const jobSpecific = mode === "smart_target";
-  const check = rescoreCheck({ pageType, mode, hasFile: file !== undefined, jobText: job.text });
+  const check = rescoreCheck({
+    pageType,
+    mode,
+    hasFile: file !== undefined,
+    jobText: job.text,
+    workingCopy,
+  });
   const usageText = usage === undefined ? undefined : usageLine(usage, mode);
 
   function takeFiles(files: readonly File[]) {
-    if (uploading) return;
+    // The working copy is scored with no file, so a file dropped then is not taken.
+    if (uploading || workingCopy) return;
     setFailure(undefined);
     const checked = checkFiles(files);
     if (checked.kind === "problem") {
@@ -108,7 +139,10 @@ export function RescorePopup({
   async function scan() {
     if (inFlight.current || check.kind === "blocked") return;
     let jobDescription: string | undefined;
-    if (jobSpecific) {
+    // A working copy of a Job-specific scan may leave the box empty: its kept one is used.
+    const keptJob =
+      workingCopy && pageType === "smart_target" && jobSpecific && job.text.trim() === "";
+    if (jobSpecific && !keptJob) {
       const checked = checkJobDescription(job.text);
       if (checked.kind === "problem") {
         job.showProblem(checked.code);
@@ -120,7 +154,9 @@ export function RescorePopup({
     setUploading(true);
     setFailure(undefined);
     const fields = { careerLevel: level, jobDescription };
-    const result = await sendRescore(scanSessionId, file, fields);
+    const result = workingCopy
+      ? await rescoreWorkingCopy(scanSessionId, mode, fields)
+      : await sendRescore(scanSessionId, file, fields);
     inFlight.current = false;
     setUploading(false);
     const outcome = uploadOutcome(result);
@@ -130,7 +166,7 @@ export function RescorePopup({
           path: outcome.path,
           scanSessionId: outcome.scanSessionId,
           scanType: mode,
-          file,
+          file: workingCopy ? undefined : file,
         });
         return;
       case "limit":
@@ -273,21 +309,60 @@ export function RescorePopup({
 
         <p className={styles.scoreChip}>{currentScoreLabel(score, pageType, mode)}</p>
 
-        <CvUploadBox
-          idBase="rescore-cv-file"
-          file={file}
-          problem={boxProblem}
-          dragging={dragging}
-          disabled={uploading}
-          onFiles={takeFiles}
-          onRemove={() => {
-            setFile(undefined);
-            setFailure(undefined);
-          }}
-        />
-        {mode !== pageType && file === undefined ? (
-          <p className={styles.sameCv}>{text.sameCv}</p>
-        ) : null}
+        {workingCopy ? (
+          <>
+            <div className={styles.workingCopy}>
+              <h3 className={styles.workingCopyTitle}>{text.workingCopy.title}</h3>
+              <p className={styles.workingCopyBody}>{text.workingCopy.body}</p>
+            </div>
+            <button
+              ref={toUpload}
+              type="button"
+              className={styles.sourceLink}
+              onClick={() => {
+                swapped.current = true;
+                setFailure(undefined);
+                setSource("upload");
+              }}
+              disabled={uploading}
+            >
+              {text.workingCopy.uploadInstead}
+            </button>
+          </>
+        ) : (
+          <>
+            <CvUploadBox
+              idBase="rescore-cv-file"
+              file={file}
+              problem={boxProblem}
+              dragging={dragging}
+              disabled={uploading}
+              onFiles={takeFiles}
+              onRemove={() => {
+                setFile(undefined);
+                setFailure(undefined);
+              }}
+            />
+            {mode !== pageType && file === undefined ? (
+              <p className={styles.sameCv}>{text.sameCv}</p>
+            ) : null}
+            {workingCopyAvailable ? (
+              <button
+                ref={toWorkingCopy}
+                type="button"
+                className={styles.sourceLink}
+                onClick={() => {
+                  swapped.current = true;
+                  setFailure(undefined);
+                  setSource("workingCopy");
+                }}
+                disabled={uploading}
+              >
+                {text.workingCopy.link}
+              </button>
+            ) : null}
+          </>
+        )}
 
         {jobSpecific ? <JobDescriptionField job={job} readOnly={uploading} /> : null}
 

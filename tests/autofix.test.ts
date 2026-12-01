@@ -134,6 +134,7 @@ function context(overrides: Partial<AutoFixContext>): AutoFixContext {
     dontKnow: false,
     dontKnowMagicWrite: false,
     changesOpen: false,
+    workingCopyCount: 0,
     start: () => undefined,
     dismissDontKnow: () => undefined,
     openChanges: () => undefined,

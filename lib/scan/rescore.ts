@@ -1,6 +1,6 @@
 import { fillPlaceholders, getContent } from "../content";
-import type { ApiResult } from "../api/client";
-import type { CareerLevel, ScanUploadResponse } from "../api/shared";
+import { apiRequest, type ApiResult } from "../api/client";
+import { ScanUploadResponse, type CareerLevel } from "../api/shared";
 import { checkJobDescription, rescanCv, uploadCv, type ScanType } from "./upload";
 
 // The results top bar (Build Plan Phase 3, PRD FR-28): the General / Job-specific switch and the
@@ -36,6 +36,34 @@ export function sendRescore(
     : uploadCv(file, fields, fetchFn);
 }
 
+/**
+ * "Re-score my working copy" (PRO, PRD FR-39): the scan from these results as it is with its
+ * approved changes, with no file. Sent to the mode's own endpoint: on Job-specific a typed job
+ * description goes with it, and with none the server uses the one kept with a Job-specific scan.
+ * One scan like any other, so the limits and the processing screen are the same.
+ */
+export function rescoreWorkingCopy(
+  scanSessionId: string,
+  mode: ScanType,
+  fields: { careerLevel?: CareerLevel; jobDescription?: string },
+  fetchFn?: typeof fetch,
+): Promise<ApiResult<ScanUploadResponse>> {
+  const form = new FormData();
+  form.append("scan_session_id", scanSessionId);
+  form.append("use_working_copy", "true");
+  if (fields.careerLevel !== undefined) form.append("career_level", fields.careerLevel);
+  if (mode === "smart_target" && fields.jobDescription !== undefined) {
+    form.append("job_description", fields.jobDescription);
+  }
+  return apiRequest({
+    method: "POST",
+    path: mode === "general" ? "/api/scan/general" : "/api/scan/smart-target",
+    form,
+    response: ScanUploadResponse,
+    fetchFn,
+  });
+}
+
 /** Why "Scan my CV" is off, if it is: no CV for a re-score, or no job description. */
 export type RescoreCheck =
   { kind: "ready" } | { kind: "blocked"; reason: "file" | "jobDescription" };
@@ -49,8 +77,17 @@ export function rescoreCheck(input: {
   mode: ScanType;
   hasFile: boolean;
   jobText: string;
+  /** Re-scoring the working copy: no file needed. */
+  workingCopy?: boolean;
 }): RescoreCheck {
-  if (input.mode === input.pageType && !input.hasFile) return { kind: "blocked", reason: "file" };
+  const workingCopy = input.workingCopy === true;
+  if (!workingCopy && input.mode === input.pageType && !input.hasFile) {
+    return { kind: "blocked", reason: "file" };
+  }
+  // A working copy of a Job-specific scan keeps its job description, so the box may be empty.
+  if (workingCopy && input.pageType === "smart_target" && input.mode === "smart_target") {
+    return { kind: "ready" };
+  }
   if (input.mode === "smart_target") {
     const checked = checkJobDescription(input.jobText);
     if (checked.kind === "problem" && checked.code === "job_description_required") {

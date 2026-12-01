@@ -3,10 +3,18 @@ import { join } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import type { AutoFixContext } from "../components/results/AutoFix";
 import { RescorePopup, type RescorePopupProps } from "../components/results/RescorePopup";
 import { GUEST_TOKEN_HEADER, type UsageResponse } from "../lib/api/shared";
 import { errorMessage, getContent } from "../lib/content";
-import { currentScoreLabel, rescoreCheck, sendRescore, switchAction } from "../lib/scan/rescore";
+import { workingCopyOffered } from "../components/results/ResultsScreen";
+import {
+  currentScoreLabel,
+  rescoreCheck,
+  rescoreWorkingCopy,
+  sendRescore,
+  switchAction,
+} from "../lib/scan/rescore";
 import { rescanCv, uploadOutcome } from "../lib/scan/upload";
 
 const text = getContent("app/rescore");
@@ -217,5 +225,118 @@ describe("B6 Re-score popup: what it shows", () => {
       reset_at: usage.reset_at,
     };
     expect(render({ usage: pro })).not.toContain("left this month");
+  });
+});
+
+const baseContext: AutoFixContext = {
+  plan: "pro",
+  trial: "available",
+  changed: new Map(),
+  dontKnow: false,
+  dontKnowMagicWrite: false,
+  changesOpen: false,
+  workingCopyCount: 0,
+  added: new Map(),
+  magicWriteOpen: false,
+  start: () => undefined,
+  dismissDontKnow: () => undefined,
+  openChanges: () => undefined,
+  openMagicWrite: () => undefined,
+  magicWriteFromDontKnow: () => undefined,
+  openKeyword: () => undefined,
+};
+
+describe("Re-score my working copy (PRO, PRD FR-39)", () => {
+  const usage: UsageResponse = {
+    general: { used: 1, limit: null, remaining: null },
+    job_specific: { used: 0, limit: null, remaining: null },
+    reset_at: "2026-12-31T23:00:00.000Z",
+  };
+  const render = (changes: Partial<RescorePopupProps>) =>
+    renderToStaticMarkup(
+      createElement(RescorePopup, {
+        pageType: "general",
+        scanSessionId: "scan1",
+        score: "74",
+        mode: "general",
+        onModeChange: () => undefined,
+        careerLevel: "entry",
+        usage,
+        onClose: () => undefined,
+        onStarted: () => undefined,
+        onLimit: () => undefined,
+        ...changes,
+      }),
+    );
+
+  it("offers the link only on PRO with at least one approved change; never on Free", () => {
+    const context = (plan: "pro" | "free" | "none", workingCopyCount: number) => ({
+      plan,
+      workingCopyCount,
+    });
+    // Only these two fields decide it.
+    const offered = (plan: "pro" | "free" | "none", count: number) =>
+      workingCopyOffered({ ...baseContext, ...context(plan, count) });
+    expect(offered("pro", 1)).toBe(true);
+    expect(offered("pro", 0)).toBe(false);
+    expect(offered("free", 3)).toBe(false);
+    expect(offered("none", 3)).toBe(false);
+    expect(render({ workingCopyAvailable: true })).toContain(text.popup.workingCopy.link);
+    // Free (and PRO with no change) keep the popup as it was: no link.
+    const free = render({ workingCopyAvailable: false });
+    expect(free).not.toContain(text.popup.workingCopy.link);
+    expect(free).not.toContain(text.popup.workingCopy.title);
+    expect(render({})).not.toContain(text.popup.workingCopy.link);
+  });
+
+  it("sends use_working_copy with the scan id and no file, to the mode's own endpoint", async () => {
+    const fetchFn = answer(201, { scan_session_id: "scan9", guest: null });
+    const result = await rescoreWorkingCopy("scan1", "general", { careerLevel: "mid" }, fetchFn);
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+    const { path, form } = sent(fetchFn);
+    expect(path).toBe("/api/scan/general");
+    expect(form.get("use_working_copy")).toBe("true");
+    expect(form.get("scan_session_id")).toBe("scan1");
+    expect(form.get("career_level")).toBe("mid");
+    expect(form.has("file")).toBe(false);
+    expect(form.has("job_description")).toBe(false);
+    // The same scan flow after that: the processing screen of the new scan.
+    expect(uploadOutcome(result)).toMatchObject({ kind: "processing", scanSessionId: "scan9" });
+  });
+
+  it("Job-specific sends the job description typed, and none to use the kept one", async () => {
+    const typed = answer(201, { scan_session_id: "scan9", guest: null });
+    await rescoreWorkingCopy("scan1", "smart_target", { jobDescription: JOB }, typed);
+    expect(sent(typed).path).toBe("/api/scan/smart-target");
+    expect(sent(typed).form.get("job_description")).toBe(JOB);
+    expect(sent(typed).form.get("use_working_copy")).toBe("true");
+    expect(sent(typed).form.has("file")).toBe(false);
+    const kept = answer(201, { scan_session_id: "scan9", guest: null });
+    await rescoreWorkingCopy("scan1", "smart_target", {}, kept);
+    expect(sent(kept).path).toBe("/api/scan/smart-target");
+    expect(sent(kept).form.has("job_description")).toBe(false);
+  });
+
+  it("needs no file; on Job-specific the box may be empty only for a Job-specific scan", () => {
+    const check = (
+      pageType: "general" | "smart_target",
+      mode: "general" | "smart_target",
+      jobText: string,
+    ) => rescoreCheck({ pageType, mode, hasFile: false, jobText, workingCopy: true });
+    expect(check("general", "general", "")).toEqual({ kind: "ready" });
+    expect(check("smart_target", "smart_target", "")).toEqual({ kind: "ready" });
+    // A General scan keeps no job description, so one must be typed (the B6 frame).
+    expect(check("general", "smart_target", "")).toEqual({
+      kind: "blocked",
+      reason: "jobDescription",
+    });
+    expect(check("general", "smart_target", JOB)).toEqual({ kind: "ready" });
+    // Without the working copy a re-score of the same mode still needs a file.
+    expect(
+      rescoreCheck({ pageType: "general", mode: "general", hasFile: false, jobText: "" }),
+    ).toEqual({
+      kind: "blocked",
+      reason: "file",
+    });
   });
 });
