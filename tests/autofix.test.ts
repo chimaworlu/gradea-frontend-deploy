@@ -257,7 +257,10 @@ describe("the free try (C3)", () => {
     expect(freeTrial([], false)).toBe("available");
     expect(freeTrial([], true)).toBe("used");
     expect(
-      freeTrial([{ change_id: "ch1", line_id: "c0l0", source: "autofix", text: "x" }], false),
+      freeTrial(
+        [{ change_id: "ch1", line_id: "c0l0", source: "autofix", placement: null, text: "x" }],
+        false,
+      ),
     ).toBe("used");
     expect(autoFixButton("free", "available")).toBe("ready");
     expect(autoFixButton("free", "used")).toBe("locked");
@@ -378,7 +381,13 @@ describe("C4 drafts", () => {
     });
     const copy = withApproved([], change);
     expect(copy).toEqual([
-      { change_id: "ch1", line_id: "c0l0", source: "autofix", text: change.draft_text },
+      {
+        change_id: "ch1",
+        line_id: "c0l0",
+        source: "autofix",
+        placement: null,
+        text: change.draft_text,
+      },
     ]);
     const card = renderToStaticMarkup(
       createElement(LineCard, {
@@ -458,7 +467,13 @@ describe("C6 failed", () => {
 
 describe("Changes made and Undo", () => {
   const copy: WorkingCopyChange[] = [
-    { change_id: "ch1", line_id: "c0l0", source: "autofix", text: "Rewritten line 0." },
+    {
+      change_id: "ch1",
+      line_id: "c0l0",
+      source: "autofix",
+      placement: null,
+      text: "Rewritten line 0.",
+    },
   ];
 
   it("lists each change with its original line and Undo, or the empty state", () => {

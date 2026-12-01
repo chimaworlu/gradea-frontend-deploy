@@ -85,6 +85,8 @@ export function withApproved(
       line_id: change.line_id,
       source: "autofix",
       text: change.draft_text,
+      // AutoFix shows its text in place of the line, so it has no placement (only Magic Write).
+      placement: null,
     },
   ];
 }
