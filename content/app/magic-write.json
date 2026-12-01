@@ -1,0 +1,48 @@
+{
+  "id": "C8",
+  "title": "Magic Write",
+  "close": "Close",
+  "form": {
+    "title": "Magic Write",
+    "intro": "Tell us what you did and we'll write it up. We never add facts you didn't give.",
+    "what": "What did you do?",
+    "when": "When did you do it? (optional)",
+    "scale": "How big was it? (optional)",
+    "outcome": "What changed because of it? (optional)",
+    "helper": "We only use what you type here.",
+    "write": "Write it",
+    "cancel": "Cancel"
+  },
+  "draft": {
+    "title": "Here's your bullet",
+    "yourBullet": "Your bullet",
+    "where": "Where does this go?",
+    "choose": "Choose a job or project",
+    "suggested": "Picked from the dates you typed. You can change it.",
+    "fromAnswers": "Every detail comes from what you typed.",
+    "add": "Add to my CV",
+    "copy": "Copy",
+    "tryAnother": "Try another version"
+  },
+  "failed": {
+    "title": "Magic Write",
+    "heading": "We couldn't write a safe version",
+    "body": "Nothing was added to your CV. We kept your answers, so you can try again without retyping.",
+    "tryAgain": "Try again",
+    "editAnswers": "Edit my answers"
+  },
+  "locked": {
+    "title": "Magic Write",
+    "pro": "PRO",
+    "proLabel": "Needs PRO.",
+    "intro": "Turn what you did into a strong bullet, without making anything up.",
+    "example": "Example (not your CV)",
+    "youTellUs": "You tell us",
+    "exampleFacts": "Led a team of 4 and cut report time from 3 days to 1.",
+    "magicWriteWrites": "Magic Write writes",
+    "exampleBullet": "Led a team of 4 and reduced report turnaround from 3 days to 1.",
+    "note": "We only use facts you give us.",
+    "unlock": "Unlock with PRO",
+    "later": "Maybe later"
+  }
+}

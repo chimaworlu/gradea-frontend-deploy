@@ -31,13 +31,19 @@
   "question": {
     "title": "One quick question",
     "intro": "We need one fact to rewrite this line well. We won't guess.",
-    "placeholder": "Add the real result",
+    "placeholder": {
+      "result": "Add the real result",
+      "link": "yourname.com",
+      "other": "Type it here"
+    },
     "helper": "We only use what you type.",
     "rewrite": "Rewrite with this",
     "dontKnow": "I don't know"
   },
   "dontKnow": {
     "title": "No problem. Pick another flagged line.",
+    "magicWrite": "Magic Write (PRO) can help you describe it from what you do know.",
+    "seeHow": "See how it works",
     "dismiss": "Dismiss"
   },
   "failed": {

@@ -185,13 +185,17 @@ export function scoreTone(score: number): "strong" | "flagged" {
   return score >= STRONG_SCORE_FROM ? "strong" : "flagged";
 }
 
-/** A C1 keyword group as shown: its counts and the matched keywords, never a missing one. */
+/**
+ * A C1 keyword group as shown: its counts, the matched keywords, and the missing ones the server
+ * sent (PRO only; Free gets none, so a missing keyword is never shown to Free).
+ */
 export type KeywordRow = {
   group: JobKeywordGroup["group"];
   matchedCount: number;
   missingCount: number;
   total: number;
   matched: readonly string[];
+  missing: JobKeywordGroup["missing"];
 };
 
 /** The groups to show. A group the job asks nothing of is left out. */
@@ -203,6 +207,7 @@ export function keywordRows(groups: readonly JobKeywordGroup[]): KeywordRow[] {
       missingCount: item.missing_count,
       total: item.matched_count + item.missing_count,
       matched: item.matched,
+      missing: item.missing,
     }))
     .filter((row) => row.total > 0);
 }

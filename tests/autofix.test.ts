@@ -11,8 +11,9 @@ import {
   type AutoFixStep,
 } from "../components/results/AutoFix";
 import { CvPage } from "../components/results/CvPage";
+import { showNoteKeepingFocus } from "../components/results/popup-focus";
 import { JobResults } from "../components/results/JobResults";
-import { Results } from "../components/results/ResultsScreen";
+import { ReadyJobResults, ReadyResults, Results } from "../components/results/ResultsScreen";
 import type {
   AuthUser,
   AutoFixChange,
@@ -28,6 +29,7 @@ import {
   autoFixOutcome,
   autoFixPlan,
   changedLines,
+  dontKnowOffersMagicWrite,
   fixedInCode,
   freeTrial,
   requestAutoFix,
@@ -130,10 +132,16 @@ function context(overrides: Partial<AutoFixContext>): AutoFixContext {
     trial: "available",
     changed: new Map(),
     dontKnow: false,
+    dontKnowMagicWrite: false,
     changesOpen: false,
     start: () => undefined,
     dismissDontKnow: () => undefined,
     openChanges: () => undefined,
+    added: new Map(),
+    magicWriteOpen: false,
+    openMagicWrite: () => undefined,
+    magicWriteFromDontKnow: () => undefined,
+    openKeyword: () => undefined,
     ...overrides,
   };
 }
@@ -253,18 +261,53 @@ describe("PRO sees four categories, Free sees one (PRD Section 12.1)", () => {
 });
 
 describe("the free try (C3)", () => {
-  it("is used once a change is approved or a draft was shown here", () => {
-    expect(freeTrial([], false)).toBe("available");
-    expect(freeTrial([], true)).toBe("used");
+  it("is used when the result says so, once a change is approved or a draft was shown here", () => {
+    expect(freeTrial([], false, false)).toBe("available");
+    expect(freeTrial([], false, true)).toBe("used");
+    expect(freeTrial([], true, false)).toBe("used");
     expect(
       freeTrial(
         [{ change_id: "ch1", line_id: "c0l0", source: "autofix", placement: null, text: "x" }],
+        false,
         false,
       ),
     ).toBe("used");
     expect(autoFixButton("free", "available")).toBe("ready");
     expect(autoFixButton("free", "used")).toBe("locked");
     expect(autoFixButton("pro", "used")).toBe("ready");
+  });
+
+  it("a result with autofix_trial_used shows the used card and locked buttons on load", () => {
+    const freeViewer = { kind: "signedIn" as const, user: user("free") };
+    const used = renderToStaticMarkup(
+      createElement(ReadyResults, {
+        scanSessionId: "scan1",
+        result: { ...result("free"), autofix_trial_used: true },
+        viewer: freeViewer,
+      }),
+    );
+    expect(used).toContain(results.leftRail.autofixTrial.used.title);
+    expect(used).not.toContain(results.leftRail.autofixTrial.available.title);
+    expect(used).not.toContain('data-autofix="ready"');
+    expect(used.match(/aria-label="AutoFix this line. Locked, needs PRO."/g)).toHaveLength(2);
+    const fresh = renderToStaticMarkup(
+      createElement(ReadyResults, {
+        scanSessionId: "scan1",
+        result: result("free"),
+        viewer: freeViewer,
+      }),
+    );
+    expect(fresh).toContain(results.leftRail.autofixTrial.available.title);
+    // PRO has no try to spend: the flag changes nothing.
+    const pro = renderToStaticMarkup(
+      createElement(ReadyResults, {
+        scanSessionId: "scan1",
+        result: { ...result("pro"), autofix_trial_used: true },
+        viewer: { kind: "signedIn", user: user("pro") },
+      }),
+    );
+    expect(pro.match(/data-autofix="ready"/g)).toHaveLength(2);
+    expect(pro).not.toContain(results.leftRail.autofixTrial.used.title);
   });
 
   it("confirms first: the line, the note and Rewrite this line, with nothing sent yet", () => {
@@ -419,6 +462,113 @@ describe("C4 drafts", () => {
   });
 });
 
+describe("C5 question: what fits the flag", () => {
+  const withIssue = (issue: FlaggedLine["issue"]): AutoFixLine => ({ ...autofixLine, issue });
+  const question = { kind: "question" as const, question: "What is it?" };
+  const placeholderOf = (line: AutoFixLine) =>
+    /placeholder="([^"]*)"/.exec(popup(question, "pro", line))?.[1];
+
+  it("asks for an address, a detail or a result, as the flag needs", () => {
+    expect(placeholderOf(withIssue("link_without_address"))).toBe(text.question.placeholder.link);
+    expect(text.question.placeholder.link).toBe("yourname.com");
+    for (const issue of [
+      "contact_details_unclear",
+      "role_details_missing",
+      "unusual_symbols",
+      "layout_not_machine_readable",
+      "date_ambiguous",
+      "section_name_nonstandard",
+    ] as const) {
+      expect(placeholderOf(withIssue(issue)), issue).toBe("Type it here");
+    }
+    for (const issue of ["duty_not_result", "no_numbers", "vague_claim", "no_ownership"] as const) {
+      expect(placeholderOf(withIssue(issue)), issue).toBe("Add the real result");
+    }
+    // A line to tailor has no issue: the plain prompt.
+    expect(placeholderOf(autofixLine)).toBe("Type it here");
+  });
+
+  it("I don't know leads to Magic Write after a result flag, never after an ATS flag", () => {
+    expect(dontKnowOffersMagicWrite(withIssue("duty_not_result"))).toBe(true);
+    expect(dontKnowOffersMagicWrite(withIssue("no_numbers"))).toBe(true);
+    for (const issue of [
+      "link_without_address",
+      "contact_details_unclear",
+      "role_details_missing",
+      "unusual_symbols",
+      "layout_not_machine_readable",
+      "date_format_inconsistent",
+      "date_ambiguous",
+      "section_name_nonstandard",
+    ] as const) {
+      expect(dontKnowOffersMagicWrite(withIssue(issue)), issue).toBe(false);
+    }
+    const dontKnow = getContent("app/autofix").dontKnow;
+    const render = (dontKnowMagicWrite: boolean) =>
+      renderToStaticMarkup(
+        createElement(Results, {
+          result: result("pro"),
+          autofix: context({ dontKnow: true, dontKnowMagicWrite }),
+        }),
+      ).replaceAll("&#x27;", "'");
+    const afterResult = render(true);
+    expect(afterResult).toContain(dontKnow.title);
+    expect(afterResult).toContain(dontKnow.seeHow);
+    const afterAts = render(false);
+    expect(afterAts).toContain(dontKnow.title);
+    expect(afterAts).not.toContain(dontKnow.magicWrite);
+    expect(afterAts).not.toContain(dontKnow.seeHow);
+  });
+
+  it("the one-line note centres its close on the line; the note with the hint keeps it at the top", () => {
+    const render = (dontKnowMagicWrite: boolean) =>
+      renderToStaticMarkup(
+        createElement(Results, {
+          result: result("pro"),
+          autofix: context({ dontKnow: true, dontKnowMagicWrite }),
+        }),
+      );
+    expect(render(false)).toMatch(
+      /role="status"><div id="autofix-dont-know-note" class="[^"]*dontKnowSingle/,
+    );
+    expect(render(true)).not.toContain("dontKnowSingle");
+    const css = readFileSync(join(ROOT, "components", "results", "autofix.module.css"), "utf8");
+    const rule = css.slice(css.indexOf(".dontKnowSingle .dontKnowClose {"));
+    const centred = rule.slice(0, rule.indexOf("}"));
+    expect(centred).toContain("top: 50%;");
+    expect(centred).toContain("transform: translateY(-50%);");
+  });
+});
+
+describe("the I don't know note comes into view", () => {
+  it("is scrolled into view as needed, focus goes back without scrolling, and never to the note", () => {
+    const order: string[] = [];
+    const noteFocus = vi.fn();
+    const note = {
+      scrollIntoView: vi.fn(() => order.push("scroll")),
+      focus: noteFocus,
+    };
+    const lineButton = { focus: vi.fn(() => order.push("focus")) };
+    showNoteKeepingFocus(note, lineButton, false);
+    expect(lineButton.focus).toHaveBeenCalledWith({ preventScroll: true });
+    expect(note.scrollIntoView).toHaveBeenCalledWith({ block: "nearest", behavior: "smooth" });
+    expect(order).toEqual(["focus", "scroll"]);
+    expect(noteFocus).not.toHaveBeenCalled();
+    // Reduced motion jumps.
+    showNoteKeepingFocus(note, lineButton, true);
+    expect(note.scrollIntoView).toHaveBeenLastCalledWith({ block: "nearest", behavior: "auto" });
+  });
+
+  it("sits in a live region that is always on the page, so it is announced when it appears", () => {
+    const render = (dontKnow: boolean) =>
+      renderToStaticMarkup(
+        createElement(Results, { result: result("pro"), autofix: context({ dontKnow }) }),
+      );
+    expect(render(false)).toContain('<div role="status"></div>');
+    expect(render(true)).toMatch(/<div role="status"><div id="autofix-dont-know-note"/);
+  });
+});
+
 describe("C5 question", () => {
   it("shows the question with one box, and the button stays off until something is typed", () => {
     const html = popup({ kind: "question", question: "What improved because of the work?" });
@@ -543,6 +693,33 @@ describe("C1 PRO and the ATS line", () => {
     );
     expect(free).not.toContain(results.middleDetail.autofix);
     expect(free).not.toContain(results.leftRail.changesMade);
+  });
+
+  it("a result with working_copy shows the change on the card and in the CV after load", () => {
+    const html = renderToStaticMarkup(
+      createElement(ReadyJobResults, {
+        scanSessionId: "scan2",
+        result: {
+          ...job,
+          working_copy: [
+            {
+              change_id: "ch9",
+              line_id: "c0l0",
+              source: "autofix",
+              placement: null,
+              text: "Saved rewrite of line 0.",
+            },
+          ],
+        },
+        viewer: { kind: "signedIn", user: user("pro") },
+      }),
+    );
+    // The card shows the approved text, and the CV panel shows it in place of the line.
+    expect(html).toContain(results.middleDetail.updated);
+    expect(html.match(/Saved rewrite of line 0./g)).toHaveLength(2);
+    expect(html.match(/data-changed="true"/g)).toHaveLength(1);
+    expect(html).not.toContain("Line 0 of category 0.");
+    expect(html).toContain(results.leftRail.changesMade);
   });
 
   it("says how an ATS reads the CV above the CV on both results pages", () => {

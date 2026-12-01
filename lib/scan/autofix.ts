@@ -2,6 +2,7 @@ import { apiRequest, type ApiResult } from "../api/client";
 import {
   AutoFixRespondResponse,
   AutoFixResponse,
+  CATEGORY_ISSUES,
   UndoChangeResponse,
   type AutoFixChange,
   type AutoFixRequest,
@@ -68,9 +69,41 @@ export function fixedInCode(line: AutoFixLine): boolean {
   return line.issue !== undefined && CODE_FIXED_ISSUES.includes(line.issue);
 }
 
-/** The approved text of each changed line, by line id, for the cards and the CV panel. */
+/** True for a flag of ATS & Formatting: a missing detail, not a result to describe. */
+export function atsIssue(line: AutoFixLine): boolean {
+  const ats: readonly LineIssue[] = CATEGORY_ISSUES.ats_formatting;
+  return line.issue !== undefined && ats.includes(line.issue);
+}
+
+/**
+ * Which placeholder the C5 box shows: a web address for a link with no address, a plain prompt
+ * for the other ATS flags and for a line with no issue (a line to tailor), and "Add the real
+ * result" for the result flags (Impact, Leadership, Brevity).
+ */
+export function questionPlaceholder(line: AutoFixLine): "link" | "other" | "result" {
+  if (line.issue === "link_without_address") return "link";
+  if (line.issue === undefined || atsIssue(line)) return "other";
+  return "result";
+}
+
+/**
+ * Whether "I don't know" (C5) offers Magic Write: not for an ATS flag, which asks for a detail
+ * such as an address or a date that no bullet can stand in for.
+ */
+export function dontKnowOffersMagicWrite(line: AutoFixLine): boolean {
+  return !atsIssue(line);
+}
+
+/**
+ * The approved AutoFix text of each changed line, by line id, for the cards and the CV panel. A
+ * Magic Write bullet is a new line, not a change of one (see addedBullets in magic-write.ts).
+ */
 export function changedLines(workingCopy: readonly WorkingCopyChange[]): Map<string, string> {
-  return new Map(workingCopy.map((change) => [change.line_id, change.text]));
+  return new Map(
+    workingCopy
+      .filter((change) => change.source === "autofix")
+      .map((change) => [change.line_id, change.text]),
+  );
 }
 
 /** The working copy after "Use this version": the change replaces any earlier one of its line. */
@@ -100,14 +133,18 @@ export function withoutChange(
 }
 
 /**
- * A Free user's one try: available, or used. The result does not say whether a try was spent on a
- * draft that was rejected, so it counts as used once the working copy has a change, a draft was
- * shown on this page, or the server answered autofix_trial_used.
+ * A Free user's one try: available, or used. Used when the result says so (autofix_trial_used,
+ * PRD FR-25), and also once the working copy has a change, a draft was shown on this page, or the
+ * server answered autofix_trial_used, so the page never waits for a reload to show it.
  */
 export type FreeTrial = "available" | "used";
 
-export function freeTrial(workingCopy: readonly WorkingCopyChange[], usedHere: boolean): FreeTrial {
-  return usedHere || workingCopy.length > 0 ? "used" : "available";
+export function freeTrial(
+  workingCopy: readonly WorkingCopyChange[],
+  usedHere: boolean,
+  usedOnServer: boolean,
+): FreeTrial {
+  return usedOnServer || usedHere || workingCopy.length > 0 ? "used" : "available";
 }
 
 /** What a line's AutoFix button looks like: usable, locked to PRO, or not there. */
