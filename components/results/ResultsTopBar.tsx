@@ -7,6 +7,7 @@ import { getContent } from "../../lib/content";
 import { resultsFeedbackPage } from "../../lib/feedback";
 import { saveScanFileInfo } from "../../lib/scan/scan-file-info";
 import { rememberScanType } from "../../lib/scan/scan-type";
+import { autoFixPlan } from "../../lib/scan/autofix";
 import { switchAction } from "../../lib/scan/rescore";
 import type { ScanType, Viewer } from "../../lib/scan/upload";
 import { fetchUsage } from "../../lib/scan/usage";
@@ -32,6 +33,7 @@ export function ResultsTopBar({
   scanType,
   viewer,
   score,
+  workingCopyAvailable = false,
 }: {
   scanSessionId: string;
   scanType: ScanType;
@@ -39,6 +41,8 @@ export function ResultsTopBar({
   viewer: Viewer | undefined;
   /** The score as the page shows it, for the popup's chip. */
   score: string;
+  /** PRO with an approved change: the popup offers "Or re-score my working copy". */
+  workingCopyAvailable?: boolean;
 }) {
   const text = getContent("app/rescore").topBar;
   const upload = getContent("app/upload");
@@ -137,10 +141,12 @@ export function ResultsTopBar({
     </button>
   ) : null;
 
-  // Re-score, then "..." before the avatar, as in the B8 top bar (Get PRO comes with billing).
+  // Re-score, the PRO chip for PRO (B6 PRO frames), then "..." before the avatar, as in the B8
+  // top bar (Get PRO for Free comes with billing).
   const accountSide = signedIn ? (
     <>
       {rescore}
+      {autoFixPlan(viewer) === "pro" ? <span className={styles.proChip}>{text.pro}</span> : null}
       <MoreMenu button={moreButton} onFeedback={() => setFeedbackOpen(true)} />
     </>
   ) : null;
@@ -159,6 +165,7 @@ export function ResultsTopBar({
           usage={usage}
           onClose={closePopups}
           onStarted={started}
+          workingCopyAvailable={workingCopyAvailable}
           onLimit={(resetAt, limitedType) => {
             setPopupMode(undefined);
             setLimit({ resetAt, scanType: limitedType });

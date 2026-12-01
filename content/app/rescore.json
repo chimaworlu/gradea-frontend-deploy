@@ -4,6 +4,7 @@
   "topBar": {
     "modeSwitchLabel": "Type of results",
     "rescore": "Re-score",
+    "pro": "PRO",
     "uploadLink": "Upload a CV",
     "more": {
       "button": "More",
@@ -21,6 +22,12 @@
       "other": "Current score: {score} ({mode})"
     },
     "sameCv": "Leave this empty to scan the CV from these results.",
+    "workingCopy": {
+      "link": "Or re-score my working copy",
+      "title": "Your working copy",
+      "body": "Your original CV stays as you uploaded it. Gradea scores the copy with the changes you approved.",
+      "uploadInstead": "Upload a new CV instead"
+    },
     "careerLevel": "Career level: {level}",
     "fileMissing": "Add your CV to continue",
     "cancel": "Cancel"

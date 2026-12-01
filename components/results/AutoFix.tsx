@@ -79,6 +79,8 @@ export type AutoFixContext = {
   /** Whether that note offers Magic Write: not after an ATS flag. */
   dontKnowMagicWrite: boolean;
   changesOpen: boolean;
+  /** How many approved changes the working copy has (AutoFix and Magic Write). */
+  workingCopyCount: number;
   /** The Magic Write bullets of the working copy, by the CV line they come after. */
   added: ReadonlyMap<string, AddedBullet[]>;
   magicWriteOpen: boolean;
@@ -194,6 +196,7 @@ export function useAutoFix({
     dontKnow: dontKnowLine !== undefined,
     dontKnowMagicWrite: dontKnowLine !== undefined && dontKnowOffersMagicWrite(dontKnowLine),
     changesOpen,
+    workingCopyCount: workingCopy.length,
     added,
     magicWriteOpen: magicWrite !== undefined,
     start: (line, opener) => {

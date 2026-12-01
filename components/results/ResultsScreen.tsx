@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type {
   PassedCheck,
   ScanResultResponse,
@@ -218,31 +218,51 @@ export function ResultsScreen({ scanSessionId }: { scanSessionId: string }) {
 
   return (
     <div className={styles.page}>
-      {/* The switch and Re-score, with the score as this page shows it for the popup's chip. */}
+      {/* The switch and Re-score, drawn by each page, which knows the working copy (B6 "Or
+          re-score my working copy"), with the score as this page shows it for the chip. */}
       {view.kind === "jobReady" ? (
-        <ResultsTopBar
+        <ReadyJobResults
           scanSessionId={scanSessionId}
-          scanType="smart_target"
+          result={view.result}
           viewer={viewer}
-          score={fillPlaceholders(getContent("app/job-results").rail.percent, {
-            score: view.result.relevancy_score,
-          })}
+          topBar={(workingCopyAvailable) => (
+            <ResultsTopBar
+              scanSessionId={scanSessionId}
+              scanType="smart_target"
+              viewer={viewer}
+              score={fillPlaceholders(getContent("app/job-results").rail.percent, {
+                score: view.result.relevancy_score,
+              })}
+              workingCopyAvailable={workingCopyAvailable}
+            />
+          )}
         />
       ) : (
-        <ResultsTopBar
+        <ReadyResults
           scanSessionId={scanSessionId}
-          scanType="general"
+          result={view.result}
           viewer={viewer}
-          score={String(view.result.overall_score ?? 0)}
+          topBar={(workingCopyAvailable) => (
+            <ResultsTopBar
+              scanSessionId={scanSessionId}
+              scanType="general"
+              viewer={viewer}
+              score={String(view.result.overall_score ?? 0)}
+              workingCopyAvailable={workingCopyAvailable}
+            />
+          )}
         />
-      )}
-      {view.kind === "jobReady" ? (
-        <ReadyJobResults scanSessionId={scanSessionId} result={view.result} viewer={viewer} />
-      ) : (
-        <ReadyResults scanSessionId={scanSessionId} result={view.result} viewer={viewer} />
       )}
     </div>
   );
+}
+
+/**
+ * "Or re-score my working copy" is offered on PRO only, and only with at least one approved change
+ * (PRD FR-39). Free never sees it, so the server's pro_required never reaches a Free user here.
+ */
+export function workingCopyOffered(context: AutoFixContext): boolean {
+  return context.plan === "pro" && context.workingCopyCount > 0;
 }
 
 /** B3 with AutoFix: the working copy and the Free try start from the result's own. */
@@ -250,10 +270,13 @@ export function ReadyResults({
   scanSessionId,
   result,
   viewer,
+  topBar,
 }: {
   scanSessionId: string;
   result: ScanResultResponse;
   viewer: Viewer | undefined;
+  /** Draws the top bar, told whether to offer the working copy re-score. */
+  topBar?: (workingCopyAvailable: boolean) => ReactNode;
 }) {
   const { context, popups } = useAutoFix({
     scanSessionId,
@@ -264,6 +287,7 @@ export function ReadyResults({
   });
   return (
     <>
+      {topBar?.(workingCopyOffered(context))}
       <Results result={result} autofix={context} />
       {popups}
     </>
@@ -278,10 +302,13 @@ export function ReadyJobResults({
   scanSessionId,
   result,
   viewer,
+  topBar,
 }: {
   scanSessionId: string;
   result: ScoredJobResult;
   viewer: Viewer | undefined;
+  /** Draws the top bar, told whether to offer the working copy re-score. */
+  topBar?: (workingCopyAvailable: boolean) => ReactNode;
 }) {
   const { context, popups } = useAutoFix({
     scanSessionId,
@@ -292,6 +319,7 @@ export function ReadyJobResults({
   });
   return (
     <>
+      {topBar?.(workingCopyOffered(context))}
       <JobResults result={result} autofix={context} />
       {popups}
     </>

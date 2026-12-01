@@ -69,6 +69,63 @@
   min-width: 0;
 }
 
+/* "Or re-score my working copy" and "Upload a new CV instead": a navy text link, 14px semibold,
+   16 under the box or card, 44 tall to tap. */
+.sourceLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-touch-target);
+  margin-top: var(--space-4);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-primary);
+  font: var(--font-label-large);
+  letter-spacing: var(--font-label-large-letter-spacing);
+  cursor: pointer;
+}
+
+.sourceLink:hover:not(:disabled) {
+  text-decoration: underline;
+  text-decoration-thickness: var(--border-width);
+}
+
+/* "Your working copy": the card in place of the upload box, the soft outline, 24 inside. */
+.workingCopy {
+  margin-top: var(--space-16);
+  padding: var(--space-24);
+  border: var(--border-width) solid var(--color-border-card);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container-lowest);
+}
+
+.workingCopyTitle {
+  color: var(--color-on-surface);
+  font: var(--font-title-medium);
+  letter-spacing: var(--font-title-medium-letter-spacing);
+}
+
+.workingCopyBody {
+  margin-top: var(--space-8);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+  text-wrap: pretty;
+}
+
+/* The PRO chip in the top bar (B6 PRO frames): the soft navy chip, not a button. */
+.proChip {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-button-small);
+  padding: 0 var(--space-12);
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-container);
+  color: var(--color-primary);
+  font: var(--font-label-large);
+  letter-spacing: var(--font-label-large-letter-spacing);
+}
+
 .uploadLink {
   margin-left: var(--space-8);
   color: var(--color-primary);
