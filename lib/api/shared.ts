@@ -76,6 +76,15 @@ export const ErrorCode = z.enum([
   // Undo (30 Nov, B3 Changes made): the change is not in the working copy (a draft or a rejected
   // version), so there is nothing to undo.
   "change_not_applied",
+  // A PRO feature asked for without PRO access (1 Dec, Magic Write, C9). Checked before any AI
+  // call. The Free locked preview is the frontend's own content.
+  "pro_required",
+  // Magic Write (1 Dec, C8). magic_write_failed: no safe bullet could be written (the AI failed,
+  // or both bullets failed the never-fabricate check); nothing was stored. The answers are kept
+  // by the screen so the person can try again without retyping.
+  // magic_write_draft_closed: the bullet was already decided the other way, or was replaced.
+  "magic_write_failed",
+  "magic_write_draft_closed",
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 
@@ -124,6 +133,9 @@ export const ERROR_STATUSES = {
   autofix_line_not_fixable: [422],
   autofix_draft_closed: [409],
   change_not_applied: [409],
+  pro_required: [403],
+  magic_write_failed: [503],
+  magic_write_draft_closed: [409],
 } as const satisfies Record<ErrorCode, readonly number[]>;
 
 // Every error from every route has this body. `message` is safe to show, but the frontend
@@ -572,17 +584,28 @@ export const CategoryLineDetail = z.strictObject({
 });
 export type CategoryLineDetail = z.infer<typeof CategoryLineDetail>;
 
-// One approved change in the working copy (30 Nov, B3 Changes made): `text` is shown in place of
-// the line's own text, which stays as it is in `cv` (the original CV is never changed).
-// `change_id` is what POST /api/scan/:id/changes/:changeId/undo takes. Only AutoFix makes
-// changes for now.
-export const ChangeSource = z.enum(["autofix"]);
+// Where a Magic Write bullet goes (1 Dec): under the job or project `entry_id` (an entry of the
+// CV, see MagicWriteResponse `placements`), right after the CV line `after_line_id` (that
+// entry's last line). Several bullets after the same line come in the order they were approved.
+export const BulletPlacement = z.strictObject({
+  entry_id: z.string().min(1),
+  after_line_id: z.string().min(1),
+});
+export type BulletPlacement = z.infer<typeof BulletPlacement>;
+
+// One approved change in the working copy (30 Nov, B3 Changes made). The original CV is never
+// changed. AutoFix: `text` is shown in place of the line `line_id`, whose own text stays as it
+// is in `cv`; `placement` is null. Magic Write (1 Dec): `text` is a new bullet, `line_id` is its
+// own id (never a CV line's), and it is shown at `placement`. `change_id` is what
+// POST /api/scan/:id/changes/:changeId/undo takes.
+export const ChangeSource = z.enum(["autofix", "magic_write"]);
 export type ChangeSource = z.infer<typeof ChangeSource>;
 export const WorkingCopyChange = z.strictObject({
   change_id: z.string().min(1),
   line_id: z.string().min(1),
   source: ChangeSource,
   text: z.string().min(1),
+  placement: BulletPlacement.nullable(),
 });
 export type WorkingCopyChange = z.infer<typeof WorkingCopyChange>;
 
@@ -943,8 +966,114 @@ export const UndoChangeParams = z.strictObject({
   changeId: z.string().regex(/^[a-z0-9]{1,64}$/),
 });
 export type UndoChangeParams = z.infer<typeof UndoChangeParams>;
-export const UndoChangeResponse = z.strictObject({ change: AutoFixChange });
+// ---- Magic Write (C8, C9, 1 Dec, PRD Section 13, SRS Section 4) ----------------------------
+
+// An optional answer of the C8 form: trimmed, and an empty box counts as not given.
+export const MAGIC_WRITE_FACT_MAX_LENGTH = 300;
+export const MAGIC_WRITE_KEYWORD_MAX_LENGTH = 100;
+const optionalFact = z.preprocess(
+  (value) => (typeof value === "string" && value.trim() === "" ? undefined : trim(value)),
+  z.string().min(1).max(MAGIC_WRITE_FACT_MAX_LENGTH).optional(),
+);
+
+// The C8 form: what they did (required), when, how big and what changed (optional). Used as
+// written and never added to.
+export const MagicWriteFacts = z.strictObject({
+  what: z.preprocess(trim, z.string().min(1).max(MAGIC_WRITE_FACT_MAX_LENGTH)),
+  when: optionalFact,
+  scale: optionalFact,
+  outcome: optionalFact,
+});
+export type MagicWriteFacts = z.input<typeof MagicWriteFacts>;
+
+// Where Magic Write was started from: the side rail, the weak-area card (B3 PRO), a missing
+// keyword (Job-specific), or AutoFix's "I don't know" (C5).
+export const MagicWriteEntryPoint = z.enum([
+  "rail",
+  "weak_area",
+  "missing_keyword",
+  "autofix_unknown",
+]);
+export type MagicWriteEntryPoint = z.infer<typeof MagicWriteEntryPoint>;
+
+// POST /api/scan/:id/magic-write. Signed-in owner only, PRO only (403 pro_required on Free,
+// before any AI call; no trial). General and Job-specific scans, once scored (409
+// scan_not_scored before). `keyword` only with entry_point missing_keyword: a hint, used in the
+// bullet only when the facts say it, never added as a fact. `line_id` with entry_point
+// autofix_unknown only, and required there: a line of this scan's CV (404 not_found otherwise),
+// whose text is also a source of the check. Any other mix is 400 validation_failed. Asking again
+// gives another version and closes the earlier open bullet of the scan. 503 magic_write_failed
+// when no safe bullet could be written; nothing is stored.
+export const MagicWriteRequest = z.strictObject({
+  facts: MagicWriteFacts,
+  entry_point: MagicWriteEntryPoint,
+  keyword: z.preprocess(trim, z.string().min(1).max(MAGIC_WRITE_KEYWORD_MAX_LENGTH)).optional(),
+  line_id: z
+    .string()
+    .regex(/^[A-Za-z0-9_-]{1,64}$/)
+    .optional(),
+});
+export type MagicWriteRequest = z.input<typeof MagicWriteRequest>;
+
+// One Magic Write bullet. `draft_text` always passed the never-fabricate check. `placement` is
+// set once it is approved, and kept after an Undo. `in_working_copy` is true while it is approved
+// and not undone.
+export const MagicWriteChange = z.strictObject({
+  change_id: z.string().min(1),
+  draft_text: z.string().min(1),
+  status: AutoFixStatus,
+  in_working_copy: z.boolean(),
+  placement: BulletPlacement.nullable(),
+});
+export type MagicWriteChange = z.infer<typeof MagicWriteChange>;
+
+// The undo route answers an AutoFix change, or a Magic Write bullet (1 Dec) in its own shape.
+export const UndoChangeResponse = z.strictObject({
+  change: z.union([AutoFixChange, MagicWriteChange]),
+});
 export type UndoChangeResponse = z.infer<typeof UndoChangeResponse>;
+
+// A job or project of the CV a bullet can go under (C8 "Where does this go?"), in CV order.
+// Its title, organization and dates are the CV's own text.
+export const PlacementTarget = z.strictObject({
+  entry_id: z.string().min(1),
+  section: z.enum(["experience", "projects"]),
+  title: z.string().min(1),
+  organization: z.string().min(1).nullable(),
+  start_date: z.string().min(1).nullable(),
+  end_date: z.string().min(1).nullable(),
+});
+export type PlacementTarget = z.infer<typeof PlacementTarget>;
+
+// The bullet (C8 Draft ready), every place it can go, and the one picked for the dropdown
+// (`suggested_entry_id`): the entry of the line it was started from, else the first entry whose
+// dates cover the years typed in "when", else null. Empty `placements` means the CV has no job
+// or project to put it under: it can only be copied.
+export const MagicWriteResponse = z.strictObject({
+  change: MagicWriteChange,
+  placements: z.array(PlacementTarget),
+  suggested_entry_id: z.string().min(1).nullable(),
+});
+export type MagicWriteResponse = z.infer<typeof MagicWriteResponse>;
+
+export const MagicWriteRespondParams = z.strictObject({
+  id: ScanIdParams.shape.id,
+  changeId: z.string().regex(/^[a-z0-9]{1,64}$/),
+});
+export type MagicWriteRespondParams = z.infer<typeof MagicWriteRespondParams>;
+
+// POST /api/scan/:id/magic-write/:changeId/respond. Signed-in owner only, PRO only. "approve"
+// ("Add to my CV") adds the bullet to the working copy under `entry_id`, required with approve
+// and an entry of this scan's CV (400 validation_failed otherwise); "reject" closes it. Repeating
+// the same decision answers the bullet as it is. 409 magic_write_draft_closed for a bullet
+// decided the other way or replaced. No AI call.
+export const MagicWriteRespondRequest = z.strictObject({
+  decision: z.enum(["approve", "reject"]),
+  entry_id: z.string().min(1).max(64).optional(),
+});
+export type MagicWriteRespondRequest = z.input<typeof MagicWriteRespondRequest>;
+export const MagicWriteRespondResponse = z.strictObject({ change: MagicWriteChange });
+export type MagicWriteRespondResponse = z.infer<typeof MagicWriteRespondResponse>;
 
 // ---- Usage (SRS Section 7) ------------------------------------------------------------------
 
