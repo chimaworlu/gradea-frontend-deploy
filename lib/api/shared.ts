@@ -73,6 +73,11 @@ export const ErrorCode = z.enum([
   "autofix_line_changed",
   "autofix_draft_closed",
   "autofix_line_not_fixable",
+  // AutoFix's address boxes for a link word with no address (1 Dec). autofix_link_invalid: the
+  // address typed in one box is not a web address; the answer's `field` names that box.
+  // autofix_link_required: every box was left empty.
+  "autofix_link_invalid",
+  "autofix_link_required",
   // Undo (30 Nov, B3 Changes made): the change is not in the working copy (a draft or a rejected
   // version), so there is nothing to undo.
   "change_not_applied",
@@ -136,16 +141,21 @@ export const ERROR_STATUSES = {
   pro_required: [403],
   magic_write_failed: [503],
   magic_write_draft_closed: [409],
+  autofix_link_invalid: [400],
+  autofix_link_required: [400],
 } as const satisfies Record<ErrorCode, readonly number[]>;
 
 // Every error from every route has this body. `message` is safe to show, but the frontend
 // shows its own wording chosen by `code`.
 // `reset_at` is set only with scan_limit_reached: when the monthly allowance starts again (the
 // 1st of next month, 00:00 Lagos time), so the upgrade modal can show the date.
+// `field` (1 Dec) is set only with autofix_link_invalid: the key of the address box whose address
+// is not valid, so the message can be shown under that box.
 export const ErrorResponse = z.object({
   code: ErrorCode,
   message: z.string(),
   reset_at: z.iso.datetime().optional(),
+  field: z.string().optional(),
 });
 export type ErrorResponse = z.infer<typeof ErrorResponse>;
 
@@ -597,7 +607,10 @@ export type BulletPlacement = z.infer<typeof BulletPlacement>;
 // changed. AutoFix: `text` is shown in place of the line `line_id`, whose own text stays as it
 // is in `cv`; `placement` is null. Magic Write (1 Dec): `text` is a new bullet, `line_id` is its
 // own id (never a CV line's), and it is shown at `placement`. `change_id` is what
-// POST /api/scan/:id/changes/:changeId/undo takes.
+// POST /api/scan/:id/changes/:changeId/undo takes. `category` (1 Dec): for AutoFix, the category
+// whose flag the change fixed (the one asked for, or the one the server picked), so the screen can
+// lower that category's count; the server's own scores and counts never change. Null for Magic
+// Write, for a Job-specific line to tailor and for changes made before it was stored.
 export const ChangeSource = z.enum(["autofix", "magic_write"]);
 export type ChangeSource = z.infer<typeof ChangeSource>;
 export const WorkingCopyChange = z.strictObject({
@@ -606,6 +619,7 @@ export const WorkingCopyChange = z.strictObject({
   source: ChangeSource,
   text: z.string().min(1),
   placement: BulletPlacement.nullable(),
+  category: ScoreCategory.nullable(),
 });
 export type WorkingCopyChange = z.infer<typeof WorkingCopyChange>;
 
@@ -915,11 +929,25 @@ export const AUTOFIX_FACTS_MAX = 3;
 // flags to fix, as PRO sees a line's flags in every category. Without it, the first flag the
 // caller may see that AutoFix can fix. 404 not_found when the line has no flag the caller may see
 // in that category.
+// The link words AutoFix asks an address for (1 Dec), one box each, keyed by site.
+export const AutoFixLinkKey = z.enum(["github", "linkedin", "behance", "portfolio", "website"]);
+export type AutoFixLinkKey = z.infer<typeof AutoFixLinkKey>;
+export const AUTOFIX_LINK_MAX_LENGTH = 200;
+// `links` (1 Dec): the answer to the address boxes of a line flagged link_without_address, one
+// address per box key, used instead of `facts` (sending `facts` for that line, or `links` for
+// any other, is validation_failed). An empty box is skipped and its word stays as written; when
+// every box is empty the answer is 400 autofix_link_required. Each address is trimmed and kept as
+// typed: no spaces, a domain with a dot, an optional path, with or without https:// and www.
+// Otherwise 400 autofix_link_invalid with `field` set to that box's key. A key that was not asked
+// for is validation_failed.
 export const AutoFixRequest = z.strictObject({
   facts: z
     .array(z.preprocess(trim, z.string().min(1).max(AUTOFIX_FACT_MAX_LENGTH)))
     .min(1)
     .max(AUTOFIX_FACTS_MAX)
+    .optional(),
+  links: z
+    .partialRecord(AutoFixLinkKey, z.preprocess(trim, z.string().max(AUTOFIX_LINK_MAX_LENGTH)))
     .optional(),
   category: ScoreCategory.optional(),
 });
@@ -953,6 +981,14 @@ export const AutoFixResponse = z.discriminatedUnion("outcome", [
     outcome: z.literal("question"),
     line_id: z.string().min(1),
     question: z.string().min(1),
+    // Only for a line flagged link_without_address (1 Dec): one address box per link word with no
+    // address, in line order. `key` is what `links` is keyed by; `label` is the word as written
+    // in the CV. Asked by code, with no AI call. Every other question has no `fields` and one box,
+    // answered with `facts`.
+    fields: z
+      .array(z.strictObject({ key: AutoFixLinkKey, label: z.string().min(1) }))
+      .min(1)
+      .optional(),
   }),
 ]);
 export type AutoFixResponse = z.infer<typeof AutoFixResponse>;
