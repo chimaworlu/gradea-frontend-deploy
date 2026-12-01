@@ -267,7 +267,16 @@ describe("the free try (C3)", () => {
     expect(freeTrial([], true, false)).toBe("used");
     expect(
       freeTrial(
-        [{ change_id: "ch1", line_id: "c0l0", source: "autofix", placement: null, text: "x" }],
+        [
+          {
+            change_id: "ch1",
+            line_id: "c0l0",
+            source: "autofix",
+            placement: null,
+            category: null,
+            text: "x",
+          },
+        ],
         false,
         false,
       ),
@@ -429,6 +438,7 @@ describe("C4 drafts", () => {
         line_id: "c0l0",
         source: "autofix",
         placement: null,
+        category: null,
         text: change.draft_text,
       },
     ]);
@@ -622,6 +632,7 @@ describe("Changes made and Undo", () => {
       line_id: "c0l0",
       source: "autofix",
       placement: null,
+      category: null,
       text: "Rewritten line 0.",
     },
   ];
@@ -707,6 +718,7 @@ describe("C1 PRO and the ATS line", () => {
               line_id: "c0l0",
               source: "autofix",
               placement: null,
+              category: null,
               text: "Saved rewrite of line 0.",
             },
           ],

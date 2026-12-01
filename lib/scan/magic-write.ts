@@ -165,6 +165,8 @@ export function withBullet(
       source: "magic_write",
       text: change.draft_text,
       placement: change.placement,
+      // A Magic Write bullet fixes no category's flag (the contract sends null).
+      category: null,
     },
   ];
 }
