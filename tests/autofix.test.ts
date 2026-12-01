@@ -11,6 +11,7 @@ import {
   type AutoFixStep,
 } from "../components/results/AutoFix";
 import { CvPage } from "../components/results/CvPage";
+import { showNoteKeepingFocus } from "../components/results/popup-focus";
 import { JobResults } from "../components/results/JobResults";
 import { ReadyJobResults, ReadyResults, Results } from "../components/results/ResultsScreen";
 import type {
@@ -527,13 +528,44 @@ describe("C5 question: what fits the flag", () => {
           autofix: context({ dontKnow: true, dontKnowMagicWrite }),
         }),
       );
-    expect(render(false)).toMatch(/class="[^"]*dontKnowSingle[^"]*" role="status"/);
+    expect(render(false)).toMatch(
+      /role="status"><div id="autofix-dont-know-note" class="[^"]*dontKnowSingle/,
+    );
     expect(render(true)).not.toContain("dontKnowSingle");
     const css = readFileSync(join(ROOT, "components", "results", "autofix.module.css"), "utf8");
     const rule = css.slice(css.indexOf(".dontKnowSingle .dontKnowClose {"));
     const centred = rule.slice(0, rule.indexOf("}"));
     expect(centred).toContain("top: 50%;");
     expect(centred).toContain("transform: translateY(-50%);");
+  });
+});
+
+describe("the I don't know note comes into view", () => {
+  it("is scrolled into view as needed, focus goes back without scrolling, and never to the note", () => {
+    const order: string[] = [];
+    const noteFocus = vi.fn();
+    const note = {
+      scrollIntoView: vi.fn(() => order.push("scroll")),
+      focus: noteFocus,
+    };
+    const lineButton = { focus: vi.fn(() => order.push("focus")) };
+    showNoteKeepingFocus(note, lineButton, false);
+    expect(lineButton.focus).toHaveBeenCalledWith({ preventScroll: true });
+    expect(note.scrollIntoView).toHaveBeenCalledWith({ block: "nearest", behavior: "smooth" });
+    expect(order).toEqual(["focus", "scroll"]);
+    expect(noteFocus).not.toHaveBeenCalled();
+    // Reduced motion jumps.
+    showNoteKeepingFocus(note, lineButton, true);
+    expect(note.scrollIntoView).toHaveBeenLastCalledWith({ block: "nearest", behavior: "auto" });
+  });
+
+  it("sits in a live region that is always on the page, so it is announced when it appears", () => {
+    const render = (dontKnow: boolean) =>
+      renderToStaticMarkup(
+        createElement(Results, { result: result("pro"), autofix: context({ dontKnow }) }),
+      );
+    expect(render(false)).toContain('<div role="status"></div>');
+    expect(render(true)).toMatch(/<div role="status"><div id="autofix-dont-know-note"/);
   });
 });
 

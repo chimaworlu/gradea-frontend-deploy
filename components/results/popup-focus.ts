@@ -21,3 +21,20 @@ export function keepFocusInside(event: KeyboardEvent<HTMLElement>, dialog: HTMLE
     first.focus();
   }
 }
+
+/** The id of the "I don't know" note, so it can be scrolled into view when it appears. */
+export const DONT_KNOW_NOTE_ID = "autofix-dont-know-note";
+
+/**
+ * After "I don't know" (C5): focus goes back where it was (without the browser scrolling to it),
+ * then the note above the lines is scrolled into view only as far as needed. Focus never moves
+ * to the note; the note's live region tells screen readers instead. Reduced motion jumps.
+ */
+export function showNoteKeepingFocus(
+  note: { scrollIntoView: (options: ScrollIntoViewOptions) => void } | null,
+  focusTarget: { focus: (options: FocusOptions) => void } | null,
+  reducedMotion: boolean,
+) {
+  focusTarget?.focus({ preventScroll: true });
+  note?.scrollIntoView({ block: "nearest", behavior: reducedMotion ? "auto" : "smooth" });
+}

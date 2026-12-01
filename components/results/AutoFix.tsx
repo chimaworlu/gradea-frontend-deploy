@@ -55,7 +55,7 @@ import {
   type MissingKeywordInfo,
 } from "./MagicWrite";
 import { cvLineId } from "./CvPage";
-import { FOCUSABLE, keepFocusInside } from "./popup-focus";
+import { DONT_KNOW_NOTE_ID, FOCUSABLE, keepFocusInside, showNoteKeepingFocus } from "./popup-focus";
 import { browserRevealDeps, revealBullet } from "./reveal-bullet";
 import resultStyles from "./results.module.css";
 
@@ -140,6 +140,8 @@ export function useAutoFix({
   const spentInPopup = useRef(false);
   // The Magic Write bullet just added, to bring into view in the CV panel once it is drawn.
   const revealNext = useRef<string | undefined>(undefined);
+  // Set by "I don't know": the note above the lines is brought into view as focus comes back.
+  const noteNext = useRef(false);
   const trial = freeTrial(workingCopy, usedHere, trialUsed);
   const changed = useMemo(() => changedLines(workingCopy), [workingCopy]);
   const added = useMemo(() => addedBullets(workingCopy), [workingCopy]);
@@ -151,11 +153,22 @@ export function useAutoFix({
     if (target === undefined) return;
     returnFocus.current = undefined;
     const opener = target.opener;
-    if (opener.isConnected && !opener.hasAttribute("disabled")) {
-      opener.focus();
-    } else if (target.lineId !== undefined) {
-      document.getElementById(lineCardId(target.lineId))?.focus();
+    const focusTarget =
+      opener.isConnected && !opener.hasAttribute("disabled")
+        ? opener
+        : target.lineId !== undefined
+          ? document.getElementById(lineCardId(target.lineId))
+          : null;
+    if (noteNext.current) {
+      noteNext.current = false;
+      showNoteKeepingFocus(
+        document.getElementById(DONT_KNOW_NOTE_ID),
+        focusTarget,
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+      );
+      return;
     }
+    focusTarget?.focus();
   }, [active, changesOpen, magicWrite]);
 
   // After "Add to my CV": the new bullet into view in the CV panel. Runs after focus has gone
@@ -221,7 +234,10 @@ export function useAutoFix({
           }}
           onTrialUsed={() => setUsedHere(true)}
           onApproved={(change) => setWorkingCopy((current) => withApproved(current, change))}
-          onDontKnow={() => setDontKnowLine(active.line)}
+          onDontKnow={() => {
+            noteNext.current = true;
+            setDontKnowLine(active.line);
+          }}
           onClose={() => {
             if (spentInPopup.current) setUsedHere(true);
             spentInPopup.current = false;
@@ -851,12 +867,16 @@ export function ChangesMadeButton({ context }: { context: AutoFixContext }) {
  * Magic Write from that line: C8 on PRO, the C9 locked popup on Free.
  */
 export function DontKnowNote({ context }: { context: AutoFixContext }) {
+  // The live region is always there, so screen readers hear the note when it appears in it.
+  return <div role="status">{context.dontKnow ? <DontKnowBody context={context} /> : null}</div>;
+}
+
+function DontKnowBody({ context }: { context: AutoFixContext }) {
   const text = getContent("app/autofix").dontKnow;
-  if (!context.dontKnow) return null;
   return (
     <div
+      id={DONT_KNOW_NOTE_ID}
       className={`${styles.dontKnow} ${context.dontKnowMagicWrite ? "" : styles.dontKnowSingle}`}
-      role="status"
     >
       <p className={styles.dontKnowTitle}>{text.title}</p>
       {/* After an ATS flag (an address, a date) no bullet can stand in, so no Magic Write. */}
