@@ -52,7 +52,9 @@ import {
   MissingKeywordPopup,
   type MissingKeywordInfo,
 } from "./MagicWrite";
+import { cvLineId } from "./CvPage";
 import { FOCUSABLE, keepFocusInside } from "./popup-focus";
+import { browserRevealDeps, revealBullet } from "./reveal-bullet";
 import resultStyles from "./results.module.css";
 
 // AutoFix on B3 and C1 (Build Plan Phase 4, PRD Section 13): the C3 to C6 popup, the Changes made
@@ -132,6 +134,8 @@ export function useAutoFix({
   // A Free draft shown in the open popup spends the try; the page shows that once it closes, as
   // the C4 frames keep "Try AutoFix free" behind the popup.
   const spentInPopup = useRef(false);
+  // The Magic Write bullet just added, to bring into view in the CV panel once it is drawn.
+  const revealNext = useRef<string | undefined>(undefined);
   const trial = freeTrial(workingCopy, usedHere, trialUsed);
   const changed = useMemo(() => changedLines(workingCopy), [workingCopy]);
   const added = useMemo(() => addedBullets(workingCopy), [workingCopy]);
@@ -149,6 +153,15 @@ export function useAutoFix({
       document.getElementById(lineCardId(target.lineId))?.focus();
     }
   }, [active, changesOpen, magicWrite]);
+
+  // After "Add to my CV": the new bullet into view in the CV panel. Runs after focus has gone
+  // back to the opener above, and never moves it. AutoFix changes are not scrolled to.
+  useEffect(() => {
+    const id = revealNext.current;
+    if (id === undefined) return undefined;
+    revealNext.current = undefined;
+    return revealBullet(document.getElementById(cvLineId(id)), browserRevealDeps());
+  }, [workingCopy]);
 
   const openMagicWrite = (start: MagicWriteStart, opener: HTMLElement) => {
     const popup = magicWritePopupFor(plan, start);
@@ -224,7 +237,11 @@ export function useAutoFix({
         <MagicWritePopup
           scanSessionId={scanSessionId}
           start={magicWrite.start}
-          onApproved={(change) => setWorkingCopy((current) => withBullet(current, change))}
+          onApproved={(change) => {
+            // The bullet's id in the CV panel is its change id until the next result.
+            revealNext.current = change.change_id;
+            setWorkingCopy((current) => withBullet(current, change));
+          }}
           onClose={() => setMagicWrite(undefined)}
         />
       ) : null}

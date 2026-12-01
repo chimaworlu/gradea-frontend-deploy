@@ -11,7 +11,9 @@ import {
   MissingKeywordPopup,
   type MagicWriteStep,
 } from "../components/results/MagicWrite";
+import { PlacementPicker } from "../components/results/PlacementPicker";
 import { ReadyJobResults, ReadyResults, Results } from "../components/results/ResultsScreen";
+import { revealBullet, type RevealDeps } from "../components/results/reveal-bullet";
 import type {
   AuthUser,
   FlaggedLine,
@@ -20,12 +22,14 @@ import type {
   ScanResultResponse,
   WorkingCopyChange,
 } from "../lib/api/shared";
+import { listboxKey } from "../lib/auth/listbox";
 import { getContent } from "../lib/content";
 import {
   approveMagicWrite,
   magicWriteBody,
   magicWriteOutcome,
   magicWritePopupFor,
+  placementLabel,
   requestMagicWrite,
   withBullet,
   type MagicWriteAnswers,
@@ -261,7 +265,9 @@ describe("C8 draft: approve needs a place", () => {
   it("preselects the suggested entry, with its note, and Add to my CV on", () => {
     const draft = popup({ kind: "draft", change, placements, suggestedEntryId: "x1" });
     expect(draft).toContain(change.draft_text);
-    expect(draft).toMatch(/<option value="x1" selected="">Product Designer, EverTry<\/option>/);
+    // The picker shows the suggested place on the field, and marks it chosen in the list.
+    expect(draft).toMatch(/role="combobox"[^>]*title="Product Designer, EverTry"/);
+    expect(draft).toMatch(/aria-selected="true"[^>]*title="Product Designer, EverTry"/);
     expect(draft).toContain(">UXLens AI<");
     expect(draft).toContain(text.draft.suggested);
     expect(draft).not.toContain(text.draft.choose);
@@ -551,5 +557,152 @@ describe("facts stay in the Magic Write requests (PRD Section 19)", () => {
         /console\.|localStorage|sessionStorage|from "[^"]*(analytics|observability)[^"]*"/,
       );
     }
+  });
+});
+
+describe("the placement picker (C8 Where does this go?)", () => {
+  const long: PlacementTarget = {
+    entry_id: "x3",
+    section: "projects",
+    title: "Merit MFB",
+    organization: "African Digital Banking App & Software Platform for Small Businesses",
+    start_date: null,
+    end_date: null,
+  };
+  const targets = [...placements, long];
+  const labels = targets.map((target) => placementLabel(target));
+
+  function picker(value: string): string {
+    return html(
+      renderToStaticMarkup(
+        createElement(PlacementPicker, {
+          id: "where",
+          labelId: "where-label",
+          placements: targets,
+          value,
+          placeholder: text.draft.choose,
+          onValueChange: () => undefined,
+        }),
+      ),
+    );
+  }
+
+  it("is the career level picker's combobox and listbox, with the chosen row marked", () => {
+    const markup = picker("x2");
+    expect(markup).toMatch(/<button[^>]*role="combobox"[^>]*aria-haspopup="listbox"/);
+    expect(markup).toContain('role="listbox"');
+    expect(markup.match(/role="option"/g)).toHaveLength(3);
+    expect(markup).toMatch(/aria-selected="true"[^>]*title="UXLens AI"/);
+    // No native select, so no system highlight or font.
+    expect(markup).not.toContain("<select");
+  });
+
+  it("shows Choose a job or project when nothing is picked, and it is not a row to pick", () => {
+    const markup = picker("");
+    expect(markup).toContain(`>${text.draft.choose}<`);
+    expect(markup).not.toMatch(/role="option"[^>]*>[^<]*Choose a job or project/);
+    expect(markup).not.toContain('aria-selected="true"');
+  });
+
+  it("by keyboard: opens on the chosen row, moves, jumps, picks with Enter, Escape keeps it", () => {
+    const chosen = 0;
+    const opened = listboxKey({ open: false, active: -1 }, { key: "ArrowDown" }, chosen, labels);
+    expect(opened).toMatchObject({ open: true, active: 0 });
+    const down = listboxKey(opened, { key: "ArrowDown" }, chosen, labels);
+    expect(down.active).toBe(1);
+    expect(listboxKey(down, { key: "End" }, chosen, labels).active).toBe(2);
+    expect(listboxKey(down, { key: "Home" }, chosen, labels).active).toBe(0);
+    expect(listboxKey(down, { key: "Enter" }, chosen, labels)).toMatchObject({
+      open: false,
+      choose: 1,
+    });
+    const escape = listboxKey(down, { key: "Escape" }, chosen, labels);
+    expect(escape).toMatchObject({ open: false, handled: true });
+    expect(escape.choose).toBeUndefined();
+    // A letter jumps to the next name starting with it.
+    expect(listboxKey(opened, { key: "m" }, chosen, labels).active).toBe(2);
+  });
+
+  it("a long name is cut on the field with its full name as the title, and wraps in the list", () => {
+    const markup = picker("x3");
+    const full = placementLabel(long);
+    expect(markup).toMatch(new RegExp(`role="combobox"[^>]*title="${full.replace("&", "&amp;")}"`));
+    const css = readFileSync(join(ROOT, "components", "results", "magic-write.module.css"), "utf8");
+    const rule = (name: string) =>
+      css.slice(css.indexOf(`.${name} {`), css.indexOf("}", css.indexOf(`.${name} {`)));
+    expect(rule("placementValue")).toContain("text-overflow: ellipsis");
+    expect(rule("placementValue")).toContain("white-space: nowrap");
+    expect(rule("placementOptionText")).toContain("line-clamp: 2");
+    expect(rule("placementOptionText")).toContain("overflow-wrap: anywhere");
+  });
+});
+
+describe("the new bullet comes into view after Add to my CV", () => {
+  type Rect = { top: number; bottom: number; height: number };
+  function stand(bulletRect: Rect, panelRect: Rect) {
+    const scrollIntoView = vi.fn();
+    const panel = { getBoundingClientRect: () => panelRect };
+    const bullet = {
+      getBoundingClientRect: () => bulletRect,
+      scrollIntoView,
+      closest: () => panel,
+    };
+    return { bullet, panel, scrollIntoView };
+  }
+  const deps = (over: Partial<RevealDeps> = {}): RevealDeps => ({
+    reducedMotion: false,
+    viewportHeight: 900,
+    whenShown: () => () => undefined,
+    ...over,
+  });
+  const reveal = (bullet: ReturnType<typeof stand>["bullet"], d: RevealDeps) =>
+    revealBullet(bullet, d);
+
+  it("centres a bullet that is off screen in the panel, gliding", () => {
+    const { bullet, scrollIntoView } = stand(
+      { top: 1400, bottom: 1440, height: 40 },
+      { top: 64, bottom: 900, height: 836 },
+    );
+    reveal(bullet, deps());
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: "center", behavior: "smooth" });
+  });
+
+  it("jumps with reduced motion, and leaves a bullet already in view alone", () => {
+    const off = stand(
+      { top: 1400, bottom: 1440, height: 40 },
+      { top: 64, bottom: 900, height: 836 },
+    );
+    reveal(off.bullet, deps({ reducedMotion: true }));
+    expect(off.scrollIntoView).toHaveBeenCalledWith({ block: "center", behavior: "auto" });
+    const seen = stand(
+      { top: 400, bottom: 440, height: 40 },
+      { top: 64, bottom: 900, height: 836 },
+    );
+    reveal(seen.bullet, deps());
+    expect(seen.scrollIntoView).not.toHaveBeenCalled();
+  });
+
+  it("waits while the CV panel is not on screen, then scrolls once it is shown", () => {
+    let shown: (() => void) | undefined;
+    const below = stand(
+      { top: 2400, bottom: 2440, height: 40 },
+      { top: 1200, bottom: 3000, height: 1800 },
+    );
+    reveal(
+      below.bullet,
+      deps({ whenShown: (_panel, onShown) => ((shown = onShown), () => undefined) }),
+    );
+    expect(below.scrollIntoView).not.toHaveBeenCalled();
+    shown?.();
+    expect(below.scrollIntoView).toHaveBeenCalledTimes(1);
+  });
+
+  it("only a Magic Write approval asks for it, never an AutoFix one", () => {
+    const source = readFileSync(join(ROOT, "components", "results", "AutoFix.tsx"), "utf8");
+    expect(source.match(/revealNext\.current = /g)).toHaveLength(2);
+    const approved = source.slice(source.indexOf("<MagicWritePopup"));
+    expect(approved.slice(0, approved.indexOf("/>"))).toContain(
+      "revealNext.current = change.change_id",
+    );
   });
 });

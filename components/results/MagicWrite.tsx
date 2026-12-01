@@ -16,7 +16,6 @@ import {
   firstPlacement,
   magicWriteBody,
   magicWriteOutcome,
-  placementLabel,
   requestMagicWrite,
   type MagicWriteAnswers,
   type MagicWriteStart,
@@ -27,6 +26,7 @@ import uploadStyles from "../scan/upload.module.css";
 import styles from "./autofix.module.css";
 import mwStyles from "./magic-write.module.css";
 import { FOCUSABLE, keepFocusInside } from "./popup-focus";
+import { PlacementPicker } from "./PlacementPicker";
 import resultStyles from "./results.module.css";
 
 // Magic Write on B3 and C1 (Build Plan Phase 4, PRD Section 13): the C8 popup (PRO), the C9
@@ -282,40 +282,32 @@ export function MagicWritePopup({
           </p>
           {step.placements.length > 0 ? (
             <>
-              <label className={mwStyles.fieldLabel} htmlFor="magic-write-where">
+              <label
+                id="magic-write-where-label"
+                className={mwStyles.fieldLabel}
+                htmlFor="magic-write-where"
+              >
                 {text.draft.where}
               </label>
-              <span className={mwStyles.selectWrap}>
-                <select
-                  id="magic-write-where"
-                  className={mwStyles.select}
-                  value={entryId}
-                  onChange={(event) => {
-                    setEntryId(event.target.value);
-                    setError(undefined);
-                  }}
-                  disabled={busy !== undefined}
-                  // With nothing picked yet, focus starts here: "Add to my CV" waits for a place.
-                  data-autofocus={entryId === "" ? true : undefined}
-                  aria-describedby={
-                    firstPlacement(step.placements, step.suggestedEntryId) !== ""
-                      ? "magic-write-suggested"
-                      : undefined
-                  }
-                >
-                  {firstPlacement(step.placements, step.suggestedEntryId) === "" ? (
-                    <option value="" disabled>
-                      {text.draft.choose}
-                    </option>
-                  ) : null}
-                  {step.placements.map((target) => (
-                    <option key={target.entry_id} value={target.entry_id}>
-                      {placementLabel(target)}
-                    </option>
-                  ))}
-                </select>
-                <FieldIcon name="chevronDown" className={mwStyles.selectIcon} />
-              </span>
+              <PlacementPicker
+                id="magic-write-where"
+                labelId="magic-write-where-label"
+                placements={step.placements}
+                value={entryId}
+                placeholder={text.draft.choose}
+                onValueChange={(value) => {
+                  setEntryId(value);
+                  setError(undefined);
+                }}
+                disabled={busy !== undefined}
+                // With nothing picked yet, focus starts here: "Add to my CV" waits for a place.
+                autoFocusTarget={entryId === ""}
+                describedBy={
+                  firstPlacement(step.placements, step.suggestedEntryId) !== ""
+                    ? "magic-write-suggested"
+                    : undefined
+                }
+              />
               {firstPlacement(step.placements, step.suggestedEntryId) !== "" ? (
                 <p id="magic-write-suggested" className={styles.helper}>
                   {text.draft.suggested}
