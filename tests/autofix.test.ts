@@ -28,6 +28,7 @@ import {
   autoFixOutcome,
   autoFixPlan,
   changedLines,
+  dontKnowOffersMagicWrite,
   fixedInCode,
   freeTrial,
   requestAutoFix,
@@ -130,6 +131,7 @@ function context(overrides: Partial<AutoFixContext>): AutoFixContext {
     trial: "available",
     changed: new Map(),
     dontKnow: false,
+    dontKnowMagicWrite: false,
     changesOpen: false,
     start: () => undefined,
     dismissDontKnow: () => undefined,
@@ -456,6 +458,65 @@ describe("C4 drafts", () => {
     expect(cv).toContain(change.draft_text);
     expect(cv).not.toContain(change.original_text);
     expect(cv.match(/data-changed="true"/g)).toHaveLength(1);
+  });
+});
+
+describe("C5 question: what fits the flag", () => {
+  const withIssue = (issue: FlaggedLine["issue"]): AutoFixLine => ({ ...autofixLine, issue });
+  const question = { kind: "question" as const, question: "What is it?" };
+  const placeholderOf = (line: AutoFixLine) =>
+    /placeholder="([^"]*)"/.exec(popup(question, "pro", line))?.[1];
+
+  it("asks for an address, a detail or a result, as the flag needs", () => {
+    expect(placeholderOf(withIssue("link_without_address"))).toBe(text.question.placeholder.link);
+    expect(text.question.placeholder.link).toBe("yourname.com");
+    for (const issue of [
+      "contact_details_unclear",
+      "role_details_missing",
+      "unusual_symbols",
+      "layout_not_machine_readable",
+      "date_ambiguous",
+      "section_name_nonstandard",
+    ] as const) {
+      expect(placeholderOf(withIssue(issue)), issue).toBe("Type it here");
+    }
+    for (const issue of ["duty_not_result", "no_numbers", "vague_claim", "no_ownership"] as const) {
+      expect(placeholderOf(withIssue(issue)), issue).toBe("Add the real result");
+    }
+    // A line to tailor has no issue: the plain prompt.
+    expect(placeholderOf(autofixLine)).toBe("Type it here");
+  });
+
+  it("I don't know leads to Magic Write after a result flag, never after an ATS flag", () => {
+    expect(dontKnowOffersMagicWrite(withIssue("duty_not_result"))).toBe(true);
+    expect(dontKnowOffersMagicWrite(withIssue("no_numbers"))).toBe(true);
+    for (const issue of [
+      "link_without_address",
+      "contact_details_unclear",
+      "role_details_missing",
+      "unusual_symbols",
+      "layout_not_machine_readable",
+      "date_format_inconsistent",
+      "date_ambiguous",
+      "section_name_nonstandard",
+    ] as const) {
+      expect(dontKnowOffersMagicWrite(withIssue(issue)), issue).toBe(false);
+    }
+    const dontKnow = getContent("app/autofix").dontKnow;
+    const render = (dontKnowMagicWrite: boolean) =>
+      renderToStaticMarkup(
+        createElement(Results, {
+          result: result("pro"),
+          autofix: context({ dontKnow: true, dontKnowMagicWrite }),
+        }),
+      ).replaceAll("&#x27;", "'");
+    const afterResult = render(true);
+    expect(afterResult).toContain(dontKnow.title);
+    expect(afterResult).toContain(dontKnow.seeHow);
+    const afterAts = render(false);
+    expect(afterAts).toContain(dontKnow.title);
+    expect(afterAts).not.toContain(dontKnow.magicWrite);
+    expect(afterAts).not.toContain(dontKnow.seeHow);
   });
 });
 

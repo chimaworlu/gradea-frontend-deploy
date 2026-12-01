@@ -22,9 +22,11 @@ import {
   autoFixPlan,
   changedLines,
   cvLinesById,
+  dontKnowOffersMagicWrite,
   fixedInCode,
   freeTrial,
   problemText,
+  questionPlaceholder,
   requestAutoFix,
   respondAutoFix,
   undoChange,
@@ -74,6 +76,8 @@ export type AutoFixContext = {
   changed: ReadonlyMap<string, string>;
   /** "No problem. Pick another flagged line." after "I don't know" (C5). */
   dontKnow: boolean;
+  /** Whether that note offers Magic Write: not after an ATS flag. */
+  dontKnowMagicWrite: boolean;
   changesOpen: boolean;
   /** The Magic Write bullets of the working copy, by the CV line they come after. */
   added: ReadonlyMap<string, AddedBullet[]>;
@@ -122,7 +126,7 @@ export function useAutoFix({
     undefined,
   );
   // The line of the last "I don't know" (C5), for Magic Write from it.
-  const [dontKnowLine, setDontKnowLine] = useState<string | undefined>(undefined);
+  const [dontKnowLine, setDontKnowLine] = useState<AutoFixLine | undefined>(undefined);
   const [changesOpen, setChangesOpen] = useState(false);
   const [magicWrite, setMagicWrite] = useState<MagicWriteOpen | undefined>(undefined);
   // Where focus goes back to once a popup closes: the button that opened it, or the line card.
@@ -175,6 +179,7 @@ export function useAutoFix({
     trial,
     changed,
     dontKnow: dontKnowLine !== undefined,
+    dontKnowMagicWrite: dontKnowLine !== undefined && dontKnowOffersMagicWrite(dontKnowLine),
     changesOpen,
     added,
     magicWriteOpen: magicWrite !== undefined,
@@ -191,8 +196,8 @@ export function useAutoFix({
     },
     openMagicWrite,
     magicWriteFromDontKnow: (opener) => {
-      if (dontKnowLine !== undefined) {
-        openMagicWrite({ entryPoint: "autofix_unknown", lineId: dontKnowLine }, opener);
+      if (dontKnowLine !== undefined && dontKnowOffersMagicWrite(dontKnowLine)) {
+        openMagicWrite({ entryPoint: "autofix_unknown", lineId: dontKnowLine.lineId }, opener);
       }
     },
     openKeyword: (info, opener) => {
@@ -216,7 +221,7 @@ export function useAutoFix({
           }}
           onTrialUsed={() => setUsedHere(true)}
           onApproved={(change) => setWorkingCopy((current) => withApproved(current, change))}
-          onDontKnow={() => setDontKnowLine(active.line.lineId)}
+          onDontKnow={() => setDontKnowLine(active.line)}
           onClose={() => {
             if (spentInPopup.current) setUsedHere(true);
             spentInPopup.current = false;
@@ -550,7 +555,7 @@ export function AutoFixPopup({
               onKeyDown={(event) => {
                 if (event.key === "Enter" && answer.trim() !== "") void ask([answer.trim()]);
               }}
-              placeholder={text.question.placeholder}
+              placeholder={text.question.placeholder[questionPlaceholder(line)]}
               maxLength={AUTOFIX_FACT_MAX_LENGTH}
               autoComplete="off"
               aria-describedby="autofix-fact-helper"
@@ -851,15 +856,20 @@ export function DontKnowNote({ context }: { context: AutoFixContext }) {
   return (
     <div className={styles.dontKnow} role="status">
       <p className={styles.dontKnowTitle}>{text.title}</p>
-      <p className={styles.dontKnowBody}>{text.magicWrite}</p>
-      <button
-        type="button"
-        className={styles.dontKnowLink}
-        aria-haspopup="dialog"
-        onClick={(event) => context.magicWriteFromDontKnow(event.currentTarget)}
-      >
-        {text.seeHow}
-      </button>
+      {/* After an ATS flag (an address, a date) no bullet can stand in, so no Magic Write. */}
+      {context.dontKnowMagicWrite ? (
+        <>
+          <p className={styles.dontKnowBody}>{text.magicWrite}</p>
+          <button
+            type="button"
+            className={styles.dontKnowLink}
+            aria-haspopup="dialog"
+            onClick={(event) => context.magicWriteFromDontKnow(event.currentTarget)}
+          >
+            {text.seeHow}
+          </button>
+        </>
+      ) : null}
       <button
         type="button"
         className={styles.dontKnowClose}

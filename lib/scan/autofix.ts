@@ -2,6 +2,7 @@ import { apiRequest, type ApiResult } from "../api/client";
 import {
   AutoFixRespondResponse,
   AutoFixResponse,
+  CATEGORY_ISSUES,
   UndoChangeResponse,
   type AutoFixChange,
   type AutoFixRequest,
@@ -66,6 +67,31 @@ const CODE_FIXED_ISSUES: readonly LineIssue[] = [
 
 export function fixedInCode(line: AutoFixLine): boolean {
   return line.issue !== undefined && CODE_FIXED_ISSUES.includes(line.issue);
+}
+
+/** True for a flag of ATS & Formatting: a missing detail, not a result to describe. */
+export function atsIssue(line: AutoFixLine): boolean {
+  const ats: readonly LineIssue[] = CATEGORY_ISSUES.ats_formatting;
+  return line.issue !== undefined && ats.includes(line.issue);
+}
+
+/**
+ * Which placeholder the C5 box shows: a web address for a link with no address, a plain prompt
+ * for the other ATS flags and for a line with no issue (a line to tailor), and "Add the real
+ * result" for the result flags (Impact, Leadership, Brevity).
+ */
+export function questionPlaceholder(line: AutoFixLine): "link" | "other" | "result" {
+  if (line.issue === "link_without_address") return "link";
+  if (line.issue === undefined || atsIssue(line)) return "other";
+  return "result";
+}
+
+/**
+ * Whether "I don't know" (C5) offers Magic Write: not for an ATS flag, which asks for a detail
+ * such as an address or a date that no bullet can stand in for.
+ */
+export function dontKnowOffersMagicWrite(line: AutoFixLine): boolean {
+  return !atsIssue(line);
 }
 
 /**
