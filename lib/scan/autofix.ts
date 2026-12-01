@@ -120,6 +120,9 @@ export function withApproved(
       text: change.draft_text,
       // AutoFix shows its text in place of the line, so it has no placement (only Magic Write).
       placement: null,
+      // The server sets the category it fixed; the change it answers here has none, so it comes
+      // with the next result.
+      category: null,
     },
   ];
 }
