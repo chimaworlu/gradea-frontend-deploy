@@ -2,6 +2,7 @@ import { apiRequest, type ApiResult } from "../api/client";
 import {
   AutoFixRespondResponse,
   AutoFixResponse,
+  AutoFixLinkKey,
   CATEGORY_ISSUES,
   UndoChangeResponse,
   type AutoFixChange,
@@ -63,6 +64,8 @@ const CODE_FIXED_ISSUES: readonly LineIssue[] = [
   "date_format_inconsistent",
   "date_ambiguous",
   "section_name_nonstandard",
+  // The addresses typed into the link boxes are written in by code (1 Dec).
+  "link_without_address",
 ];
 
 export function fixedInCode(line: AutoFixLine): boolean {
@@ -106,10 +109,15 @@ export function changedLines(workingCopy: readonly WorkingCopyChange[]): Map<str
   );
 }
 
-/** The working copy after "Use this version": the change replaces any earlier one of its line. */
+/**
+ * The working copy after "Use this version": the change replaces any earlier one of its line.
+ * `category` is the one whose card the line was approved from (null for a line to tailor); the
+ * server stores the same one, and sends it with the next result.
+ */
 export function withApproved(
   workingCopy: readonly WorkingCopyChange[],
   change: AutoFixChange,
+  category: ScoreCategory | null,
 ): WorkingCopyChange[] {
   return [
     ...workingCopy.filter((item) => item.line_id !== change.line_id),
@@ -120,11 +128,51 @@ export function withApproved(
       text: change.draft_text,
       // AutoFix shows its text in place of the line, so it has no placement (only Magic Write).
       placement: null,
-      // The server sets the category it fixed; the change it answers here has none, so it comes
-      // with the next result.
-      category: null,
+      category,
     },
   ];
+}
+
+/**
+ * How many approved AutoFix changes fixed a flag in each category. A Magic Write bullet and a
+ * change with no category (a line to tailor, an old change) count nowhere.
+ */
+export function fixedByCategory(
+  workingCopy: readonly WorkingCopyChange[],
+): Map<ScoreCategory, number> {
+  const fixed = new Map<ScoreCategory, number>();
+  for (const change of workingCopy) {
+    if (change.source !== "autofix" || change.category === null) continue;
+    fixed.set(change.category, (fixed.get(change.category) ?? 0) + 1);
+  }
+  return fixed;
+}
+
+/**
+ * A category's issue count as shown: the server's count less the changes that fixed one of its
+ * flags, never below the lines it still has flagged (and never below 0). The score is never
+ * changed here: only a new scan scores again.
+ */
+export function shownIssueCount(serverCount: number, fixed: number, stillFlagged: number): number {
+  return Math.max(serverCount - fixed, stillFlagged, 0);
+}
+
+/** The address typed in each link box (C5), by the box's key. */
+export type LinkAnswers = Partial<Record<AutoFixLinkKey, string>>;
+
+/** The boxes with an address, trimmed; an empty box is left out (its word stays as written). */
+export function filledLinks(values: LinkAnswers): LinkAnswers {
+  const filled: LinkAnswers = {};
+  for (const key of AutoFixLinkKey.options) {
+    const value = values[key]?.trim() ?? "";
+    if (value !== "") filled[key] = value;
+  }
+  return filled;
+}
+
+/** "Rewrite with this" needs at least one address. */
+export function canSendLinks(values: LinkAnswers): boolean {
+  return Object.keys(filledLinks(values)).length > 0;
 }
 
 /** The working copy after an Undo. */
@@ -172,17 +220,19 @@ export function cvLinesById(cv: readonly CvPanelSection[]): Map<string, AutoFixL
 
 /**
  * POST /api/scan/:id/autofix/:lineId: a draft, or one question. After C5 the answer goes in
- * `facts`, used as written; `category` says which of the line's flags to fix (PRO, General only).
+ * `facts`, used as written, or for a link with no address one address per box in `links`;
+ * `category` says which of the line's flags to fix (PRO, General only).
  * Asking again for the same line gives another version.
  */
 export function requestAutoFix(
   scanSessionId: string,
   lineId: string,
-  options: { facts?: readonly string[]; category?: ScoreCategory },
+  options: { facts?: readonly string[]; links?: LinkAnswers; category?: ScoreCategory },
   fetchFn?: typeof fetch,
 ): Promise<ApiResult<AutoFixResponse>> {
   const body: AutoFixRequest = {
     ...(options.facts === undefined ? {} : { facts: [...options.facts] }),
+    ...(options.links === undefined ? {} : { links: options.links }),
     ...(options.category === undefined ? {} : { category: options.category }),
   };
   return apiRequest({
@@ -227,10 +277,15 @@ export function undoChange(
 }
 
 /** What the popup shows after a request for a draft. */
+/** One address box of a link question: the site's key and the word as written in the CV. */
+export type LinkField = { key: AutoFixLinkKey; label: string };
+
 export type AutoFixOutcome =
   | { kind: "draft"; change: AutoFixChange; freeTriesLeft: number | null }
-  | { kind: "question"; question: string }
+  | { kind: "question"; question: string; fields?: LinkField[] }
   | { kind: "failed" }
+  /** An address the server refused, said under the box it names (C5 link boxes). */
+  | { kind: "linkError"; field: AutoFixLinkKey | undefined; message: string }
   | { kind: "trialUsed"; message: string }
   | { kind: "error"; message: string };
 
@@ -239,13 +294,23 @@ export function autoFixOutcome(result: ApiResult<AutoFixResponse>): AutoFixOutco
     const data = result.data;
     return data.outcome === "draft"
       ? { kind: "draft", change: data.change, freeTriesLeft: data.free_tries_left }
-      : { kind: "question", question: data.question };
+      : data.fields === undefined
+        ? { kind: "question", question: data.question }
+        : { kind: "question", question: data.question, fields: data.fields };
   }
   if (result.kind === "network") {
     return { kind: "error", message: getContent("shared/errors").network };
   }
   // No safe draft: nothing changed and no try was used (C6).
   if (result.code === "autofix_failed") return { kind: "failed" };
+  if (result.code === "autofix_link_invalid" || result.code === "autofix_link_required") {
+    const field = AutoFixLinkKey.safeParse(result.field);
+    return {
+      kind: "linkError",
+      field: field.success ? field.data : undefined,
+      message: errorMessage(result.code),
+    };
+  }
   if (result.code === "autofix_trial_used") {
     return { kind: "trialUsed", message: errorMessage(result.code) };
   }

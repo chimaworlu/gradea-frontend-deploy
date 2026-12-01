@@ -13,7 +13,12 @@ import {
 import { CvPage } from "../components/results/CvPage";
 import { showNoteKeepingFocus } from "../components/results/popup-focus";
 import { JobResults } from "../components/results/JobResults";
-import { ReadyJobResults, ReadyResults, Results } from "../components/results/ResultsScreen";
+import {
+  ReadyJobResults,
+  ReadyResults,
+  Results,
+  shownRows,
+} from "../components/results/ResultsScreen";
 import type {
   AuthUser,
   AutoFixChange,
@@ -26,6 +31,10 @@ import { getContent } from "../lib/content";
 import {
   autoFixButton,
   autoFixCategory,
+  canSendLinks,
+  filledLinks,
+  fixedByCategory,
+  shownIssueCount,
   autoFixOutcome,
   autoFixPlan,
   changedLines,
@@ -135,6 +144,7 @@ function context(overrides: Partial<AutoFixContext>): AutoFixContext {
     dontKnowMagicWrite: false,
     changesOpen: false,
     workingCopyCount: 0,
+    fixed: new Map(),
     start: () => undefined,
     dismissDontKnow: () => undefined,
     openChanges: () => undefined,
@@ -432,14 +442,15 @@ describe("C4 drafts", () => {
       method: "POST",
       body: { change_id: "ch1", decision: "approve" },
     });
-    const copy = withApproved([], change);
+    // The category of the card it was approved from goes with it.
+    const copy = withApproved([], change, "impact_achievements");
     expect(copy).toEqual([
       {
         change_id: "ch1",
         line_id: "c0l0",
         source: "autofix",
         placement: null,
-        category: null,
+        category: "impact_achievements",
         text: change.draft_text,
       },
     ]);
@@ -754,5 +765,167 @@ describe("line text stays in the AutoFix requests (PRD Section 19)", () => {
         /console\.|localStorage|sessionStorage|from "[^"]*(analytics|observability)[^"]*"/,
       );
     }
+  });
+});
+
+describe("C5 link boxes (link_without_address)", () => {
+  const fields = [
+    { key: "linkedin" as const, label: "LinkedIn" },
+    { key: "behance" as const, label: "Behance" },
+  ];
+  const linkLine: AutoFixLine = { ...autofixLine, issue: "link_without_address" };
+  const linkQuestion = { kind: "question" as const, question: "Add the addresses.", fields };
+  const render = (extra: Partial<Parameters<typeof AutoFixPopup>[0]> = {}) =>
+    renderToStaticMarkup(
+      createElement(AutoFixPopup, {
+        scanSessionId: "scan1",
+        line: linkLine,
+        plan: "pro",
+        confirmFirst: false,
+        onDraftShown: () => undefined,
+        onTrialUsed: () => undefined,
+        onApproved: () => undefined,
+        onDontKnow: () => undefined,
+        onClose: () => undefined,
+        initialStep: linkQuestion,
+        ...extra,
+      }),
+    ).replaceAll("&#x27;", "'");
+
+  it("shows one labeled box per field, each hinting an address, with the button off until one is filled", () => {
+    const html = render();
+    expect(html.match(/<input/g)).toHaveLength(2);
+    expect(html).toMatch(/<label[^>]*for="autofix-link-linkedin"[^>]*>LinkedIn<\/label>/);
+    expect(html).toMatch(/<label[^>]*for="autofix-link-behance"[^>]*>Behance<\/label>/);
+    expect(html.match(/placeholder="yourname.com"/g)).toHaveLength(2);
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Rewrite with this<\/button>/);
+    expect(canSendLinks({})).toBe(false);
+    expect(canSendLinks({ linkedin: "  " })).toBe(false);
+    expect(canSendLinks({ behance: "behance.net/ada" })).toBe(true);
+    const filled = render({ initialLinks: { behance: "behance.net/ada" } });
+    expect(filled).not.toMatch(/disabled=""[^>]*>Rewrite with this/);
+  });
+
+  it("sends the addresses keyed by field, leaving empty boxes out", async () => {
+    expect(filledLinks({ linkedin: " linkedin.com/in/ada ", behance: "" })).toEqual({
+      linkedin: "linkedin.com/in/ada",
+    });
+    const fetchFn = answer(200, { outcome: "draft", change, free_tries_left: null });
+    await requestAutoFix(
+      "scan1",
+      "c0l0",
+      {
+        links: filledLinks({ linkedin: "linkedin.com/in/ada", behance: "" }),
+        category: "ats_formatting",
+      },
+      fetchFn,
+    );
+    expect(sent(fetchFn).body).toEqual({
+      links: { linkedin: "linkedin.com/in/ada" },
+      category: "ats_formatting",
+    });
+    const asked = answer(200, { outcome: "question", line_id: "c0l0", question: "Q?", fields });
+    expect(autoFixOutcome(await requestAutoFix("scan1", "c0l0", {}, asked))).toEqual({
+      kind: "question",
+      question: "Q?",
+      fields,
+    });
+  });
+
+  it("shows the server's message under the box it names, keeping what was typed", async () => {
+    const refused = answer(400, {
+      code: "autofix_link_invalid",
+      message: "x",
+      field: "behance",
+    });
+    const outcome = autoFixOutcome(
+      await requestAutoFix("scan1", "c0l0", { links: { behance: "nope" } }, refused),
+    );
+    expect(outcome).toEqual({
+      kind: "linkError",
+      field: "behance",
+      message: getContent("shared/errors").byCode.autofix_link_invalid,
+    });
+    const html = render({
+      initialLinks: { linkedin: "linkedin.com/in/ada", behance: "nope" },
+      initialLinkError: { field: "behance", message: "That doesn't look like a web address." },
+    });
+    expect(html).toContain('value="linkedin.com/in/ada"');
+    expect(html).toContain('value="nope"');
+    // The message sits right after the Behance box, not the LinkedIn one.
+    const behanceBox = html.indexOf('id="autofix-link-behance"');
+    const message = html.indexOf('id="autofix-link-behance-error"');
+    expect(message).toBeGreaterThan(behanceBox);
+    expect(html).toMatch(/id="autofix-link-behance"[^>]*aria-invalid="true"/);
+    expect(html).not.toContain("autofix-link-linkedin-error");
+  });
+
+  it("a link draft is made by code, so it has no Try another version", () => {
+    expect(fixedInCode(linkLine)).toBe(true);
+    const html = render({ initialStep: { kind: "draft", change, freeTriesLeft: null } });
+    expect(html).not.toContain(text.draft.tryAnother);
+  });
+});
+
+describe("the issue count follows the approved AutoFix changes", () => {
+  const rowsOf = (copy: WorkingCopyChange[]) => {
+    const data = result("pro");
+    const ctx = context({
+      fixed: fixedByCategory(copy),
+      changed: changedLines(copy),
+    });
+    return shownRows(categoryRows(data), data, ctx).map((row) => row.flaggedCount);
+  };
+  const fix = (
+    id: string,
+    line: string,
+    category: WorkingCopyChange["category"],
+  ): WorkingCopyChange => ({
+    change_id: id,
+    line_id: line,
+    source: "autofix",
+    text: "Fixed.",
+    placement: null,
+    category,
+  });
+
+  it("goes down by one in the change's category, and back after Undo", () => {
+    const before = rowsOf([]);
+    expect(before).toEqual([2, 2, 2, 2]);
+    const one = [fix("a", "c0l0", "impact_achievements")];
+    expect(rowsOf(one)).toEqual([1, 2, 2, 2]);
+    // Another category's line fixed under Brevity: only Brevity goes down.
+    expect(rowsOf([...one, fix("b", "c1l0", "brevity_style")])).toEqual([1, 1, 2, 2]);
+    // Undo takes the change out of the working copy, so the count comes back.
+    expect(rowsOf(withoutChange(one, "a"))).toEqual(before);
+  });
+
+  it("a change with no category, or a Magic Write bullet, changes no count", () => {
+    expect(rowsOf([fix("a", "c0l0", null)])).toEqual([2, 2, 2, 2]);
+    const bullet: WorkingCopyChange = {
+      change_id: "m",
+      line_id: "m",
+      source: "magic_write",
+      text: "New.",
+      placement: { entry_id: "x", after_line_id: "c0l1" },
+      category: null,
+    };
+    expect(rowsOf([bullet])).toEqual([2, 2, 2, 2]);
+  });
+
+  it("never goes below the lines still flagged, and leaves the score alone", () => {
+    expect(shownIssueCount(2, 2, 0)).toBe(0);
+    expect(shownIssueCount(5, 4, 3)).toBe(3);
+    expect(shownIssueCount(1, 3, 0)).toBe(0);
+    const data = result("pro");
+    const rows = shownRows(
+      categoryRows(data),
+      data,
+      context({
+        fixed: fixedByCategory([fix("a", "c0l0", "impact_achievements")]),
+        changed: new Map([["c0l0", "Fixed."]]),
+      }),
+    );
+    expect(rows[0]?.score).toBe(categoryRows(data)[0]?.score);
   });
 });
