@@ -78,6 +78,9 @@ export const ErrorCode = z.enum([
   // autofix_link_required: every box was left empty.
   "autofix_link_invalid",
   "autofix_link_required",
+  // The PRO fair-use pause (1 Dec, FR-29): too many scans or AutoFix and Magic Write drafts in a
+  // rolling 24 hours. The answer carries `pause_until`, when the person can keep going.
+  "fair_use_paused",
   // Undo (30 Nov, B3 Changes made): the change is not in the working copy (a draft or a rejected
   // version), so there is nothing to undo.
   "change_not_applied",
@@ -143,12 +146,14 @@ export const ERROR_STATUSES = {
   magic_write_draft_closed: [409],
   autofix_link_invalid: [400],
   autofix_link_required: [400],
+  fair_use_paused: [429],
 } as const satisfies Record<ErrorCode, readonly number[]>;
 
 // Every error from every route has this body. `message` is safe to show, but the frontend
 // shows its own wording chosen by `code`.
 // `reset_at` is set only with scan_limit_reached: when the monthly allowance starts again (the
 // 1st of next month, 00:00 Lagos time), so the upgrade modal can show the date.
+// `pause_until` (1 Dec) is set only with fair_use_paused: the time the PRO fair-use pause ends.
 // `field` (1 Dec) is set only with autofix_link_invalid: the key of the address box whose address
 // is not valid, so the message can be shown under that box.
 export const ErrorResponse = z.object({
@@ -156,6 +161,8 @@ export const ErrorResponse = z.object({
   message: z.string(),
   reset_at: z.iso.datetime().optional(),
   field: z.string().optional(),
+  // Only with fair_use_paused (1 Dec): when the pause ends (also the Retry-After header).
+  pause_until: z.iso.datetime().optional(),
 });
 export type ErrorResponse = z.infer<typeof ErrorResponse>;
 
@@ -1138,10 +1145,15 @@ export type UsageAllowance = z.infer<typeof UsageAllowance>;
 // GET /api/usage. Signed-in only, for the caller's own account. The current calendar month in
 // Lagos time, counted exactly as the scan limit counts it. reset_at is the 1st of next month,
 // 00:00 Lagos time. Never cached.
+// pause_until (1 Dec, FR-29): set while a PRO user is paused by the fair-use limit, the time they
+// can keep going (the D2 banner shows it in the person's own time, with no numbers); null
+// otherwise, and always null on Free. While it is set, new scans, re-score, AutoFix and Magic
+// Write answer 429 fair_use_paused; reading results, approve, reject and Undo still work.
 export const UsageResponse = z.strictObject({
   general: UsageAllowance,
   job_specific: UsageAllowance,
   reset_at: z.iso.datetime(),
+  pause_until: z.iso.datetime().nullable(),
 });
 export type UsageResponse = z.infer<typeof UsageResponse>;
 
