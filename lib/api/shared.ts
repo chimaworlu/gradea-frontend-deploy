@@ -776,6 +776,16 @@ export const ScanUploadFields = z.strictObject({
   // Exactly one of the file and this. A guest also sends that scan's token in
   // GUEST_TOKEN_HEADER. Another person's scan, an expired one or an unknown id is 404 not_found.
   scan_session_id: z.preprocess(trim, ScanIdParams.shape.id).optional(),
+  // Re-score my working copy (1 Dec, FR-39), PRO only: "true" scores the scan named in
+  // scan_session_id as it is with its approved changes (AutoFix rewrites and placed Magic Write
+  // bullets), with no upload. Needs scan_session_id and no file (else validation_failed). A guest is
+  // 401 not_signed_in and a Free user 403 pro_required, before the scan is looked at. It is one
+  // scan like any other; the original CV is never changed and the file is not checked again, so the
+  // new scan has no ATS file issues. Leaving it out, or "false", is an ordinary scan.
+  use_working_copy: z
+    .preprocess(trim, z.enum(["true", "false"]))
+    .transform((value) => value === "true")
+    .optional(),
 });
 export type ScanUploadFields = z.input<typeof ScanUploadFields>;
 
@@ -799,8 +809,11 @@ export const JobDescription = z
       .min(JOB_DESCRIPTION_MIN_LENGTH, { error: "job_description_too_short" })
       .max(JOB_DESCRIPTION_MAX_LENGTH, { error: "job_description_too_long" }),
   );
+// The job description is required (job_description_required) except on a working-copy re-score,
+// where leaving it out uses the one kept with the named Job-specific scan; a General scan named
+// there keeps none, so one must be sent.
 export const SmartTargetUploadFields = ScanUploadFields.extend({
-  job_description: JobDescription,
+  job_description: JobDescription.optional(),
 });
 export type SmartTargetUploadFields = z.input<typeof SmartTargetUploadFields>;
 
