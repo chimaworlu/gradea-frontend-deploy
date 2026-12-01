@@ -27,13 +27,16 @@
         "seePlans": "See PRO plans"
       }
     },
-    "changesMade": "Changes made"
+    "changesMade": "Changes made",
+    "magicWrite": "Magic Write"
   },
   "changesMade": {
     "title": "Changes made",
     "intro": "Undo any change to get your original line back.",
     "empty": "No changes yet. Approved AutoFix and Magic Write changes show up here.",
     "source": "AutoFix · {line}",
+    "sourceMagicWrite": "Magic Write · {line}",
+    "added": "Added",
     "before": "Before",
     "after": "After",
     "undo": "Undo",
@@ -67,6 +70,11 @@
     "autofix": "AutoFix this line",
     "autofixLocked": "AutoFix this line. Locked, needs PRO.",
     "updated": "Updated in your CV copy.",
+    "weakArea": {
+      "title": "Weak area: no numbers",
+      "body": "Most of your bullets list duties and have no numbers. Magic Write can write them for you from facts you give it. It will never add facts you did not give it.",
+      "write": "Write with Magic Write"
+    },
     "fileIssues": {
       "columns": "Text in columns",
       "tables": "Tables",
@@ -102,6 +110,7 @@
     "lockedHighlights": "Highlights for {category} unlock with PRO",
     "flaggedLine": "Flagged line",
     "updatedLine": "Updated line",
+    "addedLine": "Added line",
     "atsReads": "This is how an ATS reads your CV."
   }
 }

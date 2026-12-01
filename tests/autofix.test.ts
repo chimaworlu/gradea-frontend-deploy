@@ -134,6 +134,11 @@ function context(overrides: Partial<AutoFixContext>): AutoFixContext {
     start: () => undefined,
     dismissDontKnow: () => undefined,
     openChanges: () => undefined,
+    added: new Map(),
+    magicWriteOpen: false,
+    openMagicWrite: () => undefined,
+    magicWriteFromDontKnow: () => undefined,
+    openKeyword: () => undefined,
     ...overrides,
   };
 }

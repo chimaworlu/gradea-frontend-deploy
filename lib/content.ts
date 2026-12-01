@@ -5,6 +5,7 @@ import feedback from "../content/app/feedback.json";
 import forgotPassword from "../content/app/forgot-password.json";
 import googleSignup from "../content/app/google-signup.json";
 import jobResults from "../content/app/job-results.json";
+import magicWrite from "../content/app/magic-write.json";
 import processing from "../content/app/processing.json";
 import rescore from "../content/app/rescore.json";
 import results from "../content/app/results.json";
@@ -42,6 +43,7 @@ const contentFiles = {
   "app/forgot-password": forgotPassword,
   "app/google-signup": googleSignup,
   "app/job-results": jobResults,
+  "app/magic-write": magicWrite,
   "app/processing": processing,
   "app/rescore": rescore,
   "app/results": results,
@@ -95,12 +97,20 @@ const fileIssueLabels: ExactTextRecord<FileIssue, typeof results.middleDetail.fi
 const keywordGroupNames: ExactTextRecord<KeywordGroup, typeof jobResults.keywordMatch.groups> =
   jobResults.keywordMatch.groups;
 
+const keywordKindNames: ExactTextRecord<KeywordGroup, typeof jobResults.keywordPopup.groups> =
+  jobResults.keywordPopup.groups;
+
 const checkingSteps: ExactTextRecord<ScanType | "unknown", typeof processing.steps.checking> =
   processing.steps.checking;
 
 /** The name of a keyword group, for example "Hard skills" (C1 and the Job-specific wall). */
 export function keywordGroupLabel(group: KeywordGroup): string {
   return keywordGroupNames[group];
+}
+
+/** One keyword's kind, for example "Hard skill" (the C2 missing keyword popup). */
+export function keywordKindLabel(group: KeywordGroup): string {
+  return keywordKindNames[group];
 }
 
 /** The B1 middle step for a kind of scan, or a line true of both until the server says which. */

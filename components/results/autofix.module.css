@@ -369,6 +369,32 @@
   letter-spacing: var(--font-label-large-letter-spacing);
 }
 
+/* "Magic Write (PRO) can help you describe it...": 14px muted, then "See how it works". */
+.dontKnowBody {
+  margin-top: var(--space-4);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+  text-wrap: pretty;
+}
+
+.dontKnowLink {
+  min-height: var(--size-touch-target);
+  margin-bottom: calc(var(--space-12) * -1);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-primary);
+  font: var(--font-label-large);
+  letter-spacing: var(--font-label-large-letter-spacing);
+  cursor: pointer;
+}
+
+.dontKnowLink:hover {
+  text-decoration: underline;
+  text-decoration-thickness: var(--border-width);
+}
+
 .dontKnowClose {
   position: absolute;
   top: 0;

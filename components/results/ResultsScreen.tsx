@@ -18,6 +18,7 @@ import {
   scoreCategoryLabel,
 } from "../../lib/content";
 import { autoFixButton } from "../../lib/scan/autofix";
+import type { AddedBullet } from "../../lib/scan/magic-write";
 import {
   LINES_SHOWN_FIRST,
   categoryDetail,
@@ -51,6 +52,8 @@ import {
   type AutoFixContext,
 } from "./AutoFix";
 import { CvPage, cvLineId } from "./CvPage";
+import { MagicWriteRow, WeakAreaCard } from "./MagicWrite";
+import mwStyles from "./magic-write.module.css";
 import { JobResults } from "./JobResults";
 import { ResultsTopBar } from "./ResultsTopBar";
 import { ScoreRing } from "./ScoreRing";
@@ -391,7 +394,13 @@ export function Results({
         ) : null}
       </div>
       {current !== undefined ? (
-        <CvPanel result={result} row={current} activeLine={activeLine} changed={autofix?.changed} />
+        <CvPanel
+          result={result}
+          row={current}
+          activeLine={activeLine}
+          changed={autofix?.changed}
+          added={autofix?.added}
+        />
       ) : null}
     </div>
   );
@@ -451,7 +460,18 @@ function Rail({
       {/* Free: the one AutoFix try (C3, C4 Applied). PRO: Changes made. Magic Write comes with
           its feature. */}
       {autofix?.plan === "free" ? <TrialCard trial={autofix.trial} /> : null}
-      {autofix?.plan === "pro" ? <ChangesMadeButton context={autofix} /> : null}
+      {/* Magic Write: C8 on PRO, the locked C9 on Free. Changes made is PRO only, as designed. */}
+      {autofix !== undefined && autofix.plan !== "none" ? (
+        <div className={mwStyles.railRows}>
+          <MagicWriteRow
+            plan={autofix.plan}
+            open={autofix.magicWriteOpen}
+            chevron
+            onOpen={(opener) => autofix.openMagicWrite({ entryPoint: "rail" }, opener)}
+          />
+          {autofix.plan === "pro" ? <ChangesMadeButton context={autofix} /> : null}
+        </div>
+      ) : null}
     </aside>
   );
 }
@@ -503,6 +523,15 @@ function CategoryDetail({
       {/* The category's one-sentence summary, from line detail, when the server kept one. */}
       {row.state === "open" && detail.summary !== null ? (
         <p className={styles.detailBody}>{detail.summary}</p>
+      ) : null}
+
+      {/* B3 PRO weak area: the category's flagged lines include lines with no numbers. */}
+      {autofix?.plan === "pro" &&
+      row.state === "open" &&
+      detail.lines.some((line) => line.issue === "no_numbers") ? (
+        <WeakAreaCard
+          onWrite={(opener) => autofix.openMagicWrite({ entryPoint: "weak_area" }, opener)}
+        />
       ) : null}
 
       {/* No counted issue, but the file can still carry a message (thin_cv): its card shows in
@@ -626,11 +655,13 @@ export function CvPanel({
   row,
   activeLine,
   changed,
+  added,
 }: {
   result: ScanResultResponse;
   row: CategoryRow;
   activeLine: string | undefined;
   changed?: ReadonlyMap<string, string>;
+  added?: ReadonlyMap<string, AddedBullet[]>;
 }) {
   const text = getContent("app/results").cvPanel;
   if (result.cv.length === 0) return null;
@@ -654,6 +685,7 @@ export function CvPanel({
         activeLine={activeLine}
         flaggedIds={flaggedIds}
         changed={changed}
+        added={added}
       />
     </section>
   );

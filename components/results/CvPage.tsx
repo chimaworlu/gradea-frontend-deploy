@@ -1,5 +1,6 @@
 import type { CvPanelLine, CvPanelSection } from "../../lib/api/shared";
 import { getContent } from "../../lib/content";
+import type { AddedBullet } from "../../lib/scan/magic-write";
 import { cvDisplayText, hasDatedEntries, splitEntryHeading } from "../../lib/scan/result";
 import { FieldIcon } from "../icons/FieldIcon";
 import scanStyles from "../scan/scan.module.css";
@@ -21,11 +22,13 @@ export function cvLineId(lineId: string): string {
 export type CvHighlight = "flagged" | "none" | "picked";
 
 const NO_CHANGES: ReadonlyMap<string, string> = new Map();
+const NO_BULLETS: ReadonlyMap<string, AddedBullet[]> = new Map();
 
 /**
  * The CV page inside the CV panel, section by section (B3 and C1). A line with an approved change
  * shows the working copy text with a check, in place of its own (C4 Applied); the CV itself is
- * never changed. With "flagged", flaggedIds names the lines to highlight: the selected category's.
+ * never changed. A Magic Write bullet shows right after the line its placement names, marked the
+ * same way. With "flagged", flaggedIds names the lines to highlight: the selected category's.
  */
 export function CvPage({
   cv,
@@ -33,19 +36,21 @@ export function CvPage({
   activeLine,
   flaggedIds,
   changed = NO_CHANGES,
+  added = NO_BULLETS,
 }: {
   cv: readonly CvPanelSection[];
   highlight: CvHighlight;
   activeLine: string | undefined;
   flaggedIds?: ReadonlySet<string>;
   changed?: ReadonlyMap<string, string>;
+  added?: ReadonlyMap<string, AddedBullet[]>;
 }) {
   const text = getContent("app/results").cvPanel;
   return (
     <div className={styles.cvPage}>
       {cv.map((group, groupIndex) => (
         <div key={`${group.section}-${groupIndex}`} className={styles.cvSection}>
-          {group.lines.map((line, index) => (
+          {group.lines.map((line, index) => [
             <CvLine
               key={line.line_id}
               line={line}
@@ -63,8 +68,22 @@ export function CvPage({
               changedText={changed.get(line.line_id)}
               flaggedLabel={text.flaggedLine}
               updatedLabel={text.updatedLine}
-            />
-          ))}
+            />,
+            ...(added.get(line.line_id) ?? []).map((bullet) => (
+              <p
+                key={bullet.id}
+                id={cvLineId(bullet.id)}
+                className={`${styles.cvLine} ${styles.cvBullet}`}
+                data-changed="true"
+              >
+                <span className={`${styles.cvFlag} ${styles.cvChanged}`}>
+                  <FieldIcon name="check" />
+                  <span className={scanStyles.visuallyHidden}>{text.addedLine}</span>
+                </span>
+                <span className={styles.cvLineText}>{bullet.text}</span>
+              </p>
+            )),
+          ])}
         </div>
       ))}
     </div>

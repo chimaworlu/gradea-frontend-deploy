@@ -38,6 +38,8 @@
   },
   "dontKnow": {
     "title": "No problem. Pick another flagged line.",
+    "magicWrite": "Magic Write (PRO) can help you describe it from what you do know.",
+    "seeHow": "See how it works",
     "dismiss": "Dismiss"
   },
   "failed": {

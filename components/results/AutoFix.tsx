@@ -35,34 +35,29 @@ import {
   type AutoFixPlan,
   type FreeTrial,
 } from "../../lib/scan/autofix";
+import {
+  addedBullets,
+  magicWritePopupFor,
+  withBullet,
+  type AddedBullet,
+  type MagicWriteStart,
+} from "../../lib/scan/magic-write";
 import type { Viewer } from "../../lib/scan/upload";
 import { FieldIcon } from "../icons/FieldIcon";
 import uploadStyles from "../scan/upload.module.css";
 import styles from "./autofix.module.css";
+import {
+  MagicWriteLockedPopup,
+  MagicWritePopup,
+  MissingKeywordPopup,
+  type MissingKeywordInfo,
+} from "./MagicWrite";
+import { FOCUSABLE, keepFocusInside } from "./popup-focus";
 import resultStyles from "./results.module.css";
 
 // AutoFix on B3 and C1 (Build Plan Phase 4, PRD Section 13): the C3 to C6 popup, the Changes made
 // popup and the pieces on the page. A line's text, a draft and a typed fact live in this page's
 // memory only and go out in the AutoFix requests alone (PRD Section 19).
-
-const FOCUSABLE =
-  "button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex='-1'])";
-
-/** Keeps Tab inside a popup: from the last control to the first, and back. */
-function keepFocusInside(event: KeyboardEvent<HTMLElement>, dialog: HTMLElement | null) {
-  if (event.key !== "Tab" || dialog === null) return;
-  const focusable = Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE));
-  const first = focusable[0];
-  const last = focusable[focusable.length - 1];
-  if (first === undefined || last === undefined) return;
-  if (event.shiftKey && document.activeElement === first) {
-    event.preventDefault();
-    last.focus();
-  } else if (!event.shiftKey && document.activeElement === last) {
-    event.preventDefault();
-    first.focus();
-  }
-}
 
 /** The id of a line card, so focus can go back to it once its button is gone. */
 export function lineCardId(lineId: string): string {
@@ -78,11 +73,26 @@ export type AutoFixContext = {
   /** "No problem. Pick another flagged line." after "I don't know" (C5). */
   dontKnow: boolean;
   changesOpen: boolean;
+  /** The Magic Write bullets of the working copy, by the CV line they come after. */
+  added: ReadonlyMap<string, AddedBullet[]>;
+  magicWriteOpen: boolean;
   /** Opens the popup for a line; focus goes back to the opener when it closes. */
   start: (line: AutoFixLine, opener: HTMLElement) => void;
   dismissDontKnow: () => void;
   openChanges: (opener: HTMLElement) => void;
+  /** Opens Magic Write: C8 on PRO, the C9 locked popup on Free (no request). */
+  openMagicWrite: (start: MagicWriteStart, opener: HTMLElement) => void;
+  /** "Magic Write (PRO) can help..." after "I don't know": Magic Write from that line. */
+  magicWriteFromDontKnow: (opener: HTMLElement) => void;
+  /** A PRO missing keyword (C2), whose popup leads to Magic Write. */
+  openKeyword: (info: MissingKeywordInfo, opener: HTMLElement) => void;
 };
+
+/** The Magic Write popup that is open, if any. */
+type MagicWriteOpen =
+  | { kind: "write"; start: MagicWriteStart }
+  | { kind: "locked" }
+  | { kind: "keyword"; info: MissingKeywordInfo };
 
 /**
  * The AutoFix state of one results page: the working copy (from the result, then changed by
@@ -109,8 +119,10 @@ export function useAutoFix({
   const [active, setActive] = useState<{ line: AutoFixLine; confirm: boolean } | undefined>(
     undefined,
   );
-  const [dontKnow, setDontKnow] = useState(false);
+  // The line of the last "I don't know" (C5), for Magic Write from it.
+  const [dontKnowLine, setDontKnowLine] = useState<string | undefined>(undefined);
   const [changesOpen, setChangesOpen] = useState(false);
+  const [magicWrite, setMagicWrite] = useState<MagicWriteOpen | undefined>(undefined);
   // Where focus goes back to once a popup closes: the button that opened it, or the line card.
   // Kept here, not read from the page's focus, because a click does not focus a button in every
   // browser.
@@ -122,10 +134,11 @@ export function useAutoFix({
   const spentInPopup = useRef(false);
   const trial = freeTrial(workingCopy, usedHere, trialUsed);
   const changed = useMemo(() => changedLines(workingCopy), [workingCopy]);
+  const added = useMemo(() => addedBullets(workingCopy), [workingCopy]);
   const lines = useMemo(() => cvLinesById(cv), [cv]);
 
   useEffect(() => {
-    if (active !== undefined || changesOpen) return;
+    if (active !== undefined || changesOpen || magicWrite !== undefined) return;
     const target = returnFocus.current;
     if (target === undefined) return;
     returnFocus.current = undefined;
@@ -135,24 +148,44 @@ export function useAutoFix({
     } else if (target.lineId !== undefined) {
       document.getElementById(lineCardId(target.lineId))?.focus();
     }
-  }, [active, changesOpen]);
+  }, [active, changesOpen, magicWrite]);
+
+  const openMagicWrite = (start: MagicWriteStart, opener: HTMLElement) => {
+    const popup = magicWritePopupFor(plan, start);
+    if (popup === undefined) return;
+    returnFocus.current = { opener, lineId: undefined };
+    setMagicWrite(popup);
+  };
 
   const context: AutoFixContext = {
     plan,
     trial,
     changed,
-    dontKnow,
+    dontKnow: dontKnowLine !== undefined,
     changesOpen,
+    added,
+    magicWriteOpen: magicWrite !== undefined,
     start: (line, opener) => {
       returnFocus.current = { opener, lineId: line.lineId };
-      setDontKnow(false);
+      setDontKnowLine(undefined);
       // A Free user confirms the one try first (C3); PRO goes straight to the draft.
       setActive({ line, confirm: plan === "free" });
     },
-    dismissDontKnow: () => setDontKnow(false),
+    dismissDontKnow: () => setDontKnowLine(undefined),
     openChanges: (opener) => {
       returnFocus.current = { opener, lineId: undefined };
       setChangesOpen(true);
+    },
+    openMagicWrite,
+    magicWriteFromDontKnow: (opener) => {
+      if (dontKnowLine !== undefined) {
+        openMagicWrite({ entryPoint: "autofix_unknown", lineId: dontKnowLine }, opener);
+      }
+    },
+    openKeyword: (info, opener) => {
+      if (plan !== "pro") return;
+      returnFocus.current = { opener, lineId: undefined };
+      setMagicWrite({ kind: "keyword", info });
     },
   };
 
@@ -170,7 +203,7 @@ export function useAutoFix({
           }}
           onTrialUsed={() => setUsedHere(true)}
           onApproved={(change) => setWorkingCopy((current) => withApproved(current, change))}
-          onDontKnow={() => setDontKnow(true)}
+          onDontKnow={() => setDontKnowLine(active.line.lineId)}
           onClose={() => {
             if (spentInPopup.current) setUsedHere(true);
             spentInPopup.current = false;
@@ -185,6 +218,29 @@ export function useAutoFix({
           lines={lines}
           onUndone={(changeId) => setWorkingCopy((current) => withoutChange(current, changeId))}
           onClose={() => setChangesOpen(false)}
+        />
+      ) : null}
+      {magicWrite?.kind === "write" ? (
+        <MagicWritePopup
+          scanSessionId={scanSessionId}
+          start={magicWrite.start}
+          onApproved={(change) => setWorkingCopy((current) => withBullet(current, change))}
+          onClose={() => setMagicWrite(undefined)}
+        />
+      ) : null}
+      {magicWrite?.kind === "locked" ? (
+        <MagicWriteLockedPopup onClose={() => setMagicWrite(undefined)} />
+      ) : null}
+      {magicWrite?.kind === "keyword" ? (
+        <MissingKeywordPopup
+          info={magicWrite.info}
+          onAdd={() =>
+            setMagicWrite({
+              kind: "write",
+              start: { entryPoint: "missing_keyword", keyword: magicWrite.info.keyword },
+            })
+          }
+          onClose={() => setMagicWrite(undefined)}
         />
       ) : null}
     </>
@@ -586,8 +642,9 @@ function ActionError({ message }: { message: string | undefined }) {
 }
 
 /**
- * B3 "Changes made": every approved change, oldest first, with Undo. The line's original text
- * comes from the CV, which the working copy never changes.
+ * B3 "Changes made": every approved change, oldest first, with Undo. An AutoFix change shows the
+ * line's original text from the CV, which the working copy never changes; a Magic Write bullet is
+ * new, so it shows only what was added, under the entry it went to.
  */
 export function ChangesMadePopup({
   scanSessionId,
@@ -667,20 +724,25 @@ export function ChangesMadePopup({
         ) : (
           <ul className={styles.changes}>
             {changes.map((change) => {
-              const original = lines.get(change.line_id);
+              const bullet = change.source === "magic_write";
+              const original = lines.get(
+                bullet ? (change.placement?.after_line_id ?? "") : change.line_id,
+              );
               const error = errors[change.change_id];
               return (
                 <li key={change.change_id} className={styles.change}>
                   <span className={styles.quoteMeta}>
-                    {fillPlaceholders(text.source, { line: original?.meta ?? "" })}
+                    {fillPlaceholders(bullet ? text.sourceMagicWrite : text.source, {
+                      line: original?.meta ?? "",
+                    })}
                   </span>
-                  {original !== undefined ? (
+                  {!bullet && original !== undefined ? (
                     <>
                       <span className={styles.changeLabel}>{text.before}</span>
                       <span className={styles.changeText}>{original.text}</span>
                     </>
                   ) : null}
-                  <span className={styles.changeLabel}>{text.after}</span>
+                  <span className={styles.changeLabel}>{bullet ? text.added : text.after}</span>
                   <span className={styles.changeText}>{change.text}</span>
                   <button
                     type="button"
@@ -762,13 +824,25 @@ export function ChangesMadeButton({ context }: { context: AutoFixContext }) {
   );
 }
 
-/** "No problem. Pick another flagged line." above the lines, after "I don't know" (C5). */
+/**
+ * "No problem. Pick another flagged line." above the lines, after "I don't know" (C5), with
+ * Magic Write from that line: C8 on PRO, the C9 locked popup on Free.
+ */
 export function DontKnowNote({ context }: { context: AutoFixContext }) {
   const text = getContent("app/autofix").dontKnow;
   if (!context.dontKnow) return null;
   return (
     <div className={styles.dontKnow} role="status">
       <p className={styles.dontKnowTitle}>{text.title}</p>
+      <p className={styles.dontKnowBody}>{text.magicWrite}</p>
+      <button
+        type="button"
+        className={styles.dontKnowLink}
+        aria-haspopup="dialog"
+        onClick={(event) => context.magicWriteFromDontKnow(event.currentTarget)}
+      >
+        {text.seeHow}
+      </button>
       <button
         type="button"
         className={styles.dontKnowClose}

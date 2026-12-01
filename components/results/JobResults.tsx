@@ -15,14 +15,18 @@ import {
 import { FieldIcon } from "../icons/FieldIcon";
 import scanStyles from "../scan/scan.module.css";
 import { ChangesMadeButton, DontKnowNote, LineCard, type AutoFixContext } from "./AutoFix";
+import type { MissingKeywordInfo } from "./MagicWrite";
 import { CvPage, cvLineId } from "./CvPage";
+import { MagicWriteRow } from "./MagicWrite";
+import mwStyles from "./magic-write.module.css";
 import { ScoreRing } from "./ScoreRing";
 import styles from "./results.module.css";
 
 /**
  * C1 Job-specific results (Build Plan Phases 3 and 4, PRD FR-36). The server sends a Free user no
- * missing keyword, only counts. A PRO answer does carry them; they are not rendered until C2 is
- * built. PRO gets AutoFix on the lines to tailor and Changes made (C1 PRO); the Free design has
+ * missing keyword, only counts. A PRO answer carries them: each opens the C2 missing keyword
+ * popup, which leads to Magic Write. PRO gets AutoFix on the lines to tailor, Magic Write and
+ * Changes made (C1 PRO); the Free design has
  * neither. Magic Write and "Unlock with PRO" come later.
  */
 export function JobResults({
@@ -38,6 +42,11 @@ export function JobResults({
   const score = result.relevancy_score;
   const missing = text.missingKeywords;
   const tailor = tailorView(result);
+  // PRO with missing keywords to show: each opens the C2 popup (Free never gets their names).
+  const pickKeyword =
+    autofix?.plan === "pro" && !result.missing_locked && rows.some((row) => row.missing.length > 0)
+      ? (info: MissingKeywordInfo, opener: HTMLElement) => autofix.openKeyword(info, opener)
+      : undefined;
   // The line picked from a tailor card, outlined and scrolled to in the CV panel, as on B3.
   const [activeLine, setActiveLine] = useState<string | undefined>(undefined);
 
@@ -63,7 +72,17 @@ export function JobResults({
             />
             <p className={styles.overallLabel}>{text.rail.relevancyScore}</p>
           </div>
-          {autofix?.plan === "pro" ? <ChangesMadeButton context={autofix} /> : null}
+          {autofix?.plan === "pro" ? (
+            <div className={mwStyles.railRows}>
+              <MagicWriteRow
+                plan="pro"
+                open={autofix.magicWriteOpen}
+                chevron={false}
+                onOpen={(opener) => autofix.openMagicWrite({ entryPoint: "rail" }, opener)}
+              />
+              <ChangesMadeButton context={autofix} />
+            </div>
+          ) : null}
         </aside>
         <section
           className={`${styles.detail} ${styles.jobDetail}`}
@@ -79,10 +98,16 @@ export function JobResults({
                 : text.keywordMatch.headline.other,
               { matched: totals.matched, total: totals.total },
             )}
+            {pickKeyword !== undefined ? <> {text.keywordMatch.tapMissing}</> : null}
           </p>
           <ul className={styles.keywordGroups}>
             {rows.map((row) => (
-              <KeywordGroupRow key={row.group} row={row} locked={result.missing_locked} />
+              <KeywordGroupRow
+                key={row.group}
+                row={row}
+                locked={result.missing_locked}
+                onPick={pickKeyword}
+              />
             ))}
           </ul>
 
@@ -130,6 +155,7 @@ export function JobResults({
             highlight="picked"
             activeLine={activeLine}
             changed={autofix?.changed}
+            added={autofix?.added}
           />
         </section>
       ) : null}
@@ -137,7 +163,15 @@ export function JobResults({
   );
 }
 
-function KeywordGroupRow({ row, locked }: { row: KeywordRow; locked: boolean }) {
+function KeywordGroupRow({
+  row,
+  locked,
+  onPick,
+}: {
+  row: KeywordRow;
+  locked: boolean;
+  onPick: ((info: MissingKeywordInfo, opener: HTMLElement) => void) | undefined;
+}) {
   const text = getContent("app/job-results").keywordMatch;
   const name = keywordGroupLabel(row.group);
   return (
@@ -164,7 +198,33 @@ function KeywordGroupRow({ row, locked }: { row: KeywordRow; locked: boolean }) 
           ))}
         </ul>
       ) : null}
-      {row.missingCount > 0 ? (
+      {onPick !== undefined && row.missing.length > 0 ? (
+        <>
+          <h3 className={mwStyles.missingTitle}>{text.missingFromCv}</h3>
+          <ul
+            className={styles.chips}
+            aria-label={fillPlaceholders(text.missingLabel, { group: name })}
+          >
+            {row.missing.map((item) => (
+              <li key={item.keyword}>
+                <button
+                  type="button"
+                  className={mwStyles.missingChip}
+                  aria-haspopup="dialog"
+                  onClick={(event) =>
+                    onPick(
+                      { keyword: item.keyword, group: row.group, reason: item.reason },
+                      event.currentTarget,
+                    )
+                  }
+                >
+                  {fillPlaceholders(text.addKeyword, { keyword: item.keyword })}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : row.missingCount > 0 ? (
         <p className={styles.missingRow}>
           {/* The lock sits close to its count (4); the PRO tag is further off (8). */}
           <span className={styles.missingCount}>

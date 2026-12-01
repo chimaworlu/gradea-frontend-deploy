@@ -68,9 +68,16 @@ export function fixedInCode(line: AutoFixLine): boolean {
   return line.issue !== undefined && CODE_FIXED_ISSUES.includes(line.issue);
 }
 
-/** The approved text of each changed line, by line id, for the cards and the CV panel. */
+/**
+ * The approved AutoFix text of each changed line, by line id, for the cards and the CV panel. A
+ * Magic Write bullet is a new line, not a change of one (see addedBullets in magic-write.ts).
+ */
 export function changedLines(workingCopy: readonly WorkingCopyChange[]): Map<string, string> {
-  return new Map(workingCopy.map((change) => [change.line_id, change.text]));
+  return new Map(
+    workingCopy
+      .filter((change) => change.source === "autofix")
+      .map((change) => [change.line_id, change.text]),
+  );
 }
 
 /** The working copy after "Use this version": the change replaces any earlier one of its line. */
