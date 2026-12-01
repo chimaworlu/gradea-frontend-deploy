@@ -518,6 +518,23 @@ describe("C5 question: what fits the flag", () => {
     expect(afterAts).not.toContain(dontKnow.magicWrite);
     expect(afterAts).not.toContain(dontKnow.seeHow);
   });
+
+  it("the one-line note centres its close on the line; the note with the hint keeps it at the top", () => {
+    const render = (dontKnowMagicWrite: boolean) =>
+      renderToStaticMarkup(
+        createElement(Results, {
+          result: result("pro"),
+          autofix: context({ dontKnow: true, dontKnowMagicWrite }),
+        }),
+      );
+    expect(render(false)).toMatch(/class="[^"]*dontKnowSingle[^"]*" role="status"/);
+    expect(render(true)).not.toContain("dontKnowSingle");
+    const css = readFileSync(join(ROOT, "components", "results", "autofix.module.css"), "utf8");
+    const rule = css.slice(css.indexOf(".dontKnowSingle .dontKnowClose {"));
+    const centred = rule.slice(0, rule.indexOf("}"));
+    expect(centred).toContain("top: 50%;");
+    expect(centred).toContain("transform: translateY(-50%);");
+  });
 });
 
 describe("C5 question", () => {

@@ -854,7 +854,10 @@ export function DontKnowNote({ context }: { context: AutoFixContext }) {
   const text = getContent("app/autofix").dontKnow;
   if (!context.dontKnow) return null;
   return (
-    <div className={styles.dontKnow} role="status">
+    <div
+      className={`${styles.dontKnow} ${context.dontKnowMagicWrite ? "" : styles.dontKnowSingle}`}
+      role="status"
+    >
       <p className={styles.dontKnowTitle}>{text.title}</p>
       {/* After an ATS flag (an address, a date) no bullet can stand in, so no Magic Write. */}
       {context.dontKnowMagicWrite ? (

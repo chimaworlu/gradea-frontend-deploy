@@ -412,6 +412,13 @@
   cursor: pointer;
 }
 
+/* The one-line note (after an ATS flag): the close centred on the line, with the same 16 above
+   and below it. The note with the Magic Write hint keeps the close at the top. */
+.dontKnowSingle .dontKnowClose {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
 /* ---- Rail ---- */
 
 .trialCard {
