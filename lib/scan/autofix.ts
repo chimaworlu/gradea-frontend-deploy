@@ -284,6 +284,8 @@ export type AutoFixOutcome =
   | { kind: "draft"; change: AutoFixChange; freeTriesLeft: number | null }
   | { kind: "question"; question: string; fields?: LinkField[] }
   | { kind: "failed" }
+  /** The PRO fair-use pause began: the popup closes and the page shows the D2 banner. */
+  | { kind: "paused"; until: string }
   /** An address the server refused, said under the box it names (C5 link boxes). */
   | { kind: "linkError"; field: AutoFixLinkKey | undefined; message: string }
   | { kind: "trialUsed"; message: string }
@@ -303,6 +305,9 @@ export function autoFixOutcome(result: ApiResult<AutoFixResponse>): AutoFixOutco
   }
   // No safe draft: nothing changed and no try was used (C6).
   if (result.code === "autofix_failed") return { kind: "failed" };
+  if (result.code === "fair_use_paused" && result.pauseUntil !== undefined) {
+    return { kind: "paused", until: result.pauseUntil };
+  }
   if (result.code === "autofix_link_invalid" || result.code === "autofix_link_required") {
     const field = AutoFixLinkKey.safeParse(result.field);
     return {

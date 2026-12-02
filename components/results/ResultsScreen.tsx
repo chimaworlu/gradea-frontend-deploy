@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useState, type ReactNode } from "react";
 import type {
   PassedCheck,
   ScanResultResponse,
   ScanType,
   ScoreCategory,
+  UsageResponse,
 } from "../../lib/api/shared";
 import { LOGIN_PATH, problemMessage } from "../../lib/auth/forms";
 import {
@@ -17,7 +18,9 @@ import {
   passedCheckLabel,
   scoreCategoryLabel,
 } from "../../lib/content";
-import { autoFixButton, shownIssueCount } from "../../lib/scan/autofix";
+import { autoFixButton, autoFixPlan, shownIssueCount } from "../../lib/scan/autofix";
+import { pauseShown } from "../../lib/scan/pause";
+import { fetchUsage } from "../../lib/scan/usage";
 import type { AddedBullet } from "../../lib/scan/magic-write";
 import {
   LINES_SHOWN_FIRST,
@@ -54,6 +57,7 @@ import {
 import { CvPage, cvLineId } from "./CvPage";
 import { MagicWriteRow, WeakAreaCard } from "./MagicWrite";
 import mwStyles from "./magic-write.module.css";
+import { FairUseBanner, usePause } from "./FairUsePause";
 import { JobResults } from "./JobResults";
 import { ResultsTopBar } from "./ResultsTopBar";
 import { ScoreRing } from "./ScoreRing";
@@ -96,6 +100,30 @@ export function ResultsScreen({ scanSessionId }: { scanSessionId: string }) {
       current = false;
     };
   }, []);
+
+  // The PRO fair-use pause (D2, PRD FR-29): the usage is asked once, for PRO only (Free is never
+  // paused), and shared with the top bar. A refused request can start the pause later too.
+  const pause = usePause();
+  const pro = autoFixPlan(viewer) === "pro";
+  const [usage, setUsage] = useState<UsageResponse | undefined>(undefined);
+  const pauseFrom = useEffectEvent((until: string | null) => {
+    if (until !== null) pause.pauseUntil(until);
+  });
+  useEffect(() => {
+    if (!pro) return undefined;
+    let current = true;
+    void fetchUsage().then((answer) => {
+      if (!current || answer.kind !== "ok") return;
+      setUsage(answer.data);
+      pauseFrom(answer.data.pause_until);
+    });
+    return () => {
+      current = false;
+    };
+  }, [pro]);
+  const paused = pauseShown(autoFixPlan(viewer), pause.until);
+  const pausedProps = { paused, onPaused: pause.pauseUntil };
+  const banner = paused && pause.until !== undefined ? <FairUseBanner until={pause.until} /> : null;
 
   useEffect(() => {
     const startedAt = Date.now();
@@ -225,6 +253,7 @@ export function ResultsScreen({ scanSessionId }: { scanSessionId: string }) {
           scanSessionId={scanSessionId}
           result={view.result}
           viewer={viewer}
+          {...pausedProps}
           topBar={(workingCopyAvailable) => (
             <ResultsTopBar
               scanSessionId={scanSessionId}
@@ -234,14 +263,18 @@ export function ResultsScreen({ scanSessionId }: { scanSessionId: string }) {
                 score: view.result.relevancy_score,
               })}
               workingCopyAvailable={workingCopyAvailable}
+              usage={usage}
+              {...pausedProps}
             />
           )}
+          banner={banner}
         />
       ) : (
         <ReadyResults
           scanSessionId={scanSessionId}
           result={view.result}
           viewer={viewer}
+          {...pausedProps}
           topBar={(workingCopyAvailable) => (
             <ResultsTopBar
               scanSessionId={scanSessionId}
@@ -249,8 +282,11 @@ export function ResultsScreen({ scanSessionId }: { scanSessionId: string }) {
               viewer={viewer}
               score={String(view.result.overall_score ?? 0)}
               workingCopyAvailable={workingCopyAvailable}
+              usage={usage}
+              {...pausedProps}
             />
           )}
+          banner={banner}
         />
       )}
     </div>
@@ -292,12 +328,20 @@ export function ReadyResults({
   result,
   viewer,
   topBar,
+  banner,
+  paused = false,
+  onPaused = () => undefined,
 }: {
   scanSessionId: string;
   result: ScanResultResponse;
   viewer: Viewer | undefined;
   /** Draws the top bar, told whether to offer the working copy re-score. */
   topBar?: (workingCopyAvailable: boolean) => ReactNode;
+  /** The D2 pause banner, under the top bar while paused. */
+  banner?: ReactNode;
+  /** The fair-use pause: counted actions off, and a refused request starts it. */
+  paused?: boolean;
+  onPaused?: (until: string) => void;
 }) {
   const { context, popups } = useAutoFix({
     scanSessionId,
@@ -305,10 +349,13 @@ export function ReadyResults({
     initialWorkingCopy: result.working_copy,
     trialUsed: result.autofix_trial_used,
     cv: result.cv,
+    paused,
+    onPaused,
   });
   return (
     <>
       {topBar?.(workingCopyOffered(context))}
+      {banner}
       <Results result={result} autofix={context} />
       {popups}
     </>
@@ -324,12 +371,20 @@ export function ReadyJobResults({
   result,
   viewer,
   topBar,
+  banner,
+  paused = false,
+  onPaused = () => undefined,
 }: {
   scanSessionId: string;
   result: ScoredJobResult;
   viewer: Viewer | undefined;
   /** Draws the top bar, told whether to offer the working copy re-score. */
   topBar?: (workingCopyAvailable: boolean) => ReactNode;
+  /** The D2 pause banner, under the top bar while paused. */
+  banner?: ReactNode;
+  /** The fair-use pause: counted actions off, and a refused request starts it. */
+  paused?: boolean;
+  onPaused?: (until: string) => void;
 }) {
   const { context, popups } = useAutoFix({
     scanSessionId,
@@ -337,10 +392,13 @@ export function ReadyJobResults({
     initialWorkingCopy: result.working_copy,
     trialUsed: result.autofix_trial_used,
     cv: result.cv,
+    paused,
+    onPaused,
   });
   return (
     <>
       {topBar?.(workingCopyOffered(context))}
+      {banner}
       <JobResults result={result} autofix={context} />
       {popups}
     </>
@@ -516,6 +574,7 @@ function Rail({
             plan={autofix.plan}
             open={autofix.magicWriteOpen}
             chevron
+            paused={autofix.paused}
             onOpen={(opener) => autofix.openMagicWrite({ entryPoint: "rail" }, opener)}
           />
           {autofix.plan === "pro" ? <ChangesMadeButton context={autofix} /> : null}
@@ -580,6 +639,7 @@ function CategoryDetail({
       detail.lines.some((line) => line.issue === "no_numbers") ? (
         <WeakAreaCard
           onWrite={(opener) => autofix.openMagicWrite({ entryPoint: "weak_area" }, opener)}
+          paused={autofix.paused}
         />
       ) : null}
 
@@ -651,6 +711,7 @@ function CategoryDetail({
                   changedText={autofix?.changed.get(line.line_id)}
                   button={button}
                   onAutoFix={(opener) => autofix?.start(card, opener)}
+                  paused={autofix?.paused}
                 />
               );
             })}

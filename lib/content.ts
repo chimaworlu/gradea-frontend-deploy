@@ -1,6 +1,7 @@
 import accountLink from "../content/app/account-link.json";
 import auth from "../content/app/auth.json";
 import autofix from "../content/app/autofix.json";
+import fairUse from "../content/app/fair-use.json";
 import feedback from "../content/app/feedback.json";
 import forgotPassword from "../content/app/forgot-password.json";
 import googleSignup from "../content/app/google-signup.json";
@@ -39,6 +40,7 @@ const contentFiles = {
   "app/account-link": accountLink,
   "app/auth": auth,
   "app/autofix": autofix,
+  "app/fair-use": fairUse,
   "app/feedback": feedback,
   "app/forgot-password": forgotPassword,
   "app/google-signup": googleSignup,

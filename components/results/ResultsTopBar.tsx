@@ -14,6 +14,8 @@ import { fetchUsage } from "../../lib/scan/usage";
 import { AppTopBar } from "../app/AppTopBar";
 import { LimitPopup } from "../scan/LimitPopup";
 import uploadStyles from "../scan/upload.module.css";
+import { PAUSE_REASON_ID } from "./FairUsePause";
+import pauseStyles from "./fair-use.module.css";
 import { FeedbackPopup } from "./FeedbackPopup";
 import { MoreMenu } from "./MoreMenu";
 import { RescorePopup, type RescoreStarted } from "./RescorePopup";
@@ -34,6 +36,9 @@ export function ResultsTopBar({
   viewer,
   score,
   workingCopyAvailable = false,
+  usage: pageUsage,
+  paused = false,
+  onPaused = () => undefined,
 }: {
   scanSessionId: string;
   scanType: ScanType;
@@ -43,6 +48,11 @@ export function ResultsTopBar({
   score: string;
   /** PRO with an approved change: the popup offers "Or re-score my working copy". */
   workingCopyAvailable?: boolean;
+  /** The usage the page already asked for (PRO), so it is not asked again here. */
+  usage?: UsageResponse;
+  /** The PRO fair-use pause (D2): Re-score is off, and a refused scan starts the pause. */
+  paused?: boolean;
+  onPaused?: (until: string) => void;
 }) {
   const text = getContent("app/rescore").topBar;
   const upload = getContent("app/upload");
@@ -67,6 +77,7 @@ export function ResultsTopBar({
 
   /** The usage, asked once. A failure leaves it unknown: the server still checks the limit. */
   async function knownUsage(): Promise<UsageResponse | undefined> {
+    if (pageUsage !== undefined) return pageUsage;
     if (usage !== undefined || usageAsked.current) return usage;
     usageAsked.current = true;
     const answer = await fetchUsage();
@@ -128,11 +139,15 @@ export function ResultsTopBar({
     </div>
   ) : null;
 
+  // While paused (D2), Re-score starts nothing: off, with the banner's line as its reason.
   const rescore = signedIn ? (
     <button
       type="button"
-      className={`${uploadStyles.switchOption} ${styles.rescore} ${popupMode !== undefined ? uploadStyles.switchSelected : ""}`}
+      className={`${uploadStyles.switchOption} ${styles.rescore} ${popupMode !== undefined ? uploadStyles.switchSelected : ""} ${paused ? pauseStyles.paused : ""}`}
+      aria-disabled={paused ? true : undefined}
+      aria-describedby={paused ? PAUSE_REASON_ID : undefined}
       onClick={(event) => {
+        if (paused) return;
         opener.current = event.currentTarget;
         void openOn(scanType);
       }}
@@ -166,6 +181,11 @@ export function ResultsTopBar({
           onClose={closePopups}
           onStarted={started}
           workingCopyAvailable={workingCopyAvailable}
+          paused={paused}
+          onPaused={(until) => {
+            closePopups();
+            onPaused(until);
+          }}
           onLimit={(resetAt, limitedType) => {
             setPopupMode(undefined);
             setLimit({ resetAt, scanType: limitedType });

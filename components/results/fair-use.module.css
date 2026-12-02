@@ -1,0 +1,59 @@
+/* D2 Fair-use pause. Token variables only (design-system-rules). */
+
+/* Under the top bar, the full width, on the light navy tint, with the top bar's side gutter. */
+.banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  padding: var(--space-12) var(--space-page-gutter);
+  background: var(--color-primary-soft);
+}
+
+.icon {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--color-primary);
+}
+
+.icon svg {
+  width: var(--size-icon);
+  height: var(--size-icon);
+}
+
+/* "Let's take a short break": 14px semibold. */
+.title {
+  color: var(--color-on-surface);
+  font: var(--font-label-large);
+  letter-spacing: var(--font-label-large-letter-spacing);
+}
+
+.body {
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+/* A counted action while paused (D2): the grey fill, muted words, no outline, not pressable. */
+.paused.paused,
+.paused.paused:hover,
+.paused.paused:active {
+  border-color: transparent;
+  background: var(--color-surface-container);
+  color: var(--color-on-surface-variant);
+  cursor: not-allowed;
+}
+
+/* A rail row or link that starts a counted action: muted words, not pressable. */
+.pausedText.pausedText,
+.pausedText.pausedText:hover {
+  background: transparent;
+  color: var(--color-on-surface-variant);
+  text-decoration: none;
+  cursor: not-allowed;
+}
+
+@media (width >= 1024px) {
+  .banner {
+    padding: var(--space-12) var(--space-48);
+  }
+}

@@ -18,12 +18,15 @@ import {
   uploadOutcome,
   type ScanType,
 } from "../../lib/scan/upload";
+import { pausedUntil } from "../../lib/scan/pause";
 import { usageLine } from "../../lib/scan/usage";
 import { FieldIcon } from "../icons/FieldIcon";
 import { CareerLevelMenu } from "../scan/CareerLevelMenu";
 import { CvUploadBox } from "../scan/CvUploadBox";
 import { JobDescriptionField, useJobDescription } from "../scan/JobDescriptionField";
 import uploadStyles from "../scan/upload.module.css";
+import { PAUSE_REASON_ID } from "./FairUsePause";
+import pauseStyles from "./fair-use.module.css";
 import styles from "./rescore.module.css";
 
 export type RescoreStarted = {
@@ -53,6 +56,10 @@ export type RescorePopupProps = {
    * never gets it, so no pro_required can come from this popup.
    */
   workingCopyAvailable?: boolean;
+  /** The PRO fair-use pause (D2): "Scan my CV" is off while it runs. */
+  paused?: boolean;
+  /** A scan refused for the pause: the popup closes and the page shows the D2 banner. */
+  onPaused?: (until: string) => void;
 };
 
 type Failure = { message: string; offerUpload: boolean };
@@ -77,6 +84,8 @@ export function RescorePopup({
   onStarted,
   onLimit,
   workingCopyAvailable = false,
+  paused = false,
+  onPaused,
 }: RescorePopupProps) {
   const text = getContent("app/rescore").popup;
   const upload = getContent("app/upload");
@@ -137,7 +146,7 @@ export function RescorePopup({
   }
 
   async function scan() {
-    if (inFlight.current || check.kind === "blocked") return;
+    if (inFlight.current || check.kind === "blocked" || paused) return;
     let jobDescription: string | undefined;
     // A working copy of a Job-specific scan may leave the box empty: its kept one is used.
     const keptJob =
@@ -159,6 +168,12 @@ export function RescorePopup({
       : await sendRescore(scanSessionId, file, fields);
     inFlight.current = false;
     setUploading(false);
+    // The pause began while the popup was open: close it cleanly and show the banner instead.
+    const until = pausedUntil(result);
+    if (until !== undefined && onPaused !== undefined) {
+      onPaused(until);
+      return;
+    }
     const outcome = uploadOutcome(result);
     switch (outcome.kind) {
       case "processing":
@@ -405,11 +420,15 @@ export function RescorePopup({
           ) : null}
           <button
             type="button"
-            className={uploadStyles.primary}
+            className={`${uploadStyles.primary} ${paused ? pauseStyles.paused : ""}`}
             onClick={() => void scan()}
             disabled={uploading || note !== undefined}
             aria-busy={uploading ? true : undefined}
-            aria-describedby={note !== undefined ? "rescore-note" : undefined}
+            // While paused (D2) the scan starts nothing; the banner's line says why.
+            aria-disabled={paused ? true : undefined}
+            aria-describedby={
+              note !== undefined ? "rescore-note" : paused ? PAUSE_REASON_ID : undefined
+            }
           >
             {uploading ? (
               <>

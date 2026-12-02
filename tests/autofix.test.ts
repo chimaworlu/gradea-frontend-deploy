@@ -145,6 +145,7 @@ function context(overrides: Partial<AutoFixContext>): AutoFixContext {
     changesOpen: false,
     workingCopyCount: 0,
     fixed: new Map(),
+    paused: false,
     start: () => undefined,
     dismissDontKnow: () => undefined,
     openChanges: () => undefined,

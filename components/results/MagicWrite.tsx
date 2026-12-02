@@ -25,6 +25,8 @@ import scanStyles from "../scan/scan.module.css";
 import uploadStyles from "../scan/upload.module.css";
 import styles from "./autofix.module.css";
 import mwStyles from "./magic-write.module.css";
+import { PAUSE_REASON_ID } from "./FairUsePause";
+import pauseStyles from "./fair-use.module.css";
 import { FOCUSABLE, keepFocusInside } from "./popup-focus";
 import { PlacementPicker } from "./PlacementPicker";
 import resultStyles from "./results.module.css";
@@ -127,6 +129,7 @@ export function MagicWritePopup({
   onClose,
   initialStep,
   initialAnswers,
+  onPaused,
 }: {
   scanSessionId: string;
   start: MagicWriteStart;
@@ -135,6 +138,8 @@ export function MagicWritePopup({
   /** Opens on a given step; for rendering each state on its own in tests. */
   initialStep?: MagicWriteStep;
   initialAnswers?: MagicWriteAnswers;
+  /** A request refused for the PRO fair-use pause (D2). */
+  onPaused?: (until: string) => void;
 }) {
   const text = getContent("app/magic-write");
   const [step, setStep] = useState<MagicWriteStep>(initialStep ?? { kind: "form" });
@@ -171,6 +176,12 @@ export function MagicWritePopup({
     }
     if (outcome.kind === "failed") {
       setStep({ kind: "failed" });
+      return;
+    }
+    if (outcome.kind === "paused") {
+      // The pause began while the popup was open: it closes, and the page shows the banner.
+      onPaused?.(outcome.until);
+      onClose();
       return;
     }
     setError(outcome.message);
@@ -475,17 +486,23 @@ export function MagicWriteRow({
   open,
   chevron,
   onOpen,
+  paused = false,
 }: {
   plan: AutoFixPlan;
   open: boolean;
   chevron: boolean;
+  /** The PRO fair-use pause (D2): the row is off. */
+  paused?: boolean;
   onOpen: (opener: HTMLElement) => void;
 }) {
   const text = getContent("app/results").leftRail;
   return (
     <button
       type="button"
-      className={`${styles.railRow} ${mwStyles.magicRow}`}
+      className={`${styles.railRow} ${mwStyles.magicRow} ${paused ? pauseStyles.pausedText : ""}`}
+      // While paused (D2) it starts nothing; the banner's line says why.
+      aria-disabled={paused ? true : undefined}
+      aria-describedby={paused ? PAUSE_REASON_ID : undefined}
       aria-haspopup="dialog"
       aria-expanded={open}
       onClick={(event) => onOpen(event.currentTarget)}
@@ -508,7 +525,14 @@ export function MagicWriteRow({
 }
 
 /** B3 PRO "Weak area: no numbers": opens Magic Write from the weak area. */
-export function WeakAreaCard({ onWrite }: { onWrite: (opener: HTMLElement) => void }) {
+export function WeakAreaCard({
+  onWrite,
+  paused = false,
+}: {
+  onWrite: (opener: HTMLElement) => void;
+  /** The PRO fair-use pause (D2): the button is off. */
+  paused?: boolean;
+}) {
   const text = getContent("app/results").middleDetail.weakArea;
   return (
     <div className={mwStyles.weakArea}>
@@ -519,8 +543,12 @@ export function WeakAreaCard({ onWrite }: { onWrite: (opener: HTMLElement) => vo
       <p className={mwStyles.weakBody}>{text.body}</p>
       <button
         type="button"
-        className={`${uploadStyles.primary} ${mwStyles.weakButton}`}
-        onClick={(event) => onWrite(event.currentTarget)}
+        className={`${uploadStyles.primary} ${mwStyles.weakButton} ${paused ? pauseStyles.paused : ""}`}
+        aria-disabled={paused ? true : undefined}
+        aria-describedby={paused ? PAUSE_REASON_ID : undefined}
+        onClick={(event) => {
+          if (!paused) onWrite(event.currentTarget);
+        }}
       >
         {text.write}
       </button>
