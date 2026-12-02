@@ -41,7 +41,7 @@ export function FairUseBanner({ until, timeZone }: { until: string; timeZone?: s
       <span className={styles.icon}>
         <FieldIcon name="pause" />
       </span>
-      <div>
+      <div className={styles.text}>
         <p className={styles.title}>{text.title}</p>
         <p id={PAUSE_REASON_ID} className={styles.body}>
           {pauseBody(until, timeZone)}

@@ -155,6 +155,12 @@
 }
 
 @media (width < 640px) {
+  /* Phones: no PRO chip, so logo, Re-score, More and the avatar fit; the avatar menu shows a
+     PRO tag next to the email instead. */
+  .proChip {
+    display: none;
+  }
+
   .actions {
     justify-content: stretch;
   }

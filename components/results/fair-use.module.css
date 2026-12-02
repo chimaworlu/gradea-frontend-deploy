@@ -52,6 +52,32 @@
   cursor: not-allowed;
 }
 
+/* The words: they wrap inside the banner and never push it wider. */
+.text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Phones: one step smaller (title 14, body 12), the icon level with the title, and 12 all
+   round inside the page gutter. */
+@media (width < 640px) {
+  .banner {
+    align-items: flex-start;
+    gap: var(--space-12);
+    padding: var(--space-12) var(--space-page-gutter);
+  }
+
+  .icon {
+    align-items: center;
+    height: var(--font-label-large-line-height);
+  }
+
+  .body {
+    font: var(--font-label-small);
+    letter-spacing: var(--font-label-small-letter-spacing);
+  }
+}
+
 @media (width >= 1024px) {
   .banner {
     padding: var(--space-12) var(--space-48);

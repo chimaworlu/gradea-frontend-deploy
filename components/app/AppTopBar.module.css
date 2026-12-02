@@ -82,8 +82,35 @@
   width: calc(var(--layout-results-rail) - var(--space-8));
 }
 
+/* The email with the PRO tag after it (results, PRO). The tag shows on phones only, where the
+   top bar has no PRO chip. */
+.menuHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.menuEmail {
+  min-width: 0;
+}
+
+.proTag {
+  display: none;
+  flex-shrink: 0;
+  padding: 0 var(--space-8);
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-container);
+  color: var(--color-primary);
+  font: var(--font-label-medium);
+  letter-spacing: var(--font-label-medium-letter-spacing);
+}
+
 /* Phones: the avatar is a full touch target. */
 @media (width < 640px) {
+  .proTag {
+    display: inline-flex;
+  }
+
   .avatar {
     width: var(--size-touch-target);
     height: var(--size-touch-target);

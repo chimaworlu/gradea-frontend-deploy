@@ -19,12 +19,15 @@ export function AppTopBar({
   viewer,
   afterLogo,
   beforeAccount,
+  proTag = false,
 }: {
   viewer: Viewer | undefined;
   /** Results only: the General / Job-specific switch (B3 and C1 "modeSwitch"). */
   afterLogo?: ReactNode;
   /** Results only: the Re-score button. */
   beforeAccount?: ReactNode;
+  /** Results, PRO: on phones the top bar has no PRO chip, so the menu shows a PRO tag. */
+  proTag?: boolean;
 }) {
   const text = getContent("shared/account-menu");
   return (
@@ -49,7 +52,9 @@ export function AppTopBar({
             {text.topBar.logIn}
           </Link>
         ) : null}
-        {viewer?.kind === "signedIn" ? <AccountMenu email={viewer.user.email} /> : null}
+        {viewer?.kind === "signedIn" ? (
+          <AccountMenu email={viewer.user.email} proTag={proTag} />
+        ) : null}
       </div>
     </header>
   );
@@ -64,9 +69,12 @@ export function AppTopBar({
 export function AccountMenu({
   email,
   initiallyOpen = false,
+  proTag = false,
 }: {
   email: string;
   initiallyOpen?: boolean;
+  /** PRO on the results pages: a PRO tag next to the email, on phones only. */
+  proTag?: boolean;
 }) {
   const text = getContent("shared/account-menu");
   const errors = getContent("shared/errors");
@@ -148,7 +156,16 @@ export function AccountMenu({
         label={text.menu.label}
         open={open}
         entries={entries}
-        header={email}
+        header={
+          proTag ? (
+            <span className={styles.menuHeader}>
+              <span className={styles.menuEmail}>{email}</span>
+              <span className={styles.proTag}>{text.proTag}</span>
+            </span>
+          ) : (
+            email
+          )
+        }
         className={styles.menu}
         onClose={(focusButton) => step(focusButton ? "escape" : "tabAway")}
         footer={
