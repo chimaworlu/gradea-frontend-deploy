@@ -160,6 +160,7 @@ describe("B6 Re-score popup: what it shows", () => {
     general: { used: 1, limit: 5, remaining: 4 },
     job_specific: { used: 0, limit: 1, remaining: 1 },
     reset_at: "2026-11-30T23:00:00.000Z",
+    pause_until: null,
   };
   const render = (changes: Partial<RescorePopupProps>) =>
     renderToStaticMarkup(
@@ -223,6 +224,7 @@ describe("B6 Re-score popup: what it shows", () => {
       general: { used: 9, limit: null, remaining: null },
       job_specific: { used: 2, limit: null, remaining: null },
       reset_at: usage.reset_at,
+      pause_until: null,
     };
     expect(render({ usage: pro })).not.toContain("left this month");
   });
@@ -252,6 +254,7 @@ describe("Re-score my working copy (PRO, PRD FR-39)", () => {
     general: { used: 1, limit: null, remaining: null },
     job_specific: { used: 0, limit: null, remaining: null },
     reset_at: "2026-12-31T23:00:00.000Z",
+    pause_until: null,
   };
   const render = (changes: Partial<RescorePopupProps>) =>
     renderToStaticMarkup(

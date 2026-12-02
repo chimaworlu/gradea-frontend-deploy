@@ -48,7 +48,8 @@
     "magic_write_failed": "We couldn't write a safe version. Nothing was changed on your CV.",
     "magic_write_draft_closed": "This version is already closed. Refresh the page to see the latest one.",
     "autofix_link_invalid": "That doesn't look like a web address. Check it and try again.",
-    "autofix_link_required": "Add at least one address to continue."
+    "autofix_link_required": "Add at least one address to continue.",
+    "fair_use_paused": "You've done a lot today. Take a short break and try again later."
   },
   "network": "We couldn't reach Gradea. Check your connection and try again.",
   "screen": {
