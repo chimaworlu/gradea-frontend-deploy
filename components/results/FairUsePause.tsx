@@ -37,7 +37,7 @@ export function usePause(): { until: string | undefined; pauseUntil: (until: str
 export function FairUseBanner({ until, timeZone }: { until: string; timeZone?: string }) {
   const text = getContent("app/fair-use").banner;
   return (
-    <div className={styles.banner} role="status">
+    <div className={`${styles.banner} ${styles.spaced}`} role="status">
       <span className={styles.icon}>
         <FieldIcon name="pause" />
       </span>

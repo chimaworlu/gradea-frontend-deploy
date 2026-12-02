@@ -72,6 +72,12 @@
     height: var(--font-label-large-line-height);
   }
 
+  /* The score ring sits straight under the top bar on phones (the rail has no top padding), so
+     the banner keeps the design's 24 above the ring. */
+  .spaced {
+    margin-bottom: var(--space-24);
+  }
+
   .body {
     font: var(--font-label-small);
     letter-spacing: var(--font-label-small-letter-spacing);

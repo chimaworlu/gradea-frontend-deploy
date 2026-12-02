@@ -62,7 +62,7 @@ describe("phones: the fair-use banner is one step smaller", () => {
     const html = renderToStaticMarkup(
       createElement(FairUseBanner, { until: "2026-12-03T14:00:00.000Z", timeZone: "Africa/Lagos" }),
     );
-    expect(html).toContain(`class="${pauseStyles.banner}" role="status"`);
+    expect(html).toContain(`class="${pauseStyles.banner} ${pauseStyles.spaced}" role="status"`);
     expect(html).toContain(`<div class="${pauseStyles.text}">`);
     const source = css("components", "results", "fair-use.module.css");
     expect(source).toMatch(/\.text \{\s*min-width: 0;\s*overflow-wrap: anywhere;\s*\}/);
@@ -72,5 +72,20 @@ describe("phones: the fair-use banner is one step smaller", () => {
     expect(phone).not.toMatch(/\.title \{/);
     expect(phone).toMatch(/\.icon \{[^}]*height: var\(--font-label-large-line-height\);/);
     expect(phone).toMatch(/\.banner \{[^}]*align-items: flex-start;/);
+  });
+});
+
+describe("phones: space between the banner and the score ring", () => {
+  it("the banner carries the phone spacing class, which gives the ring 24 above it", () => {
+    const html = renderToStaticMarkup(
+      createElement(FairUseBanner, { until: "2026-12-03T14:00:00.000Z", timeZone: "Africa/Lagos" }),
+    );
+    expect(html).toContain(`class="${pauseStyles.banner} ${pauseStyles.spaced}" role="status"`);
+    expect(phoneBlock(css("components", "results", "fair-use.module.css"))).toMatch(
+      /\.spaced \{\s*margin-bottom: var\(--space-24\);\s*\}/,
+    );
+    // Desktop has no such rule: the class does nothing there.
+    const outside = css("components", "results", "fair-use.module.css").split(PHONE)[0];
+    expect(outside).not.toContain(".spaced");
   });
 });
