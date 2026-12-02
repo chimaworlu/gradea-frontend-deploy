@@ -171,7 +171,12 @@ export function ResultsTopBar({
 
   return (
     <>
-      <AppTopBar viewer={viewer} afterLogo={modeSwitch} beforeAccount={accountSide} />
+      <AppTopBar
+        viewer={viewer}
+        afterLogo={modeSwitch}
+        beforeAccount={accountSide}
+        proTag={autoFixPlan(viewer) === "pro"}
+      />
       {popupMode !== undefined && viewer?.kind === "signedIn" ? (
         <RescorePopup
           pageType={scanType}
