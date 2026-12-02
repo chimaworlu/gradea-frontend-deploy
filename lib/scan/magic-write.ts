@@ -114,6 +114,8 @@ export type MagicWriteOutcome =
       suggestedEntryId: string | null;
     }
   | { kind: "failed" }
+  /** The PRO fair-use pause began: the popup closes and the page shows the D2 banner. */
+  | { kind: "paused"; until: string }
   | { kind: "error"; message: string };
 
 export function magicWriteOutcome(result: ApiResult<MagicWriteResponse>): MagicWriteOutcome {
@@ -130,6 +132,9 @@ export function magicWriteOutcome(result: ApiResult<MagicWriteResponse>): MagicW
   }
   // No safe bullet: nothing was added (C8 Failed).
   if (result.code === "magic_write_failed") return { kind: "failed" };
+  if (result.code === "fair_use_paused" && result.pauseUntil !== undefined) {
+    return { kind: "paused", until: result.pauseUntil };
+  }
   return { kind: "error", message: errorMessage(result.code) };
 }
 

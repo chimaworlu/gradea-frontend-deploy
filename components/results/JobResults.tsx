@@ -17,6 +17,8 @@ import scanStyles from "../scan/scan.module.css";
 import { ChangesMadeButton, DontKnowNote, LineCard, type AutoFixContext } from "./AutoFix";
 import type { MissingKeywordInfo } from "./MagicWrite";
 import { CvPage, cvLineId } from "./CvPage";
+import { PAUSE_REASON_ID } from "./FairUsePause";
+import pauseStyles from "./fair-use.module.css";
 import { MagicWriteRow } from "./MagicWrite";
 import mwStyles from "./magic-write.module.css";
 import { ScoreRing } from "./ScoreRing";
@@ -78,6 +80,7 @@ export function JobResults({
                 plan="pro"
                 open={autofix.magicWriteOpen}
                 chevron={false}
+                paused={autofix.paused}
                 onOpen={(opener) => autofix.openMagicWrite({ entryPoint: "rail" }, opener)}
               />
               <ChangesMadeButton context={autofix} />
@@ -107,6 +110,7 @@ export function JobResults({
                 row={row}
                 locked={result.missing_locked}
                 onPick={pickKeyword}
+                paused={autofix?.paused}
               />
             ))}
           </ul>
@@ -167,10 +171,13 @@ function KeywordGroupRow({
   row,
   locked,
   onPick,
+  paused = false,
 }: {
   row: KeywordRow;
   locked: boolean;
   onPick: ((info: MissingKeywordInfo, opener: HTMLElement) => void) | undefined;
+  /** The PRO fair-use pause (D2): the chips, which lead to Magic Write, are off. */
+  paused?: boolean;
 }) {
   const text = getContent("app/job-results").keywordMatch;
   const name = keywordGroupLabel(row.group);
@@ -209,8 +216,10 @@ function KeywordGroupRow({
               <li key={item.keyword}>
                 <button
                   type="button"
-                  className={mwStyles.missingChip}
+                  className={`${mwStyles.missingChip} ${paused ? pauseStyles.paused : ""}`}
                   aria-haspopup="dialog"
+                  aria-disabled={paused ? true : undefined}
+                  aria-describedby={paused ? PAUSE_REASON_ID : undefined}
                   onClick={(event) =>
                     onPick(
                       { keyword: item.keyword, group: row.group, reason: item.reason },
@@ -314,6 +323,7 @@ function TailorGroup({
               changedText={autofix?.changed.get(card.lineId)}
               button={autofix?.plan === "pro" ? "ready" : "none"}
               onAutoFix={(opener) => autofix?.start(line, opener)}
+              paused={autofix?.paused}
             />
           );
         })}

@@ -63,6 +63,8 @@ import {
   type MissingKeywordInfo,
 } from "./MagicWrite";
 import { cvLineId } from "./CvPage";
+import { PAUSE_REASON_ID } from "./FairUsePause";
+import pauseStyles from "./fair-use.module.css";
 import { DONT_KNOW_NOTE_ID, FOCUSABLE, keepFocusInside, showNoteKeepingFocus } from "./popup-focus";
 import { browserRevealDeps, revealBullet } from "./reveal-bullet";
 import resultStyles from "./results.module.css";
@@ -91,6 +93,8 @@ export type AutoFixContext = {
   fixed: ReadonlyMap<ScoreCategory, number>;
   /** How many approved changes the working copy has (AutoFix and Magic Write). */
   workingCopyCount: number;
+  /** The PRO fair-use pause (D2): AutoFix and Magic Write entry points are off. */
+  paused: boolean;
   /** The Magic Write bullets of the working copy, by the CV line they come after. */
   added: ReadonlyMap<string, AddedBullet[]>;
   magicWriteOpen: boolean;
@@ -123,6 +127,8 @@ export function useAutoFix({
   initialWorkingCopy,
   trialUsed,
   cv,
+  paused = false,
+  onPaused = () => undefined,
 }: {
   scanSessionId: string;
   viewer: Viewer | undefined;
@@ -130,6 +136,13 @@ export function useAutoFix({
   /** The result's autofix_trial_used. */
   trialUsed: boolean;
   cv: readonly CvPanelSection[];
+  /**
+   * The PRO fair-use pause (D2): AutoFix and Magic Write start nothing while it runs, and a
+   * request refused for it closes its popup and starts it on the page. Approve, reject and Undo
+   * are never paused.
+   */
+  paused?: boolean;
+  onPaused?: (until: string) => void;
 }): { context: AutoFixContext; popups: ReactNode } {
   const plan = autoFixPlan(viewer);
   const [workingCopy, setWorkingCopy] = useState<WorkingCopyChange[]>([...initialWorkingCopy]);
@@ -194,6 +207,7 @@ export function useAutoFix({
   }, [workingCopy]);
 
   const openMagicWrite = (start: MagicWriteStart, opener: HTMLElement) => {
+    if (paused) return;
     const popup = magicWritePopupFor(plan, start);
     if (popup === undefined) return;
     returnFocus.current = { opener, lineId: undefined };
@@ -211,7 +225,9 @@ export function useAutoFix({
     fixed,
     added,
     magicWriteOpen: magicWrite !== undefined,
+    paused,
     start: (line, opener) => {
+      if (paused) return;
       returnFocus.current = { opener, lineId: line.lineId };
       setDontKnowLine(undefined);
       // A Free user confirms the one try first (C3); PRO goes straight to the draft.
@@ -229,7 +245,7 @@ export function useAutoFix({
       }
     },
     openKeyword: (info, opener) => {
-      if (plan !== "pro") return;
+      if (plan !== "pro" || paused) return;
       returnFocus.current = { opener, lineId: undefined };
       setMagicWrite({ kind: "keyword", info });
     },
@@ -244,6 +260,7 @@ export function useAutoFix({
           line={active.line}
           plan={plan}
           confirmFirst={active.confirm}
+          onPaused={onPaused}
           onDraftShown={() => {
             if (plan === "free") spentInPopup.current = true;
           }}
@@ -276,6 +293,7 @@ export function useAutoFix({
         <MagicWritePopup
           scanSessionId={scanSessionId}
           start={magicWrite.start}
+          onPaused={onPaused}
           onApproved={(change) => {
             // The bullet's id in the CV panel is its change id until the next result.
             revealNext.current = change.change_id;
@@ -334,6 +352,7 @@ export function AutoFixPopup({
   initialStep,
   initialLinks,
   initialLinkError,
+  onPaused,
 }: {
   scanSessionId: string;
   line: AutoFixLine;
@@ -349,6 +368,8 @@ export function AutoFixPopup({
   /** The link boxes as typed, and a refused address; for rendering that state in tests. */
   initialLinks?: LinkAnswers;
   initialLinkError?: { field: AutoFixLinkKey | undefined; message: string };
+  /** A request refused for the PRO fair-use pause (D2). */
+  onPaused?: (until: string) => void;
 }) {
   const text = getContent("app/autofix");
   const [step, setStep] = useState<AutoFixStep>(
@@ -398,6 +419,11 @@ export function AutoFixPopup({
         setStep(question);
         return;
       }
+      case "paused":
+        // The pause began while the popup was open: it closes, and the page shows the banner.
+        onPaused?.(outcome.until);
+        onClose();
+        return;
       case "linkError":
         // Back to the boxes as typed, with the message under the box the server named.
         setLinkError({ field: outcome.field, message: outcome.message });
@@ -1035,8 +1061,10 @@ function DontKnowBody({ context }: { context: AutoFixContext }) {
           <p className={styles.dontKnowBody}>{text.magicWrite}</p>
           <button
             type="button"
-            className={styles.dontKnowLink}
+            className={`${styles.dontKnowLink} ${context.paused ? pauseStyles.pausedText : ""}`}
             aria-haspopup="dialog"
+            aria-disabled={context.paused ? true : undefined}
+            aria-describedby={context.paused ? PAUSE_REASON_ID : undefined}
             onClick={(event) => context.magicWriteFromDontKnow(event.currentTarget)}
           >
             {text.seeHow}
@@ -1069,6 +1097,7 @@ export function LineCard({
   changedText,
   button,
   onAutoFix,
+  paused = false,
 }: {
   line: AutoFixLine;
   reason: string;
@@ -1078,6 +1107,8 @@ export function LineCard({
   changedText: string | undefined;
   button: AutoFixButtonState;
   onAutoFix: (opener: HTMLElement) => void;
+  /** The PRO fair-use pause (D2): the AutoFix button is off. */
+  paused?: boolean;
 }) {
   const text = getContent("app/results").middleDetail;
   const changed = changedText !== undefined;
@@ -1106,9 +1137,14 @@ export function LineCard({
       {withAction && button === "ready" ? (
         <button
           type="button"
-          className={`${styles.secondary} ${styles.lineAction}`}
-          onClick={(event) => onAutoFix(event.currentTarget)}
-          data-autofix="ready"
+          className={`${styles.secondary} ${styles.lineAction} ${paused ? pauseStyles.paused : ""}`}
+          // While paused (D2) it starts nothing; the banner's line says why.
+          aria-disabled={paused ? true : undefined}
+          aria-describedby={paused ? PAUSE_REASON_ID : undefined}
+          onClick={(event) => {
+            if (!paused) onAutoFix(event.currentTarget);
+          }}
+          data-autofix={paused ? "paused" : "ready"}
         >
           <span>{text.autofix}</span>
         </button>

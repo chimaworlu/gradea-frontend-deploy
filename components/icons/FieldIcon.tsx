@@ -27,13 +27,14 @@ export type FieldIconName =
   | "shieldCheck"
   | "undo"
   | "chevronRight"
-  | "sparkles";
+  | "sparkles"
+  | "pause";
 
 /**
  * Lucide outline icons at 1.5px stroke (design tokens "icons"): eye, eye-off, chevron-down,
  * chevron-up, check, circle-check, upload, file-text, circle-alert, x, lock, loader-circle, log-out, circle, clock, flag,
  * ellipsis, layout-dashboard, download, message-square, history, user, credit-card, shield-check,
- * undo-2, chevron-right and sparkles.
+ * undo-2, chevron-right, sparkles and pause.
  * Decorative only: the control around an icon carries the accessible name.
  */
 export function FieldIcon({ name, className }: { name: FieldIconName; className?: string }) {
@@ -163,6 +164,12 @@ export function FieldIcon({ name, className }: { name: FieldIconName; className?
         </>
       )}
       {name === "chevronRight" && <path d="m9 18 6-6-6-6" />}
+      {name === "pause" && (
+        <>
+          <rect x="14" y="3" width="5" height="18" rx="1" />
+          <rect x="5" y="3" width="5" height="18" rx="1" />
+        </>
+      )}
       {name === "sparkles" && (
         <>
           <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />

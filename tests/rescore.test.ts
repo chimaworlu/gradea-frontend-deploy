@@ -239,6 +239,7 @@ const baseContext: AutoFixContext = {
   changesOpen: false,
   workingCopyCount: 0,
   fixed: new Map(),
+  paused: false,
   added: new Map(),
   magicWriteOpen: false,
   start: () => undefined,
