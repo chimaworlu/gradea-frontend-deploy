@@ -2,13 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useEffectEvent, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type {
   PassedCheck,
   ScanResultResponse,
   ScanType,
   ScoreCategory,
-  UsageResponse,
 } from "../../lib/api/shared";
 import { LOGIN_PATH, problemMessage } from "../../lib/auth/forms";
 import {
@@ -20,7 +19,6 @@ import {
 } from "../../lib/content";
 import { autoFixButton, autoFixPlan, shownIssueCount } from "../../lib/scan/autofix";
 import { pauseShown } from "../../lib/scan/pause";
-import { fetchUsage } from "../../lib/scan/usage";
 import type { AddedBullet } from "../../lib/scan/magic-write";
 import {
   LINES_SHOWN_FIRST,
@@ -58,6 +56,7 @@ import { CvPage, cvLineId } from "./CvPage";
 import { MagicWriteRow, WeakAreaCard } from "./MagicWrite";
 import mwStyles from "./magic-write.module.css";
 import { FairUseBanner, usePause } from "./FairUsePause";
+import { usePageUsage } from "./usePageUsage";
 import { JobResults } from "./JobResults";
 import { ResultsTopBar } from "./ResultsTopBar";
 import { ScoreRing } from "./ScoreRing";
@@ -101,28 +100,17 @@ export function ResultsScreen({ scanSessionId }: { scanSessionId: string }) {
     };
   }, []);
 
-  // The PRO fair-use pause (D2, PRD FR-29): the usage is asked once, for PRO only (Free is never
-  // paused), and shared with the top bar. A refused request can start the pause later too.
+  // The PRO fair-use pause (D2, PRD FR-29): one usage state for the page, shared by the top bar,
+  // the banner and the buttons, for PRO only (Free and guests are never paused and ask nothing).
+  // It is asked on load, on focus or the tab coming back, and after each counted request, and a
+  // refused request starts the pause by itself too.
   const pause = usePause();
-  const pro = autoFixPlan(viewer) === "pro";
-  const [usage, setUsage] = useState<UsageResponse | undefined>(undefined);
-  const pauseFrom = useEffectEvent((until: string | null) => {
-    if (until !== null) pause.pauseUntil(until);
+  const { usage, afterAction } = usePageUsage({
+    pro: autoFixPlan(viewer) === "pro",
+    onPauseUntil: pause.pauseUntil,
   });
-  useEffect(() => {
-    if (!pro) return undefined;
-    let current = true;
-    void fetchUsage().then((answer) => {
-      if (!current || answer.kind !== "ok") return;
-      setUsage(answer.data);
-      pauseFrom(answer.data.pause_until);
-    });
-    return () => {
-      current = false;
-    };
-  }, [pro]);
   const paused = pauseShown(autoFixPlan(viewer), pause.until);
-  const pausedProps = { paused, onPaused: pause.pauseUntil };
+  const pausedProps = { paused, onPaused: pause.pauseUntil, onActionDone: afterAction };
   const banner = paused && pause.until !== undefined ? <FairUseBanner until={pause.until} /> : null;
 
   useEffect(() => {
@@ -331,6 +319,7 @@ export function ReadyResults({
   banner,
   paused = false,
   onPaused = () => undefined,
+  onActionDone = () => undefined,
 }: {
   scanSessionId: string;
   result: ScanResultResponse;
@@ -342,6 +331,8 @@ export function ReadyResults({
   /** The fair-use pause: counted actions off, and a refused request starts it. */
   paused?: boolean;
   onPaused?: (until: string) => void;
+  /** After each AutoFix or Magic Write request, so the usage (and a pause) is read again. */
+  onActionDone?: () => void;
 }) {
   const { context, popups } = useAutoFix({
     scanSessionId,
@@ -351,6 +342,7 @@ export function ReadyResults({
     cv: result.cv,
     paused,
     onPaused,
+    onActionDone,
   });
   return (
     <>
@@ -374,6 +366,7 @@ export function ReadyJobResults({
   banner,
   paused = false,
   onPaused = () => undefined,
+  onActionDone = () => undefined,
 }: {
   scanSessionId: string;
   result: ScoredJobResult;
@@ -385,6 +378,8 @@ export function ReadyJobResults({
   /** The fair-use pause: counted actions off, and a refused request starts it. */
   paused?: boolean;
   onPaused?: (until: string) => void;
+  /** After each AutoFix or Magic Write request, so the usage (and a pause) is read again. */
+  onActionDone?: () => void;
 }) {
   const { context, popups } = useAutoFix({
     scanSessionId,
@@ -394,6 +389,7 @@ export function ReadyJobResults({
     cv: result.cv,
     paused,
     onPaused,
+    onActionDone,
   });
   return (
     <>

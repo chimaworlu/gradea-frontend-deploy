@@ -39,6 +39,7 @@ export function ResultsTopBar({
   usage: pageUsage,
   paused = false,
   onPaused = () => undefined,
+  onActionDone = () => undefined,
 }: {
   scanSessionId: string;
   scanType: ScanType;
@@ -53,6 +54,8 @@ export function ResultsTopBar({
   /** The PRO fair-use pause (D2): Re-score is off, and a refused scan starts the pause. */
   paused?: boolean;
   onPaused?: (until: string) => void;
+  /** After each Re-score request, so the page reads the usage again. */
+  onActionDone?: () => void;
 }) {
   const text = getContent("app/rescore").topBar;
   const upload = getContent("app/upload");
@@ -182,6 +185,7 @@ export function ResultsTopBar({
           onStarted={started}
           workingCopyAvailable={workingCopyAvailable}
           paused={paused}
+          onSettled={onActionDone}
           onPaused={(until) => {
             closePopups();
             onPaused(until);
