@@ -60,6 +60,8 @@ export type RescorePopupProps = {
   paused?: boolean;
   /** A scan refused for the pause: the popup closes and the page shows the D2 banner. */
   onPaused?: (until: string) => void;
+  /** Each scan request has its answer: the page reads the usage again. */
+  onSettled?: () => void;
 };
 
 type Failure = { message: string; offerUpload: boolean };
@@ -86,6 +88,7 @@ export function RescorePopup({
   workingCopyAvailable = false,
   paused = false,
   onPaused,
+  onSettled,
 }: RescorePopupProps) {
   const text = getContent("app/rescore").popup;
   const upload = getContent("app/upload");
@@ -168,6 +171,8 @@ export function RescorePopup({
       : await sendRescore(scanSessionId, file, fields);
     inFlight.current = false;
     setUploading(false);
+    // Every answer, refused or not, can change the fair-use count: the page reads it again.
+    onSettled?.();
     // The pause began while the popup was open: close it cleanly and show the banner instead.
     const until = pausedUntil(result);
     if (until !== undefined && onPaused !== undefined) {

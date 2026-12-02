@@ -130,6 +130,7 @@ export function MagicWritePopup({
   initialStep,
   initialAnswers,
   onPaused,
+  onSettled,
 }: {
   scanSessionId: string;
   start: MagicWriteStart;
@@ -140,6 +141,8 @@ export function MagicWritePopup({
   initialAnswers?: MagicWriteAnswers;
   /** A request refused for the PRO fair-use pause (D2). */
   onPaused?: (until: string) => void;
+  /** Each request has its answer: the page reads the usage again. */
+  onSettled?: () => void;
 }) {
   const text = getContent("app/magic-write");
   const [step, setStep] = useState<MagicWriteStep>(initialStep ?? { kind: "form" });
@@ -167,6 +170,8 @@ export function MagicWritePopup({
     const outcome = magicWriteOutcome(
       await requestMagicWrite(scanSessionId, magicWriteBody(start, answers)),
     );
+    // Every answer, refused or not, can change the fair-use count: the page reads it again.
+    onSettled?.();
     if (!open.current) return;
     setBusy(undefined);
     if (outcome.kind === "draft") {

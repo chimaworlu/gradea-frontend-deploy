@@ -129,6 +129,7 @@ export function useAutoFix({
   cv,
   paused = false,
   onPaused = () => undefined,
+  onActionDone = () => undefined,
 }: {
   scanSessionId: string;
   viewer: Viewer | undefined;
@@ -143,6 +144,8 @@ export function useAutoFix({
    */
   paused?: boolean;
   onPaused?: (until: string) => void;
+  /** After each AutoFix or Magic Write request, so the page reads the usage again. */
+  onActionDone?: () => void;
 }): { context: AutoFixContext; popups: ReactNode } {
   const plan = autoFixPlan(viewer);
   const [workingCopy, setWorkingCopy] = useState<WorkingCopyChange[]>([...initialWorkingCopy]);
@@ -261,6 +264,7 @@ export function useAutoFix({
           plan={plan}
           confirmFirst={active.confirm}
           onPaused={onPaused}
+          onSettled={onActionDone}
           onDraftShown={() => {
             if (plan === "free") spentInPopup.current = true;
           }}
@@ -294,6 +298,7 @@ export function useAutoFix({
           scanSessionId={scanSessionId}
           start={magicWrite.start}
           onPaused={onPaused}
+          onSettled={onActionDone}
           onApproved={(change) => {
             // The bullet's id in the CV panel is its change id until the next result.
             revealNext.current = change.change_id;
@@ -353,6 +358,7 @@ export function AutoFixPopup({
   initialLinks,
   initialLinkError,
   onPaused,
+  onSettled,
 }: {
   scanSessionId: string;
   line: AutoFixLine;
@@ -370,6 +376,8 @@ export function AutoFixPopup({
   initialLinkError?: { field: AutoFixLinkKey | undefined; message: string };
   /** A request refused for the PRO fair-use pause (D2). */
   onPaused?: (until: string) => void;
+  /** Each request has its answer: the page reads the usage again. */
+  onSettled?: () => void;
 }) {
   const text = getContent("app/autofix");
   const [step, setStep] = useState<AutoFixStep>(
@@ -402,6 +410,8 @@ export function AutoFixPopup({
         category: autoFixCategory(plan, line),
       }),
     );
+    // Every answer, refused or not, can change the fair-use count: the page reads it again.
+    onSettled?.();
     if (!open.current) return;
     switch (outcome.kind) {
       case "draft":
