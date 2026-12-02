@@ -120,19 +120,23 @@ This plan assumes the PRD and SRS as settled inputs. Where a phase depends on an
 
 **Designs needed in `docs/design/` before this phase starts:** C4 AutoFix draft, C5 AutoFix missing facts, C6 AutoFix failed, C8 Magic Write, C10 Changes made, D2 Fair-use pause.
 
-- `scoreLineDetail()` real implementation: full line-by-line flagged feedback, 25-second timeout (changed 21 Nov), triggered automatically for PRO scans (General and Smart Target).
-- `autoFixLine()` real implementation: drafts a rewrite for a specific flagged line, handles the `missingFactsRequest` path, 8-second timeout.
-- `magicWrite()` real implementation: converts user-supplied facts into a polished bullet, 8-second timeout.
-- `validateOutput()` real implementation: checks AutoFix/Magic Write output traces back to source content or user-supplied facts. This is the mechanical enforcement of Gradea's "never fabricate" promise and should be treated as a genuinely important build item, not a rubber-stamp check.
+- [x] (Backend 30 Nov: one line detail run scores all four categories on every General scan, and the result now sends PRO all four, none locked, with no extra AI call; Smart Target sends PRO every tailor group since 26 Nov; the screens are not built) `scoreLineDetail()` real implementation: full line-by-line flagged feedback, 25-second timeout (changed 21 Nov), triggered automatically for PRO scans (General and Smart Target).
+- [x] (Backend 29 Nov: GPT adapter and prompt, personal details removed first, one question when a fact is missing, 8 seconds a try; the screens are not built) `autoFixLine()` real implementation: drafts a rewrite for a specific flagged line, handles the `missingFactsRequest` path, 8-second timeout.
+- [x] (Backend 1 Dec: GPT adapter and prompt, personal details removed first and put back, checked against the typed facts only, a keyword never added without support, two tries then a typed error; the screens are not built) `magicWrite()` real implementation: converts user-supplied facts into a polished bullet, 8-second timeout.
+- [x] (Backend 29 Nov: a check in code, not an AI call; every number, name, tool and result word must be in the line, the CV or the typed facts; a failed draft is written once more, then AutoFix fails and nothing is shown) `validateOutput()` real implementation: checks AutoFix/Magic Write output traces back to source content or user-supplied facts. This is the mechanical enforcement of Gradea's "never fabricate" promise and should be treated as a genuinely important build item, not a rubber-stamp check.
 - Magic Write entry points (rail, weak-area card, missing keyword, AutoFix "I don't know"), Free locked preview with a labeled example, and placement of an approved bullet via a job/project dropdown.
-- "Changes made" list with Undo for approved changes, and a "Re-score my working copy" option for PRO (no upload, counts as a scan). Failed validation regenerates once before showing a failure message. Fair-use pause message.
-- Per-line approve/reject UI: PRO users review each suggestion individually, approved changes update the working copy (original CV never modified).
+- [x] (Backend and frontend, 30 Nov: the result's `working_copy` on General and Job-specific scans, and the undo route) "Changes made" list with Undo for approved changes.
+- [x] (Backend 1 Dec: the `use_working_copy` field on the two scan routes, a new scan from the approved changes, the kept job description for Job-specific, no ATS file issues; the popup is not built) "Re-score my working copy" option for PRO (no upload, counts as a scan).
+- [x] (Backend: AutoFix since 29 Nov and Magic Write since 1 Dec write a draft that fails validateOutput once more, then fail with nothing shown; tested) Failed validation regenerates once before showing a failure message. (Split from the Changes made item on 30 Nov; Re-score split out on 1 Dec.)
+- [x] (Backend 1 Dec: the rolling 24-hour count, 429 `fair_use_paused` with `pause_until`, and `pause_until` on `GET /api/usage` for the D2 banner; the banner is not built) Fair-use pause message.
+- [x] (Backend and frontend, 30 Nov) Per-line approve/reject UI: PRO users review each suggestion individually, approved changes update the working copy (original CV never modified).
 - `ImprovementAction` entity fully wired: tracks status and validation result per line.
 - [ ] "Starts bullets with action verbs" passed check (added 22 Nov): needs an AI check; the design shows it, the server does not send it yet.
-- [ ] AutoFix, Magic Write and the "Try AutoFix free" teaser on the results screen (added 22 Nov).
+- [x] (Backend and frontend, 30 Nov: the result's `autofix_trial_used` drives the teaser) AutoFix and the "Try AutoFix free" teaser on the results screen (added 22 Nov).
+- [ ] Magic Write on the results screen (split from the item above on 30 Nov).
 - [ ] Results top bar extras (added 22 Nov): Re-score, Get PRO, the "..." menu, and a live General / Job-specific switch. (28 Nov: Re-score, the menu and the switch were built in Phase 3; Get PRO is still open.)
 - [ ] Decision when Phase 4 starts (added 24 Nov): how a fixed CV is exported. Either keep the user's original design, which needs the uploaded file stored (for example in Cloudflare R2) and so changes the "file never stored" promise, the Privacy page and the delete rules (Word files can be edited in place, PDFs are hard); or export a clean ATS-friendly version built from the text. Not decided. Today the file is not stored.
-- [ ] Parked (added 24 Nov): an "As uploaded / As an ATS reads it" toggle on the CV panel that draws the original PDF in the browser from the user's file in memory, with nothing stored. Dropped for now because the ATS reads text only. Decide in Phase 4, together with the CV export and storage decision.
+- [ ] Parked (added 24 Nov): an "As uploaded / As an ATS reads it" toggle on the CV panel that draws the original PDF in the browser from the user's file in memory, with nothing stored. Not building now, revisit if users ask (29 Nov).
 
 **Done when:** a PRO user can run a scan, see full line-by-line detail, trigger AutoFix on a flagged line, get a real draft (or a request for missing facts), approve or reject it, and the validation step demonstrably catches any output that can't be traced to real source content.
 
@@ -165,8 +169,8 @@ This plan assumes the PRD and SRS as settled inputs. Where a phase depends on an
 
 - `unlock-line` endpoint: lets a Free user select exactly one flagged line, checked against `autofix_trial_used`.
 - On unlock: that line's real detail is revealed (triggers `scoreLineDetail` scoped to just that one line), AutoFix runs on it using the same mechanics as PRO.
-- Trial is consumed only when a validated draft is shown (failures and validation rejections never consume it). One free "Try another version" on the same line.
-- After one use, `autofix_trial_used` set permanently true, AutoFix locks for that account, UI reflects this.
+- [x] (Backend 29 Nov, in `POST /api/scan/:id/autofix/:lineId`; the screens are not built) Trial is consumed only when a validated draft is shown (failures and validation rejections never consume it). One free "Try another version" on the same line.
+- [x] (Backend 30 Nov: set only when a checked draft is shown, never reset, 403 `autofix_trial_used` after the one other version, and both result answers send `autofix_trial_used` for the screen; the screen's part is in the frontend) After one use, `autofix_trial_used` set permanently true, AutoFix locks for that account, UI reflects this.
 - Paywall UX polish: locked/blurred previews get final visual treatment, Magic Write shown as fully locked with upgrade CTA, upgrade prompts placed contextually (within results, on dashboard).
 - Active promotion of the trial: a visible prompt within results, not something a user has to discover.
 
@@ -208,6 +212,7 @@ This plan assumes the PRD and SRS as settled inputs. Where a phase depends on an
 - Format matching: output format always matches the original upload format, no conversion logic needed.
 - ATS-safe formatting: consistent structure and clean formatting applied without restyling or applying any visual template.
 - Performance target: generation completes within 5 seconds.
+- [ ] Clean ATS export (noted 29 Nov): the download is a clean, ATS-friendly CV built from the working copy's text, in the same file type as the upload (PDF in, PDF out; Word in, Word out). The original file is still never stored.
 
 **Done when:** a user can generate and download a CV that reflects their approved changes, in their original upload format, within the 5-second target.
 
@@ -232,6 +237,7 @@ This plan assumes the PRD and SRS as settled inputs. Where a phase depends on an
 - Search and AI-search basics per PRD Section 27: server-rendered pages, titles and descriptions, sitemap.xml, robots.txt, llms.txt, structured data (Organization, SoftwareApplication, FAQ), plain factual About, Pricing and FAQ text. Google Search Console and Bing Webmaster Tools set up at go-live.
 - Coming soon features page (G13) per FR-57: four feature cards with an "I want this" button, a Voted state ("Counted, thanks"). Backend: a `FeatureVote` table and `POST /api/feature-vote` (SRS), with the same bot check and rate limit as guest upload. Done when: a tap saves one vote, a repeat tap in the same browser is ignored and no counts are shown to visitors.
 - Affiliate landing page (G10) and apply form (I1), once Phase 9B is ready.
+- [ ] Features page (added 29 Nov): a marketing page that explains Gradea's features (General Analysis, Smart Target, AutoFix, Magic Write), linked from the footer, with its own title, description and structured data for search.
 
 **Done when:** usegradea.com (once registered) reflects the full locked structure and brand system, is responsive on mobile and desktop, and the upload widget in the hero connects directly into the Phase 2 guest scan flow.
 
