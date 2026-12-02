@@ -152,6 +152,7 @@ describe("A1 usage line", () => {
     job_specific: { used: 0, limit: 1, remaining: 1 },
     // 23:00 UTC on 30 Nov is 00:00 on 1 Dec in Lagos.
     reset_at: "2026-11-30T23:00:00.000Z",
+    pause_until: null,
   });
 
   it("says how many General scans are left and when they reset, in Lagos time", () => {

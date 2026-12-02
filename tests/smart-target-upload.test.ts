@@ -210,6 +210,7 @@ describe("the Job-specific limit", () => {
     general: { used: 0, limit: general === null ? null : 5, remaining: general },
     job_specific: { used: 0, limit: job === null ? null : jobLimit, remaining: job },
     reset_at: "2026-11-30T23:00:00.000Z",
+    pause_until: null,
   });
 
   it("has its own usage line, hidden on PRO", () => {
