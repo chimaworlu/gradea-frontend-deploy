@@ -1194,6 +1194,50 @@ export const UsageResponse = z.strictObject({
 });
 export type UsageResponse = z.infer<typeof UsageResponse>;
 
+// ---- Dashboard (SRS Section 4, PRD Section 15, F1) ------------------------------------------
+
+// A scored scan as the dashboard shows it (3 Dec). score is the General overall score or the
+// Job-specific relevancy score. Never any CV text, job description or file name.
+// scan_session_id is set only for a PRO user, and only while the scan can still be opened (kept
+// under 12 months, its content not removed); it is always null for Free, whose rows are a score
+// log only (FR-18).
+export const DashboardScan = z.strictObject({
+  scan_session_id: z.string().nullable(),
+  scan_type: ScanType,
+  score: z.int().min(0).max(100),
+  scanned_at: z.iso.datetime(),
+});
+export type DashboardScan = z.infer<typeof DashboardScan>;
+
+// GET /api/dashboard (3 Dec, F1). Signed-in only, for the caller's own account. Never cached.
+// Only scored scans from the last 12 months count (FR-18, FR-19). A user with none gets
+// latest_score null and recent_scans [] (the F1 New user state).
+// latest_score.change: the latest score minus the score of the scan of the same kind just
+// before it; null when there is no earlier scan of that kind.
+// plan: name and renewal date are null until billing exists (Phase 7).
+// usage: the same answer as GET /api/usage, plus fair_use_applies (true on PRO: the "A fair-use
+// limit applies" note).
+export const DashboardResponse = z.strictObject({
+  latest_score: z
+    .strictObject({
+      scan_type: ScanType,
+      score: z.int().min(0).max(100),
+      scanned_at: z.iso.datetime(),
+      change: z.int().nullable(),
+    })
+    .nullable(),
+  recent_scans: z.array(DashboardScan),
+  plan: z.strictObject({
+    tier: z.enum(["free", "pro"]),
+    plan_name: SubscriptionPlan.nullable(),
+    renews_at: z.iso.datetime().nullable(),
+  }),
+  usage: UsageResponse.extend({ fair_use_applies: z.boolean() }),
+  autofix_trial_used: z.boolean(),
+  career_level: CareerLevel,
+});
+export type DashboardResponse = z.infer<typeof DashboardResponse>;
+
 // ---- Analytics (PRD Section 19, analytics.md) -----------------------------------------------
 
 // Every event name. Names are object_action (analytics.md section 1), except `$pageview`,
