@@ -27,6 +27,13 @@
   letter-spacing: var(--font-body-medium-letter-spacing);
 }
 
+/* The short form's first answer (C2 Missing, Magic Write form): several lines, 96 tall. */
+.textarea {
+  min-height: var(--space-96);
+  padding: var(--space-12) var(--space-16);
+  resize: vertical;
+}
+
 .input::placeholder {
   color: var(--color-on-surface-variant);
 }
