@@ -329,6 +329,7 @@ describe("API client", () => {
     grace_until: null,
     region: "nigeria",
     role: "user",
+    sign_in_method: "email",
     created_at: "2026-11-17T10:00:00.000Z",
   };
 

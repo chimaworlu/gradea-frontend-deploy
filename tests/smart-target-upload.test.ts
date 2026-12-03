@@ -38,6 +38,7 @@ const user: AuthUser = {
   grace_until: null,
   region: "nigeria",
   role: "user",
+  sign_in_method: "email",
   created_at: "2026-11-01T00:00:00.000Z",
 };
 const guest: Viewer = { kind: "guest" };

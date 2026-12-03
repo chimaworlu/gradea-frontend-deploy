@@ -49,7 +49,10 @@
     "magic_write_draft_closed": "This version is already closed. Refresh the page to see the latest one.",
     "autofix_link_invalid": "That doesn't look like a web address. Check it and try again.",
     "autofix_link_required": "Add at least one address to continue.",
-    "fair_use_paused": "You've done a lot today. Take a short break and try again later."
+    "fair_use_paused": "You've done a lot today. Take a short break and try again later.",
+    "password_managed_by_google": "Your password is managed by Google.",
+    "current_password_wrong": "That password isn't right. Check it and try again.",
+    "password_unchanged": "Your new password must be different from the current one."
   },
   "network": "We couldn't reach Gradea. Check your connection and try again.",
   "screen": {

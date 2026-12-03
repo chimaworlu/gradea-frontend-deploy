@@ -169,6 +169,7 @@ function user(status: AuthUser["subscription_status"]): AuthUser {
     grace_until: null,
     region: "international",
     role: "user",
+    sign_in_method: "email",
     created_at: "2026-11-01T00:00:00.000Z",
   };
 }
