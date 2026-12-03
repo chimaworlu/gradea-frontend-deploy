@@ -287,6 +287,7 @@ describe("the free try (C3)", () => {
             source: "autofix",
             placement: null,
             category: null,
+            keyword: null,
             text: "x",
           },
         ],
@@ -453,6 +454,7 @@ describe("C4 drafts", () => {
         source: "autofix",
         placement: null,
         category: "impact_achievements",
+        keyword: null,
         text: change.draft_text,
       },
     ]);
@@ -647,6 +649,7 @@ describe("Changes made and Undo", () => {
       source: "autofix",
       placement: null,
       category: null,
+      keyword: null,
       text: "Rewritten line 0.",
     },
   ];
@@ -734,6 +737,7 @@ describe("C1 PRO and the ATS line", () => {
               source: "autofix",
               placement: null,
               category: null,
+              keyword: null,
               text: "Saved rewrite of line 0.",
             },
           ],
@@ -890,6 +894,7 @@ describe("the issue count follows the approved AutoFix changes", () => {
     text: "Fixed.",
     placement: null,
     category,
+    keyword: null,
   });
 
   it("goes down by one in the change's category, and back after Undo", () => {
@@ -912,6 +917,7 @@ describe("the issue count follows the approved AutoFix changes", () => {
       text: "New.",
       placement: { entry_id: "x", after_line_id: "c0l1" },
       category: null,
+      keyword: null,
     };
     expect(rowsOf([bullet])).toEqual([2, 2, 2, 2]);
   });

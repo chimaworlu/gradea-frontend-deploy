@@ -58,7 +58,6 @@ import {
   skillsAdditions,
   skillsLineNeedsRefresh,
   withSkillsAdd,
-  type AddedHere,
   type SkillsAdditions,
   withSkillsTextFrom,
   type MissingKeywordInfo,
@@ -174,9 +173,6 @@ export function useAutoFix({
   const [dontKnowLine, setDontKnowLine] = useState<AutoFixLine | undefined>(undefined);
   const [changesOpen, setChangesOpen] = useState(false);
   const [magicWrite, setMagicWrite] = useState<MagicWriteOpen | undefined>(undefined);
-  // The words added by Add to Skills on this page, by change id: a working copy change does not
-  // name its word.
-  const [addedHere, setAddedHere] = useState<AddedHere>(new Map());
   // Where focus goes back to once a popup closes: the button that opened it, or the line card.
   // Kept here, not read from the page's focus, because a click does not focus a button in every
   // browser.
@@ -196,10 +192,7 @@ export function useAutoFix({
   const added = useMemo(() => addedBullets(workingCopy), [workingCopy]);
   const fixed = useMemo(() => fixedByCategory(workingCopy), [workingCopy]);
   const lines = useMemo(() => cvLinesById(cv), [cv]);
-  const additions = useMemo(
-    () => skillsAdditions(workingCopy, addedHere),
-    [workingCopy, addedHere],
-  );
+  const additions = useMemo(() => skillsAdditions(workingCopy), [workingCopy]);
 
   useEffect(() => {
     if (active !== undefined || changesOpen || magicWrite !== undefined) return;
@@ -376,7 +369,6 @@ export function useAutoFix({
             if (change !== null) {
               revealNext.current = answer.line_id;
               const { group, keyword } = magicWrite.info;
-              setAddedHere((current) => new Map(current).set(change.change_id, { group, keyword }));
               if (returnFocus.current !== undefined) {
                 returnFocus.current = {
                   ...returnFocus.current,

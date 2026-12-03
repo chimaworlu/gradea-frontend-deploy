@@ -131,6 +131,7 @@ export function withApproved(
       // AutoFix shows its text in place of the line, so it has no placement (only Magic Write).
       placement: null,
       category,
+      keyword: null,
     },
   ];
 }

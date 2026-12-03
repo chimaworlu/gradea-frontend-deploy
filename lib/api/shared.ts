@@ -699,7 +699,10 @@ export type BulletPlacement = z.infer<typeof BulletPlacement>;
 // POST /api/scan/:id/changes/:changeId/undo takes. `category` (1 Dec): for AutoFix, the category
 // whose flag the change fixed (the one asked for, or the one the server picked), so the screen can
 // lower that category's count; the server's own scores and counts never change. Null for Magic
-// Write, for a Job-specific line to tailor and for changes made before it was stored.
+// Write, for a Job-specific line to tailor and for changes made before it was stored. `keyword`
+// (3 Dec): for Add to Skills, the missing keyword the change added, as the scan names it (its main
+// name), so the screen can tell which keyword is already added after a reload; null for every other
+// change.
 export const ChangeSource = z.enum(["autofix", "magic_write", "skills_add"]);
 export type ChangeSource = z.infer<typeof ChangeSource>;
 export const WorkingCopyChange = z.strictObject({
@@ -709,6 +712,7 @@ export const WorkingCopyChange = z.strictObject({
   text: z.string().min(1),
   placement: BulletPlacement.nullable(),
   category: ScoreCategory.nullable(),
+  keyword: z.string().min(1).nullable(),
 });
 export type WorkingCopyChange = z.infer<typeof WorkingCopyChange>;
 
