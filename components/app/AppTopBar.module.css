@@ -45,6 +45,29 @@
   background: var(--color-primary-container);
 }
 
+/* Signed-in pages (F1, F2, F5): "Scan a CV" as the small primary button before the avatar. */
+.scanCv {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-button-small);
+  padding: 0 var(--space-16);
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font: var(--font-label-large);
+  letter-spacing: var(--font-label-large-letter-spacing);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.scanCv:hover {
+  background: var(--color-primary-hover);
+}
+
+.scanCv:active {
+  background: var(--color-primary-pressed);
+}
+
 .account {
   position: relative;
 }
@@ -109,6 +132,11 @@
 @media (width < 640px) {
   .proTag {
     display: inline-flex;
+  }
+
+  /* Small buttons are desktop only: a full touch target on phones. */
+  .scanCv {
+    min-height: var(--size-touch-target);
   }
 
   .avatar {

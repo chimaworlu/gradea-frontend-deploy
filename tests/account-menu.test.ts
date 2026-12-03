@@ -43,7 +43,7 @@ describe("S2 account menu", () => {
     expect(guest).not.toContain('aria-haspopup="menu"');
   });
 
-  it("shows the email, the four later pages switched off, and Sign out on (B3 Avatar menu)", () => {
+  it("shows the email, Profile and Sign out on, the three later pages off (B3 Avatar menu)", () => {
     const html = renderToStaticMarkup(
       createElement(AccountMenu, { email: user.email, initiallyOpen: true }),
     );
@@ -59,7 +59,9 @@ describe("S2 account menu", () => {
       text.menu.billing,
       text.menu.signOut.default,
     ]);
-    for (const off of items.slice(0, 4)) expect(off).toContain('aria-disabled="true"');
+    // Profile (F5) works now; Dashboard, History and Billing come later in Phases 5 and 6.
+    for (const index of [0, 1, 3]) expect(items[index]).toContain('aria-disabled="true"');
+    expect(items[2]).not.toContain("aria-disabled");
     expect(items[4]).not.toContain("aria-disabled");
     // A line under the email and one before Sign out.
     expect(html.match(/role="separator"|role="presentation"/g)).toHaveLength(2);

@@ -3,7 +3,8 @@
   "title": "App top bar and account menu",
   "topBar": {
     "logoAlt": "Gradea",
-    "logIn": "Log in"
+    "logIn": "Log in",
+    "scanCv": "Scan a CV"
   },
   "proTag": "PRO",
   "avatar": {

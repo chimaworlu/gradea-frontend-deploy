@@ -1,0 +1,248 @@
+/* F5 Profile. Token variables only (design-system-rules). Measured on the 1440 frames: 48 above
+   the headline, the card 24 under it, 32 inside top and bottom, sections 32 apart. */
+
+.page {
+  padding: var(--space-48) var(--space-page-gutter) var(--space-96);
+}
+
+/* The 640 column, centred. On phones it is the full width inside the page gutter. */
+.column {
+  max-width: var(--layout-max-width-form);
+  margin: 0 auto;
+}
+
+/* "Profile": Lora Bold 40 (display medium). */
+.headline {
+  color: var(--color-on-surface);
+  font: var(--font-display-medium);
+  letter-spacing: var(--font-display-medium-letter-spacing);
+}
+
+/* An account card: white, radius 10, no outline and no dividers (F5 dev notes). */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-32);
+  margin-top: var(--space-24);
+  padding: var(--space-32) var(--space-card-padding);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-container-lowest);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+/* "Email", "Default career level", "Password", "Sign-in": the muted section labels. */
+.sectionLabel,
+.career label,
+.rowLabel {
+  color: var(--color-on-surface-variant);
+  font: var(--font-label-large);
+  letter-spacing: var(--font-label-large-letter-spacing);
+}
+
+.value {
+  color: var(--color-on-surface);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+  overflow-wrap: anywhere;
+}
+
+/* The buttons on the card: 44 tall, 15 semibold. */
+.primary,
+.secondary,
+.cancel {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-button);
+  border-radius: var(--radius-md);
+  font: var(--font-body-medium);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--easing-standard);
+}
+
+.primary {
+  padding: 0 var(--space-32);
+  border: 0;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+
+.primary:active:not(:disabled) {
+  background: var(--color-primary-pressed);
+}
+
+/* Saving keeps full colour with its wording, and cannot be pressed again. */
+.primary[aria-busy="true"] {
+  cursor: progress;
+}
+
+.secondary {
+  padding: 0 var(--space-16);
+  border: var(--border-width) solid var(--color-border-input);
+  background: var(--color-surface-container-lowest);
+  color: var(--color-primary);
+}
+
+.secondary:hover {
+  background: var(--color-primary-soft);
+}
+
+/* "Cancel": a quiet navy text button, still a full touch target. */
+.cancel {
+  padding: 0 var(--space-8);
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+}
+
+.cancel:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.cancel:disabled {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}
+
+/* The short confirmation line ("Password updated."). Takes no space until it has words. */
+.status {
+  color: var(--color-on-surface);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+.status:empty {
+  display: none;
+}
+
+/* The closed "Change password" row: the label over the navy action, the chevron on the right,
+   centred on both lines. The whole row is one button. */
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "label chevron"
+    "action chevron";
+  align-items: center;
+  column-gap: var(--space-16);
+  width: 100%;
+  min-height: var(--size-touch-target);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rowLabel {
+  grid-area: label;
+}
+
+/* 16 semibold navy, as in the frame. */
+.rowAction {
+  grid-area: action;
+  color: var(--color-primary);
+  font: var(--font-title-small);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--font-title-small-letter-spacing);
+}
+
+.row:hover .rowAction {
+  text-decoration: underline;
+}
+
+.rowChevron {
+  display: flex;
+  grid-area: chevron;
+  color: var(--color-on-surface);
+}
+
+.rowChevron svg,
+.google svg {
+  width: var(--size-icon);
+  height: var(--size-icon);
+}
+
+/* The three password fields: 16 apart, the heading 16 above the first. */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  margin-top: var(--space-8);
+}
+
+.form label {
+  color: var(--color-on-surface);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-16);
+}
+
+/* Google only: the check icon and "Signed in with Google", then the grey note. */
+.google {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  color: var(--color-on-surface);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}
+
+.google svg {
+  flex-shrink: 0;
+  color: var(--color-primary);
+}
+
+.note {
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}
+
+.quiet {
+  margin-top: var(--space-24);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}
+
+.loadError {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-16);
+  margin-top: var(--space-24);
+  padding: var(--space-card-padding);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-container-lowest);
+  color: var(--color-on-surface);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}
+
+/* Phones (not designed yet): the same column and card at full width, with the phone tokens. The
+   Save button stays beside the career level; the password buttons wrap if they must. */
+@media (width < 640px) {
+  .primary {
+    padding: 0 var(--space-24);
+  }
+}

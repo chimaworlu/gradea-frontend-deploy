@@ -1,0 +1,46 @@
+{
+  "id": "F5",
+  "title": "Profile",
+  "meta": {
+    "title": "Profile"
+  },
+  "headline": "Profile",
+  "loading": "Loading your profile...",
+  "loadError": {
+    "message": "We couldn't load your profile. Check your connection and try again.",
+    "retry": "Try again"
+  },
+  "email": {
+    "label": "Email"
+  },
+  "careerLevel": {
+    "label": "Default career level",
+    "helper": "Used for every new scan. You can still change it for a single scan.",
+    "save": {
+      "default": "Save",
+      "loading": "Saving..."
+    },
+    "saved": "Saved. Your next scans will use this level."
+  },
+  "password": {
+    "label": "Password",
+    "row": "Change password",
+    "heading": "Change password",
+    "current": "Current password",
+    "new": "New password",
+    "newPlaceholder": "At least 8 characters",
+    "confirm": "Confirm new password",
+    "mismatch": "Passwords do not match.",
+    "update": {
+      "default": "Update password",
+      "loading": "Updating password..."
+    },
+    "cancel": "Cancel",
+    "updated": "Password updated."
+  },
+  "google": {
+    "label": "Sign-in",
+    "status": "Signed in with Google",
+    "note": "Your password is managed by Google."
+  }
+}

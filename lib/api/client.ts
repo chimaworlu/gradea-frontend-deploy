@@ -34,7 +34,7 @@ export type ApiResult<T> =
   | { kind: "network" };
 
 export type ApiRequest<S extends z.ZodType> = {
-  method: "GET" | "POST";
+  method: "GET" | "POST" | "PATCH";
   path: `/${string}`;
   /** Sent as JSON. Leave out for a request with no body. */
   body?: unknown;

@@ -6,6 +6,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { LOGIN_PATH, problemMessage } from "../../lib/auth/forms";
 import { avatarInitial, menuStep, signOut, type MenuEvent } from "../../lib/auth/session";
 import { getContent } from "../../lib/content";
+import { PROFILE_PATH } from "../../lib/profile";
+import { UPLOAD_PATH } from "../../lib/scan/upload";
 import type { Viewer } from "../../lib/scan/upload";
 import styles from "./AppTopBar.module.css";
 import { MenuPanel, menuErrorClass, type MenuEntry } from "./MenuPanel";
@@ -62,8 +64,8 @@ export function AppTopBar({
 
 /**
  * The avatar and its menu (B3 "Avatar menu"): the email, then Dashboard, History, Profile and
- * Billing, then Sign out. The four pages come later (Build Plan Phases 5 and 6), so they are
- * shown switched off and do nothing; Sign out works. The email is shown to its owner only,
+ * Billing, then Sign out. Profile and Sign out work; the other three pages come later (Build Plan
+ * Phases 5 and 6), so they are shown switched off and do nothing. The email is shown to its owner only,
  * never logged.
  */
 export function AccountMenu({
@@ -103,11 +105,17 @@ export function AccountMenu({
     return () => document.removeEventListener("pointerdown", outside);
   }, [open]);
 
-  // The four pages come later: shown switched off, in the design's order and icons.
+  // Pages still to come are shown switched off, in the design's order and icons.
   const entries: MenuEntry[] = [
     { key: "dashboard", label: text.menu.dashboard, icon: "layoutDashboard", enabled: false },
     { key: "history", label: text.menu.history, icon: "history", enabled: false },
-    { key: "profile", label: text.menu.profile, icon: "user", enabled: false },
+    {
+      key: "profile",
+      label: text.menu.profile,
+      icon: "user",
+      enabled: true,
+      onSelect: () => window.location.assign(PROFILE_PATH),
+    },
     { key: "billing", label: text.menu.billing, icon: "creditCard", enabled: false },
     {
       key: "signOut",
@@ -175,5 +183,15 @@ export function AccountMenu({
         }
       />
     </div>
+  );
+}
+
+/** The small primary "Scan a CV" button before the avatar on the signed-in pages (F1, F2, F5). */
+export function ScanCvButton() {
+  const text = getContent("shared/account-menu");
+  return (
+    <Link className={styles.scanCv} href={UPLOAD_PATH}>
+      {text.topBar.scanCv}
+    </Link>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { CAREER_LEVELS, isCareerLevel } from "../../lib/auth/forms";
 import { listboxKey } from "../../lib/auth/listbox";
 import { careerLevelLabel, getContent } from "../../lib/content";
@@ -13,6 +13,12 @@ export type CareerLevelPickerProps = {
   onValueChange: (value: string) => void;
   error?: string;
   disabled?: boolean;
+  /** F5 Profile: "Default career level" in place of the shared "Career level". */
+  label?: string;
+  /** A grey line under the field (F5 Profile's help line). */
+  helper?: string;
+  /** Beside the field, on the same line (F5 Profile's Save button). */
+  action?: ReactNode;
 };
 
 /**
@@ -28,6 +34,9 @@ export function CareerLevelPicker({
   onValueChange,
   error,
   disabled,
+  label,
+  helper,
+  action,
 }: CareerLevelPickerProps) {
   const text = getContent("shared/forms").careerLevel;
   const labels = CAREER_LEVELS.map((level) => careerLevelLabel(level));
@@ -39,7 +48,9 @@ export function CareerLevelPicker({
   const listId = `${id}-list`;
   const labelId = `${id}-label`;
   const optionId = (index: number) => `${id}-option-${CAREER_LEVELS[index] ?? index}`;
-  const describedBy = error ? `${id}-error` : undefined;
+  const describedBy =
+    [helper ? `${id}-helper` : "", error ? `${id}-error` : ""].filter(Boolean).join(" ") ||
+    undefined;
 
   function close() {
     setOpen(false);
@@ -85,73 +96,81 @@ export function CareerLevelPicker({
   return (
     <div className={styles.field} ref={root}>
       <label id={labelId} className={styles.label} htmlFor={id}>
-        {text.label}
+        {label ?? text.label}
       </label>
-      <div className={styles.control}>
-        <button
-          type="button"
-          id={id}
-          role="combobox"
-          className={`${styles.input} ${styles.picker} ${styles.withIcon} ${selected < 0 ? styles.pickerEmpty : ""} ${error ? styles.invalid : ""}`}
-          aria-haspopup="listbox"
-          aria-expanded={open}
-          aria-controls={listId}
-          aria-labelledby={`${labelId} ${id}`}
-          aria-activedescendant={open && active >= 0 ? optionId(active) : undefined}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={describedBy}
-          disabled={disabled}
-          // Mouse and touch: a press opens or closes. Keys are handled in onKeyDown instead.
-          onClick={(event) => {
-            if (event.detail === 0) return;
-            if (open) close();
-            else {
-              setOpen(true);
-              setActive(selected >= 0 ? selected : 0);
-            }
-          }}
-          onKeyDown={onKeyDown}
-          onBlur={(event) => {
-            if (!(
-              event.relatedTarget instanceof Node && root.current?.contains(event.relatedTarget)
-            ))
-              close();
-          }}
-        >
-          {selected >= 0 ? labels[selected] : text.placeholder}
-        </button>
-        <span className={styles.chevron}>
-          <FieldIcon name={open ? "chevronUp" : "chevronDown"} />
-        </span>
-        <ul
-          id={listId}
-          role="listbox"
-          aria-labelledby={labelId}
-          className={styles.listbox}
-          hidden={!open}
-          // Keep focus on the field while a row is pressed, so the list does not close first.
-          onPointerDown={(event) => event.preventDefault()}
-        >
-          {CAREER_LEVELS.map((level, index) => (
-            <li
-              key={level}
-              id={optionId(index)}
-              role="option"
-              aria-selected={index === selected}
-              className={`${styles.option} ${index === active ? styles.optionActive : ""} ${index === selected ? styles.optionSelected : ""}`}
-              onPointerMove={() => setActive(index)}
-              onClick={() => choose(index)}
-            >
-              <span>{labels[index]}</span>
-              {index === selected ? (
-                <span className={styles.optionCheck}>
-                  <FieldIcon name="check" />
-                </span>
-              ) : null}
-            </li>
-          ))}
-        </ul>
+      <div className={action === undefined ? undefined : styles.withAction}>
+        <div className={styles.control}>
+          <button
+            type="button"
+            id={id}
+            role="combobox"
+            className={`${styles.input} ${styles.picker} ${styles.withIcon} ${selected < 0 ? styles.pickerEmpty : ""} ${error ? styles.invalid : ""}`}
+            aria-haspopup="listbox"
+            aria-expanded={open}
+            aria-controls={listId}
+            aria-labelledby={`${labelId} ${id}`}
+            aria-activedescendant={open && active >= 0 ? optionId(active) : undefined}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={describedBy}
+            disabled={disabled}
+            // Mouse and touch: a press opens or closes. Keys are handled in onKeyDown instead.
+            onClick={(event) => {
+              if (event.detail === 0) return;
+              if (open) close();
+              else {
+                setOpen(true);
+                setActive(selected >= 0 ? selected : 0);
+              }
+            }}
+            onKeyDown={onKeyDown}
+            onBlur={(event) => {
+              if (!(
+                event.relatedTarget instanceof Node && root.current?.contains(event.relatedTarget)
+              ))
+                close();
+            }}
+          >
+            {selected >= 0 ? labels[selected] : text.placeholder}
+          </button>
+          <span className={styles.chevron}>
+            <FieldIcon name={open ? "chevronUp" : "chevronDown"} />
+          </span>
+          <ul
+            id={listId}
+            role="listbox"
+            aria-labelledby={labelId}
+            className={styles.listbox}
+            hidden={!open}
+            // Keep focus on the field while a row is pressed, so the list does not close first.
+            onPointerDown={(event) => event.preventDefault()}
+          >
+            {CAREER_LEVELS.map((level, index) => (
+              <li
+                key={level}
+                id={optionId(index)}
+                role="option"
+                aria-selected={index === selected}
+                className={`${styles.option} ${index === active ? styles.optionActive : ""} ${index === selected ? styles.optionSelected : ""}`}
+                onPointerMove={() => setActive(index)}
+                onClick={() => choose(index)}
+              >
+                <span>{labels[index]}</span>
+                {index === selected ? (
+                  <span className={styles.optionCheck}>
+                    <FieldIcon name="check" />
+                  </span>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </div>
+        {action}
       </div>
+      {helper ? (
+        <p id={`${id}-helper`} className={styles.helper}>
+          {helper}
+        </p>
+      ) : null}
       <p id={`${id}-error`} className={styles.error} aria-live="polite">
         {error ?? ""}
       </p>
