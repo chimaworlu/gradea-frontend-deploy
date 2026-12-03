@@ -5,8 +5,8 @@
   margin-top: var(--space-12);
 }
 
-/* The closed row: the soft grey-blue bar, 48 tall, radius 8, the file icon, the label and the
-   chevron at the far end. */
+/* The closed row: the soft grey-blue bar, 48 tall, radius 8, the file icon, the label (15
+   semibold, as in the frame) and the chevron at the far end. */
 .toggle {
   display: flex;
   align-items: center;
@@ -18,9 +18,9 @@
   border-radius: var(--radius-md);
   background: var(--color-surface-container);
   color: var(--color-on-surface);
-  font: var(--font-title-small);
+  font: var(--font-body-medium);
   font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--font-title-small-letter-spacing);
+  letter-spacing: var(--font-body-medium-letter-spacing);
   text-align: left;
   cursor: pointer;
 }
