@@ -19,6 +19,7 @@ import accountMenu from "../content/shared/account-menu.json";
 import contact from "../content/shared/contact.json";
 import errors from "../content/shared/errors.json";
 import forms from "../content/shared/forms.json";
+import jobDescription from "../content/shared/job-description.json";
 import type {
   CareerLevel,
   CvSection,
@@ -58,6 +59,7 @@ const contentFiles = {
   "shared/contact": contact,
   "shared/errors": errors,
   "shared/forms": forms,
+  "shared/job-description": jobDescription,
 } satisfies Record<string, ContentFileHeader>;
 
 /**

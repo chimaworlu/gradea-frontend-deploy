@@ -1,0 +1,67 @@
+/* The "Job description" row (C1 PRO, Job description open). Token variables only
+   (design-system-rules). */
+
+.row {
+  margin-top: var(--space-12);
+}
+
+/* The closed row: the soft grey-blue bar, 48 tall, radius 8, the file icon, the label and the
+   chevron at the far end. */
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  width: 100%;
+  min-height: var(--size-input);
+  padding: var(--space-8) var(--space-16);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container);
+  color: var(--color-on-surface);
+  font: var(--font-title-small);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--font-title-small-letter-spacing);
+  text-align: left;
+  cursor: pointer;
+}
+
+.toggle:hover {
+  background: var(--color-surface-container-high);
+}
+
+.toggle svg {
+  flex-shrink: 0;
+  width: var(--size-icon);
+  height: var(--size-icon);
+}
+
+.label {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The saved text: a white box with the card line, at most 15rem tall, scrolling inside. The
+   line breaks are kept as typed. */
+.text {
+  max-height: calc(var(--space-96) * 2.5);
+  margin-top: var(--space-8);
+  padding: var(--space-12) var(--space-16);
+  overflow-y: auto;
+  border: var(--border-width) solid var(--color-border-card);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container-lowest);
+  color: var(--color-on-surface);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* "Saved with this scan." */
+.saved {
+  margin-top: var(--space-12);
+  color: var(--color-on-surface-variant);
+  font: var(--font-label-small);
+  font-weight: var(--font-weight-regular);
+  letter-spacing: var(--font-label-small-letter-spacing);
+}

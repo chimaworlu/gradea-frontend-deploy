@@ -26,6 +26,7 @@ import { FieldIcon } from "../icons/FieldIcon";
 import scanStyles from "../scan/scan.module.css";
 import { ChangesMadeButton, DontKnowNote, LineCard, type AutoFixContext } from "./AutoFix";
 import { CvPage, cvLineId } from "./CvPage";
+import { JobDescriptionRow } from "./JobDescriptionRow";
 import kpStyles from "./keyword-popups.module.css";
 import { MatchedKeywordPopup } from "./KeywordPopups";
 import { MagicWriteRow } from "./MagicWrite";
@@ -148,6 +149,10 @@ export function JobResults({
               autofix={autofix}
             />
           ) : null}
+
+          {/* PRO only (C1 PRO): the server sends Free no job description, and a PRO scan none
+              until it is scored; with no text the row is not drawn at all. */}
+          {autofix?.plan === "pro" ? <JobDescriptionRow text={result.job_description} /> : null}
 
           {result.missing_locked && totals.missing > 0 ? (
             <>
