@@ -15,8 +15,8 @@
     "label": "Career level",
     "placeholder": "Select your career level",
     "options": {
-      "entry": "Entry-level",
-      "mid": "Mid-level",
+      "entry": "Entry level",
+      "mid": "Mid level",
       "senior": "Senior",
       "executive": "Executive"
     }

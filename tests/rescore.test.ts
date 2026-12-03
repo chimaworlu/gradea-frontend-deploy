@@ -188,7 +188,7 @@ describe("B6 Re-score popup: what it shows", () => {
     expect(html).toContain("Current score: 74<");
     expect(html).toContain(upload.uploadBox.title);
     expect(html).toContain("Career level: <span");
-    expect(html).toContain("Entry-level");
+    expect(html).toContain("Entry level");
     expect(html).toContain("4 of 5 General scans left this month.");
     expect(html).toContain(text.popup.fileMissing);
     expect(html).toMatch(/disabled=""[^>]*aria-describedby="rescore-note"/);

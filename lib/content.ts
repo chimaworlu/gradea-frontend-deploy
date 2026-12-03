@@ -159,7 +159,7 @@ export function isLoginQueryError(value: string): value is LoginQueryError {
   return Object.hasOwn(loginQueryErrors, value);
 }
 
-/** The label for a career level, for example "Entry-level" for entry. */
+/** The label for a career level, for example "Entry level" for entry. */
 export function careerLevelLabel(level: CareerLevel): string {
   return careerLevelOptions[level];
 }
