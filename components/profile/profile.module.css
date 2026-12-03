@@ -220,6 +220,27 @@
   letter-spacing: var(--font-body-medium-letter-spacing);
 }
 
+/* "Delete my account" under the card (F5): 16 below it, in the muted text colour, 15 semibold, no
+   underline until hover. A text link look, never red; it opens the F8 popup. */
+.deleteLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-touch-target);
+  margin-top: var(--space-16);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-medium);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+  cursor: pointer;
+}
+
+.deleteLink:hover {
+  text-decoration: underline;
+}
+
 .quiet {
   margin-top: var(--space-24);
   color: var(--color-on-surface-variant);

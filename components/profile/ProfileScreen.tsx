@@ -1,6 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  googleReturn,
+  googleStateFor,
+  withoutGoogleReturn,
+  type GoogleReturn,
+} from "../../lib/account-delete";
 import type { AuthUser, CareerLevel } from "../../lib/api/shared";
 import { LOGIN_PATH, isCareerLevel } from "../../lib/auth/forms";
 import { getContent } from "../../lib/content";
@@ -26,6 +32,7 @@ import { AppTopBar, ScanCvButton } from "../app/AppTopBar";
 import { CareerLevelPicker } from "../auth/CareerLevelPicker";
 import { FormError, PasswordField } from "../auth/FormPieces";
 import { FieldIcon } from "../icons/FieldIcon";
+import { DeleteAccountPopup } from "./DeleteAccountPopup";
 import styles from "./profile.module.css";
 
 type View = { kind: "loading" } | ProfileLoad;
@@ -39,6 +46,21 @@ export function ProfileScreen() {
   const text = getContent("app/profile");
   const [view, setView] = useState<View>({ kind: "loading" });
   const [attempt, setAttempt] = useState(0);
+  // Back from Confirm with Google (F8): read once, then taken out of the address so a reload
+  // does not reopen the popup.
+  const [cameBack] = useState<GoogleReturn | undefined>(() =>
+    typeof window === "undefined" ? undefined : googleReturn(window.location.search),
+  );
+
+  useEffect(() => {
+    if (cameBack === undefined) return;
+    const { pathname, search, hash } = window.location;
+    window.history.replaceState(
+      window.history.state,
+      "",
+      withoutGoogleReturn(pathname, search, hash),
+    );
+  }, [cameBack]);
 
   useEffect(() => {
     let current = true;
@@ -66,10 +88,16 @@ export function ProfileScreen() {
         <div className={styles.column}>
           <h1 className={styles.headline}>{text.headline}</h1>
           {view.kind === "ready" ? (
-            <ProfileCard
-              user={view.user}
-              onUserChange={(user) => setView({ kind: "ready", user })}
-            />
+            <>
+              <ProfileCard
+                user={view.user}
+                onUserChange={(user) => setView({ kind: "ready", user })}
+              />
+              <DeleteAccount
+                user={view.user}
+                cameBack={view.user.sign_in_method === "google" ? cameBack : undefined}
+              />
+            </>
           ) : null}
           {view.kind === "loading" || view.kind === "signedOut" ? (
             <p className={styles.quiet} role="status">
@@ -93,6 +121,44 @@ export function ProfileScreen() {
           ) : null}
         </div>
       </main>
+    </>
+  );
+}
+
+/**
+ * "Delete my account": a quiet muted link under the card, not a button look and not red (F5 dev
+ * notes). It opens F8; closing puts focus back on it. A Google user coming back from Confirm
+ * with Google finds the popup open again, in the state Google left it.
+ */
+export function DeleteAccount({ user, cameBack }: { user: AuthUser; cameBack?: GoogleReturn }) {
+  const text = getContent("app/delete-account");
+  const [open, setOpen] = useState(cameBack !== undefined);
+  const link = useRef<HTMLButtonElement>(null);
+  const opened = useRef(false);
+
+  useEffect(() => {
+    if (open) opened.current = true;
+    else if (opened.current) link.current?.focus();
+  }, [open]);
+
+  return (
+    <>
+      <button
+        ref={link}
+        type="button"
+        className={styles.deleteLink}
+        aria-haspopup="dialog"
+        onClick={() => setOpen(true)}
+      >
+        {text.link}
+      </button>
+      {open ? (
+        <DeleteAccountPopup
+          user={user}
+          google={cameBack === undefined ? undefined : googleStateFor(cameBack)}
+          onClose={() => setOpen(false)}
+        />
+      ) : null}
     </>
   );
 }
