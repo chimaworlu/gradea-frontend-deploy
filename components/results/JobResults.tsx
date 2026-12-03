@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { fillPlaceholders, getContent, keywordGroupLabel } from "../../lib/content";
 import {
   LINES_SHOWN_FIRST,
@@ -13,10 +13,15 @@ import {
   type TailorView,
 } from "../../lib/scan/result";
 import {
+  NO_ADDITIONS,
+  addedPlace,
+  keywordKey,
   matchedDetail,
+  type AddedKeyword,
   type MatchedKeywordInfo,
   type MissingKeywordInfo,
 } from "../../lib/scan/keywords";
+import type { MissingKeyword } from "../../lib/api/shared";
 import { FieldIcon } from "../icons/FieldIcon";
 import scanStyles from "../scan/scan.module.css";
 import { ChangesMadeButton, DontKnowNote, LineCard, type AutoFixContext } from "./AutoFix";
@@ -48,6 +53,25 @@ export function JobResults({
   const score = result.relevancy_score;
   const missing = text.missingKeywords;
   const tailor = tailorView(result);
+  // Add to Skills (C2 After Add to Skills): an added word shows with the matched chips and counts
+  // in its group, worked out from the working copy. The score and the headline stay the server's
+  // until a re-score.
+  const additions = autofix?.additions ?? NO_ADDITIONS;
+  const cvText = useMemo(
+    () =>
+      new Map(
+        result.cv.flatMap((section) => section.lines.map((line) => [line.line_id, line.text])),
+      ),
+    [result.cv],
+  );
+  const skillsLines = useMemo(
+    () =>
+      new Set([
+        ...[...additions.known.values()].map((item) => item.lineId),
+        ...additions.unknownLines.keys(),
+      ]),
+    [additions],
+  );
   // PRO with missing keywords to show: each opens the C2 popup (Free never gets their names).
   const pickKeyword =
     autofix?.plan === "pro" && !result.missing_locked && rows.some((row) => row.missing.length > 0)
@@ -116,6 +140,10 @@ export function JobResults({
               <KeywordGroupRow
                 key={row.group}
                 row={row}
+                added={row.missing.flatMap((item) => {
+                  const place = addedPlace(row.group, item, additions, cvText);
+                  return place === undefined ? [] : [{ item, place }];
+                })}
                 locked={result.missing_locked}
                 onPick={pickKeyword}
                 onMatched={(info, opener) => setMatched({ info, opener })}
@@ -168,6 +196,7 @@ export function JobResults({
             activeLine={activeLine}
             changed={autofix?.changed}
             added={autofix?.added}
+            skillsLines={skillsLines}
           />
         </section>
       ) : null}
@@ -184,13 +213,19 @@ export function JobResults({
   );
 }
 
+/** A missing keyword Add to Skills put on the CV, and where. */
+type AddedChip = { item: MissingKeyword; place: AddedKeyword };
+
 function KeywordGroupRow({
   row,
+  added,
   locked,
   onPick,
   onMatched,
 }: {
   row: KeywordRow;
+  /** Added by Add to Skills and not yet re-scored: shown as matched, marked as added. */
+  added: readonly AddedChip[];
   locked: boolean;
   /** PRO only: a missing keyword opens the C2 Missing popup. */
   onPick: ((info: MissingKeywordInfo, opener: HTMLElement) => void) | undefined;
@@ -199,15 +234,20 @@ function KeywordGroupRow({
 }) {
   const text = getContent("app/job-results").keywordMatch;
   const name = keywordGroupLabel(row.group);
+  const addedWords = new Set(added.map(({ item }) => item.keyword));
+  const stillMissing = row.missing.filter((item) => !addedWords.has(item.keyword));
   return (
     <li className={styles.keywordGroup}>
       <h2 className={styles.keywordGroupTitle}>
         <span>{name}</span>
         <span className={styles.keywordCount}>
-          {fillPlaceholders(text.groupCount, { matched: row.matchedCount, total: row.total })}
+          {fillPlaceholders(text.groupCount, {
+            matched: row.matchedCount + added.length,
+            total: row.total,
+          })}
         </span>
       </h2>
-      {row.matched.length > 0 ? (
+      {row.matched.length + added.length > 0 ? (
         <ul
           className={styles.chips}
           aria-label={fillPlaceholders(text.matchedLabel, { group: name })}
@@ -237,16 +277,50 @@ function KeywordGroupRow({
               </button>
             </li>
           ))}
+          {added.map(({ item, place }) => (
+            <li key={item.keyword}>
+              <button
+                type="button"
+                className={`${styles.chip} ${kpStyles.chipButton}`}
+                aria-haspopup="dialog"
+                aria-label={fillPlaceholders(text.addedChip, { keyword: item.keyword })}
+                data-added-keyword={keywordKey(row.group, item.keyword)}
+                onClick={(event) =>
+                  onMatched(
+                    {
+                      keyword: item.keyword,
+                      group: row.group,
+                      added: true,
+                      // The CV line is the skills line as the working copy has it now.
+                      detail: {
+                        keyword: item.keyword,
+                        jd_quote: item.jd_quote,
+                        mention_count: item.mention_count,
+                        cv_quote: { line_id: place.lineId, text: place.text },
+                      },
+                    },
+                    event.currentTarget,
+                  )
+                }
+              >
+                {/* The check in a small navy circle: added by you, not yet re-scored. */}
+                <span className={`${styles.chipIcon} ${kpStyles.addedIcon}`}>
+                  <FieldIcon name="check" />
+                </span>
+                {item.keyword}
+              </button>
+            </li>
+          ))}
         </ul>
       ) : null}
-      {onPick !== undefined && row.missing.length > 0 ? (
+      {onPick !== undefined && stillMissing.length > 0 ? (
         <>
           <h3 className={mwStyles.missingTitle}>{text.missingFromCv}</h3>
           <ul
             className={styles.chips}
             aria-label={fillPlaceholders(text.missingLabel, { group: name })}
           >
-            {row.missing.map((item) => (
+            {stillMissing.map((item) => (
               <li key={item.keyword}>
                 <button
                   type="button"
@@ -260,7 +334,7 @@ function KeywordGroupRow({
             ))}
           </ul>
         </>
-      ) : row.missingCount > 0 ? (
+      ) : row.missingCount > 0 && onPick === undefined ? (
         <p className={styles.missingRow}>
           {/* The lock sits close to its count (4); the PRO tag is further off (8). */}
           <span className={styles.missingCount}>

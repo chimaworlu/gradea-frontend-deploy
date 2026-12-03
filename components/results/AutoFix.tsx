@@ -54,8 +54,12 @@ import {
 } from "../../lib/scan/magic-write";
 import type { Viewer } from "../../lib/scan/upload";
 import {
+  keywordKey,
+  skillsAdditions,
   skillsLineNeedsRefresh,
   withSkillsAdd,
+  type AddedHere,
+  type SkillsAdditions,
   withSkillsTextFrom,
   type MissingKeywordInfo,
 } from "../../lib/scan/keywords";
@@ -111,7 +115,17 @@ export type AutoFixContext = {
   magicWriteFromDontKnow: (opener: HTMLElement) => void;
   /** A PRO missing keyword (C2), whose popup leads to Magic Write. */
   openKeyword: (info: MissingKeywordInfo, opener: HTMLElement) => void;
+  /** The words Add to Skills put in the working copy (C2 After Add to Skills). */
+  additions?: SkillsAdditions;
 };
+
+/** The added keyword chip of a word, which takes focus once its missing chip has gone. */
+function addedChip(key: string): HTMLElement | null {
+  for (const chip of document.querySelectorAll<HTMLElement>("[data-added-keyword]")) {
+    if (chip.dataset.addedKeyword === key) return chip;
+  }
+  return null;
+}
 
 /** The Magic Write popup that is open, if any. */
 type MagicWriteOpen =
@@ -160,12 +174,16 @@ export function useAutoFix({
   const [dontKnowLine, setDontKnowLine] = useState<AutoFixLine | undefined>(undefined);
   const [changesOpen, setChangesOpen] = useState(false);
   const [magicWrite, setMagicWrite] = useState<MagicWriteOpen | undefined>(undefined);
+  // The words added by Add to Skills on this page, by change id: a working copy change does not
+  // name its word.
+  const [addedHere, setAddedHere] = useState<AddedHere>(new Map());
   // Where focus goes back to once a popup closes: the button that opened it, or the line card.
   // Kept here, not read from the page's focus, because a click does not focus a button in every
   // browser.
-  const returnFocus = useRef<{ opener: HTMLElement; lineId: string | undefined } | undefined>(
-    undefined,
-  );
+  // addedKey: after Add to Skills the missing chip is gone, and focus goes to the added chip.
+  const returnFocus = useRef<
+    { opener: HTMLElement; lineId: string | undefined; addedKey?: string } | undefined
+  >(undefined);
   // A Free draft shown in the open popup spends the try; the page shows that once it closes, as
   // the C4 frames keep "Try AutoFix free" behind the popup.
   const spentInPopup = useRef(false);
@@ -178,6 +196,10 @@ export function useAutoFix({
   const added = useMemo(() => addedBullets(workingCopy), [workingCopy]);
   const fixed = useMemo(() => fixedByCategory(workingCopy), [workingCopy]);
   const lines = useMemo(() => cvLinesById(cv), [cv]);
+  const additions = useMemo(
+    () => skillsAdditions(workingCopy, addedHere),
+    [workingCopy, addedHere],
+  );
 
   useEffect(() => {
     if (active !== undefined || changesOpen || magicWrite !== undefined) return;
@@ -188,9 +210,11 @@ export function useAutoFix({
     const focusTarget =
       opener.isConnected && !opener.hasAttribute("disabled")
         ? opener
-        : target.lineId !== undefined
-          ? document.getElementById(lineCardId(target.lineId))
-          : null;
+        : target.addedKey !== undefined
+          ? addedChip(target.addedKey)
+          : target.lineId !== undefined
+            ? document.getElementById(lineCardId(target.lineId))
+            : null;
     if (noteNext.current) {
       noteNext.current = false;
       showNoteKeepingFocus(
@@ -232,6 +256,7 @@ export function useAutoFix({
     added,
     magicWriteOpen: magicWrite !== undefined,
     paused,
+    additions,
     start: (line, opener) => {
       if (paused) return;
       returnFocus.current = { opener, lineId: line.lineId };
@@ -344,9 +369,21 @@ export function useAutoFix({
             })
           }
           onAdded={(answer) => {
-            // The skills line into view in the CV panel, as a Magic Write bullet is. The chip
-            // stays missing: only a re-score scores again.
-            if (answer.change !== null) revealNext.current = answer.line_id;
+            // The skills line into view in the CV panel once it is drawn with its new text, as a
+            // Magic Write bullet is. The word moves to the matched chips as added, and focus to
+            // its chip; the score stays as it is until a re-score.
+            const change = answer.change;
+            if (change !== null) {
+              revealNext.current = answer.line_id;
+              const { group, keyword } = magicWrite.info;
+              setAddedHere((current) => new Map(current).set(change.change_id, { group, keyword }));
+              if (returnFocus.current !== undefined) {
+                returnFocus.current = {
+                  ...returnFocus.current,
+                  addedKey: keywordKey(group, keyword),
+                };
+              }
+            }
             setWorkingCopy((current) => withSkillsAdd(current, answer));
             setMagicWrite(undefined);
           }}

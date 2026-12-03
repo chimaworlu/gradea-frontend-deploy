@@ -20,6 +20,7 @@
     },
     "groupCount": "{matched} of {total}",
     "matchedLabel": "Matched keywords in {group}",
+    "addedChip": "{keyword}, added by you",
     "missing": "{count} missing",
     "tapMissing": "Tap a missing keyword to add it with Magic Write.",
     "missingFromCv": "Missing from your CV",
@@ -30,10 +31,12 @@
     "groups": {
       "hard_skills": "Hard skill",
       "soft_skills": "Soft skill",
-      "titles_certifications_tools": "Job title, certification or tool",
-      "industry_language": "Industry language"
+      "titles_certifications_tools": "Job title or tool",
+      "industry_language": "Industry term"
     },
     "kindMatched": "{group} · On your CV",
+    "kindAdded": "{group} · Added by you",
+    "countedAfter": "Counted after you re-score.",
     "kind": "{group} · Missing from your CV",
     "foundOnCv": "Found on your CV",
     "inJob": "In the job description",

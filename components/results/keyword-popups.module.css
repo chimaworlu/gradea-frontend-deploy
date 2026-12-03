@@ -1,5 +1,14 @@
 /* C2 Keyword breakdown popups. Token variables only (design-system-rules). */
 
+/* "Counted after you re-score." under "Added by you": 12, the muted ink, 4 under it. */
+.countedAfter {
+  margin-top: var(--space-4);
+  color: var(--color-on-surface-variant);
+  font: var(--font-label-small);
+  font-weight: var(--font-weight-regular);
+  letter-spacing: var(--font-label-small-letter-spacing);
+}
+
 /* "Found on your CV", "In the job description", "Where it could fit on your CV": 14 semibold,
    24 under what is above. */
 .label {
@@ -123,6 +132,23 @@
 
 .chipButton:hover {
   background: var(--color-primary-container);
+}
+
+/* An added keyword (C2 After Add to Skills): the same 14 check, white in a filled navy circle,
+   so the chip is no wider than a matched one. Under .chipButton, so it wins over .chipIcon. */
+.chipButton .addedIcon {
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--space-12) + var(--border-width-selected));
+  height: calc(var(--space-12) + var(--border-width-selected));
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.chipButton .addedIcon svg {
+  width: var(--space-12);
+  height: var(--space-12);
 }
 
 @media (width < 640px) {

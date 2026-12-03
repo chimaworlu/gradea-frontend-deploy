@@ -7,12 +7,14 @@ import type { AutoFixContext } from "../components/results/AutoFix";
 import { JobResults } from "../components/results/JobResults";
 import { MatchedKeywordPopup, MissingKeywordPopup } from "../components/results/KeywordPopups";
 import type { FitPlace, WorkingCopyChange } from "../lib/api/shared";
-import { getContent } from "../lib/content";
+import { getContent, keywordKindLabel } from "../lib/content";
 import { changedLines, problemText } from "../lib/scan/autofix";
 import {
   orderedPlaces,
   placeAction,
+  hasTerm,
   requestAddToSkills,
+  skillsAdditions,
   skillsLineNeedsRefresh,
   withSkillsAdd,
   type MissingKeywordInfo,
@@ -93,7 +95,7 @@ describe("C2 Matched", () => {
     );
     expect(page).toContain('role="dialog"');
     expect(page).toContain(">Figma</h2>");
-    expect(page).toContain("Job title, certification or tool · On your CV");
+    expect(page).toContain("Job title or tool · On your CV");
     expect(page).toContain(`>${text.foundOnCv}<`);
     expect(page).toContain("Designed onboarding flows in Figma.");
     expect(page).toContain(`>${text.inJob}<`);
@@ -285,3 +287,172 @@ const freeJob: ScoredJobResult = {
   autofix_trial_used: false,
   retry_after: null,
 };
+
+describe("short group names in the popups", () => {
+  it("each group has its short name", () => {
+    expect(keywordKindLabel("hard_skills")).toBe("Hard skill");
+    expect(keywordKindLabel("soft_skills")).toBe("Soft skill");
+    expect(keywordKindLabel("titles_certifications_tools")).toBe("Job title or tool");
+    expect(keywordKindLabel("industry_language")).toBe("Industry term");
+    expect(renderMissing(missing())).toContain("Hard skill · Missing from your CV");
+  });
+});
+
+describe("C2 After Add to Skills", () => {
+  const skillsLine = "Build and tools: React, TypeScript";
+  const added = `${skillsLine}, Figma variables`;
+  const proJob: ScoredJobResult = {
+    ...freeJob,
+    missing_locked: false,
+    keyword_groups: [
+      {
+        group: "hard_skills",
+        matched_count: 1,
+        missing_count: 2,
+        matched: ["Prototyping"],
+        missing: [
+          missing({ fit_places: [{ ...skills, line_id: "s1" }] }),
+          missing({ keyword: "Wireframing", fit_places: [{ ...skills, line_id: "s1" }] }),
+        ],
+        matched_details: [
+          { keyword: "Prototyping", jd_quote: null, mention_count: 0, cv_quote: null },
+        ],
+      },
+    ],
+    cv: [
+      {
+        section: "skills",
+        lines: [
+          {
+            line_id: "s1",
+            section: "skills",
+            index_in_section: 0,
+            kind: "text",
+            text: skillsLine,
+            flagged: false,
+          },
+        ],
+      },
+    ],
+  };
+  const change: WorkingCopyChange = {
+    change_id: "ch9",
+    line_id: "s1",
+    source: "skills_add",
+    text: added,
+    placement: null,
+    category: null,
+  };
+  const render = (workingCopy: WorkingCopyChange[], addedHere = new Map()) =>
+    html(
+      renderToStaticMarkup(
+        createElement(JobResults, {
+          result: { ...proJob, working_copy: workingCopy },
+          autofix: {
+            ...context,
+            changed: changedLines(workingCopy),
+            additions: skillsAdditions(workingCopy, addedHere),
+          },
+        }),
+      ),
+    );
+  const here = new Map([["ch9", { group: "hard_skills" as const, keyword: "Figma variables" }]]);
+
+  it("the word moves to the matched chips as added, its count goes up, the score does not", () => {
+    const before = render([]);
+    expect(before).toContain(">1 of 3<");
+    expect(before).toContain("+ Figma variables");
+    expect(before).not.toContain("data-added-keyword");
+
+    const after = render([change], here);
+    expect(after).toContain(">2 of 3<");
+    expect(after).not.toContain("+ Figma variables");
+    expect(after).toContain("+ Wireframing");
+    // No text on the chip beyond the word; its name says it was added.
+    expect(after).toMatch(
+      /aria-label="Figma variables, added by you" data-added-keyword="[^"]*">.*?Figma variables<\/button>/,
+    );
+    // The score and the headline stay the server's until a re-score.
+    expect(after).toContain("You match 1 of 3 keywords");
+    expect(after.match(/72%/g)?.length).toBe(before.match(/72%/g)?.length);
+    // The skills line takes the soft green tint in the CV panel.
+    expect(after).toMatch(/data-changed="true" data-skills="true"/);
+  });
+
+  it("Undo puts the chip, the count and the line back", () => {
+    const undone = render([], here);
+    expect(undone).toContain(">1 of 3<");
+    expect(undone).toContain("+ Figma variables");
+    expect(undone).not.toContain("data-added-keyword");
+    expect(undone).not.toContain("data-skills");
+  });
+
+  it("survives a reload: found from the working copy alone", () => {
+    const reloaded = render([change]);
+    expect(reloaded).toContain(">2 of 3<");
+    expect(reloaded).toContain('aria-label="Figma variables, added by you"');
+    expect(reloaded).toContain("+ Wireframing");
+    // Only a word the CV's own line did not have, as a whole word.
+    expect(hasTerm(added, "figma variables")).toBe(true);
+    expect(hasTerm(added, "Figma var")).toBe(false);
+    expect(hasTerm("Figma, Framer", "Figma variables")).toBe(false);
+  });
+
+  it("after a re-score the server's matched word is a normal matched chip", () => {
+    const rescored: ScoredJobResult = {
+      ...proJob,
+      keyword_groups: proJob.keyword_groups.map((group) => ({
+        ...group,
+        matched: [...group.matched, "Figma variables"],
+        matched_details: [
+          ...group.matched_details,
+          { keyword: "Figma variables", jd_quote: null, mention_count: 0, cv_quote: null },
+        ],
+        missing: group.missing.filter((item) => item.keyword !== "Figma variables"),
+      })),
+    };
+    const page = html(
+      renderToStaticMarkup(
+        createElement(JobResults, {
+          result: rescored,
+          autofix: { ...context, additions: skillsAdditions([], new Map()) },
+        }),
+      ),
+    );
+    expect(page).toContain("Figma variables</button>");
+    expect(page).not.toContain("data-added-keyword");
+  });
+
+  it("the added keyword popup: added by you, counted after a re-score, the line as it is now", () => {
+    const popup = (jd: string | null, count: number) =>
+      html(
+        renderToStaticMarkup(
+          createElement(MatchedKeywordPopup, {
+            info: {
+              keyword: "Figma variables",
+              group: "hard_skills",
+              added: true,
+              detail: {
+                keyword: "Figma variables",
+                jd_quote: jd,
+                mention_count: count,
+                cv_quote: { line_id: "s1", text: added },
+              },
+            },
+            onClose: () => undefined,
+          }),
+        ),
+      );
+    const page = popup("Experience with Figma variables and design tokens.", 2);
+    expect(page).toContain("Hard skill · Added by you");
+    expect(page).toContain(text.countedAfter);
+    expect(page).toContain(`>${text.foundOnCv}<`);
+    expect(page).toContain(added);
+    expect(page).toContain('"Experience with Figma variables and design tokens."');
+    expect(page).toContain("Mentioned 2 times.");
+    const bare = popup(null, 0);
+    expect(bare).not.toContain(text.inJob);
+    expect(bare).not.toContain("Mentioned");
+    expect(bare).toContain(added);
+  });
+});

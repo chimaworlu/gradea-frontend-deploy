@@ -56,8 +56,12 @@ export function MatchedKeywordPopup({
         {info.keyword}
       </h2>
       <p className={mwStyles.keywordKind}>
-        {fillPlaceholders(text.kindMatched, { group: keywordKindLabel(info.group) })}
+        {fillPlaceholders(info.added === true ? text.kindAdded : text.kindMatched, {
+          group: keywordKindLabel(info.group),
+        })}
       </p>
+      {/* An added word counts toward the score only after a re-score (C2 Added keyword popup). */}
+      {info.added === true ? <p className={kpStyles.countedAfter}>{text.countedAfter}</p> : null}
       <Quote label={text.foundOnCv} text={detail?.cv_quote?.text} />
       <Quote
         label={text.inJob}
