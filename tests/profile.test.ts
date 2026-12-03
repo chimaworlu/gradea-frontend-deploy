@@ -206,7 +206,7 @@ describe("the sign-in section follows sign_in_method", () => {
     expect(page).toContain("m9 12 2 2 4-4"); // circleCheck
   });
 
-  it("has no Delete my account link yet (F8 comes next)", () => {
+  it("the card itself holds no delete control: the F8 link sits under it", () => {
     expect(card(emailUser)).not.toMatch(/delete/i);
   });
 });

@@ -1,0 +1,34 @@
+{
+  "id": "F8",
+  "title": "Delete account",
+  "link": "Delete my account",
+  "heading": "Delete your account?",
+  "erases": "This permanently erases:",
+  "items": {
+    "cv": "Your saved CV content",
+    "results": "Your scan results",
+    "history": "Your score history",
+    "sessions": "Your Historical Review sessions"
+  },
+  "cannotUndo": "This cannot be undone.",
+  "pro": "Your plan ends now and purchases are non-refundable. Any automatic renewal is cancelled, so you will not be charged again.",
+  "confirm": {
+    "label": "Type DELETE to confirm",
+    "placeholder": "DELETE"
+  },
+  "password": {
+    "label": "Password",
+    "placeholder": "Your password"
+  },
+  "google": {
+    "confirm": "Confirm with Google",
+    "confirmed": "Confirmed with Google",
+    "failed": "We couldn't confirm with Google. Try again.",
+    "cancelled": "Google confirmation was cancelled. Confirm with Google to delete your account."
+  },
+  "cancel": "Cancel",
+  "delete": {
+    "default": "Delete my account",
+    "loading": "Deleting..."
+  }
+}

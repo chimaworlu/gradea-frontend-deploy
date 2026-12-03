@@ -1,0 +1,235 @@
+/* F8 Delete account popup. Token variables only (design-system-rules). Measured on the 1440
+   frames: 480 wide, 32 inside, radius 10, title 16 above the text, the fields 24 under it, the
+   buttons 24 under the last field. */
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-page-gutter);
+}
+
+/* Ink at 40% (F7/F8 dev notes): the disabled opacity is 0.6, so 1 minus it is 0.4. */
+.scrim::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-on-surface);
+  opacity: calc(1 - var(--opacity-disabled));
+  pointer-events: none;
+}
+
+/* Never taller or wider than the screen: the popup scrolls inside on a short or narrow screen. */
+.popup {
+  position: relative;
+  width: 100%;
+  max-width: var(--layout-max-width-auth);
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-32);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-container-lowest);
+  box-shadow: var(--shadow-floating);
+  animation: fadeIn var(--duration-medium) var(--easing-standard);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popup {
+    animation: none;
+  }
+}
+
+.title {
+  color: var(--color-on-surface);
+  font: var(--font-title-large);
+  letter-spacing: var(--font-title-large-letter-spacing);
+  text-wrap: balance;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin-top: var(--space-16);
+  color: var(--color-on-surface);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}
+
+/* "This permanently erases:" and the four erased things, 4 apart: muted, with a small dot. */
+.erases {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-on-surface-variant);
+}
+
+.list li {
+  display: flex;
+  gap: var(--space-8);
+}
+
+.list li::before {
+  content: "\00B7";
+  flex-shrink: 0;
+}
+
+.final {
+  font-weight: var(--font-weight-semibold);
+}
+
+.plan {
+  color: var(--color-on-surface-variant);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  margin-top: var(--space-24);
+}
+
+/* Confirm with Google: the secondary button, full width. */
+.google {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.secondary,
+.cancel,
+.destructive {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-button);
+  border-radius: var(--radius-md);
+  font: var(--font-body-medium);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--easing-standard);
+}
+
+.secondary {
+  width: 100%;
+  padding: 0 var(--space-16);
+  border: var(--border-width) solid var(--color-border-input);
+  background: var(--color-surface-container-lowest);
+  color: var(--color-primary);
+}
+
+.secondary:hover:not(:disabled) {
+  background: var(--color-primary-soft);
+}
+
+.secondary:active:not(:disabled) {
+  background: var(--color-primary-container);
+}
+
+.confirmed {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-height: var(--size-button);
+  color: var(--color-on-surface);
+}
+
+.confirmed svg {
+  flex-shrink: 0;
+  width: var(--size-icon);
+  height: var(--size-icon);
+  color: var(--color-primary);
+}
+
+.error {
+  color: var(--color-error);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+.error:empty {
+  display: none;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-12);
+  margin-top: var(--space-8);
+}
+
+.cancel {
+  padding: 0 var(--space-8);
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+}
+
+.cancel:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.cancel:disabled {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}
+
+/* The only red action in the app (F8 dev notes, design-system-rules section 6). Faded and off
+   until DELETE and the re-confirmation are both there. */
+.destructive {
+  padding: 0 var(--space-24);
+  border: 0;
+  background: var(--color-error);
+  color: var(--color-on-error);
+}
+
+.destructive:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+/* Faded to 40%, as in the frames (the light red): 1 minus the 0.6 disabled opacity. */
+.destructive:disabled {
+  opacity: calc(1 - var(--opacity-disabled));
+  cursor: not-allowed;
+}
+
+/* Deleting: full colour with its wording, and it cannot be pressed again. */
+.destructive[aria-busy="true"] {
+  cursor: progress;
+}
+
+/* Phones (not designed yet): the same popup inside the page gutter, 24 inside, scrolling. The
+   two buttons stack at full width, Delete over Cancel, so neither wraps on its own. */
+@media (width < 640px) {
+  .popup {
+    padding: var(--space-24);
+  }
+
+  .actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+}

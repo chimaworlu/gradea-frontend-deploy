@@ -91,6 +91,17 @@ export function clearScanFileInfo(scanSessionId: string, storage = browserStorag
   }
 }
 
+/** Forgets every kept file line, for any scan: used after the account is deleted (F8). */
+export function clearAllScanFileInfo(storage = browserStorage()): void {
+  if (storage === undefined) return;
+  try {
+    dropOthers(storage, "");
+  } catch {
+    // Nothing more to do: with storage blocked there was nothing kept either.
+    return;
+  }
+}
+
 function parseJson(text: string): unknown {
   try {
     return JSON.parse(text);
