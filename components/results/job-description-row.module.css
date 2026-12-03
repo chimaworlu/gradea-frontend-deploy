@@ -40,8 +40,8 @@
   min-width: 0;
 }
 
-/* The saved text: a white box with the card line, at most 15rem tall, scrolling inside. The
-   line breaks are kept as typed. */
+/* The saved text: a white box with the card line, at most 15rem tall, scrolling inside. 14/22 as
+   in the frame, the size of the tailor cards' reasons. The line breaks are kept as typed. */
 .text {
   max-height: calc(var(--space-96) * 2.5);
   margin-top: var(--space-8);
@@ -51,8 +51,8 @@
   border-radius: var(--radius-md);
   background: var(--color-surface-container-lowest);
   color: var(--color-on-surface);
-  font: var(--font-body-medium);
-  letter-spacing: var(--font-body-medium-letter-spacing);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
