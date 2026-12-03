@@ -18,7 +18,7 @@ import { FieldIcon } from "../icons/FieldIcon";
 import styles from "./upload.module.css";
 
 /**
- * "Scoring as Mid-level  Change" (A1 Free "Career level menu"). The choice applies to this scan
+ * "Scoring as Mid level  Change" (A1 Free "Career level menu"). The choice applies to this scan
  * only and never changes the stored default (FR-24). Same keyboard rules as the A3 picker.
  */
 export function CareerLevelMenu({

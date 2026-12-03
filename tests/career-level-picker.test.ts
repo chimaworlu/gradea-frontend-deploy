@@ -11,7 +11,7 @@ import { listboxKey, type ListboxState } from "../lib/auth/listbox";
 import { getContent } from "../lib/content";
 
 const forms = getContent("shared/forms");
-const labels = ["Entry-level", "Mid-level", "Senior", "Executive"];
+const labels = ["Entry level", "Mid level", "Senior", "Executive"];
 const closed: ListboxState = { open: false, active: -1 };
 const at = (active: number): ListboxState => ({ open: true, active });
 

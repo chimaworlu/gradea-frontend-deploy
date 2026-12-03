@@ -67,8 +67,8 @@ describe("login error query values after Google", () => {
 describe("career level labels", () => {
   it("has a label for every career level", () => {
     expect(CareerLevel.options.map((level) => careerLevelLabel(level))).toEqual([
-      "Entry-level",
-      "Mid-level",
+      "Entry level",
+      "Mid level",
       "Senior",
       "Executive",
     ]);
