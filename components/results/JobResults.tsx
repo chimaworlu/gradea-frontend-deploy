@@ -57,19 +57,8 @@ export function JobResults({
   // in its group, worked out from the working copy. The score and the headline stay the server's
   // until a re-score.
   const additions = autofix?.additions ?? NO_ADDITIONS;
-  const cvText = useMemo(
-    () =>
-      new Map(
-        result.cv.flatMap((section) => section.lines.map((line) => [line.line_id, line.text])),
-      ),
-    [result.cv],
-  );
   const skillsLines = useMemo(
-    () =>
-      new Set([
-        ...[...additions.known.values()].map((item) => item.lineId),
-        ...additions.unknownLines.keys(),
-      ]),
+    () => new Set([...additions.values()].map((item) => item.lineId)),
     [additions],
   );
   // PRO with missing keywords to show: each opens the C2 popup (Free never gets their names).
@@ -141,7 +130,7 @@ export function JobResults({
                 key={row.group}
                 row={row}
                 added={row.missing.flatMap((item) => {
-                  const place = addedPlace(row.group, item, additions, cvText);
+                  const place = addedPlace(item, additions);
                   return place === undefined ? [] : [{ item, place }];
                 })}
                 locked={result.missing_locked}

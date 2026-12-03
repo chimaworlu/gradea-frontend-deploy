@@ -189,6 +189,7 @@ const bullet: WorkingCopyChange = {
   text: "Added bullet from facts.",
   placement: { entry_id: "x1", after_line_id: "l1" },
   category: null,
+  keyword: null,
 };
 
 const pro = { kind: "signedIn" as const, user: user("pro") };
@@ -309,6 +310,7 @@ describe("C8 draft: approve needs a place", () => {
         text: change.draft_text,
         placement: { entry_id: "x1", after_line_id: "l1" },
         category: null,
+        keyword: null,
       },
     ]);
     // A bullet with no place is never put in the working copy.

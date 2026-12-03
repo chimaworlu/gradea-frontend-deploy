@@ -12,7 +12,6 @@ import { changedLines, problemText } from "../lib/scan/autofix";
 import {
   orderedPlaces,
   placeAction,
-  hasTerm,
   requestAddToSkills,
   skillsAdditions,
   skillsLineNeedsRefresh,
@@ -214,6 +213,7 @@ describe("Add to Skills", () => {
       text: "Figma, Framer",
       placement: null,
       category: null,
+      keyword: "Framer",
     };
     const copy = withSkillsAdd([earlier], result.data);
     expect(copy.map((item) => item.change_id)).toEqual(["ch1", "ch9"]);
@@ -342,8 +342,9 @@ describe("C2 After Add to Skills", () => {
     text: added,
     placement: null,
     category: null,
+    keyword: "Figma variables",
   };
-  const render = (workingCopy: WorkingCopyChange[], addedHere = new Map()) =>
+  const render = (workingCopy: WorkingCopyChange[]) =>
     html(
       renderToStaticMarkup(
         createElement(JobResults, {
@@ -351,12 +352,11 @@ describe("C2 After Add to Skills", () => {
           autofix: {
             ...context,
             changed: changedLines(workingCopy),
-            additions: skillsAdditions(workingCopy, addedHere),
+            additions: skillsAdditions(workingCopy),
           },
         }),
       ),
     );
-  const here = new Map([["ch9", { group: "hard_skills" as const, keyword: "Figma variables" }]]);
 
   it("the word moves to the matched chips as added, its count goes up, the score does not", () => {
     const before = render([]);
@@ -364,7 +364,7 @@ describe("C2 After Add to Skills", () => {
     expect(before).toContain("+ Figma variables");
     expect(before).not.toContain("data-added-keyword");
 
-    const after = render([change], here);
+    const after = render([change]);
     expect(after).toContain(">2 of 3<");
     expect(after).not.toContain("+ Figma variables");
     expect(after).toContain("+ Wireframing");
@@ -380,22 +380,52 @@ describe("C2 After Add to Skills", () => {
   });
 
   it("Undo puts the chip, the count and the line back", () => {
-    const undone = render([], here);
+    const undone = render([]);
     expect(undone).toContain(">1 of 3<");
     expect(undone).toContain("+ Figma variables");
     expect(undone).not.toContain("data-added-keyword");
     expect(undone).not.toContain("data-skills");
   });
 
-  it("survives a reload: found from the working copy alone", () => {
+  it("reads the added words from the working copy's keyword field", () => {
+    // A reload: nothing but the working copy the result sends.
     const reloaded = render([change]);
     expect(reloaded).toContain(">2 of 3<");
     expect(reloaded).toContain('aria-label="Figma variables, added by you"');
     expect(reloaded).toContain("+ Wireframing");
-    // Only a word the CV's own line did not have, as a whole word.
-    expect(hasTerm(added, "figma variables")).toBe(true);
-    expect(hasTerm(added, "Figma var")).toBe(false);
-    expect(hasTerm("Figma, Framer", "Figma variables")).toBe(false);
+
+    // Undo of one of two words added to the same line takes back only that chip and count,
+    // even while the line's text still has both words.
+    const both = `${added}, Wireframing`;
+    const first = { ...change, text: both };
+    const second: WorkingCopyChange = {
+      ...change,
+      change_id: "ch10",
+      text: both,
+      keyword: "Wireframing",
+    };
+    expect(render([first, second])).toContain(">3 of 3<");
+    const afterUndo = render([second]);
+    expect(afterUndo).toContain(">2 of 3<");
+    expect(afterUndo).toContain("+ Figma variables");
+    expect(afterUndo).toContain('aria-label="Wireframing, added by you"');
+    expect(afterUndo).not.toContain('aria-label="Figma variables, added by you"');
+
+    // A change with no keyword (AutoFix or Magic Write) adds no chip.
+    expect(render([{ ...change, keyword: null }])).toContain("+ Figma variables");
+  });
+
+  it("a keyword with another name in the line stays added after a reload", () => {
+    // The line says it another way: the change still names the scan's main name.
+    const alt: WorkingCopyChange = {
+      ...change,
+      text: `${skillsLine}, Figma vars`,
+      keyword: "Figma variables",
+    };
+    const reloaded = render([alt]);
+    expect(reloaded).toContain(">2 of 3<");
+    expect(reloaded).toContain('aria-label="Figma variables, added by you"');
+    expect(reloaded).not.toContain("+ Figma variables");
   });
 
   it("after a re-score the server's matched word is a normal matched chip", () => {
@@ -415,7 +445,7 @@ describe("C2 After Add to Skills", () => {
       renderToStaticMarkup(
         createElement(JobResults, {
           result: rescored,
-          autofix: { ...context, additions: skillsAdditions([], new Map()) },
+          autofix: { ...context, additions: skillsAdditions([]) },
         }),
       ),
     );
