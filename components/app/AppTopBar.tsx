@@ -34,7 +34,7 @@ export function AppTopBar({
   const text = getContent("shared/account-menu");
   return (
     <header
-      className={`${styles.topBar} ${afterLogo === undefined || afterLogo === null ? "" : styles.withSwitch}`}
+      className={`${styles.topBar} ${afterLogo === undefined || afterLogo === null ? "" : styles.withSwitch} ${beforeAccount === undefined || beforeAccount === null ? "" : styles.withButton}`}
     >
       <div className={styles.side}>
         {/* Logo / Lockup, used exactly as exported (never redrawn). */}

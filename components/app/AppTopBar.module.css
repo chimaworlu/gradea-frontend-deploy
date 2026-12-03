@@ -134,11 +134,6 @@
     display: inline-flex;
   }
 
-  /* Small buttons are desktop only: a full touch target on phones. */
-  .scanCv {
-    min-height: var(--size-touch-target);
-  }
-
   .avatar {
     width: var(--size-touch-target);
     height: var(--size-touch-target);
@@ -163,16 +158,32 @@
     align-items: center;
   }
 
-  .withSwitch .avatar {
+  /* A button before the avatar (Re-score on results, "Scan a CV" on the signed-in pages): the
+     results phone pattern. Both are drawn at 36 and tapped at 44, so the bar keeps its margins. */
+  .withSwitch .avatar,
+  .withButton .avatar {
     position: relative;
     width: var(--size-button-small);
     height: var(--size-button-small);
   }
 
-  .withSwitch .avatar::after {
+  .withSwitch .avatar::after,
+  .withButton .avatar::after {
     content: "";
     position: absolute;
     inset: calc(var(--space-4) * -1);
+  }
+
+  .scanCv {
+    position: relative;
+    height: var(--size-button-small);
+    padding: 0 var(--space-12);
+  }
+
+  .scanCv::after {
+    content: "";
+    position: absolute;
+    inset: calc(var(--space-4) * -1) 0;
   }
 
   .withSwitch > .side:first-child {

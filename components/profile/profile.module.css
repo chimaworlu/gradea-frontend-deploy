@@ -5,9 +5,11 @@
   padding: var(--space-48) var(--space-page-gutter) var(--space-96);
 }
 
-/* The 640 column, centred. On phones it is the full width inside the page gutter. */
+/* The 640 column, centred, never wider than the screen. On phones it is the full width inside
+   the page gutter, as on the other phone pages. */
 .column {
-  max-width: var(--layout-max-width-form);
+  width: min(var(--layout-max-width-form), 100%);
+  min-width: 0;
   margin: 0 auto;
 }
 
@@ -242,6 +244,12 @@
 /* Phones (not designed yet): the same column and card at full width, with the phone tokens. The
    Save button stays beside the career level; the password buttons wrap if they must. */
 @media (width < 640px) {
+  /* The upload and log-in headline token on phones (24 at 390), clearly smaller than desktop. */
+  .headline {
+    font: var(--font-headline-medium);
+    letter-spacing: var(--font-headline-medium-letter-spacing);
+  }
+
   .primary {
     padding: 0 var(--space-24);
   }

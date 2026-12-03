@@ -210,3 +210,29 @@ describe("the sign-in section follows sign_in_method", () => {
     expect(card(emailUser)).not.toMatch(/delete/i);
   });
 });
+
+describe("phone layout", () => {
+  const css = (...parts: string[]) => readFileSync(join(ROOT, ...parts), "utf8");
+  const phone = (text: string) => text.slice(text.indexOf("@media (width < 640px)"));
+
+  it("the column is never wider than the screen, and Save wraps when the field gets too narrow", () => {
+    expect(css("components", "profile", "profile.module.css")).toMatch(
+      /\.column \{\s+width: min\(var\(--layout-max-width-form\), 100%\);/,
+    );
+    const form = css("components", "auth", "form.module.css");
+    expect(form).toMatch(/\.withAction \{\s+display: flex;\s+flex-wrap: wrap;/);
+    expect(form).toMatch(/\.withAction > \.control \{\s+flex: 1 1 10rem;\s+min-width: 0;/);
+  });
+
+  it("phones: the smaller headline token, and the results top bar pattern for Scan a CV", () => {
+    expect(phone(css("components", "profile", "profile.module.css"))).toMatch(
+      /\.headline \{\s+font: var\(--font-headline-medium\);/,
+    );
+    const bar = phone(css("components", "app", "AppTopBar.module.css"));
+    expect(bar).toMatch(
+      /\.withButton \.avatar \{\s+position: relative;\s+width: var\(--size-button-small\);/,
+    );
+    expect(bar).toMatch(/\.scanCv \{\s+position: relative;\s+height: var\(--size-button-small\);/);
+    expect(bar).toMatch(/\.scanCv::after \{/);
+  });
+});
