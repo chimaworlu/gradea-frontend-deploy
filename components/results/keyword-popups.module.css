@@ -1,0 +1,136 @@
+/* C2 Keyword breakdown popups. Token variables only (design-system-rules). */
+
+/* "Found on your CV", "In the job description", "Where it could fit on your CV": 14 semibold,
+   24 under what is above. */
+.label {
+  margin-top: var(--space-24);
+  padding: 0;
+  color: var(--color-on-surface);
+  font: var(--font-label-large);
+  letter-spacing: var(--font-label-large-letter-spacing);
+}
+
+/* The CV's or the job's own words, on the soft grey, 8 under their label. */
+.quote {
+  margin-top: var(--space-8);
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container);
+  color: var(--color-on-surface);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.mentioned {
+  margin-top: var(--space-12);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+/* "Where it could fit on your CV" and its rows. */
+/* The 24 above sits on the fieldset: a legend's own margin is not kept inside one. */
+.places {
+  min-width: 0;
+  margin: var(--space-24) 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.places > .label {
+  margin-top: 0;
+}
+
+.hint {
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+.placeList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  margin-top: var(--space-12);
+}
+
+/* One place: 48 tall, the input outline, radius 8; picked, the 2px navy outline on the soft
+   tint (selected cards, design-system-rules section 5). The outline is drawn inside, so the
+   row never moves when picked. */
+.place {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-height: var(--size-input);
+  padding: var(--space-8) var(--space-16);
+  border: var(--border-width) solid var(--color-border-input);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container-lowest);
+  color: var(--color-on-surface);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+  cursor: pointer;
+}
+
+.place:hover {
+  background: var(--color-primary-soft);
+}
+
+.placeSelected {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.radio {
+  flex-shrink: 0;
+  width: var(--size-icon);
+  height: var(--size-icon);
+  margin: 0;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.placeLabel {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The "Best fit" tag: the soft navy tag, radius 6. */
+.bestFit {
+  flex-shrink: 0;
+  padding: 0 var(--space-8);
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-container);
+  color: var(--color-primary);
+  font: var(--font-label-medium);
+  letter-spacing: var(--font-label-medium-letter-spacing);
+}
+
+.places[aria-disabled="true"] .place {
+  cursor: progress;
+}
+
+/* A matched keyword chip is a button now (C2): the same look, and it can be pressed. */
+.chipButton {
+  border: 0;
+  cursor: pointer;
+}
+
+.chipButton:hover {
+  background: var(--color-primary-container);
+}
+
+@media (width < 640px) {
+  .chipButton {
+    min-height: var(--size-touch-target);
+  }
+
+  .place {
+    min-height: var(--size-touch-target);
+  }
+}

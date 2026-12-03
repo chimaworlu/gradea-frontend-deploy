@@ -12,13 +12,17 @@ import {
   type TailorCard,
   type TailorView,
 } from "../../lib/scan/result";
+import {
+  matchedDetail,
+  type MatchedKeywordInfo,
+  type MissingKeywordInfo,
+} from "../../lib/scan/keywords";
 import { FieldIcon } from "../icons/FieldIcon";
 import scanStyles from "../scan/scan.module.css";
 import { ChangesMadeButton, DontKnowNote, LineCard, type AutoFixContext } from "./AutoFix";
-import type { MissingKeywordInfo } from "./MagicWrite";
 import { CvPage, cvLineId } from "./CvPage";
-import { PAUSE_REASON_ID } from "./FairUsePause";
-import pauseStyles from "./fair-use.module.css";
+import kpStyles from "./keyword-popups.module.css";
+import { MatchedKeywordPopup } from "./KeywordPopups";
 import { MagicWriteRow } from "./MagicWrite";
 import mwStyles from "./magic-write.module.css";
 import { ScoreRing } from "./ScoreRing";
@@ -26,8 +30,8 @@ import styles from "./results.module.css";
 
 /**
  * C1 Job-specific results (Build Plan Phases 3 and 4, PRD FR-36). The server sends a Free user no
- * missing keyword, only counts. A PRO answer carries them: each opens the C2 missing keyword
- * popup, which leads to Magic Write. PRO gets AutoFix on the lines to tailor, Magic Write and
+ * missing keyword, only counts. Every keyword chip opens its C2 popup: a matched one on every
+ * tier, a missing one on PRO only (Add to Skills, or Magic Write for a role or project). PRO gets AutoFix on the lines to tailor, Magic Write and
  * Changes made (C1 PRO); the Free design has
  * neither. Magic Write and "Unlock with PRO" come later.
  */
@@ -49,6 +53,10 @@ export function JobResults({
     autofix?.plan === "pro" && !result.missing_locked && rows.some((row) => row.missing.length > 0)
       ? (info: MissingKeywordInfo, opener: HTMLElement) => autofix.openKeyword(info, opener)
       : undefined;
+  // The C2 matched popup (every tier), and the chip it goes back to when it closes.
+  const [matched, setMatched] = useState<
+    { info: MatchedKeywordInfo; opener: HTMLElement } | undefined
+  >(undefined);
   // The line picked from a tailor card, outlined and scrolled to in the CV panel, as on B3.
   const [activeLine, setActiveLine] = useState<string | undefined>(undefined);
 
@@ -110,7 +118,7 @@ export function JobResults({
                 row={row}
                 locked={result.missing_locked}
                 onPick={pickKeyword}
-                paused={autofix?.paused}
+                onMatched={(info, opener) => setMatched({ info, opener })}
               />
             ))}
           </ul>
@@ -163,6 +171,15 @@ export function JobResults({
           />
         </section>
       ) : null}
+      {matched !== undefined ? (
+        <MatchedKeywordPopup
+          info={matched.info}
+          onClose={() => {
+            setMatched(undefined);
+            matched.opener.focus();
+          }}
+        />
+      ) : null}
     </div>
   );
 }
@@ -171,13 +188,14 @@ function KeywordGroupRow({
   row,
   locked,
   onPick,
-  paused = false,
+  onMatched,
 }: {
   row: KeywordRow;
   locked: boolean;
+  /** PRO only: a missing keyword opens the C2 Missing popup. */
   onPick: ((info: MissingKeywordInfo, opener: HTMLElement) => void) | undefined;
-  /** The PRO fair-use pause (D2): the chips, which lead to Magic Write, are off. */
-  paused?: boolean;
+  /** Every tier: a matched keyword opens the C2 Matched popup. */
+  onMatched: (info: MatchedKeywordInfo, opener: HTMLElement) => void;
 }) {
   const text = getContent("app/job-results").keywordMatch;
   const name = keywordGroupLabel(row.group);
@@ -194,13 +212,29 @@ function KeywordGroupRow({
           className={styles.chips}
           aria-label={fillPlaceholders(text.matchedLabel, { group: name })}
         >
-          {row.matched.map((keyword) => (
-            <li key={keyword} className={styles.chip}>
-              {/* Green only means matched; the list's label says it in words too. */}
-              <span className={styles.chipIcon}>
-                <FieldIcon name="check" />
-              </span>
-              {keyword}
+          {row.matched.map((keyword, index) => (
+            <li key={keyword}>
+              <button
+                type="button"
+                className={`${styles.chip} ${kpStyles.chipButton}`}
+                aria-haspopup="dialog"
+                onClick={(event) =>
+                  onMatched(
+                    {
+                      keyword,
+                      group: row.group,
+                      detail: matchedDetail(row.matchedDetails, keyword, index),
+                    },
+                    event.currentTarget,
+                  )
+                }
+              >
+                {/* Green only means matched; the list's label says it in words too. */}
+                <span className={styles.chipIcon}>
+                  <FieldIcon name="check" />
+                </span>
+                {keyword}
+              </button>
             </li>
           ))}
         </ul>
@@ -216,16 +250,9 @@ function KeywordGroupRow({
               <li key={item.keyword}>
                 <button
                   type="button"
-                  className={`${mwStyles.missingChip} ${paused ? pauseStyles.paused : ""}`}
+                  className={mwStyles.missingChip}
                   aria-haspopup="dialog"
-                  aria-disabled={paused ? true : undefined}
-                  aria-describedby={paused ? PAUSE_REASON_ID : undefined}
-                  onClick={(event) =>
-                    onPick(
-                      { keyword: item.keyword, group: row.group, reason: item.reason },
-                      event.currentTarget,
-                    )
-                  }
+                  onClick={(event) => onPick({ ...item, group: row.group }, event.currentTarget)}
                 >
                   {fillPlaceholders(text.addKeyword, { keyword: item.keyword })}
                 </button>

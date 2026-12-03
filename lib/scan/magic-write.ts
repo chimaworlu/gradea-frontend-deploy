@@ -19,7 +19,8 @@ import { errorMessage, getContent } from "../content";
 /** Where Magic Write was opened from, and what goes with it. */
 export type MagicWriteStart =
   | { entryPoint: "rail" | "weak_area" }
-  | { entryPoint: "missing_keyword"; keyword: string }
+  // placeId (C2): the role or project picked in the missing keyword popup, for the short form.
+  | { entryPoint: "missing_keyword"; keyword: string; placeId?: string }
   | { entryPoint: "autofix_unknown"; lineId: string };
 
 /**

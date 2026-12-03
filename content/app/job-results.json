@@ -33,10 +33,23 @@
       "titles_certifications_tools": "Job title, certification or tool",
       "industry_language": "Industry language"
     },
+    "kindMatched": "{group} · On your CV",
     "kind": "{group} · Missing from your CV",
+    "foundOnCv": "Found on your CV",
+    "inJob": "In the job description",
+    "jdQuote": "\"{quote}\"",
+    "mentioned": {
+      "one": "Mentioned once.",
+      "other": "Mentioned {count} times."
+    },
+    "whereFits": "Where it could fit on your CV",
+    "pickWhere": "Pick where to add it.",
+    "bestFit": "Best fit",
     "onlyIfTrue": "Only add it if it's true for you.",
     "close": "Close",
-    "add": "Add with Magic Write"
+    "add": "Add with Magic Write",
+    "addToSkills": "Add to Skills",
+    "adding": "Adding..."
   },
   "missingKeywords": {
     "heading": "Missing keywords",
