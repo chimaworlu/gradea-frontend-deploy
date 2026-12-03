@@ -693,6 +693,7 @@ describe("C1 PRO and the ATS line", () => {
     summary: null,
     keyword_groups: [],
     missing_locked: false,
+    job_description: "We are hiring a product designer.",
     tailor_groups: [
       {
         group: "hard_skills",
