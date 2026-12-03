@@ -38,6 +38,10 @@ function job(changes: Partial<ScoredJobResult> = {}): ScoredJobResult {
         missing_count: 2,
         matched: ["Prototyping", "User research"],
         missing: [],
+        matched_details: [
+          { keyword: "Prototyping", jd_quote: null, mention_count: 0, cv_quote: null },
+          { keyword: "User research", jd_quote: null, mention_count: 0, cv_quote: null },
+        ],
       },
       {
         group: "soft_skills",
@@ -45,6 +49,10 @@ function job(changes: Partial<ScoredJobResult> = {}): ScoredJobResult {
         missing_count: 0,
         matched: ["Ownership", "Communication"],
         missing: [],
+        matched_details: [
+          { keyword: "Ownership", jd_quote: null, mention_count: 0, cv_quote: null },
+          { keyword: "Communication", jd_quote: null, mention_count: 0, cv_quote: null },
+        ],
       },
       {
         group: "titles_certifications_tools",
@@ -52,6 +60,7 @@ function job(changes: Partial<ScoredJobResult> = {}): ScoredJobResult {
         missing_count: 1,
         matched: [],
         missing: [],
+        matched_details: [],
       },
       {
         group: "industry_language",
@@ -59,9 +68,12 @@ function job(changes: Partial<ScoredJobResult> = {}): ScoredJobResult {
         missing_count: 0,
         matched: [],
         missing: [],
+        matched_details: [],
       },
     ],
     missing_locked: true,
+    // Free: no job description (PRO only).
+    job_description: null,
     tailor_groups: [],
     cv: [
       {
@@ -154,7 +166,15 @@ describe("C1 keyword match", () => {
   it("never renders a missing keyword or its reason, whatever the answer carries", () => {
     const groups = job().keyword_groups.map((group) => ({
       ...group,
-      missing: [{ keyword: "Secret keyword", reason: "Secret reason." }],
+      missing: [
+        {
+          keyword: "Secret keyword",
+          reason: "Secret reason.",
+          jd_quote: null,
+          mention_count: 0,
+          fit_places: [],
+        },
+      ],
     }));
     for (const missing_locked of [true, false]) {
       const html = render(job({ keyword_groups: groups, missing_locked }));
