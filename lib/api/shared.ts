@@ -108,6 +108,12 @@ export const ErrorCode = z.enum([
   // account has not confirmed with Google in the last few minutes (GET /api/auth/google/reauth).
   "password_wrong",
   "google_reauth_required",
+  // Adding a missing keyword (3 Dec, C2 "Add to Skills" and Magic Write from a missing keyword).
+  // keyword_not_missing: the word is not one of this scan's missing keywords (or the scan is not
+  // a scored Job-specific scan). place_not_found: the place is not one of that keyword's places
+  // for this action (a skills place for Add to Skills, a role or project for Magic Write).
+  "keyword_not_missing",
+  "place_not_found",
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 
@@ -168,6 +174,8 @@ export const ERROR_STATUSES = {
   scan_read_only: [409],
   password_wrong: [400],
   google_reauth_required: [403],
+  keyword_not_missing: [400],
+  place_not_found: [400],
 } as const satisfies Record<ErrorCode, readonly number[]>;
 
 // Every error from every route has this body. `message` is safe to show, but the frontend
@@ -684,12 +692,15 @@ export type BulletPlacement = z.infer<typeof BulletPlacement>;
 // One approved change in the working copy (30 Nov, B3 Changes made). The original CV is never
 // changed. AutoFix: `text` is shown in place of the line `line_id`, whose own text stays as it
 // is in `cv`; `placement` is null. Magic Write (1 Dec): `text` is a new bullet, `line_id` is its
-// own id (never a CV line's), and it is shown at `placement`. `change_id` is what
+// own id (never a CV line's), and it is shown at `placement`. Add to Skills (3 Dec): `line_id` is
+// the skills line, and `text` is that line's whole text in the working copy (its AutoFix
+// rewrite if any, with every keyword added and not undone); every skills_add change of a line
+// carries the same text, so show it in place of the line. `change_id` is what
 // POST /api/scan/:id/changes/:changeId/undo takes. `category` (1 Dec): for AutoFix, the category
 // whose flag the change fixed (the one asked for, or the one the server picked), so the screen can
 // lower that category's count; the server's own scores and counts never change. Null for Magic
 // Write, for a Job-specific line to tailor and for changes made before it was stored.
-export const ChangeSource = z.enum(["autofix", "magic_write"]);
+export const ChangeSource = z.enum(["autofix", "magic_write", "skills_add"]);
 export type ChangeSource = z.infer<typeof ChangeSource>;
 export const WorkingCopyChange = z.strictObject({
   change_id: z.string().min(1),
@@ -1183,6 +1194,12 @@ export type MagicWriteEntryPoint = z.infer<typeof MagicWriteEntryPoint>;
 // whose text is also a source of the check. Any other mix is 400 validation_failed. Asking again
 // gives another version and closes the earlier open bullet of the scan. 503 magic_write_failed
 // when no safe bullet could be written; nothing is stored.
+// `place_id` (3 Dec, C2 Missing, Role picked): only with missing_keyword and `keyword`, which
+// must then be a missing keyword of this scored Job-specific scan (400 keyword_not_missing), and
+// the id of one of its role or project places (400 place_not_found). The bullet is for that entry:
+// its dates are used as "when" (the CV's own words), so `facts.when` is not accepted with it (400
+// validation_failed); "what" is required and the rest optional, and suggested_entry_id is that
+// entry. "Where does this go?" can still be changed on approve.
 export const MagicWriteRequest = z.strictObject({
   facts: MagicWriteFacts,
   entry_point: MagicWriteEntryPoint,
@@ -1191,6 +1208,7 @@ export const MagicWriteRequest = z.strictObject({
     .string()
     .regex(/^[A-Za-z0-9_-]{1,64}$/)
     .optional(),
+  place_id: z.string().min(1).max(80).optional(),
 });
 export type MagicWriteRequest = z.input<typeof MagicWriteRequest>;
 
@@ -1206,9 +1224,45 @@ export const MagicWriteChange = z.strictObject({
 });
 export type MagicWriteChange = z.infer<typeof MagicWriteChange>;
 
-// The undo route answers an AutoFix change, or a Magic Write bullet (1 Dec) in its own shape.
+// ---- Add to Skills (3 Dec, C2 Keyword breakdown, SRS Section 4) -----------------------------
+// A missing keyword added by Gradea's code (no AI call) to a line of the skills area. `keyword` is
+// the word added, as the job writes it; `line_id` the skills line. `in_working_copy` is false once
+// undone.
+export const SkillsAddChange = z.strictObject({
+  change_id: z.string().min(1),
+  line_id: z.string().min(1),
+  keyword: z.string().min(1),
+  in_working_copy: z.boolean(),
+});
+export type SkillsAddChange = z.infer<typeof SkillsAddChange>;
+
+// POST /api/scan/:id/add-to-skills. Signed-in owner only, PRO only (403 pro_required on Free).
+// `keyword` is a missing keyword of this scored Job-specific scan as the result shows it (or one
+// of its names), 400 keyword_not_missing otherwise; `place_id` is one of its skills places
+// (skills_group or skills_section) in `fit_places`, 400 place_not_found otherwise. The server
+// finds both again from what is stored. The keyword (its main name, for a title with
+// alternatives) is added at the end of that line, after the line's own separator (", " when it
+// has none), and goes straight into the working copy as a skills_add change, shown in Changes
+// made and taken out by Undo. A line that already has it is left alone: `added` false and
+// `change` null. No AI call, not counted toward fair use and never paused; no re-score.
+// 409 scan_read_only on a saved copy. `text` is the line's whole text in the working copy now.
+export const AddToSkillsRequest = z.strictObject({
+  keyword: z.preprocess(trim, z.string().min(1).max(MAGIC_WRITE_KEYWORD_MAX_LENGTH)),
+  place_id: z.string().min(1).max(80),
+});
+export type AddToSkillsRequest = z.input<typeof AddToSkillsRequest>;
+export const AddToSkillsResponse = z.strictObject({
+  added: z.boolean(),
+  change: SkillsAddChange.nullable(),
+  line_id: z.string().min(1),
+  text: z.string().min(1),
+});
+export type AddToSkillsResponse = z.infer<typeof AddToSkillsResponse>;
+
+// The undo route answers an AutoFix change, a Magic Write bullet (1 Dec) or an added skill
+// (3 Dec), each in its own shape.
 export const UndoChangeResponse = z.strictObject({
-  change: z.union([AutoFixChange, MagicWriteChange]),
+  change: z.union([AutoFixChange, MagicWriteChange, SkillsAddChange]),
 });
 export type UndoChangeResponse = z.infer<typeof UndoChangeResponse>;
 
