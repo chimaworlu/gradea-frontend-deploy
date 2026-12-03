@@ -100,6 +100,9 @@ export const ErrorCode = z.enum([
   "current_password_wrong",
   "password_managed_by_google",
   "password_unchanged",
+  // A saved copy (3 Dec, F4 Historical Review): the user has a newer finished scan, so this one is
+  // read-only. AutoFix, Magic Write, approve, reject, Undo and Re-score refuse it.
+  "scan_read_only",
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 
@@ -157,6 +160,7 @@ export const ERROR_STATUSES = {
   current_password_wrong: [400],
   password_managed_by_google: [403],
   password_unchanged: [400],
+  scan_read_only: [409],
 } as const satisfies Record<ErrorCode, readonly number[]>;
 
 // Every error from every route has this body. `message` is safe to show, but the frontend
@@ -1237,6 +1241,47 @@ export const DashboardResponse = z.strictObject({
   career_level: CareerLevel,
 });
 export type DashboardResponse = z.infer<typeof DashboardResponse>;
+
+// ---- History and Historical Review (SRS Section 4, PRD Section 15, FR-18, FR-19, F2, F4) ------
+
+// GET /api/history?type= (3 Dec, F2). type is all (the default), general or job_specific.
+export const HistoryQuery = z.strictObject({
+  type: z.enum(["all", "general", "job_specific"]).default("all"),
+});
+export type HistoryQuery = z.input<typeof HistoryQuery>;
+
+// Signed-in only, the caller's own scans, never cached. Every scored scan of the chosen kind from
+// the last 12 months, newest first (the list and the trend line), with the same row rules as the
+// dashboard: scan_session_id only on an active PRO plan and only while the content is kept;
+// Free and ended PRO get date, type and score only. change: the newest listed score against the
+// scan of the same kind just before it, null with none. pro_ended: PRO access has ended (the F2
+// "Your PRO has ended" banner). saved_until: 12 months after the newest scan of either kind,
+// when the saved scans are deleted; null with no scans.
+export const HistoryResponse = z.strictObject({
+  scans: z.array(DashboardScan),
+  change: z.int().nullable(),
+  pro_ended: z.boolean(),
+  saved_until: z.iso.datetime().nullable(),
+});
+export type HistoryResponse = z.infer<typeof HistoryResponse>;
+
+// GET /api/history/:id (3 Dec, F4): one past scan as a saved copy, for an active PRO plan only
+// (403 pro_required otherwise). The owner's own scan inside the 12 months with its content kept;
+// anything else is 404 not_found. `result` is the results page's own answer for that scan
+// (ScanResultResponse for General, JobResultResponse for Job-specific). read_only is true when the
+// user has a newer finished scan: then AutoFix, Magic Write, approve, reject, Undo and Re-score
+// answer 409 scan_read_only. job_description is the text saved with a Job-specific scan, null for
+// General.
+export const HistoricalReviewResponse = z.strictObject({
+  scan_session_id: z.string(),
+  scan_type: ScanType,
+  scanned_at: z.iso.datetime(),
+  career_level_used: CareerLevel.nullable(),
+  read_only: z.boolean(),
+  job_description: z.string().nullable(),
+  result: z.union([ScanResultResponse, JobResultResponse]),
+});
+export type HistoricalReviewResponse = z.infer<typeof HistoricalReviewResponse>;
 
 // ---- Analytics (PRD Section 19, analytics.md) -----------------------------------------------
 
