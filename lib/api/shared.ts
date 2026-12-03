@@ -93,6 +93,13 @@ export const ErrorCode = z.enum([
   // magic_write_draft_closed: the bullet was already decided the other way, or was replaced.
   "magic_write_failed",
   "magic_write_draft_closed",
+  // Changing the password from Profile (3 Dec, F5). current_password_wrong: the current password
+  // typed is wrong (400, not 401, so the screen never reads it as signed out).
+  // password_managed_by_google: the account has no password of its own (Google only).
+  // password_unchanged: the new password is the same as the current one.
+  "current_password_wrong",
+  "password_managed_by_google",
+  "password_unchanged",
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 
@@ -147,6 +154,9 @@ export const ERROR_STATUSES = {
   autofix_link_invalid: [400],
   autofix_link_required: [400],
   fair_use_paused: [429],
+  current_password_wrong: [400],
+  password_managed_by_google: [403],
+  password_unchanged: [400],
 } as const satisfies Record<ErrorCode, readonly number[]>;
 
 // Every error from every route has this body. `message` is safe to show, but the frontend
@@ -406,6 +416,10 @@ export const AuthUser = z.strictObject({
   region: Region,
   role: Role,
   created_at: z.iso.datetime(),
+  // How the person signs in (3 Dec, F5 Profile). "email": the account has a password of its own
+  // (also when Google is linked), so Profile offers Change password. "google": Google only, so
+  // Profile shows "Signed in with Google" and no Change password.
+  sign_in_method: z.enum(["email", "google"]),
 });
 export type AuthUser = z.infer<typeof AuthUser>;
 
@@ -460,6 +474,29 @@ export type PasswordResetComplete = z.input<typeof PasswordResetComplete>;
 
 export const PasswordResetResponse = OkResponse;
 export type PasswordResetResponse = z.infer<typeof PasswordResetResponse>;
+
+// POST /api/auth/change-password (3 Dec, F5). The new password follows the sign-up rules and
+// codes. Confirm new password is checked on the screen only. Neither password is ever trimmed.
+export const ChangePasswordRequest = z.strictObject({
+  current_password: z.string().min(1).max(LOGIN_PASSWORD_MAX_LENGTH),
+  new_password: NewPassword,
+});
+export type ChangePasswordRequest = z.input<typeof ChangePasswordRequest>;
+
+export const ChangePasswordResponse = OkResponse;
+export type ChangePasswordResponse = z.infer<typeof ChangePasswordResponse>;
+
+// ---- Profile (SRS Section 4) ----------------------------------------------------------------
+
+// PATCH /api/profile/career-level (3 Dec, F5): the default career level for new scans. The same
+// values and code as sign-up. Answers with the updated user, as GET /api/auth/me does.
+export const CareerLevelUpdateRequest = z.strictObject({
+  career_level: z.preprocess(trim, z.enum(CareerLevel.options, { error: "career_level_required" })),
+});
+export type CareerLevelUpdateRequest = z.input<typeof CareerLevelUpdateRequest>;
+
+export const CareerLevelUpdateResponse = AuthUserResponse;
+export type CareerLevelUpdateResponse = z.infer<typeof CareerLevelUpdateResponse>;
 
 // ---- Google sign-in (SRS Section 4 and 5) ---------------------------------------------------
 

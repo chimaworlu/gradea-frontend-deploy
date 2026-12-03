@@ -239,6 +239,7 @@ describe("finish sign-up with Google", () => {
       grace_until: null,
       region: "nigeria",
       role: "user",
+      sign_in_method: "email",
       created_at: "2026-11-18T10:00:00.000Z",
     };
     const fetchFn = okFetch({ user });
