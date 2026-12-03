@@ -13,12 +13,26 @@
     "write": "Write it",
     "cancel": "Cancel"
   },
+  "keywordForm": {
+    "addingTo": "Adding to {place}",
+    "what": {
+      "role": "What did you do with {keyword} in this role?",
+      "project": "What did you do with {keyword} in this project?"
+    },
+    "whatPlaceholder": "For example: Set up the colour and spacing variables for our design system.",
+    "outcome": "What changed because of it? (optional)",
+    "outcomePlaceholder": "For example: Handoff to developers got faster.",
+    "onlyIfTrue": "Only add it if it's true for you.",
+    "write": "Write it for me",
+    "cancel": "Cancel"
+  },
   "draft": {
     "title": "Here's your bullet",
     "yourBullet": "Your bullet",
     "where": "Where does this go?",
     "choose": "Choose a job or project",
     "suggested": "Picked from the dates you typed. You can change it.",
+    "suggestedPlace": "Set to the place you picked. You can change it.",
     "fromAnswers": "Every detail comes from what you typed.",
     "add": "Add to my CV",
     "copy": "Copy",

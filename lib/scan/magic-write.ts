@@ -1,5 +1,6 @@
 import { apiRequest, type ApiResult } from "../api/client";
 import {
+  type FitPlace,
   MagicWriteRespondResponse,
   MagicWriteResponse,
   type MagicWriteChange,
@@ -19,8 +20,9 @@ import { errorMessage, getContent } from "../content";
 /** Where Magic Write was opened from, and what goes with it. */
 export type MagicWriteStart =
   | { entryPoint: "rail" | "weak_area" }
-  // placeId (C2): the role or project picked in the missing keyword popup, for the short form.
-  | { entryPoint: "missing_keyword"; keyword: string; placeId?: string }
+  // place (C2 Missing, Magic Write form): the role or project picked in the missing keyword
+  // popup. With it the popup opens on the short form for that place.
+  | { entryPoint: "missing_keyword"; keyword: string; place?: FitPlace }
   | { entryPoint: "autofix_unknown"; lineId: string };
 
 /**
@@ -47,8 +49,23 @@ export function canWrite(answers: MagicWriteAnswers): boolean {
 }
 
 /**
+ * A place's label inside a sentence: "Your role at EverTry" reads "your role at EverTry" after
+ * "Adding to". Any other label (a project's own name) is kept as it is.
+ */
+export function placeInSentence(label: string): string {
+  return /^Your /.test(label) ? `your ${label.slice(5)}` : label;
+}
+
+/** The role or project of the short form (C2 Missing, Magic Write form), if it opens on one. */
+export function keywordPlace(start: MagicWriteStart): FitPlace | undefined {
+  return start.entryPoint === "missing_keyword" ? start.place : undefined;
+}
+
+/**
  * The request body: the facts (an empty optional box is left out), the entry point, and the
- * keyword (missing_keyword only) or the line (autofix_unknown only), as the contract allows.
+ * keyword (missing_keyword only) or the line (autofix_unknown only), as the contract allows. With
+ * a picked place (the short form) it sends place_id and only "what" and "outcome": the server
+ * takes the dates from that entry and refuses a "when" with it (SRS Section 4, magic-write).
  */
 export function magicWriteBody(
   start: MagicWriteStart,
@@ -63,6 +80,15 @@ export function magicWriteBody(
   };
   const entryPoint: MagicWriteEntryPoint = start.entryPoint;
   if (start.entryPoint === "missing_keyword") {
+    if (start.place !== undefined) {
+      const outcome = optional(answers.outcome);
+      return {
+        facts: { what: facts.what, ...(outcome === undefined ? {} : { outcome }) },
+        entry_point: entryPoint,
+        keyword: start.keyword,
+        place_id: start.place.id,
+      };
+    }
     return { facts, entry_point: entryPoint, keyword: start.keyword };
   }
   if (start.entryPoint === "autofix_unknown") {
@@ -139,14 +165,19 @@ export function magicWriteOutcome(result: ApiResult<MagicWriteResponse>): MagicW
   return { kind: "error", message: errorMessage(result.code) };
 }
 
-/** The place picked first: the server's suggestion when it is one of the places, else none. */
+/**
+ * The place picked first: the server's suggestion when it is one of the places, else the entry
+ * picked in the missing keyword popup (the short form), else none.
+ */
 export function firstPlacement(
   placements: readonly PlacementTarget[],
   suggestedEntryId: string | null,
+  pickedEntryId: string | null = null,
 ): string {
-  return suggestedEntryId !== null && placements.some((item) => item.entry_id === suggestedEntryId)
-    ? suggestedEntryId
-    : "";
+  const listed = (id: string | null): id is string =>
+    id !== null && placements.some((item) => item.entry_id === id);
+  if (listed(suggestedEntryId)) return suggestedEntryId;
+  return listed(pickedEntryId) ? pickedEntryId : "";
 }
 
 /** A job or project as the dropdown shows it: "Product Designer, EverTry". */

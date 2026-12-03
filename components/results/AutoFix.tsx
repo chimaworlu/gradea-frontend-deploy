@@ -350,15 +350,11 @@ export function useAutoFix({
           info={magicWrite.info}
           paused={paused}
           onMagicWrite={(place) =>
-            // The picked role or project goes with it for the short Magic Write form; the
-            // current form does not send it yet.
+            // The keyword popup closes and the short form opens for the picked role or project
+            // (C2 Missing, Magic Write form); focus goes back to the chip when it closes.
             setMagicWrite({
               kind: "write",
-              start: {
-                entryPoint: "missing_keyword",
-                keyword: magicWrite.info.keyword,
-                placeId: place.id,
-              },
+              start: { entryPoint: "missing_keyword", keyword: magicWrite.info.keyword, place },
             })
           }
           onAdded={(answer) => {

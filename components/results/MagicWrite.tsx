@@ -6,15 +6,17 @@ import {
   type MagicWriteChange,
   type PlacementTarget,
 } from "../../lib/api/shared";
-import { getContent } from "../../lib/content";
+import { fillPlaceholders, getContent } from "../../lib/content";
 import { problemText, type AutoFixPlan } from "../../lib/scan/autofix";
 import {
   approveMagicWrite,
   canWrite,
   emptyAnswers,
   firstPlacement,
+  keywordPlace,
   magicWriteBody,
   magicWriteOutcome,
+  placeInSentence,
   requestMagicWrite,
   type MagicWriteAnswers,
   type MagicWriteStart,
@@ -144,11 +146,15 @@ export function MagicWritePopup({
   onSettled?: () => void;
 }) {
   const text = getContent("app/magic-write");
+  // From a missing keyword with a role or project picked (C2): the short form, and that entry
+  // is the one "Where does this go?" starts on.
+  const place = keywordPlace(start);
+  const pickedEntry = place?.entry_id ?? null;
   const [step, setStep] = useState<MagicWriteStep>(initialStep ?? { kind: "form" });
   const [answers, setAnswers] = useState<MagicWriteAnswers>(initialAnswers ?? emptyAnswers);
   const [entryId, setEntryId] = useState(
     initialStep?.kind === "draft"
-      ? firstPlacement(initialStep.placements, initialStep.suggestedEntryId)
+      ? firstPlacement(initialStep.placements, initialStep.suggestedEntryId, pickedEntry)
       : "",
   );
   const [busy, setBusy] = useState<"write" | "add" | "another" | undefined>(undefined);
@@ -174,7 +180,7 @@ export function MagicWritePopup({
     if (!open.current) return;
     setBusy(undefined);
     if (outcome.kind === "draft") {
-      setEntryId(firstPlacement(outcome.placements, outcome.suggestedEntryId));
+      setEntryId(firstPlacement(outcome.placements, outcome.suggestedEntryId, pickedEntry));
       setStep(outcome);
       return;
     }
@@ -230,7 +236,77 @@ export function MagicWritePopup({
       closeDisabled={busy !== undefined}
       focusKey={step.kind}
     >
-      {step.kind === "form" ? (
+      {step.kind === "form" && place !== undefined && start.entryPoint === "missing_keyword" ? (
+        <>
+          <h2 id="magic-write-title" className={styles.title}>
+            {start.keyword}
+          </h2>
+          <p className={mwStyles.keywordKind}>
+            {fillPlaceholders(text.keywordForm.addingTo, { place: placeInSentence(place.label) })}
+          </p>
+          <label className={mwStyles.fieldLabel} htmlFor="magic-write-what">
+            {fillPlaceholders(
+              place.kind === "project" ? text.keywordForm.what.project : text.keywordForm.what.role,
+              { keyword: start.keyword },
+            )}
+          </label>
+          <textarea
+            id="magic-write-what"
+            className={`${mwStyles.input} ${mwStyles.textarea}`}
+            value={answers.what}
+            placeholder={text.keywordForm.whatPlaceholder}
+            onChange={(event) => {
+              const value = event.target.value;
+              setAnswers((current) => ({ ...current, what: value }));
+              setError(undefined);
+            }}
+            maxLength={MAGIC_WRITE_FACT_MAX_LENGTH}
+            readOnly={busy !== undefined}
+            autoComplete="off"
+            required
+            data-autofocus
+          />
+          <label className={mwStyles.fieldLabel} htmlFor="magic-write-outcome">
+            {text.keywordForm.outcome}
+          </label>
+          <input
+            id="magic-write-outcome"
+            className={mwStyles.input}
+            type="text"
+            value={answers.outcome}
+            placeholder={text.keywordForm.outcomePlaceholder}
+            onChange={(event) => {
+              const value = event.target.value;
+              setAnswers((current) => ({ ...current, outcome: value }));
+              setError(undefined);
+            }}
+            maxLength={MAGIC_WRITE_FACT_MAX_LENGTH}
+            readOnly={busy !== undefined}
+            autoComplete="off"
+          />
+          <p className={mwStyles.onlyIfTrue}>{text.keywordForm.onlyIfTrue}</p>
+          <ActionError message={error} />
+          <div className={`${styles.buttons} ${mwStyles.endButtons}`}>
+            <button type="button" className={uploadStyles.textButton} onClick={close}>
+              {text.keywordForm.cancel}
+            </button>
+            <button
+              type="button"
+              className={uploadStyles.primary}
+              onClick={() => void write("write")}
+              disabled={!canWrite(answers) || busy !== undefined}
+              aria-busy={busy === "write" ? true : undefined}
+            >
+              {busy === "write" ? (
+                <FieldIcon name="loader" className={uploadStyles.spinner} />
+              ) : null}
+              {text.keywordForm.write}
+            </button>
+          </div>
+        </>
+      ) : null}
+
+      {step.kind === "form" && place === undefined ? (
         <>
           <h2 id="magic-write-title" className={styles.title}>
             {text.form.title}
@@ -318,14 +394,15 @@ export function MagicWritePopup({
                 // With nothing picked yet, focus starts here: "Add to my CV" waits for a place.
                 autoFocusTarget={entryId === ""}
                 describedBy={
-                  firstPlacement(step.placements, step.suggestedEntryId) !== ""
+                  firstPlacement(step.placements, step.suggestedEntryId, pickedEntry) !== ""
                     ? "magic-write-suggested"
                     : undefined
                 }
               />
-              {firstPlacement(step.placements, step.suggestedEntryId) !== "" ? (
+              {firstPlacement(step.placements, step.suggestedEntryId, pickedEntry) !== "" ? (
                 <p id="magic-write-suggested" className={styles.helper}>
-                  {text.draft.suggested}
+                  {/* No dates typed in the short form: the place came from the keyword popup. */}
+                  {place !== undefined ? text.draft.suggestedPlace : text.draft.suggested}
                 </p>
               ) : null}
             </>
