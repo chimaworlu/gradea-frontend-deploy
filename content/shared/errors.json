@@ -53,7 +53,9 @@
     "password_managed_by_google": "Your password is managed by Google.",
     "current_password_wrong": "That password isn't right. Check it and try again.",
     "password_unchanged": "Your new password must be different from the current one.",
-    "scan_read_only": "This is a saved copy, so it can't be changed. Scan again to make changes."
+    "scan_read_only": "This is a saved copy, so it can't be changed. Scan again to make changes.",
+    "password_wrong": "That password isn't right. Check it and try again.",
+    "google_reauth_required": "Confirm with Google again to continue."
   },
   "network": "We couldn't reach Gradea. Check your connection and try again.",
   "screen": {
