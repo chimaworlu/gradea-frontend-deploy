@@ -1,0 +1,30 @@
+# F2 History: dev notes
+
+Figma: "F2 / History / PRO", "F2 / History / Free", "F2 / History / PRO ended" (Desktop WEB, 1440 wide). Desktop done. Phone pending.
+
+## How users get here
+- Avatar menu > History.
+
+## Layout
+- App top bar with the small primary "Scan a CV" button before the avatar.
+- Content column 880 wide, centered, 48px top padding. Headline "History" (Lora Bold 40/47).
+- Trend card: title "Your score over time", line "+6 points since your last scan" (hide with one scan), filter switch (All, General, Job-specific), line chart, date labels under it.
+- Scan list card: "All scans", newest first, each row has date, type, score.
+
+## Trend line
+- One dot per scan, oldest to newest, navy line 2px. Latest dot is larger and coloured by the usual rule (amber under 75, green from 75). Y range 40 to 80 in the design; scale to the data in code.
+- Filter switch changes both the trend and the list. All mixes General and Job-specific (Job-specific score is the Relevancy score).
+- Date labels sit under their dots. Real labels must align with the dots.
+- No compare-two-scans screen at launch. The "+X points" line and the trend cover progress.
+
+## Versions
+- PRO: every row has a chevron and opens Historical Review (F4).
+- Free: same trend and list, rows do not open (score log only, date and score, 12 months). Note "Upgrade to open past results." with a Get PRO link.
+- PRO ended: banner "Your PRO has ended" with "Your past results are saved until <date>. Get PRO again to open them." and a Get PRO again button. Rows are muted with a lock icon. The trend and list still show. Saved content is deleted 12 months after the scan.
+- No scans: show the "No scans yet" state with a Scan my CV button (same copy as the Dashboard empty state). No separate frame.
+
+## Data
+- Never send locked content to the browser for Free or ended users. Only date, type and score.
+
+## Card outline
+- Cards on this screen have no outline (removed on purpose in Figma). White card on the paper background only. Inputs, selected states and dashed zones keep their outlines.

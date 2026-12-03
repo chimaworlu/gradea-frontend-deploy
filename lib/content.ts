@@ -8,6 +8,7 @@ import googleSignup from "../content/app/google-signup.json";
 import jobResults from "../content/app/job-results.json";
 import magicWrite from "../content/app/magic-write.json";
 import processing from "../content/app/processing.json";
+import profile from "../content/app/profile.json";
 import rescore from "../content/app/rescore.json";
 import results from "../content/app/results.json";
 import scanError from "../content/app/scan-error.json";
@@ -48,6 +49,7 @@ const contentFiles = {
   "app/job-results": jobResults,
   "app/magic-write": magicWrite,
   "app/processing": processing,
+  "app/profile": profile,
   "app/rescore": rescore,
   "app/results": results,
   "app/scan-error": scanError,

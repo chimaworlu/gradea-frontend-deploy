@@ -37,6 +37,22 @@
   gap: var(--space-8);
 }
 
+/* A field with a button on its right (F5 Profile: the career level and Save), 12 apart, tops
+   lined up as in the frame. */
+.withAction {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-12);
+}
+
+/* When the field would be narrower than 10rem (a 320 phone with large text), the button wraps
+   under it instead of squeezing it or running past the card. */
+.withAction > .control {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+
 .labelRow {
   display: flex;
   align-items: baseline;
