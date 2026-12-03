@@ -103,6 +103,11 @@ export const ErrorCode = z.enum([
   // A saved copy (3 Dec, F4 Historical Review): the user has a newer finished scan, so this one is
   // read-only. AutoFix, Magic Write, approve, reject, Undo and Re-score refuse it.
   "scan_read_only",
+  // Deleting the account (3 Dec, F8, FR-47). password_wrong: the password typed is not the
+  // account's (400, not 401, and nothing about any lockout). google_reauth_required: a Google-only
+  // account has not confirmed with Google in the last few minutes (GET /api/auth/google/reauth).
+  "password_wrong",
+  "google_reauth_required",
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 
@@ -161,6 +166,8 @@ export const ERROR_STATUSES = {
   password_managed_by_google: [403],
   password_unchanged: [400],
   scan_read_only: [409],
+  password_wrong: [400],
+  google_reauth_required: [403],
 } as const satisfies Record<ErrorCode, readonly number[]>;
 
 // Every error from every route has this body. `message` is safe to show, but the frontend
@@ -492,6 +499,24 @@ export type ChangePasswordResponse = z.infer<typeof ChangePasswordResponse>;
 
 // ---- Profile (SRS Section 4) ----------------------------------------------------------------
 
+// DELETE /api/account (3 Dec, F8, PRD FR-47). Signed-in owner only; the account is always the
+// caller's own, never an id from the request. `confirm` must be exactly DELETE (else
+// validation_failed). An account with a password (sign_in_method email, a linked Google login
+// included) sends `password`; a missing or wrong one is 400 password_wrong. A Google-only account
+// sends no password and must have confirmed with Google (GET /api/auth/google/reauth) within the
+// last ACCOUNT_DELETE_REAUTH_MAX_AGE_SECONDS, else 403 google_reauth_required. Every attempt counts
+// toward a limit per user and per IP (429 rate_limited). On success everything the person owns is
+// erased in one transaction, payment records are kept with no link to the person, the session
+// cookie is cleared and the H6 email goes out after the answer.
+export const AccountDeleteRequest = z.strictObject({
+  confirm: z.literal("DELETE"),
+  password: z.string().min(1).max(LOGIN_PASSWORD_MAX_LENGTH).optional(),
+});
+export type AccountDeleteRequest = z.input<typeof AccountDeleteRequest>;
+
+export const AccountDeleteResponse = OkResponse;
+export type AccountDeleteResponse = z.infer<typeof AccountDeleteResponse>;
+
 // PATCH /api/profile/career-level (3 Dec, F5): the default career level for new scans. The same
 // values and code as sign-up. Answers with the updated user, as GET /api/auth/me does.
 export const CareerLevelUpdateRequest = z.strictObject({
@@ -511,6 +536,11 @@ export const GOOGLE_FRONTEND_PATHS = {
   confirmLink: "/link-google",
   failed: "/login?error=google_failed",
   cancelled: "/login?error=google_cancelled",
+  // Confirm with Google before deleting the account (3 Dec, F8): back to Profile, where the
+  // delete popup reads the result.
+  reauthConfirmed: "/profile?google_confirm=done",
+  reauthFailed: "/profile?google_confirm=failed",
+  reauthCancelled: "/profile?google_confirm=cancelled",
 } as const;
 
 // GET /api/auth/google/callback, sent by Google, not by the frontend. Google adds its own
@@ -762,10 +792,56 @@ export type ScanResultResponse = z.infer<typeof ScanResultResponse>;
 // Relevancy Score, and what the job asks for in four groups, matched or missing. Tier gating is
 // done here, never in the browser: Free gets the counts and the matched keywords, and `missing` is
 // empty with missing_locked true, so a missing keyword's name or reason is never sent.
+//
+// Keyword details (3 Dec, C2 Keyword breakdown): found in code from the CV and the job
+// description, with no AI call, so every quote is the CV's or the job's own words. jd_quote is
+// the first job description sentence that has the keyword, cut to about 200 characters around it
+// with "…" where text was left out; null (and mention_count 0) when the job words it differently.
+// mention_count is how many times the job description says it.
+export const CvQuote = z.strictObject({
+  // The CV line's id in `cv`, and its text as in the CV.
+  line_id: z.string(),
+  text: z.string().min(1),
+});
+export type CvQuote = z.infer<typeof CvQuote>;
+export const MatchedKeywordDetail = z.strictObject({
+  keyword: z.string().min(1),
+  jd_quote: z.string().min(1).nullable(),
+  mention_count: z.int().min(0),
+  // The CV line that shows it; null when it runs from one line into the next.
+  cv_quote: CvQuote.nullable(),
+});
+export type MatchedKeywordDetail = z.infer<typeof MatchedKeywordDetail>;
+// A place on the CV a missing keyword could go (C2 "Where it could fit on your CV"). A skills
+// group is a "Design:" line of the skills area, or a line with no label there; skills_section is
+// the whole area when it is one flat list; role and project are an experience or projects entry.
+export const FitPlaceKind = z.enum(["skills_group", "skills_section", "role", "project"]);
+export type FitPlaceKind = z.infer<typeof FitPlaceKind>;
+export const FitPlace = z.strictObject({
+  id: z.string().min(1),
+  // Ready to show: "Skills section, Build and tools", "Your Tools section", "Your role at Acme".
+  label: z.string().min(1),
+  kind: FitPlaceKind,
+  // The skills area's own name as the CV writes it ("Tools"); null on a role or project, or when
+  // the area has no heading.
+  section_name: z.string().min(1).nullable(),
+  // The target: a skills place names the CV line to add to, a role or project names its entry
+  // (an entry_id of PlacementTarget). Exactly one of the two is set.
+  line_id: z.string().nullable(),
+  entry_id: z.string().nullable(),
+  // True on exactly one place, which is listed first.
+  best_fit: z.boolean(),
+});
+export type FitPlace = z.infer<typeof FitPlace>;
 export const MissingKeyword = z.strictObject({
   keyword: z.string().min(1),
   // Two short plain sentences: what the job asks for, and how to show it if the person has it.
   reason: z.string().min(1),
+  jd_quote: z.string().min(1).nullable(),
+  mention_count: z.int().min(0),
+  // Best fit first: the skills groups (or the flat skills list), then up to two roles or
+  // projects. Empty when the CV has neither.
+  fit_places: z.array(FitPlace),
 });
 export type MissingKeyword = z.infer<typeof MissingKeyword>;
 export const JobKeywordGroup = z.strictObject({
@@ -773,6 +849,8 @@ export const JobKeywordGroup = z.strictObject({
   matched_count: z.int().min(0),
   missing_count: z.int().min(0),
   matched: z.array(z.string().min(1)),
+  // The matched keywords again, in the same order, with their details (3 Dec), on every tier.
+  matched_details: z.array(MatchedKeywordDetail),
   missing: z.array(MissingKeyword),
 });
 export type JobKeywordGroup = z.infer<typeof JobKeywordGroup>;
@@ -819,6 +897,10 @@ export const JobResultResponse = z.strictObject({
   // As on a General result: true once a Free user's lifetime AutoFix try is spent.
   autofix_trial_used: z.boolean(),
   retry_after: z.int().min(1).nullable(),
+  // The job description saved with the scan (3 Dec, the C2 "Job description" row), owner only.
+  // PRO only: FR-36 gives Free the score, the counts, the matched keywords and one group of lines,
+  // and the text would show the locked missing keywords. Null for Free and until the scan is scored.
+  job_description: z.string().nullable(),
 });
 export type JobResultResponse = z.infer<typeof JobResultResponse>;
 
