@@ -3,11 +3,10 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import {
   MAGIC_WRITE_FACT_MAX_LENGTH,
-  type KeywordGroup,
   type MagicWriteChange,
   type PlacementTarget,
 } from "../../lib/api/shared";
-import { fillPlaceholders, getContent, keywordKindLabel } from "../../lib/content";
+import { getContent } from "../../lib/content";
 import { problemText, type AutoFixPlan } from "../../lib/scan/autofix";
 import {
   approveMagicWrite,
@@ -36,8 +35,8 @@ import resultStyles from "./results.module.css";
 // What is typed into C8 stays in the popup's memory and goes out in the Magic Write request
 // alone (PRD Section 19).
 
-/** A popup frame shared by the Magic Write popups: focus inside, Escape closes. */
-function Popup({
+/** A popup frame shared by the Magic Write and C2 keyword popups: focus inside, Escape closes. */
+export function Popup({
   labelledBy,
   onClose,
   closeDisabled = false,
@@ -92,7 +91,7 @@ function Popup({
   );
 }
 
-function ActionError({ message }: { message: string | undefined }) {
+export function ActionError({ message }: { message: string | undefined }) {
   return (
     <p
       className={`${uploadStyles.failed} ${styles.error}`}
@@ -447,44 +446,6 @@ export function MagicWriteLockedPopup({ onClose }: { onClose: () => void }) {
 }
 
 /** A missing keyword as the C2 popup shows it: the keyword, its group and the server's reason. */
-export type MissingKeywordInfo = { keyword: string; group: KeywordGroup; reason: string };
-
-/**
- * C2 missing keyword (PRO), as far as the contract allows: the keyword, its kind and the server's
- * reason. The job description quote, the count and "Where it could fit" wait for the contract.
- */
-export function MissingKeywordPopup({
-  info,
-  onAdd,
-  onClose,
-}: {
-  info: MissingKeywordInfo;
-  onAdd: () => void;
-  onClose: () => void;
-}) {
-  const text = getContent("app/job-results").keywordPopup;
-  return (
-    <Popup labelledBy="keyword-title" onClose={onClose} focusKey="keyword">
-      <h2 id="keyword-title" className={styles.title}>
-        {info.keyword}
-      </h2>
-      <p className={mwStyles.keywordKind}>
-        {fillPlaceholders(text.kind, { group: keywordKindLabel(info.group) })}
-      </p>
-      <p className={styles.intro}>{info.reason}</p>
-      <p className={mwStyles.onlyIfTrue}>{text.onlyIfTrue}</p>
-      <div className={`${styles.buttons} ${mwStyles.endButtons}`}>
-        <button type="button" className={uploadStyles.textButton} onClick={onClose}>
-          {text.close}
-        </button>
-        <button type="button" className={uploadStyles.primary} onClick={onAdd} data-autofocus>
-          {text.add}
-        </button>
-      </div>
-    </Popup>
-  );
-}
-
 /** The rail row that opens Magic Write: PRO with a chevron, Free with the PRO tag (C9). */
 export function MagicWriteRow({
   plan,

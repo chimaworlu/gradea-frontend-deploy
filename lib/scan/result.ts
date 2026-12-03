@@ -195,6 +195,8 @@ export type KeywordRow = {
   missingCount: number;
   total: number;
   matched: readonly string[];
+  /** The matched keywords again with their quotes (C2), in the same order. */
+  matchedDetails: JobKeywordGroup["matched_details"];
   missing: JobKeywordGroup["missing"];
 };
 
@@ -207,6 +209,7 @@ export function keywordRows(groups: readonly JobKeywordGroup[]): KeywordRow[] {
       missingCount: item.missing_count,
       total: item.matched_count + item.missing_count,
       matched: item.matched,
+      matchedDetails: item.matched_details,
       missing: item.missing,
     }))
     .filter((row) => row.total > 0);

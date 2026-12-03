@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { fillPlaceholders, getContent, keywordGroupLabel } from "../../lib/content";
 import {
   LINES_SHOWN_FIRST,
@@ -12,13 +12,22 @@ import {
   type TailorCard,
   type TailorView,
 } from "../../lib/scan/result";
+import {
+  NO_ADDITIONS,
+  addedPlace,
+  keywordKey,
+  matchedDetail,
+  type AddedKeyword,
+  type MatchedKeywordInfo,
+  type MissingKeywordInfo,
+} from "../../lib/scan/keywords";
+import type { MissingKeyword } from "../../lib/api/shared";
 import { FieldIcon } from "../icons/FieldIcon";
 import scanStyles from "../scan/scan.module.css";
 import { ChangesMadeButton, DontKnowNote, LineCard, type AutoFixContext } from "./AutoFix";
-import type { MissingKeywordInfo } from "./MagicWrite";
 import { CvPage, cvLineId } from "./CvPage";
-import { PAUSE_REASON_ID } from "./FairUsePause";
-import pauseStyles from "./fair-use.module.css";
+import kpStyles from "./keyword-popups.module.css";
+import { MatchedKeywordPopup } from "./KeywordPopups";
 import { MagicWriteRow } from "./MagicWrite";
 import mwStyles from "./magic-write.module.css";
 import { ScoreRing } from "./ScoreRing";
@@ -26,8 +35,8 @@ import styles from "./results.module.css";
 
 /**
  * C1 Job-specific results (Build Plan Phases 3 and 4, PRD FR-36). The server sends a Free user no
- * missing keyword, only counts. A PRO answer carries them: each opens the C2 missing keyword
- * popup, which leads to Magic Write. PRO gets AutoFix on the lines to tailor, Magic Write and
+ * missing keyword, only counts. Every keyword chip opens its C2 popup: a matched one on every
+ * tier, a missing one on PRO only (Add to Skills, or Magic Write for a role or project). PRO gets AutoFix on the lines to tailor, Magic Write and
  * Changes made (C1 PRO); the Free design has
  * neither. Magic Write and "Unlock with PRO" come later.
  */
@@ -44,11 +53,34 @@ export function JobResults({
   const score = result.relevancy_score;
   const missing = text.missingKeywords;
   const tailor = tailorView(result);
+  // Add to Skills (C2 After Add to Skills): an added word shows with the matched chips and counts
+  // in its group, worked out from the working copy. The score and the headline stay the server's
+  // until a re-score.
+  const additions = autofix?.additions ?? NO_ADDITIONS;
+  const cvText = useMemo(
+    () =>
+      new Map(
+        result.cv.flatMap((section) => section.lines.map((line) => [line.line_id, line.text])),
+      ),
+    [result.cv],
+  );
+  const skillsLines = useMemo(
+    () =>
+      new Set([
+        ...[...additions.known.values()].map((item) => item.lineId),
+        ...additions.unknownLines.keys(),
+      ]),
+    [additions],
+  );
   // PRO with missing keywords to show: each opens the C2 popup (Free never gets their names).
   const pickKeyword =
     autofix?.plan === "pro" && !result.missing_locked && rows.some((row) => row.missing.length > 0)
       ? (info: MissingKeywordInfo, opener: HTMLElement) => autofix.openKeyword(info, opener)
       : undefined;
+  // The C2 matched popup (every tier), and the chip it goes back to when it closes.
+  const [matched, setMatched] = useState<
+    { info: MatchedKeywordInfo; opener: HTMLElement } | undefined
+  >(undefined);
   // The line picked from a tailor card, outlined and scrolled to in the CV panel, as on B3.
   const [activeLine, setActiveLine] = useState<string | undefined>(undefined);
 
@@ -108,9 +140,13 @@ export function JobResults({
               <KeywordGroupRow
                 key={row.group}
                 row={row}
+                added={row.missing.flatMap((item) => {
+                  const place = addedPlace(row.group, item, additions, cvText);
+                  return place === undefined ? [] : [{ item, place }];
+                })}
                 locked={result.missing_locked}
                 onPick={pickKeyword}
-                paused={autofix?.paused}
+                onMatched={(info, opener) => setMatched({ info, opener })}
               />
             ))}
           </ul>
@@ -160,72 +196,137 @@ export function JobResults({
             activeLine={activeLine}
             changed={autofix?.changed}
             added={autofix?.added}
+            skillsLines={skillsLines}
           />
         </section>
+      ) : null}
+      {matched !== undefined ? (
+        <MatchedKeywordPopup
+          info={matched.info}
+          onClose={() => {
+            setMatched(undefined);
+            matched.opener.focus();
+          }}
+        />
       ) : null}
     </div>
   );
 }
 
+/** A missing keyword Add to Skills put on the CV, and where. */
+type AddedChip = { item: MissingKeyword; place: AddedKeyword };
+
 function KeywordGroupRow({
   row,
+  added,
   locked,
   onPick,
-  paused = false,
+  onMatched,
 }: {
   row: KeywordRow;
+  /** Added by Add to Skills and not yet re-scored: shown as matched, marked as added. */
+  added: readonly AddedChip[];
   locked: boolean;
+  /** PRO only: a missing keyword opens the C2 Missing popup. */
   onPick: ((info: MissingKeywordInfo, opener: HTMLElement) => void) | undefined;
-  /** The PRO fair-use pause (D2): the chips, which lead to Magic Write, are off. */
-  paused?: boolean;
+  /** Every tier: a matched keyword opens the C2 Matched popup. */
+  onMatched: (info: MatchedKeywordInfo, opener: HTMLElement) => void;
 }) {
   const text = getContent("app/job-results").keywordMatch;
   const name = keywordGroupLabel(row.group);
+  const addedWords = new Set(added.map(({ item }) => item.keyword));
+  const stillMissing = row.missing.filter((item) => !addedWords.has(item.keyword));
   return (
     <li className={styles.keywordGroup}>
       <h2 className={styles.keywordGroupTitle}>
         <span>{name}</span>
         <span className={styles.keywordCount}>
-          {fillPlaceholders(text.groupCount, { matched: row.matchedCount, total: row.total })}
+          {fillPlaceholders(text.groupCount, {
+            matched: row.matchedCount + added.length,
+            total: row.total,
+          })}
         </span>
       </h2>
-      {row.matched.length > 0 ? (
+      {row.matched.length + added.length > 0 ? (
         <ul
           className={styles.chips}
           aria-label={fillPlaceholders(text.matchedLabel, { group: name })}
         >
-          {row.matched.map((keyword) => (
-            <li key={keyword} className={styles.chip}>
-              {/* Green only means matched; the list's label says it in words too. */}
-              <span className={styles.chipIcon}>
-                <FieldIcon name="check" />
-              </span>
-              {keyword}
+          {row.matched.map((keyword, index) => (
+            <li key={keyword}>
+              <button
+                type="button"
+                className={`${styles.chip} ${kpStyles.chipButton}`}
+                aria-haspopup="dialog"
+                onClick={(event) =>
+                  onMatched(
+                    {
+                      keyword,
+                      group: row.group,
+                      detail: matchedDetail(row.matchedDetails, keyword, index),
+                    },
+                    event.currentTarget,
+                  )
+                }
+              >
+                {/* Green only means matched; the list's label says it in words too. */}
+                <span className={styles.chipIcon}>
+                  <FieldIcon name="check" />
+                </span>
+                {keyword}
+              </button>
+            </li>
+          ))}
+          {added.map(({ item, place }) => (
+            <li key={item.keyword}>
+              <button
+                type="button"
+                className={`${styles.chip} ${kpStyles.chipButton}`}
+                aria-haspopup="dialog"
+                aria-label={fillPlaceholders(text.addedChip, { keyword: item.keyword })}
+                data-added-keyword={keywordKey(row.group, item.keyword)}
+                onClick={(event) =>
+                  onMatched(
+                    {
+                      keyword: item.keyword,
+                      group: row.group,
+                      added: true,
+                      // The CV line is the skills line as the working copy has it now.
+                      detail: {
+                        keyword: item.keyword,
+                        jd_quote: item.jd_quote,
+                        mention_count: item.mention_count,
+                        cv_quote: { line_id: place.lineId, text: place.text },
+                      },
+                    },
+                    event.currentTarget,
+                  )
+                }
+              >
+                {/* The check in a small navy circle: added by you, not yet re-scored. */}
+                <span className={`${styles.chipIcon} ${kpStyles.addedIcon}`}>
+                  <FieldIcon name="check" />
+                </span>
+                {item.keyword}
+              </button>
             </li>
           ))}
         </ul>
       ) : null}
-      {onPick !== undefined && row.missing.length > 0 ? (
+      {onPick !== undefined && stillMissing.length > 0 ? (
         <>
           <h3 className={mwStyles.missingTitle}>{text.missingFromCv}</h3>
           <ul
             className={styles.chips}
             aria-label={fillPlaceholders(text.missingLabel, { group: name })}
           >
-            {row.missing.map((item) => (
+            {stillMissing.map((item) => (
               <li key={item.keyword}>
                 <button
                   type="button"
-                  className={`${mwStyles.missingChip} ${paused ? pauseStyles.paused : ""}`}
+                  className={mwStyles.missingChip}
                   aria-haspopup="dialog"
-                  aria-disabled={paused ? true : undefined}
-                  aria-describedby={paused ? PAUSE_REASON_ID : undefined}
-                  onClick={(event) =>
-                    onPick(
-                      { keyword: item.keyword, group: row.group, reason: item.reason },
-                      event.currentTarget,
-                    )
-                  }
+                  onClick={(event) => onPick({ ...item, group: row.group }, event.currentTarget)}
                 >
                   {fillPlaceholders(text.addKeyword, { keyword: item.keyword })}
                 </button>
@@ -233,7 +334,7 @@ function KeywordGroupRow({
             ))}
           </ul>
         </>
-      ) : row.missingCount > 0 ? (
+      ) : row.missingCount > 0 && onPick === undefined ? (
         <p className={styles.missingRow}>
           {/* The lock sits close to its count (4); the PRO tag is further off (8). */}
           <span className={styles.missingCount}>

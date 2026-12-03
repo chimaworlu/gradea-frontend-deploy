@@ -36,6 +36,7 @@
     "empty": "No changes yet. Approved AutoFix and Magic Write changes show up here.",
     "source": "AutoFix · {line}",
     "sourceMagicWrite": "Magic Write · {line}",
+    "sourceSkills": "Added to your Skills · {line}",
     "added": "Added",
     "before": "Before",
     "after": "After",

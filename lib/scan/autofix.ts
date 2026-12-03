@@ -98,13 +98,15 @@ export function dontKnowOffersMagicWrite(line: AutoFixLine): boolean {
 }
 
 /**
- * The approved AutoFix text of each changed line, by line id, for the cards and the CV panel. A
- * Magic Write bullet is a new line, not a change of one (see addedBullets in magic-write.ts).
+ * The text shown in place of each changed line, by line id, for the cards and the CV panel: an
+ * approved AutoFix, or a skills line with words added (C2 Add to Skills, whose text already has
+ * the line's AutoFix in it, so the later change wins). A Magic Write bullet is a new line, not a
+ * change of one (see addedBullets in magic-write.ts).
  */
 export function changedLines(workingCopy: readonly WorkingCopyChange[]): Map<string, string> {
   return new Map(
     workingCopy
-      .filter((change) => change.source === "autofix")
+      .filter((change) => change.source === "autofix" || change.source === "skills_add")
       .map((change) => [change.line_id, change.text]),
   );
 }

@@ -779,6 +779,13 @@ button.lineCard:hover {
   color: var(--color-primary);
 }
 
+/* A skills line with a word from Add to Skills: the soft green tint and semibold ink, as on C2
+   After Add to Skills. The check beside it says it changed, not the colour alone. */
+.cvLine[data-skills="true"] .cvLineText {
+  background: var(--color-secondary-container);
+  font-weight: var(--font-weight-semibold);
+}
+
 /* "This is how an ATS reads your CV." above the CV. */
 .cvAts {
   padding-top: var(--space-32);

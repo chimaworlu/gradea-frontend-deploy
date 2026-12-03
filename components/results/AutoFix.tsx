@@ -53,15 +53,22 @@ import {
   type MagicWriteStart,
 } from "../../lib/scan/magic-write";
 import type { Viewer } from "../../lib/scan/upload";
+import {
+  keywordKey,
+  skillsAdditions,
+  skillsLineNeedsRefresh,
+  withSkillsAdd,
+  type AddedHere,
+  type SkillsAdditions,
+  withSkillsTextFrom,
+  type MissingKeywordInfo,
+} from "../../lib/scan/keywords";
+import { getScanResult } from "../../lib/scan/result";
 import { FieldIcon } from "../icons/FieldIcon";
 import uploadStyles from "../scan/upload.module.css";
 import styles from "./autofix.module.css";
-import {
-  MagicWriteLockedPopup,
-  MagicWritePopup,
-  MissingKeywordPopup,
-  type MissingKeywordInfo,
-} from "./MagicWrite";
+import { MagicWriteLockedPopup, MagicWritePopup } from "./MagicWrite";
+import { MissingKeywordPopup } from "./KeywordPopups";
 import { cvLineId } from "./CvPage";
 import { PAUSE_REASON_ID } from "./FairUsePause";
 import pauseStyles from "./fair-use.module.css";
@@ -108,7 +115,17 @@ export type AutoFixContext = {
   magicWriteFromDontKnow: (opener: HTMLElement) => void;
   /** A PRO missing keyword (C2), whose popup leads to Magic Write. */
   openKeyword: (info: MissingKeywordInfo, opener: HTMLElement) => void;
+  /** The words Add to Skills put in the working copy (C2 After Add to Skills). */
+  additions?: SkillsAdditions;
 };
+
+/** The added keyword chip of a word, which takes focus once its missing chip has gone. */
+function addedChip(key: string): HTMLElement | null {
+  for (const chip of document.querySelectorAll<HTMLElement>("[data-added-keyword]")) {
+    if (chip.dataset.addedKeyword === key) return chip;
+  }
+  return null;
+}
 
 /** The Magic Write popup that is open, if any. */
 type MagicWriteOpen =
@@ -157,12 +174,16 @@ export function useAutoFix({
   const [dontKnowLine, setDontKnowLine] = useState<AutoFixLine | undefined>(undefined);
   const [changesOpen, setChangesOpen] = useState(false);
   const [magicWrite, setMagicWrite] = useState<MagicWriteOpen | undefined>(undefined);
+  // The words added by Add to Skills on this page, by change id: a working copy change does not
+  // name its word.
+  const [addedHere, setAddedHere] = useState<AddedHere>(new Map());
   // Where focus goes back to once a popup closes: the button that opened it, or the line card.
   // Kept here, not read from the page's focus, because a click does not focus a button in every
   // browser.
-  const returnFocus = useRef<{ opener: HTMLElement; lineId: string | undefined } | undefined>(
-    undefined,
-  );
+  // addedKey: after Add to Skills the missing chip is gone, and focus goes to the added chip.
+  const returnFocus = useRef<
+    { opener: HTMLElement; lineId: string | undefined; addedKey?: string } | undefined
+  >(undefined);
   // A Free draft shown in the open popup spends the try; the page shows that once it closes, as
   // the C4 frames keep "Try AutoFix free" behind the popup.
   const spentInPopup = useRef(false);
@@ -175,6 +196,10 @@ export function useAutoFix({
   const added = useMemo(() => addedBullets(workingCopy), [workingCopy]);
   const fixed = useMemo(() => fixedByCategory(workingCopy), [workingCopy]);
   const lines = useMemo(() => cvLinesById(cv), [cv]);
+  const additions = useMemo(
+    () => skillsAdditions(workingCopy, addedHere),
+    [workingCopy, addedHere],
+  );
 
   useEffect(() => {
     if (active !== undefined || changesOpen || magicWrite !== undefined) return;
@@ -185,9 +210,11 @@ export function useAutoFix({
     const focusTarget =
       opener.isConnected && !opener.hasAttribute("disabled")
         ? opener
-        : target.lineId !== undefined
-          ? document.getElementById(lineCardId(target.lineId))
-          : null;
+        : target.addedKey !== undefined
+          ? addedChip(target.addedKey)
+          : target.lineId !== undefined
+            ? document.getElementById(lineCardId(target.lineId))
+            : null;
     if (noteNext.current) {
       noteNext.current = false;
       showNoteKeepingFocus(
@@ -229,6 +256,7 @@ export function useAutoFix({
     added,
     magicWriteOpen: magicWrite !== undefined,
     paused,
+    additions,
     start: (line, opener) => {
       if (paused) return;
       returnFocus.current = { opener, lineId: line.lineId };
@@ -247,8 +275,10 @@ export function useAutoFix({
         openMagicWrite({ entryPoint: "autofix_unknown", lineId: dontKnowLine.lineId }, opener);
       }
     },
+    // The C2 popup only reads, and its Add to Skills is never paused; its Magic Write button is
+    // the one the fair-use pause turns off (D2).
     openKeyword: (info, opener) => {
-      if (plan !== "pro" || paused) return;
+      if (plan !== "pro") return;
       returnFocus.current = { opener, lineId: undefined };
       setMagicWrite({ kind: "keyword", info });
     },
@@ -289,7 +319,18 @@ export function useAutoFix({
           scanSessionId={scanSessionId}
           changes={workingCopy}
           lines={lines}
-          onUndone={(changeId) => setWorkingCopy((current) => withoutChange(current, changeId))}
+          onUndone={(changeId) => {
+            const undone = workingCopy.find((item) => item.change_id === changeId);
+            setWorkingCopy((current) => withoutChange(current, changeId));
+            // Another word added to the same skills line still carries the undone one: only the
+            // server knows the line without it, so the result is read again (never guessed).
+            if (undone === undefined || !skillsLineNeedsRefresh(workingCopy, undone)) return;
+            void getScanResult(scanSessionId).then((answer) => {
+              if (answer.kind !== "ok" || !("working_copy" in answer.data)) return;
+              const fresh = answer.data.working_copy;
+              setWorkingCopy((current) => withSkillsTextFrom(current, fresh, undone.line_id));
+            });
+          }}
           onClose={() => setChangesOpen(false)}
         />
       ) : null}
@@ -312,13 +353,40 @@ export function useAutoFix({
       ) : null}
       {magicWrite?.kind === "keyword" ? (
         <MissingKeywordPopup
+          scanSessionId={scanSessionId}
           info={magicWrite.info}
-          onAdd={() =>
+          paused={paused}
+          onMagicWrite={(place) =>
+            // The picked role or project goes with it for the short Magic Write form; the
+            // current form does not send it yet.
             setMagicWrite({
               kind: "write",
-              start: { entryPoint: "missing_keyword", keyword: magicWrite.info.keyword },
+              start: {
+                entryPoint: "missing_keyword",
+                keyword: magicWrite.info.keyword,
+                placeId: place.id,
+              },
             })
           }
+          onAdded={(answer) => {
+            // The skills line into view in the CV panel once it is drawn with its new text, as a
+            // Magic Write bullet is. The word moves to the matched chips as added, and focus to
+            // its chip; the score stays as it is until a re-score.
+            const change = answer.change;
+            if (change !== null) {
+              revealNext.current = answer.line_id;
+              const { group, keyword } = magicWrite.info;
+              setAddedHere((current) => new Map(current).set(change.change_id, { group, keyword }));
+              if (returnFocus.current !== undefined) {
+                returnFocus.current = {
+                  ...returnFocus.current,
+                  addedKey: keywordKey(group, keyword),
+                };
+              }
+            }
+            setWorkingCopy((current) => withSkillsAdd(current, answer));
+            setMagicWrite(undefined);
+          }}
           onClose={() => setMagicWrite(undefined)}
         />
       ) : null}
@@ -949,6 +1017,12 @@ export function ChangesMadePopup({
           <ul className={styles.changes}>
             {changes.map((change) => {
               const bullet = change.source === "magic_write";
+              const source =
+                change.source === "magic_write"
+                  ? text.sourceMagicWrite
+                  : change.source === "skills_add"
+                    ? text.sourceSkills
+                    : text.source;
               const original = lines.get(
                 bullet ? (change.placement?.after_line_id ?? "") : change.line_id,
               );
@@ -956,7 +1030,7 @@ export function ChangesMadePopup({
               return (
                 <li key={change.change_id} className={styles.change}>
                   <span className={styles.quoteMeta}>
-                    {fillPlaceholders(bullet ? text.sourceMagicWrite : text.source, {
+                    {fillPlaceholders(source, {
                       line: original?.meta ?? "",
                     })}
                   </span>

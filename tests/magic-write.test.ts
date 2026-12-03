@@ -8,9 +8,9 @@ import { JobResults } from "../components/results/JobResults";
 import {
   MagicWriteLockedPopup,
   MagicWritePopup,
-  MissingKeywordPopup,
   type MagicWriteStep,
 } from "../components/results/MagicWrite";
+import { MissingKeywordPopup } from "../components/results/KeywordPopups";
 import { PlacementPicker } from "../components/results/PlacementPicker";
 import { ReadyJobResults, ReadyResults, Results } from "../components/results/ResultsScreen";
 import { revealBullet, type RevealDeps } from "../components/results/reveal-bullet";
@@ -484,18 +484,34 @@ describe("entry points on PRO", () => {
     const keyword = html(
       renderToStaticMarkup(
         createElement(MissingKeywordPopup, {
+          scanSessionId: "scan2",
           info: {
             keyword: "Figma variables",
             group: "hard_skills",
             reason: "The job asks for it.",
+            jd_quote: null,
+            mention_count: 0,
+            fit_places: [
+              {
+                id: "p1",
+                label: "Your role at Acme",
+                kind: "role",
+                section_name: null,
+                line_id: null,
+                entry_id: "e1",
+                best_fit: true,
+              },
+            ],
           },
-          onAdd: () => undefined,
+          onMagicWrite: () => undefined,
+          onAdded: () => undefined,
           onClose: () => undefined,
         }),
       ),
     );
     expect(keyword).toContain("Hard skill · Missing from your CV");
-    expect(keyword).toContain("The job asks for it.");
+    // The C2 frames show the job's quote and the places, not the server's reason sentence.
+    expect(keyword).not.toContain("The job asks for it.");
     expect(keyword).toContain(jobText.keywordPopup.onlyIfTrue);
     expect(keyword).toContain(jobText.keywordPopup.add);
   });
@@ -723,10 +739,15 @@ describe("the new bullet comes into view after Add to my CV", () => {
 
   it("only a Magic Write approval asks for it, never an AutoFix one", () => {
     const source = readFileSync(join(ROOT, "components", "results", "AutoFix.tsx"), "utf8");
-    expect(source.match(/revealNext\.current = /g)).toHaveLength(2);
+    // Set by a Magic Write approval and by Add to Skills (C2), and cleared once shown.
+    expect(source.match(/revealNext\.current = /g)).toHaveLength(3);
     const approved = source.slice(source.indexOf("<MagicWritePopup"));
     expect(approved.slice(0, approved.indexOf("/>"))).toContain(
       "revealNext.current = change.change_id",
     );
+    const skills = source.slice(source.indexOf("<MissingKeywordPopup"));
+    expect(skills.slice(0, skills.indexOf("/>"))).toContain("revealNext.current = answer.line_id");
+    const autofix = source.slice(source.indexOf("<AutoFixPopup"));
+    expect(autofix.slice(0, autofix.indexOf("/>"))).not.toContain("revealNext");
   });
 });

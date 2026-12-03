@@ -23,6 +23,7 @@ export type CvHighlight = "flagged" | "none" | "picked";
 
 const NO_CHANGES: ReadonlyMap<string, string> = new Map();
 const NO_BULLETS: ReadonlyMap<string, AddedBullet[]> = new Map();
+const NO_LINES: ReadonlySet<string> = new Set();
 
 /**
  * The CV page inside the CV panel, section by section (B3 and C1). A line with an approved change
@@ -37,6 +38,7 @@ export function CvPage({
   flaggedIds,
   changed = NO_CHANGES,
   added = NO_BULLETS,
+  skillsLines = NO_LINES,
 }: {
   cv: readonly CvPanelSection[];
   highlight: CvHighlight;
@@ -44,6 +46,8 @@ export function CvPage({
   flaggedIds?: ReadonlySet<string>;
   changed?: ReadonlyMap<string, string>;
   added?: ReadonlyMap<string, AddedBullet[]>;
+  /** Skills lines with a word from Add to Skills: the soft green tint (C2 After Add to Skills). */
+  skillsLines?: ReadonlySet<string>;
 }) {
   const text = getContent("app/results").cvPanel;
   return (
@@ -66,6 +70,7 @@ export function CvPage({
               }
               active={highlight !== "picked" && line.line_id === activeLine}
               changedText={changed.get(line.line_id)}
+              skills={skillsLines.has(line.line_id)}
               flaggedLabel={text.flaggedLine}
               updatedLabel={text.updatedLine}
             />,
@@ -97,6 +102,7 @@ function CvLine({
   flagged,
   active,
   changedText,
+  skills,
   flaggedLabel,
   updatedLabel,
 }: {
@@ -106,6 +112,7 @@ function CvLine({
   flagged: boolean;
   active: boolean;
   changedText: string | undefined;
+  skills: boolean;
   flaggedLabel: string;
   updatedLabel: string;
 }) {
@@ -152,6 +159,7 @@ function CvLine({
       className={`${styles.cvLine} ${kindClass}`}
       data-flagged={flagged ? "true" : undefined}
       data-changed={changedText !== undefined ? "true" : undefined}
+      data-skills={skills && changedText !== undefined ? "true" : undefined}
       data-active={active ? "true" : undefined}
     >
       {changedText !== undefined ? (

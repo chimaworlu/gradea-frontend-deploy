@@ -20,6 +20,7 @@
     },
     "groupCount": "{matched} of {total}",
     "matchedLabel": "Matched keywords in {group}",
+    "addedChip": "{keyword}, added by you",
     "missing": "{count} missing",
     "tapMissing": "Tap a missing keyword to add it with Magic Write.",
     "missingFromCv": "Missing from your CV",
@@ -30,13 +31,28 @@
     "groups": {
       "hard_skills": "Hard skill",
       "soft_skills": "Soft skill",
-      "titles_certifications_tools": "Job title, certification or tool",
-      "industry_language": "Industry language"
+      "titles_certifications_tools": "Job title or tool",
+      "industry_language": "Industry term"
     },
+    "kindMatched": "{group} · On your CV",
+    "kindAdded": "{group} · Added by you",
+    "countedAfter": "Counted after you re-score.",
     "kind": "{group} · Missing from your CV",
+    "foundOnCv": "Found on your CV",
+    "inJob": "In the job description",
+    "jdQuote": "\"{quote}\"",
+    "mentioned": {
+      "one": "Mentioned once.",
+      "other": "Mentioned {count} times."
+    },
+    "whereFits": "Where it could fit on your CV",
+    "pickWhere": "Pick where to add it.",
+    "bestFit": "Best fit",
     "onlyIfTrue": "Only add it if it's true for you.",
     "close": "Close",
-    "add": "Add with Magic Write"
+    "add": "Add with Magic Write",
+    "addToSkills": "Add to Skills",
+    "adding": "Adding..."
   },
   "missingKeywords": {
     "heading": "Missing keywords",
