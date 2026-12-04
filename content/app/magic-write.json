@@ -28,8 +28,11 @@
   },
   "draft": {
     "title": "Here's your bullet",
+    "replaces": "Replaces this line",
     "yourBullet": "Your bullet",
     "where": "Where does this go?",
+    "replaceLine": "Replace this line",
+    "addLine": "Add as a new line",
     "choose": "Choose a job or project",
     "suggested": "Picked from the dates you typed. You can change it.",
     "suggestedPlace": "Set to the place you picked. You can change it.",

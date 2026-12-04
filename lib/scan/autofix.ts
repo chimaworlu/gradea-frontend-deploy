@@ -100,13 +100,14 @@ export function dontKnowOffersMagicWrite(line: AutoFixLine): boolean {
 /**
  * The text shown in place of each changed line, by line id, for the cards and the CV panel: an
  * approved AutoFix, or a skills line with words added (C2 Add to Skills, whose text already has
- * the line's AutoFix in it, so the later change wins). A Magic Write bullet is a new line, not a
- * change of one (see addedBullets in magic-write.ts).
+ * the line's AutoFix in it, so the later change wins), or a Magic Write bullet that replaced its
+ * line (4 Dec). A Magic Write bullet added as a new line is not a change of one (see addedBullets
+ * in magic-write.ts).
  */
 export function changedLines(workingCopy: readonly WorkingCopyChange[]): Map<string, string> {
   return new Map(
     workingCopy
-      .filter((change) => change.source === "autofix" || change.source === "skills_add")
+      .filter((change) => change.source !== "magic_write" || replacesItsLine(change))
       .map((change) => [change.line_id, change.text]),
   );
 }
@@ -137,15 +138,25 @@ export function withApproved(
 }
 
 /**
- * How many approved AutoFix changes fixed a flag in each category. A Magic Write bullet and a
- * change with no category (a line to tailor, an old change) count nowhere.
+ * A Magic Write bullet approved in place of its flagged line (4 Dec): no placement, and shown
+ * like an AutoFix change. One added as a new line has its placement.
+ */
+export function replacesItsLine(change: WorkingCopyChange): boolean {
+  return change.source === "magic_write" && change.placement === null;
+}
+
+/**
+ * How many approved changes fixed a flag in each category: AutoFix, and a Magic Write bullet that
+ * replaced its line. A new Magic Write line and a change with no category (a line to tailor, an
+ * old change) count nowhere.
  */
 export function fixedByCategory(
   workingCopy: readonly WorkingCopyChange[],
 ): Map<ScoreCategory, number> {
   const fixed = new Map<ScoreCategory, number>();
   for (const change of workingCopy) {
-    if (change.source !== "autofix" || change.category === null) continue;
+    const fixes = change.source === "autofix" || replacesItsLine(change);
+    if (!fixes || change.category === null) continue;
     fixed.set(change.category, (fixed.get(change.category) ?? 0) + 1);
   }
   return fixed;

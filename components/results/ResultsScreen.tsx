@@ -605,6 +605,12 @@ function CategoryDetail({
   const fileIssues = row.category === "ats_formatting" ? detail.fileIssues : [];
   // The same card as a flagged line, with the issue's label and the server's reason. Not a
   // button, as there is no CV line to highlight.
+  // The weak-area card starts from one of the lines with no numbers that has no change yet: the
+  // one selected, else the first (4 Dec). With none left it starts from no line.
+  const weakLines = lines.filter(
+    (line) => line.issue === "no_numbers" && autofix?.changed.has(line.line_id) !== true,
+  );
+  const weakLine = weakLines.find((line) => line.line_id === activeLine) ?? weakLines[0];
   const fileIssueCards = fileIssues.map((item) => (
     <li key={item.issue} className={styles.lineCard}>
       <span className={styles.lineSection}>{fileIssueLabel(item.issue)}</span>
@@ -634,7 +640,14 @@ function CategoryDetail({
       row.state === "open" &&
       detail.lines.some((line) => line.issue === "no_numbers") ? (
         <WeakAreaCard
-          onWrite={(opener) => autofix.openMagicWrite({ entryPoint: "weak_area" }, opener)}
+          onWrite={(opener) =>
+            autofix.openMagicWrite(
+              weakLine === undefined
+                ? { entryPoint: "weak_area" }
+                : { entryPoint: "weak_area", lineId: weakLine.line_id, category: row.category },
+              opener,
+            )
+          }
           paused={autofix.paused}
         />
       ) : null}

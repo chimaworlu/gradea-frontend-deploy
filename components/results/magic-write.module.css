@@ -38,6 +38,41 @@
   color: var(--color-on-surface-variant);
 }
 
+/* The line a bullet replaces (4 Dec, no frame yet): a small muted block under its label, the
+   card outline on the page's grey, so the new bullet below stays the one that stands out. */
+.replacedLine {
+  margin-top: var(--space-8);
+  padding: var(--space-12) var(--space-16);
+  border: var(--border-width) solid var(--color-border-card);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+  overflow-wrap: anywhere;
+}
+
+/* "Where does this go?" over the two choices, 16 under the bullet as the other fields are. The
+   choices are the C2 place cards (keyword-popups.module.css). */
+.whereChoice {
+  min-width: 0;
+  margin: var(--space-16) 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.whereLegend {
+  padding: 0;
+  color: var(--color-on-surface);
+  font: var(--font-label-large);
+  letter-spacing: var(--font-label-large-letter-spacing);
+}
+
+/* Under "What did you do?": 8 below the box. */
+.fieldError {
+  margin-top: var(--space-8);
+}
+
 /* "Where does this go?": the career level picker's field and list (form.module.css), 8 under its
    label. The list is as wide as the field. */
 .placementControl {

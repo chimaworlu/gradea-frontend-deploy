@@ -47,6 +47,8 @@
     "pro_required": "This is a PRO feature.",
     "magic_write_failed": "We couldn't write a safe version. Nothing was changed on your CV.",
     "magic_write_draft_closed": "This version is already closed. Refresh the page to see the latest one.",
+    "magic_write_same_as_line": "That is what your line already says. Tell us what changed, such as a result or a number, and we will improve it.",
+    "magic_write_no_improvement": "We could not make this line better with what you gave us. Add a result, a number or the scale, and try again.",
     "autofix_link_invalid": "That doesn't look like a web address. Check it and try again.",
     "autofix_link_required": "Add at least one address to continue.",
     "fair_use_paused": "You've done a lot today. Take a short break and try again later.",

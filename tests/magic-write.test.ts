@@ -25,6 +25,7 @@ import type {
 import { listboxKey } from "../lib/auth/listbox";
 import { getContent } from "../lib/content";
 import {
+  approveBody,
   approveMagicWrite,
   magicWriteBody,
   magicWriteOutcome,
@@ -68,6 +69,7 @@ const change: MagicWriteChange = {
   status: "draft",
   in_working_copy: false,
   placement: null,
+  replaced_line_id: null,
 };
 
 const placements: PlacementTarget[] = [
@@ -214,7 +216,7 @@ describe("PRO C8 form: the entry point and what goes with it", () => {
   });
 
   it("posts one request to the Magic Write route", async () => {
-    const fetchFn = answer(201, { change, placements, suggested_entry_id: "x1" });
+    const fetchFn = answer(201, { change, placements, suggested_entry_id: "x1", replaces: null });
     const outcome = magicWriteOutcome(
       await requestMagicWrite(
         "scan1",
@@ -231,7 +233,13 @@ describe("PRO C8 form: the entry point and what goes with it", () => {
         keyword: "Figma",
       },
     });
-    expect(outcome).toEqual({ kind: "draft", change, placements, suggestedEntryId: "x1" });
+    expect(outcome).toEqual({
+      kind: "draft",
+      change,
+      placements,
+      suggestedEntryId: "x1",
+      replaces: null,
+    });
     expect(magicWriteOutcome({ kind: "error", code: "magic_write_failed" })).toEqual({
       kind: "failed",
     });
@@ -266,7 +274,13 @@ describe("PRO C8 form: the entry point and what goes with it", () => {
 
 describe("C8 draft: approve needs a place", () => {
   it("preselects the suggested entry, with its note, and Add to my CV on", () => {
-    const draft = popup({ kind: "draft", change, placements, suggestedEntryId: "x1" });
+    const draft = popup({
+      kind: "draft",
+      change,
+      placements,
+      suggestedEntryId: "x1",
+      replaces: null,
+    });
     expect(draft).toContain(change.draft_text);
     // The picker shows the suggested place on the field, and marks it chosen in the list.
     expect(draft).toMatch(/role="combobox"[^>]*title="Product Designer, EverTry"/);
@@ -280,14 +294,26 @@ describe("C8 draft: approve needs a place", () => {
   });
 
   it("with no suggestion: Choose a job or project, no note, and Add to my CV off", () => {
-    const draft = popup({ kind: "draft", change, placements, suggestedEntryId: null });
+    const draft = popup({
+      kind: "draft",
+      change,
+      placements,
+      suggestedEntryId: null,
+      replaces: null,
+    });
     expect(draft).toContain(text.draft.choose);
     expect(draft).not.toContain(text.draft.suggested);
     expect(draft).toMatch(/disabled=""[^>]*>Add to my CV/);
   });
 
   it("with no job or project on the CV: no dropdown, and it can only be copied", () => {
-    const draft = popup({ kind: "draft", change, placements: [], suggestedEntryId: null });
+    const draft = popup({
+      kind: "draft",
+      change,
+      placements: [],
+      suggestedEntryId: null,
+      replaces: null,
+    });
     expect(draft).not.toContain("<select");
     expect(draft).toMatch(/disabled=""[^>]*>Add to my CV/);
     expect(draft).toContain(text.draft.copy);
@@ -297,7 +323,12 @@ describe("C8 draft: approve needs a place", () => {
     const placed = { ...change, status: "approved" as const, in_working_copy: true };
     const withPlace = { ...placed, placement: { entry_id: "x1", after_line_id: "l1" } };
     const fetchFn = answer(200, { change: withPlace });
-    await approveMagicWrite("scan1", "mw1", "x1", fetchFn);
+    await approveMagicWrite(
+      "scan1",
+      "mw1",
+      approveBody({ mode: "add", entryId: "x1" }, false),
+      fetchFn,
+    );
     expect(sent(fetchFn)).toEqual({
       path: "/api/scan/scan1/magic-write/mw1/respond",
       body: { decision: "approve", entry_id: "x1" },
@@ -744,8 +775,9 @@ describe("the new bullet comes into view after Add to my CV", () => {
     // Set by a Magic Write approval and by Add to Skills (C2), and cleared once shown.
     expect(source.match(/revealNext\.current = /g)).toHaveLength(3);
     const approved = source.slice(source.indexOf("<MagicWritePopup"));
+    // A bullet that replaced its line (4 Dec) brings that line into view; a new line, itself.
     expect(approved.slice(0, approved.indexOf("/>"))).toContain(
-      "revealNext.current = change.change_id",
+      "revealNext.current = change.replaced_line_id ?? change.change_id",
     );
     const skills = source.slice(source.indexOf("<MissingKeywordPopup"));
     expect(skills.slice(0, skills.indexOf("/>"))).toContain("revealNext.current = answer.line_id");
