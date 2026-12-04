@@ -4,6 +4,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--space-12);
   height: var(--layout-nav-height);
   padding: 0 var(--space-page-gutter);
   background: var(--color-surface-container-lowest);
@@ -20,6 +21,16 @@
 
 .side:last-child {
   gap: var(--space-12);
+}
+
+/* With large phone text the buttons grow but the logo image does not, so on a narrow screen the
+   logo scales down in proportion (the same artwork, only smaller) instead of pushing the avatar
+   past the edge and letting the page move sideways. */
+.logo {
+  flex-shrink: 1;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
 }
 
 /* Guests: "Log in" as the small secondary button (A1 dev notes). */
@@ -57,7 +68,7 @@
   font: var(--font-label-large);
   letter-spacing: var(--font-label-large-letter-spacing);
   text-decoration: none;
-  white-space: nowrap;
+  text-align: center;
 }
 
 .scanCv:hover {
@@ -68,8 +79,11 @@
   background: var(--color-primary-pressed);
 }
 
+/* The avatar never shrinks, so it always stays on the screen. Only with very large phone text
+   on a narrow screen does anything give way: first the logo, then "Scan a CV" wraps its label. */
 .account {
   position: relative;
+  flex-shrink: 0;
 }
 
 /* Round only because it is an avatar (design-system-rules section 5). */
