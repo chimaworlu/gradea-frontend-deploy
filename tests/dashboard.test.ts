@@ -147,8 +147,14 @@ describe("the three states", () => {
     expect(page).not.toContain(text.recentScans.upgrade);
     expect(page).not.toContain(text.proBand.title);
     expect(page).not.toContain(text.scansLeft.label);
-    // Historical Review is not built yet: the rows open nothing.
-    expect(page).not.toMatch(/<a[^>]*href="\/history/);
+    // Each row opens its saved copy (F4), by the id the server sent.
+    const rows = page.match(/<a[^>]*href="\/history\/[^"]*"/g) ?? [];
+    expect(rows).toHaveLength(3);
+    expect(rows.map((row) => /href="([^"]*)"/.exec(row)?.[1])).toEqual([
+      "/history/s0",
+      "/history/s1",
+      "/history/s2",
+    ]);
   });
 
   it("New user: No scans yet, Scans left, trial and the band; no score, rows or career", () => {
@@ -229,6 +235,14 @@ describe("recent scans", () => {
     expect(page).toContain(text.recentScans.upgrade);
     expect(page).toContain(">12 Nov<");
     expect(page).toContain(">Job-specific<");
+  });
+
+  it("a row opens Historical Review only with the id the server sent (F4)", () => {
+    // No id (an ended plan, or the content no longer kept): nothing opens, even on PRO.
+    const noIds = cards({ ...pro, recent_scans: free.recent_scans });
+    expect(noIds).not.toMatch(/href="\/history\//);
+    expect(cards(free)).not.toMatch(/href="\/history\//);
+    expect(cards(pro).match(/href="\/history\/s\d"/g)).toHaveLength(3);
   });
 });
 

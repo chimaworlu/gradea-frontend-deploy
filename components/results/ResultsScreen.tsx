@@ -310,13 +310,17 @@ export function workingCopyOffered(context: AutoFixContext): boolean {
   return context.plan === "pro" && context.workingCopyCount > 0;
 }
 
-/** B3 with AutoFix: the working copy and the Free try start from the result's own. */
+/**
+ * B3 with AutoFix: the working copy and the Free try start from the result's own. readOnly draws
+ * a saved copy (F4): the same page with every action off and Changes made without Undo.
+ */
 export function ReadyResults({
   scanSessionId,
   result,
   viewer,
   topBar,
   banner,
+  readOnly = false,
   paused = false,
   onPaused = () => undefined,
   onActionDone = () => undefined,
@@ -333,6 +337,8 @@ export function ReadyResults({
   onPaused?: (until: string) => void;
   /** After each AutoFix or Magic Write request, so the usage (and a pause) is read again. */
   onActionDone?: () => void;
+  /** A saved copy (F4): nothing on the page can change it. */
+  readOnly?: boolean;
 }) {
   const { context, popups } = useAutoFix({
     scanSessionId,
@@ -343,6 +349,7 @@ export function ReadyResults({
     paused,
     onPaused,
     onActionDone,
+    readOnly,
   });
   return (
     <>
@@ -357,6 +364,7 @@ export function ReadyResults({
 /**
  * C1 with AutoFix: the working copy and the Free try start from the result's own, as on B3, so
  * approved changes show on the cards, in the CV panel and in Changes made after a reload.
+ * readOnly draws a saved copy (F4), with the job description saved with it.
  */
 export function ReadyJobResults({
   scanSessionId,
@@ -364,6 +372,8 @@ export function ReadyJobResults({
   viewer,
   topBar,
   banner,
+  readOnly = false,
+  jobDescription,
   paused = false,
   onPaused = () => undefined,
   onActionDone = () => undefined,
@@ -380,6 +390,10 @@ export function ReadyJobResults({
   onPaused?: (until: string) => void;
   /** After each AutoFix or Magic Write request, so the usage (and a pause) is read again. */
   onActionDone?: () => void;
+  /** A saved copy (F4): nothing on the page can change it. */
+  readOnly?: boolean;
+  /** The job description saved with the scan (F4), in place of the result's own. */
+  jobDescription?: string | null;
 }) {
   const { context, popups } = useAutoFix({
     scanSessionId,
@@ -390,12 +404,13 @@ export function ReadyJobResults({
     paused,
     onPaused,
     onActionDone,
+    readOnly,
   });
   return (
     <>
       {topBar?.(workingCopyOffered(context))}
       {banner}
-      <JobResults result={result} autofix={context} />
+      <JobResults result={result} autofix={context} jobDescription={jobDescription} />
       {popups}
     </>
   );
@@ -562,9 +577,17 @@ function Rail({
       </ul>
       {/* Free: the one AutoFix try (C3, C4 Applied). PRO: Changes made. Magic Write comes with
           its feature. */}
-      {autofix?.plan === "free" ? <TrialCard trial={autofix.trial} /> : null}
+      {autofix?.plan === "free" && autofix.readOnly !== true ? (
+        <TrialCard trial={autofix.trial} />
+      ) : null}
+      {/* A saved copy (F4): Changes made alone, read only. */}
+      {autofix?.readOnly === true ? (
+        <div className={mwStyles.railRows}>
+          <ChangesMadeButton context={autofix} />
+        </div>
+      ) : null}
       {/* Magic Write: C8 on PRO, the locked C9 on Free. Changes made is PRO only, as designed. */}
-      {autofix !== undefined && autofix.plan !== "none" ? (
+      {autofix !== undefined && autofix.plan !== "none" && autofix.readOnly !== true ? (
         <div className={mwStyles.railRows}>
           <MagicWriteRow
             plan={autofix.plan}
@@ -599,7 +622,11 @@ function CategoryDetail({
   const lines = row.state === "open" ? detail.lines : [];
   const shown = showAll ? lines : lines.slice(0, LINES_SHOWN_FIRST);
   const hidden = lines.length - shown.length;
-  const button = autofix === undefined ? "none" : autoFixButton(autofix.plan, autofix.trial);
+  // A saved copy (F4) shows each flagged line's message with no button at all.
+  const button =
+    autofix === undefined || autofix.readOnly === true
+      ? "none"
+      : autoFixButton(autofix.plan, autofix.trial);
   // ATS issues in the file itself, only on ATS & Formatting. They never change a count here: the
   // server's flagged_count is shown as it is, and thin_cv is not in it.
   const fileIssues = row.category === "ats_formatting" ? detail.fileIssues : [];
@@ -637,6 +664,7 @@ function CategoryDetail({
 
       {/* B3 PRO weak area: the category's flagged lines include lines with no numbers. */}
       {autofix?.plan === "pro" &&
+      autofix.readOnly !== true &&
       row.state === "open" &&
       detail.lines.some((line) => line.issue === "no_numbers") ? (
         <WeakAreaCard
@@ -698,7 +726,9 @@ function CategoryDetail({
       {row.state === "open" ? (
         <>
           <h2 className={styles.sectionTitle}>{text.flaggedLines}</h2>
-          {autofix !== undefined ? <DontKnowNote context={autofix} /> : null}
+          {autofix !== undefined && autofix.readOnly !== true ? (
+            <DontKnowNote context={autofix} />
+          ) : null}
           <ul className={styles.lines}>
             {shown.map((line) => {
               const card = {

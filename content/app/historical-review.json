@@ -1,0 +1,33 @@
+{
+  "id": "F4",
+  "title": "Historical review",
+  "meta": {
+    "title": "Saved scan | Gradea"
+  },
+  "topBar": {
+    "backToDashboard": "Back to Dashboard"
+  },
+  "archive": {
+    "title": "Scan from {date}",
+    "line": "{type} · {level} · {score} · This is a saved copy, so it cannot be changed.",
+    "lineNoLevel": "{type} · {score} · This is a saved copy, so it cannot be changed.",
+    "types": {
+      "general": "General",
+      "smart_target": "Job-specific"
+    },
+    "score": {
+      "general": "Score {score}",
+      "smart_target": "Relevancy {score}%"
+    },
+    "scanAgain": "Scan again"
+  },
+  "loading": "Loading your saved scan...",
+  "loadError": {
+    "message": "We couldn't load this scan. Check your connection and try again.",
+    "retry": "Try again"
+  },
+  "refused": {
+    "backToHistory": "Back to History",
+    "getProAgain": "Get PRO again"
+  }
+}

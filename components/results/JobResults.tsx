@@ -40,14 +40,22 @@ import styles from "./results.module.css";
  * tier, a missing one on PRO only (Add to Skills, or Magic Write for a role or project). PRO gets AutoFix on the lines to tailor, Magic Write and
  * Changes made (C1 PRO); the Free design has
  * neither. Magic Write and "Unlock with PRO" come later.
+ *
+ * A saved copy (F4, autofix.readOnly) is the PRO page with nothing to act on: missing keywords
+ * are plain chips, a matched chip opens its popup only when the saved copy has its detail, the
+ * lines to tailor have no button, and the rail keeps Changes made alone.
  */
 export function JobResults({
   result,
   autofix,
+  jobDescription,
 }: {
   result: ScoredJobResult;
   autofix?: AutoFixContext;
+  /** The job description saved with the scan (F4), in place of the result's own. */
+  jobDescription?: string | null;
 }) {
+  const readOnly = autofix?.readOnly === true;
   const text = getContent("app/job-results");
   const rows = keywordRows(result.keyword_groups);
   const totals = keywordTotals(rows);
@@ -64,7 +72,10 @@ export function JobResults({
   );
   // PRO with missing keywords to show: each opens the C2 popup (Free never gets their names).
   const pickKeyword =
-    autofix?.plan === "pro" && !result.missing_locked && rows.some((row) => row.missing.length > 0)
+    autofix?.plan === "pro" &&
+    !readOnly &&
+    !result.missing_locked &&
+    rows.some((row) => row.missing.length > 0)
       ? (info: MissingKeywordInfo, opener: HTMLElement) => autofix.openKeyword(info, opener)
       : undefined;
   // The C2 matched popup (every tier), and the chip it goes back to when it closes.
@@ -96,7 +107,12 @@ export function JobResults({
             />
             <p className={styles.overallLabel}>{text.rail.relevancyScore}</p>
           </div>
-          {autofix?.plan === "pro" ? (
+          {autofix !== undefined && readOnly ? (
+            <div className={mwStyles.railRows}>
+              <ChangesMadeButton context={autofix} />
+            </div>
+          ) : null}
+          {autofix?.plan === "pro" && !readOnly ? (
             <div className={mwStyles.railRows}>
               <MagicWriteRow
                 plan="pro"
@@ -135,6 +151,7 @@ export function JobResults({
                   return place === undefined ? [] : [{ item, place }];
                 })}
                 locked={result.missing_locked}
+                readOnly={readOnly}
                 onPick={pickKeyword}
                 onMatched={(info, opener) => setMatched({ info, opener })}
               />
@@ -152,7 +169,11 @@ export function JobResults({
 
           {/* PRO only (C1 PRO): the server sends Free no job description, and a PRO scan none
               until it is scored; with no text the row is not drawn at all. */}
-          {autofix?.plan === "pro" ? <JobDescriptionRow text={result.job_description} /> : null}
+          {autofix?.plan === "pro" || readOnly ? (
+            <JobDescriptionRow
+              text={jobDescription === undefined ? result.job_description : jobDescription}
+            />
+          ) : null}
 
           {result.missing_locked && totals.missing > 0 ? (
             <>
@@ -214,6 +235,7 @@ function KeywordGroupRow({
   row,
   added,
   locked,
+  readOnly = false,
   onPick,
   onMatched,
 }: {
@@ -221,6 +243,8 @@ function KeywordGroupRow({
   /** Added by Add to Skills and not yet re-scored: shown as matched, marked as added. */
   added: readonly AddedChip[];
   locked: boolean;
+  /** A saved copy (F4): missing keywords are plain chips, and a matched one opens only with detail. */
+  readOnly?: boolean;
   /** PRO only: a missing keyword opens the C2 Missing popup. */
   onPick: ((info: MissingKeywordInfo, opener: HTMLElement) => void) | undefined;
   /** Every tier: a matched keyword opens the C2 Matched popup. */
@@ -246,31 +270,38 @@ function KeywordGroupRow({
           className={styles.chips}
           aria-label={fillPlaceholders(text.matchedLabel, { group: name })}
         >
-          {row.matched.map((keyword, index) => (
-            <li key={keyword}>
-              <button
-                type="button"
-                className={`${styles.chip} ${kpStyles.chipButton}`}
-                aria-haspopup="dialog"
-                onClick={(event) =>
-                  onMatched(
-                    {
-                      keyword,
-                      group: row.group,
-                      detail: matchedDetail(row.matchedDetails, keyword, index),
-                    },
-                    event.currentTarget,
-                  )
-                }
-              >
-                {/* Green only means matched; the list's label says it in words too. */}
-                <span className={styles.chipIcon}>
-                  <FieldIcon name="check" />
-                </span>
-                {keyword}
-              </button>
-            </li>
-          ))}
+          {row.matched.map((keyword, index) => {
+            const detail = matchedDetail(row.matchedDetails, keyword, index);
+            // Green only means matched; the list's label says it in words too.
+            const icon = (
+              <span className={styles.chipIcon}>
+                <FieldIcon name="check" />
+              </span>
+            );
+            return (
+              <li key={keyword}>
+                {readOnly && detail === undefined ? (
+                  // A saved copy without this word's detail: nothing to open.
+                  <span className={styles.chip} data-plain-chip="">
+                    {icon}
+                    {keyword}
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    className={`${styles.chip} ${kpStyles.chipButton}`}
+                    aria-haspopup="dialog"
+                    onClick={(event) =>
+                      onMatched({ keyword, group: row.group, detail }, event.currentTarget)
+                    }
+                  >
+                    {icon}
+                    {keyword}
+                  </button>
+                )}
+              </li>
+            );
+          })}
           {added.map(({ item, place }) => (
             <li key={item.keyword}>
               <button
@@ -328,6 +359,23 @@ function KeywordGroupRow({
             ))}
           </ul>
         </>
+      ) : readOnly && !locked && stillMissing.length > 0 ? (
+        <>
+          <h3 className={mwStyles.missingTitle}>{text.missingFromCv}</h3>
+          <ul
+            className={styles.chips}
+            aria-label={fillPlaceholders(text.missingLabel, { group: name })}
+          >
+            {/* A saved copy (F4): the words as plain chips, not buttons. */}
+            {stillMissing.map((item) => (
+              <li key={item.keyword}>
+                <span className={`${mwStyles.missingChip} ${styles.plainChip}`} data-plain-chip="">
+                  {fillPlaceholders(text.addKeyword, { keyword: item.keyword })}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
       ) : row.missingCount > 0 && onPick === undefined ? (
         <p className={styles.missingRow}>
           {/* The lock sits close to its count (4); the PRO tag is further off (8). */}
@@ -365,7 +413,9 @@ function TailorSection({
   return (
     <>
       <h2 className={styles.sectionTitle}>{text.heading}</h2>
-      {autofix !== undefined ? <DontKnowNote context={autofix} /> : null}
+      {autofix !== undefined && autofix.readOnly !== true ? (
+        <DontKnowNote context={autofix} />
+      ) : null}
       {view.open.map((item) => (
         <TailorGroup
           key={item.group}
@@ -416,7 +466,7 @@ function TailorGroup({
               describedBy="tailor-show-on-cv"
               onSelect={() => onLineSelect(card.lineId)}
               changedText={autofix?.changed.get(card.lineId)}
-              button={autofix?.plan === "pro" ? "ready" : "none"}
+              button={autofix?.plan === "pro" && autofix.readOnly !== true ? "ready" : "none"}
               onAutoFix={(opener) => autofix?.start(line, opener)}
               paused={autofix?.paused}
             />

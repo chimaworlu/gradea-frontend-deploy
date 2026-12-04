@@ -302,8 +302,22 @@
   padding: var(--space-8) 0;
 }
 
-.row + .row {
+.rowItem + .rowItem {
   border-top: var(--border-width) solid var(--color-border-card);
+}
+
+/* A PRO row opens its saved copy (F4): the whole row is the link, tinted on hover, 8 wider than
+   the text on each side so the tint does not touch it. */
+.rowLink {
+  margin-inline: calc(var(--space-8) * -1);
+  padding-inline: var(--space-8);
+  border-radius: var(--radius-md);
+  color: inherit;
+  text-decoration: none;
+}
+
+.rowLink:hover {
+  background: var(--color-primary-soft);
 }
 
 /* Tabular figures on the numbers only: in Inter they also widen the hyphen of "Job-specific". */

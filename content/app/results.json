@@ -34,6 +34,8 @@
     "title": "Changes made",
     "intro": "Undo any change to get your original line back.",
     "empty": "No changes yet. Approved AutoFix and Magic Write changes show up here.",
+    "savedIntro": "The changes you made in this scan, as they were saved.",
+    "savedEmpty": "No changes were made in this scan.",
     "source": "AutoFix · {line}",
     "sourceMagicWrite": "Magic Write · {line}",
     "sourceSkills": "Added to your Skills · {line}",
