@@ -24,17 +24,37 @@
 
 /* ---- Rows ---- */
 
-/* Row 1: three equal cards, each as tall as its content (the frames do not stretch them). A
-   card never goes below 256 wide, so narrower screens take fewer columns. */
+/* Row 1: three equal cards, each as tall as its content (the frames do not stretch them).
+   Phones: one column. Tablets: two columns, with the first card (Latest score) across the
+   width so no card is left alone on a row. Desktop: three columns. */
 .rowThree,
 .rowTwo {
   display: grid;
-  grid-template-columns: repeat(
-    auto-fit,
-    minmax(min(calc(var(--space-96) * 2 + var(--space-64)), 100%), 1fr)
-  );
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: var(--space-16);
+}
+
+@media (width >= 640px) {
+  .rowThree,
+  .rowTwo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* first-of-type skips the hidden loading line, so the skeleton has the same shape. */
+  .rowThree > .card:first-of-type {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (width >= 1024px) {
+  .rowThree {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .rowThree > .card:first-of-type {
+    grid-column: auto;
+  }
 }
 
 /* New user: Scans left and AutoFix trial, two halves. */
@@ -60,10 +80,10 @@
 
 /* ---- Cards ---- */
 
-/* An app card: white, the 1px card line, radius 10. */
+/* An app card: white, the 1px card line, radius 10. 24 inside, 16 on phones (the token). */
 .card {
   min-width: 0;
-  padding: var(--space-24);
+  padding: var(--space-card-padding);
   border: var(--border-width) solid var(--color-border-card);
   border-radius: var(--radius-lg);
   background: var(--color-surface-container-lowest);
@@ -344,7 +364,7 @@
   flex-direction: column;
   align-items: center;
   gap: var(--space-8);
-  padding: var(--space-48) var(--space-24);
+  padding: var(--space-48) var(--space-card-padding);
   text-align: center;
 }
 
@@ -374,7 +394,7 @@
   align-items: center;
   gap: var(--space-16) var(--space-24);
   margin-top: var(--space-16);
-  padding: var(--space-24);
+  padding: var(--space-card-padding);
   border-radius: var(--radius-lg);
   background: var(--color-primary-soft);
   font: var(--font-body-medium);
@@ -416,15 +436,58 @@
   letter-spacing: var(--font-body-medium-letter-spacing);
 }
 
-/* Phones (not designed yet): one column at full width inside the page gutter, the phone
-   headline token, and the band's Get PRO across the width. */
+/* Phones (not designed yet): less space above the headline, the phone headline token, smaller
+   gaps (cards and gutter take 16 from the tokens), the band's lock beside its title with the
+   text under it at full width, and every main button across the width. */
 @media (width < 640px) {
+  .page {
+    padding: var(--space-24) var(--space-page-gutter) var(--space-48);
+  }
+
   .headline {
+    margin-bottom: var(--space-16);
     font: var(--font-headline-medium);
     letter-spacing: var(--font-headline-medium-letter-spacing);
   }
 
+  .rowTwo,
+  .rowWide,
+  .band {
+    margin-top: var(--space-12);
+  }
+
+  .rowThree,
+  .rowTwo,
+  .rowWide {
+    gap: var(--space-12);
+  }
+
+  .band {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-16) var(--space-12);
+  }
+
+  /* Level with the first line of the title: (25 line - 20 icon) / 2, about 2. */
+  .bandIcon {
+    margin-top: calc(var(--space-4) / 2);
+  }
+
   .band .primary {
+    grid-column: 1 / -1;
     width: 100%;
+  }
+
+  .empty {
+    padding-block: var(--space-32);
+  }
+
+  .empty .primary {
+    align-self: stretch;
+  }
+
+  .loadError .secondary {
+    align-self: stretch;
   }
 }
