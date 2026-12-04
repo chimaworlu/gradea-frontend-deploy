@@ -8,6 +8,8 @@ import {
 } from "./api/shared";
 import { fillPlaceholders, getContent } from "./content";
 import { scoreTone } from "./scan/result";
+import { UPLOAD_PATH } from "./scan/upload";
+import { readWaitingScan } from "./scan/waiting-scan";
 
 // F1 Dashboard (Build Plan Phase 5, PRD Section 15): the rules behind the page, kept apart from
 // the screen so they can be tested without a browser. Every number, plan and row comes from
@@ -46,6 +48,30 @@ export function dashboardLoad(
     return { kind: "ready", user: me.data.user, dashboard: dashboard.data };
   }
   return { kind: "failed" };
+}
+
+/**
+ * What the page does on load. After a Google sign-in the API sends the browser here; when a
+ * guest scan from before sign-in is waiting in this tab, go on to /upload to claim it, as an
+ * email log in does (pathAfterLogin). That check is a sessionStorage read only, done before any
+ * request, so a forwarded visit makes no API call and the Dashboard is never shown on the way.
+ */
+export async function openDashboard(steps: {
+  forward: (path: string) => void;
+  /** No scan waiting: the requests are about to start. */
+  onLoading: () => void;
+  fetchMe: () => Promise<ApiResult<MeResponse>>;
+  fetchDashboard: () => Promise<ApiResult<DashboardResponse>>;
+  storage?: Storage;
+  now?: Date;
+}): Promise<DashboardLoad | { kind: "forwarded" }> {
+  if (readWaitingScan(steps.now, steps.storage) !== undefined) {
+    steps.forward(UPLOAD_PATH);
+    return { kind: "forwarded" };
+  }
+  steps.onLoading();
+  const [me, dashboard] = await Promise.all([steps.fetchMe(), steps.fetchDashboard()]);
+  return dashboardLoad(me, dashboard);
 }
 
 /** The three F1 states: New user (no scored scan yet), Free and PRO. */

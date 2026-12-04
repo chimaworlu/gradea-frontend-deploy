@@ -7,11 +7,11 @@ import { LOGIN_PATH } from "../../lib/auth/forms";
 import { careerLevelLabel, fillPlaceholders, getContent } from "../../lib/content";
 import {
   changeLabel,
-  dashboardLoad,
   dashboardState,
   dayMonth,
   fetchDashboard,
   nearlyOut,
+  openDashboard,
   planName,
   renewsLine,
   resetLine,
@@ -27,7 +27,11 @@ import { FieldIcon } from "../icons/FieldIcon";
 import scanStyles from "../scan/scan.module.css";
 import styles from "./dashboard.module.css";
 
-type View = DashboardLoad | { kind: "loading" };
+/**
+ * "checking": before the waiting-scan check has run (and the server's HTML), nothing is shown
+ * under the top bar, so someone forwarded to their waiting scan never sees the Dashboard.
+ */
+type View = DashboardLoad | { kind: "checking" } | { kind: "loading" };
 
 /**
  * F1 Dashboard (Build Plan Phase 5, PRD Section 15). Signed-in people only: one GET /api/auth/me
@@ -36,14 +40,18 @@ type View = DashboardLoad | { kind: "loading" };
  */
 export function DashboardScreen() {
   const text = getContent("app/dashboard");
-  const [view, setView] = useState<View>({ kind: "loading" });
+  const [view, setView] = useState<View>({ kind: "checking" });
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let current = true;
-    void Promise.all([fetchViewer(), fetchDashboard()]).then(([me, dashboard]) => {
-      if (!current) return;
-      const next = dashboardLoad(me, dashboard);
+    void openDashboard({
+      forward: (path) => window.location.replace(path),
+      onLoading: () => setView((now) => (now.kind === "checking" ? { kind: "loading" } : now)),
+      fetchMe: () => fetchViewer(),
+      fetchDashboard: () => fetchDashboard(),
+    }).then((next) => {
+      if (!current || next.kind === "forwarded") return;
       if (next.kind === "signedOut") {
         window.location.assign(LOGIN_PATH);
         return;
@@ -63,7 +71,7 @@ export function DashboardScreen() {
       />
       <main className={styles.page}>
         <div className={styles.column}>
-          <h1 className={styles.headline}>{text.headline}</h1>
+          {view.kind === "checking" ? null : <h1 className={styles.headline}>{text.headline}</h1>}
           {view.kind === "ready" ? <DashboardCards dashboard={view.dashboard} /> : null}
           {view.kind === "loading" || view.kind === "signedOut" ? <Loading /> : null}
           {view.kind === "failed" ? (

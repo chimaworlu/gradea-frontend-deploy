@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { metadata } from "../app/dashboard/page";
 import { DashboardCards, DashboardScreen } from "../components/dashboard/DashboardScreen";
 import type { AuthUser, DashboardResponse } from "../lib/api/shared";
@@ -13,11 +13,12 @@ import {
   dashboardLoad,
   dashboardState,
   nearlyOut,
+  openDashboard,
   planName,
   renewsLine,
   ringTone,
 } from "../lib/dashboard";
-import { pathAfterLogin } from "../lib/scan/waiting-scan";
+import { pathAfterLogin, readWaitingScan, saveWaitingScan } from "../lib/scan/waiting-scan";
 
 // F1 Dashboard (Build Plan Phase 5, PRD Section 15).
 
@@ -237,8 +238,10 @@ describe("route and log in", () => {
     expect(dashboardLoad(ok, { kind: "error", code: "internal_error" })).toEqual({
       kind: "failed",
     });
+    // Before the waiting-scan check, the server's HTML shows nothing of the Dashboard.
     const page = html(renderToStaticMarkup(createElement(DashboardScreen)));
-    expect(page).toContain(text.loading);
+    expect(page).not.toContain(text.headline);
+    expect(page).not.toContain(text.loading);
     expect(page).not.toContain(text.latestScore.label);
     expect(metadata.robots).toEqual({ index: false, follow: false });
   });
@@ -249,5 +252,68 @@ describe("route and log in", () => {
     expect(AFTER_SIGNUP_PATH).toBe("/upload");
     const login = readFileSync(join(ROOT, "components", "auth", "LoginForm.tsx"), "utf8");
     expect(login).toContain("window.location.assign(pathAfterLogin())");
+  });
+});
+
+describe("a guest scan waiting after Google sign-in", () => {
+  function memoryStorage(): Storage {
+    const items = new Map<string, string>();
+    return {
+      get length() {
+        return items.size;
+      },
+      clear: () => items.clear(),
+      getItem: (key) => items.get(key) ?? null,
+      key: (index) => [...items.keys()][index] ?? null,
+      removeItem: (key) => {
+        items.delete(key);
+      },
+      setItem: (key, value) => {
+        items.set(key, value);
+      },
+    };
+  }
+
+  const steps = (storage: Storage) => ({
+    storage,
+    now: new Date("2026-11-12T10:00:00.000Z"),
+    forward: vi.fn<(path: string) => void>(),
+    onLoading: vi.fn<() => void>(),
+    fetchMe: vi.fn(() => Promise.resolve({ kind: "ok" as const, data: { user } })),
+    fetchDashboard: vi.fn(() => Promise.resolve({ kind: "ok" as const, data: free })),
+  });
+
+  it("forwards to the upload page to claim it, with no API call and no Dashboard", async () => {
+    const storage = memoryStorage();
+    saveWaitingScan(
+      { scanSessionId: "s1", guestToken: "t1", expiresAt: "2026-11-12T10:20:00.000Z" },
+      storage,
+    );
+    const run = steps(storage);
+    expect(await openDashboard(run)).toEqual({ kind: "forwarded" });
+    expect(run.forward).toHaveBeenCalledExactlyOnceWith("/upload");
+    expect(run.onLoading).not.toHaveBeenCalled();
+    expect(run.fetchMe).not.toHaveBeenCalled();
+    expect(run.fetchDashboard).not.toHaveBeenCalled();
+    // Left in place: the upload page claims it.
+    expect(readWaitingScan(run.now, storage)).toBeDefined();
+  });
+
+  it("with no scan waiting, or only an expired one, stays and loads the Dashboard", async () => {
+    const none = steps(memoryStorage());
+    expect(await openDashboard(none)).toEqual({ kind: "ready", user, dashboard: free });
+    expect(none.forward).not.toHaveBeenCalled();
+    expect(none.onLoading).toHaveBeenCalledOnce();
+    expect(none.fetchMe).toHaveBeenCalledOnce();
+    expect(none.fetchDashboard).toHaveBeenCalledOnce();
+
+    const storage = memoryStorage();
+    saveWaitingScan(
+      { scanSessionId: "s1", guestToken: "t1", expiresAt: "2026-11-12T09:59:00.000Z" },
+      storage,
+    );
+    const expired = steps(storage);
+    expect((await openDashboard(expired)).kind).toBe("ready");
+    expect(expired.forward).not.toHaveBeenCalled();
   });
 });
