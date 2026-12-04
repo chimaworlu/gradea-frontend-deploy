@@ -66,7 +66,7 @@ describe("the waiting guest scan in sessionStorage", () => {
     saveWaitingScan(scan, storage);
     expect(readWaitingScan(new Date("2026-11-21T12:30:00.000Z"), storage)).toBeUndefined();
     expect(storage.length).toBe(0);
-    expect(pathAfterLogin(uploadedAt, storage)).toBe("/");
+    expect(pathAfterLogin(uploadedAt, storage)).toBe("/dashboard");
   });
 
   it("is claimed once after returning, then gone", async () => {
@@ -115,7 +115,7 @@ describe("the waiting guest scan in sessionStorage", () => {
     expect(saveWaitingScan(scan, storage)).toBe(false);
     expect(readWaitingScan(uploadedAt, storage)).toBeUndefined();
     expect(() => clearWaitingScan(storage)).not.toThrow();
-    expect(pathAfterLogin(uploadedAt, storage)).toBe("/");
+    expect(pathAfterLogin(uploadedAt, storage)).toBe("/dashboard");
     // No sessionStorage at all, as on the server.
     expect(readWaitingScan(uploadedAt, undefined)).toBeUndefined();
   });

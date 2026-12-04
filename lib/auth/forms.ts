@@ -147,8 +147,11 @@ export function queryErrorWording(error: string | string[] | undefined): string 
 export const LOGIN_PATH = "/login";
 export const SIGNUP_PATH = "/signup";
 
-/** Where a user who logs in goes for now. The Dashboard does not exist yet. */
-export const AFTER_AUTH_PATH = "/";
+/**
+ * Where a user who logs in with no scan waiting goes: the Dashboard (F1 dev notes). Sign-up goes
+ * to the upload page instead (AFTER_SIGNUP_PATH).
+ */
+export const AFTER_AUTH_PATH = "/dashboard";
 
 /**
  * Where a new account with no scan waiting lands: the upload page as a Free user (Build Plan

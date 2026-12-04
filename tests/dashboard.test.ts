@@ -1,0 +1,253 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { metadata } from "../app/dashboard/page";
+import { DashboardCards, DashboardScreen } from "../components/dashboard/DashboardScreen";
+import type { AuthUser, DashboardResponse } from "../lib/api/shared";
+import { AFTER_AUTH_PATH, AFTER_SIGNUP_PATH } from "../lib/auth/forms";
+import { getContent } from "../lib/content";
+import {
+  changeLabel,
+  dashboardLoad,
+  dashboardState,
+  nearlyOut,
+  planName,
+  renewsLine,
+  ringTone,
+} from "../lib/dashboard";
+import { pathAfterLogin } from "../lib/scan/waiting-scan";
+
+// F1 Dashboard (Build Plan Phase 5, PRD Section 15).
+
+const text = getContent("app/dashboard");
+const ROOT = join(__dirname, "..");
+const html = (markup: string) => markup.replaceAll("&#x27;", "'");
+const CHEVRON = "m9 18 6-6-6-6";
+
+const user: AuthUser = {
+  id: "u1",
+  email: "someone@example.test",
+  career_level: "entry",
+  subscription_status: "free",
+  subscription_plan: null,
+  subscription_expires_at: null,
+  grace_until: null,
+  region: "nigeria",
+  role: "user",
+  sign_in_method: "email",
+  created_at: "2026-11-01T00:00:00.000Z",
+};
+
+const free: DashboardResponse = {
+  latest_score: {
+    scan_type: "general",
+    score: 64,
+    scanned_at: "2026-11-12T10:00:00.000Z",
+    change: 6,
+  },
+  recent_scans: [
+    {
+      scan_session_id: null,
+      scan_type: "general",
+      score: 64,
+      scanned_at: "2026-11-12T10:00:00.000Z",
+    },
+    {
+      scan_session_id: null,
+      scan_type: "general",
+      score: 58,
+      scanned_at: "2026-11-02T10:00:00.000Z",
+    },
+    {
+      scan_session_id: null,
+      scan_type: "smart_target",
+      score: 71,
+      scanned_at: "2026-10-28T10:00:00.000Z",
+    },
+  ],
+  plan: { tier: "free", plan_name: null, renews_at: null },
+  usage: {
+    general: { used: 2, limit: 5, remaining: 3 },
+    job_specific: { used: 0, limit: 1, remaining: 1 },
+    reset_at: "2026-11-30T23:00:00.000Z",
+    pause_until: null,
+    fair_use_applies: false,
+  },
+  autofix_trial_used: false,
+  career_level: "entry",
+};
+
+const pro: DashboardResponse = {
+  ...free,
+  recent_scans: free.recent_scans.map((scan, index) => ({
+    ...scan,
+    scan_session_id: `s${index}`,
+  })),
+  plan: { tier: "pro", plan_name: "monthly", renews_at: "2026-12-10T10:00:00.000Z" },
+  usage: {
+    general: { used: 9, limit: null, remaining: null },
+    job_specific: { used: 2, limit: null, remaining: null },
+    reset_at: "2026-11-30T23:00:00.000Z",
+    pause_until: null,
+    fair_use_applies: true,
+  },
+};
+
+const newUser: DashboardResponse = {
+  ...free,
+  latest_score: null,
+  recent_scans: [],
+  usage: { ...free.usage, general: { used: 0, limit: 5, remaining: 5 } },
+};
+
+const cards = (dashboard: DashboardResponse) =>
+  html(renderToStaticMarkup(createElement(DashboardCards, { dashboard })));
+
+describe("the three states", () => {
+  it("Free: score, scans left, trial, recent scans, career level and the PRO band", () => {
+    expect(dashboardState(free)).toBe("free");
+    const page = cards(free);
+    for (const label of [
+      text.latestScore.label,
+      text.scansLeft.label,
+      text.autofixTrial.label,
+      text.recentScans.label,
+      text.careerLevel.label,
+    ])
+      expect(page).toContain(`>${label}</h2>`);
+    expect(page).toContain(">3 of 5 left<");
+    expect(page).toContain(">1 of 1 left<");
+    expect(page).toContain(text.autofixTrial.notUsed);
+    expect(page).toContain(`>${text.proBand.title}</h2>`);
+    expect(page).toContain(">Entry level<");
+    expect(page).toMatch(/<a[^>]*href="\/profile"[^>]*>Edit<\/a>/);
+    expect(page).not.toContain(text.plan.label);
+    // Every Get PRO is switched off until billing exists.
+    expect(page.match(/<button[^>]*disabled=""[^>]*>Get PRO<\/button>/g)).toHaveLength(2);
+  });
+
+  it("PRO: plan and usage, chevron rows, no upgrade note and no PRO band", () => {
+    expect(dashboardState(pro)).toBe("pro");
+    const page = cards(pro);
+    expect(page).toContain(`>${text.plan.label}</h2>`);
+    expect(page).toContain(">PRO Monthly<");
+    expect(page).toContain(">Renews on 10 Dec 2026<");
+    expect(page).toContain(`>${text.usage.unlimited}<`);
+    expect(page).toContain(`>${text.usage.fairUse}<`);
+    expect(page.match(new RegExp(CHEVRON, "g"))).toHaveLength(3);
+    expect(page).not.toContain(text.recentScans.upgrade);
+    expect(page).not.toContain(text.proBand.title);
+    expect(page).not.toContain(text.scansLeft.label);
+    // Historical Review is not built yet: the rows open nothing.
+    expect(page).not.toMatch(/<a[^>]*href="\/history/);
+  });
+
+  it("New user: No scans yet, Scans left, trial and the band; no score, rows or career", () => {
+    expect(dashboardState(newUser)).toBe("newUser");
+    const page = cards(newUser);
+    expect(page).toContain(`>${text.newUser.title}</h2>`);
+    expect(page).toMatch(/<a[^>]*href="\/upload"[^>]*>Scan my CV<\/a>/);
+    expect(page).toContain(">5 of 5 left<");
+    expect(page).toContain(`>${text.autofixTrial.label}</h2>`);
+    expect(page).toContain(`>${text.proBand.title}</h2>`);
+    for (const absent of [text.latestScore.label, text.recentScans.label, text.careerLevel.label])
+      expect(page).not.toContain(absent);
+  });
+});
+
+describe("latest score", () => {
+  it("the change line is hidden with only one scan", () => {
+    expect(changeLabel(null)).toBeUndefined();
+    const one = cards({ ...free, latest_score: { ...free.latest_score!, change: null } });
+    expect(one).not.toContain(text.latestScore.since);
+    expect(cards(free)).toContain(">+6 points<");
+    expect(changeLabel(-1)).toBe("-1 point");
+    expect(changeLabel(0)).toBe("No change");
+  });
+
+  it("the ring is amber below 75 and green from 75, never red", () => {
+    expect(ringTone(74)).toBe("flagged");
+    expect(ringTone(75)).toBe("strong");
+    expect(cards(free)).toContain('data-tone="flagged"');
+    const strong = cards({ ...free, latest_score: { ...free.latest_score!, score: 75 } });
+    expect(strong).toContain('data-tone="strong"');
+    const css = readFileSync(join(ROOT, "components", "dashboard", "dashboard.module.css"), "utf8");
+    expect(css).toMatch(/\.ring \{\s+--ring-color: var\(--color-warning\);/);
+    expect(css).toMatch(/\.ringStrong \{\s+--ring-color: var\(--color-success\);/);
+    expect(css).not.toContain("--color-error");
+  });
+});
+
+describe("your plan while billing is not built", () => {
+  it("no plan name shows just PRO, and no date shows no line at all", () => {
+    const plan = { tier: "pro" as const, plan_name: null, renews_at: null };
+    expect(planName(plan)).toBe("PRO");
+    expect(renewsLine(plan)).toBeUndefined();
+    const page = cards({ ...pro, plan });
+    expect(page).toMatch(
+      /aria-label="Your plan"><h2[^>]*>Your plan<\/h2><p[^>]*>PRO<\/p><\/section>/,
+    );
+    expect(page).not.toContain("Renews on");
+  });
+});
+
+describe("nearly out of scans", () => {
+  it("shows the reset line and Get PRO under a row with 1 or 0 left, never red", () => {
+    expect(nearlyOut({ used: 4, limit: 5, remaining: 1 })).toBe(true);
+    expect(nearlyOut({ used: 5, limit: 5, remaining: 0 })).toBe(true);
+    expect(nearlyOut({ used: 3, limit: 5, remaining: 2 })).toBe(false);
+    // A fresh 1 of 1 Job-specific is not nearly out (the Free and New user frames).
+    expect(nearlyOut({ used: 0, limit: 1, remaining: 1 })).toBe(false);
+    expect(nearlyOut({ used: 1, limit: 1, remaining: 0 })).toBe(true);
+    expect(nearlyOut({ used: 9, limit: null, remaining: null })).toBe(false);
+    const page = cards({
+      ...free,
+      usage: { ...free.usage, general: { used: 4, limit: 5, remaining: 1 } },
+    });
+    expect(page).toContain("Resets on 1 Dec.");
+    expect(page.match(/Resets on/g)).toHaveLength(1);
+    expect(cards(free)).not.toContain("Resets on");
+    const css = readFileSync(join(ROOT, "components", "dashboard", "dashboard.module.css"), "utf8");
+    expect(css).toMatch(/\.nearlyOut \{[^}]*color: var\(--color-on-surface-variant\);/);
+  });
+});
+
+describe("recent scans", () => {
+  it("Free rows have no chevron and no link, with the upgrade note", () => {
+    const page = cards(free);
+    expect(page).not.toContain(CHEVRON);
+    expect(page).not.toMatch(/<li[^>]*>(?:(?!<\/li>).)*<a /);
+    expect(page).toContain(text.recentScans.upgrade);
+    expect(page).toContain(">12 Nov<");
+    expect(page).toContain(">Job-specific<");
+  });
+});
+
+describe("route and log in", () => {
+  it("only a real signed-out answer goes to log in; a failure shows a retry", () => {
+    const ok = { kind: "ok" as const, data: { user } };
+    const dash = { kind: "ok" as const, data: free };
+    expect(dashboardLoad(ok, dash)).toEqual({ kind: "ready", user, dashboard: free });
+    expect(dashboardLoad({ kind: "error", code: "not_signed_in" }, dash)).toEqual({
+      kind: "signedOut",
+    });
+    expect(dashboardLoad(ok, { kind: "network" })).toEqual({ kind: "failed" });
+    expect(dashboardLoad(ok, { kind: "error", code: "internal_error" })).toEqual({
+      kind: "failed",
+    });
+    const page = html(renderToStaticMarkup(createElement(DashboardScreen)));
+    expect(page).toContain(text.loading);
+    expect(page).not.toContain(text.latestScore.label);
+    expect(metadata.robots).toEqual({ index: false, follow: false });
+  });
+
+  it("log in with no scan waiting lands on the Dashboard; sign-up still goes to upload", () => {
+    expect(AFTER_AUTH_PATH).toBe("/dashboard");
+    expect(pathAfterLogin(new Date(), undefined)).toBe("/dashboard");
+    expect(AFTER_SIGNUP_PATH).toBe("/upload");
+    const login = readFileSync(join(ROOT, "components", "auth", "LoginForm.tsx"), "utf8");
+    expect(login).toContain("window.location.assign(pathAfterLogin())");
+  });
+});

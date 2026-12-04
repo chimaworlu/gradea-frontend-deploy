@@ -1,0 +1,76 @@
+{
+  "id": "F1",
+  "title": "Dashboard",
+  "meta": {
+    "title": "Dashboard | Gradea"
+  },
+  "headline": "Welcome back",
+  "loading": "Loading your dashboard...",
+  "loadError": {
+    "message": "We couldn't load your dashboard. Check your connection and try again.",
+    "retry": "Try again"
+  },
+  "newUser": {
+    "title": "No scans yet",
+    "body": "Upload your CV and get your first grade in seconds.",
+    "scan": "Scan my CV"
+  },
+  "latestScore": {
+    "label": "Latest score",
+    "ring": "Latest score: {score} out of 100",
+    "change": {
+      "up": { "one": "+1 point", "other": "+{count} points" },
+      "down": { "one": "-1 point", "other": "-{count} points" },
+      "same": "No change"
+    },
+    "since": "since your last scan"
+  },
+  "scansLeft": {
+    "label": "Scans left this month",
+    "general": "General",
+    "jobSpecific": "Job-specific",
+    "left": "{remaining} of {limit} left",
+    "nearlyOut": "Resets on {date}.",
+    "getPro": "Get PRO"
+  },
+  "autofixTrial": {
+    "label": "AutoFix trial",
+    "notUsed": "Not used yet. Pick one flagged line and we'll rewrite it.",
+    "used": "Used. Get PRO to fix every flagged line."
+  },
+  "plan": {
+    "label": "Your plan",
+    "pro": "PRO",
+    "names": {
+      "day_pass": "PRO Day Pass",
+      "weekly": "PRO Weekly",
+      "monthly": "PRO Monthly",
+      "three_month": "PRO 3-Month"
+    },
+    "renewsOn": "Renews on {date}"
+  },
+  "usage": {
+    "label": "Usage",
+    "unlimited": "Unlimited scans",
+    "fairUse": "A fair-use limit applies."
+  },
+  "recentScans": {
+    "label": "Recent scans",
+    "types": {
+      "general": "General",
+      "smart_target": "Job-specific"
+    },
+    "upgrade": "Upgrade to open past results.",
+    "getPro": "Get PRO"
+  },
+  "careerLevel": {
+    "label": "Career level",
+    "body": "Your scores are calibrated to this.",
+    "edit": "Edit"
+  },
+  "proBand": {
+    "title": "With PRO",
+    "body": "Line-by-line feedback, AutoFix on every flagged line, Magic Write and Historical Review.",
+    "getPro": "Get PRO"
+  }
+}

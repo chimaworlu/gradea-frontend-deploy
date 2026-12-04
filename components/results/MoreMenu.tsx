@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { getContent } from "../../lib/content";
+import { DASHBOARD_PATH } from "../../lib/dashboard";
 import { MenuPanel, type MenuEntry } from "../app/MenuPanel";
 import { FieldIcon } from "../icons/FieldIcon";
 import uploadStyles from "../scan/upload.module.css";
@@ -9,8 +10,8 @@ import styles from "./more.module.css";
 
 /**
  * The "..." button in the results top bar and its menu (B8 "More menu", PRD FR-28), on the menu
- * shared with the avatar menu. Dashboard and Download CV are shown switched off until their
- * pages exist (Build Plan Phases 5 and 7); Feedback opens D4.
+ * shared with the avatar menu. Dashboard opens F1; Download CV is shown switched off until it
+ * exists (Build Plan Phase 7); Feedback opens D4.
  */
 export function MoreMenu({
   onFeedback,
@@ -38,7 +39,16 @@ export function MoreMenu({
   }, [open]);
 
   const entries: MenuEntry[] = [
-    { key: "dashboard", label: text.dashboard, icon: "layoutDashboard", enabled: false },
+    {
+      key: "dashboard",
+      label: text.dashboard,
+      icon: "layoutDashboard",
+      enabled: true,
+      onSelect: () => {
+        setOpen(false);
+        window.location.assign(DASHBOARD_PATH);
+      },
+    },
     { key: "download", label: text.download, icon: "download", enabled: false },
     {
       key: "feedback",
