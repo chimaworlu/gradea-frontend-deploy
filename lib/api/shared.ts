@@ -93,6 +93,12 @@ export const ErrorCode = z.enum([
   // magic_write_draft_closed: the bullet was already decided the other way, or was replaced.
   "magic_write_failed",
   "magic_write_draft_closed",
+  // Magic Write from a line (4 Dec), checked in code with no AI call. magic_write_same_as_line:
+  // the typed facts say nothing the line does not already say (no new number, date, scale or
+  // outcome), so the AI is not called. magic_write_no_improvement: the bullet written is almost
+  // the line again, so it is not offered. Neither stores a bullet or counts toward fair use.
+  "magic_write_same_as_line",
+  "magic_write_no_improvement",
   // Changing the password from Profile (3 Dec, F5). current_password_wrong: the current password
   // typed is wrong (400, not 401, so the screen never reads it as signed out).
   // password_managed_by_google: the account has no password of its own (Google only).
@@ -165,6 +171,8 @@ export const ERROR_STATUSES = {
   pro_required: [403],
   magic_write_failed: [503],
   magic_write_draft_closed: [409],
+  magic_write_same_as_line: [422],
+  magic_write_no_improvement: [422],
   autofix_link_invalid: [400],
   autofix_link_required: [400],
   fair_use_paused: [429],
@@ -692,14 +700,17 @@ export type BulletPlacement = z.infer<typeof BulletPlacement>;
 // One approved change in the working copy (30 Nov, B3 Changes made). The original CV is never
 // changed. AutoFix: `text` is shown in place of the line `line_id`, whose own text stays as it
 // is in `cv`; `placement` is null. Magic Write (1 Dec): `text` is a new bullet, `line_id` is its
-// own id (never a CV line's), and it is shown at `placement`. Add to Skills (3 Dec): `line_id` is
+// own id (never a CV line's), and it is shown at `placement`; one approved in place of its line
+// (4 Dec) is like AutoFix: `line_id` is that CV line, `placement` null, and `category` the flag it
+// fixed. Add to Skills (3 Dec): `line_id` is
 // the skills line, and `text` is that line's whole text in the working copy (its AutoFix
 // rewrite if any, with every keyword added and not undone); every skills_add change of a line
 // carries the same text, so show it in place of the line. `change_id` is what
 // POST /api/scan/:id/changes/:changeId/undo takes. `category` (1 Dec): for AutoFix, the category
 // whose flag the change fixed (the one asked for, or the one the server picked), so the screen can
-// lower that category's count; the server's own scores and counts never change. Null for Magic
-// Write, for a Job-specific line to tailor and for changes made before it was stored. `keyword`
+// lower that category's count; the server's own scores and counts never change. The same for a
+// Magic Write bullet that replaced its flagged line (4 Dec). Null for a new Magic Write line, for
+// a Job-specific line to tailor and for changes made before it was stored. `keyword`
 // (3 Dec): for Add to Skills, the missing keyword the change added, as the scan names it (its main
 // name), so the screen can tell which keyword is already added after a reload; null for every other
 // change.
@@ -1193,9 +1204,16 @@ export type MagicWriteEntryPoint = z.infer<typeof MagicWriteEntryPoint>;
 // POST /api/scan/:id/magic-write. Signed-in owner only, PRO only (403 pro_required on Free,
 // before any AI call; no trial). General and Job-specific scans, once scored (409
 // scan_not_scored before). `keyword` only with entry_point missing_keyword: a hint, used in the
-// bullet only when the facts say it, never added as a fact. `line_id` with entry_point
-// autofix_unknown only, and required there: a line of this scan's CV (404 not_found otherwise),
-// whose text is also a source of the check. Any other mix is 400 validation_failed. Asking again
+// bullet only when the facts say it, never added as a fact. `line_id` is the flagged line it
+// starts from: required with entry_point autofix_unknown, optional with weak_area (4 Dec), never
+// with rail or missing_keyword. It must be a line of this scan's CV (404 not_found otherwise); its
+// text is also a source of the check, and the bullet replaces it by default (`replaces` in the
+// answer). `category` (4 Dec), only with `line_id` on a General scan: which of the line's flags
+// the bullet fixes (404 not_found when the line has no flag there); without it, the line's first
+// flag. Any other mix is 400 validation_failed. With `line_id`, two checks in code (4 Dec): typed
+// facts that say nothing the line does not (no new number, date, scale or outcome) are 422
+// magic_write_same_as_line before any AI call, and a bullet that is almost the line again is 422
+// magic_write_no_improvement; neither stores a bullet or counts toward fair use. Asking again
 // gives another version and closes the earlier open bullet of the scan. 503 magic_write_failed
 // when no safe bullet could be written; nothing is stored.
 // `place_id` (3 Dec, C2 Missing, Role picked): only with missing_keyword and `keyword`, which
@@ -1213,18 +1231,21 @@ export const MagicWriteRequest = z.strictObject({
     .regex(/^[A-Za-z0-9_-]{1,64}$/)
     .optional(),
   place_id: z.string().min(1).max(80).optional(),
+  category: ScoreCategory.optional(),
 });
 export type MagicWriteRequest = z.input<typeof MagicWriteRequest>;
 
-// One Magic Write bullet. `draft_text` always passed the never-fabricate check. `placement` is
-// set once it is approved, and kept after an Undo. `in_working_copy` is true while it is approved
-// and not undone.
+// One Magic Write bullet. `draft_text` always passed the never-fabricate check. Once approved
+// as a new line, `placement` is set; once approved in place of its line (4 Dec, mode replace),
+// `replaced_line_id` is that CV line's id and `placement` null. Both are kept after an Undo.
+// `in_working_copy` is true while it is approved and not undone.
 export const MagicWriteChange = z.strictObject({
   change_id: z.string().min(1),
   draft_text: z.string().min(1),
   status: AutoFixStatus,
   in_working_copy: z.boolean(),
   placement: BulletPlacement.nullable(),
+  replaced_line_id: z.string().min(1).nullable(),
 });
 export type MagicWriteChange = z.infer<typeof MagicWriteChange>;
 
@@ -1285,11 +1306,20 @@ export type PlacementTarget = z.infer<typeof PlacementTarget>;
 // The bullet (C8 Draft ready), every place it can go, and the one picked for the dropdown
 // (`suggested_entry_id`): the entry of the line it was started from, else the first entry whose
 // dates cover the years typed in "when", else null. Empty `placements` means the CV has no job
-// or project to put it under: it can only be copied.
+// or project to put it under: it can only be copied. `replaces` (4 Dec): the line it was started
+// from (entry points weak_area with a line, and autofix_unknown), with its text in the working
+// copy now; approving replaces that line by default. Null for rail and missing_keyword, which
+// always add a new line.
+export const ReplacedLine = z.strictObject({
+  line_id: z.string().min(1),
+  text: z.string(),
+});
+export type ReplacedLine = z.infer<typeof ReplacedLine>;
 export const MagicWriteResponse = z.strictObject({
   change: MagicWriteChange,
   placements: z.array(PlacementTarget),
   suggested_entry_id: z.string().min(1).nullable(),
+  replaces: ReplacedLine.nullable(),
 });
 export type MagicWriteResponse = z.infer<typeof MagicWriteResponse>;
 
@@ -1300,13 +1330,20 @@ export const MagicWriteRespondParams = z.strictObject({
 export type MagicWriteRespondParams = z.infer<typeof MagicWriteRespondParams>;
 
 // POST /api/scan/:id/magic-write/:changeId/respond. Signed-in owner only, PRO only. "approve"
-// ("Add to my CV") adds the bullet to the working copy under `entry_id`, required with approve
-// and an entry of this scan's CV (400 validation_failed otherwise); "reject" closes it. Repeating
-// the same decision answers the bullet as it is. 409 magic_write_draft_closed for a bullet
-// decided the other way or replaced. No AI call.
+// ("Add to my CV") puts the bullet in the working copy; "reject" closes it. `mode` (4 Dec), with
+// approve only: "replace" shows the bullet in place of the line it was started from, like an
+// AutoFix change (the default for a bullet with `replaces`; 400 validation_failed for one without,
+// and with an `entry_id`; 409 autofix_line_changed when that line already has a change in the
+// working copy); "add" (the default for rail and missing_keyword) adds it as a new line under
+// `entry_id`, required then and an entry of this scan's CV (400 validation_failed otherwise).
+// Repeating the same decision answers the bullet as it is. 409 magic_write_draft_closed for a
+// bullet decided the other way or replaced. No AI call.
+export const MagicWriteMode = z.enum(["replace", "add"]);
+export type MagicWriteMode = z.infer<typeof MagicWriteMode>;
 export const MagicWriteRespondRequest = z.strictObject({
   decision: z.enum(["approve", "reject"]),
   entry_id: z.string().min(1).max(64).optional(),
+  mode: MagicWriteMode.optional(),
 });
 export type MagicWriteRespondRequest = z.input<typeof MagicWriteRespondRequest>;
 export const MagicWriteRespondResponse = z.strictObject({ change: MagicWriteChange });
