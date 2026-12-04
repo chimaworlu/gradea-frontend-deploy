@@ -11,7 +11,6 @@
       "one": "{count} issue",
       "other": "{count} issues"
     },
-    "noIssues": "No issues",
     "pro": "PRO",
     "proLabel": "Locked. The lines unlock with PRO.",
     "categoriesLabel": "Categories",
@@ -50,8 +49,14 @@
     "flaggedLines": "Flagged lines",
     "showMore": "Show {count} more",
     "noIssues": {
-      "heading": "No issues",
-      "body": "Nothing in this category needs work right now."
+      "title": "No issues found here.",
+      "body": "Nothing to fix in this category.",
+      "summaries": {
+        "impact_achievements": "Your bullets show clear results. Nice work.",
+        "brevity_style": "Your lines are short and easy to read. Nice work.",
+        "leadership_growth": "Your CV shows you leading and growing. Nice work.",
+        "ats_formatting": "Hiring software can read your CV cleanly. Nice work."
+      }
     },
     "locked": {
       "body": {

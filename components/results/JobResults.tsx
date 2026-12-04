@@ -4,7 +4,9 @@ import { useEffect, useMemo, useState } from "react";
 import { fillPlaceholders, getContent, keywordGroupLabel } from "../../lib/content";
 import {
   LINES_SHOWN_FIRST,
+  allKeywordsMatched,
   keywordRows,
+  nothingToTailor,
   keywordTotals,
   tailorView,
   type KeywordRow,
@@ -26,6 +28,7 @@ import { FieldIcon } from "../icons/FieldIcon";
 import scanStyles from "../scan/scan.module.css";
 import { ChangesMadeButton, DontKnowNote, LineCard, type AutoFixContext } from "./AutoFix";
 import { CvPage, cvLineId } from "./CvPage";
+import { GoodNewsCard } from "./GoodNewsCard";
 import { JobDescriptionRow } from "./JobDescriptionRow";
 import kpStyles from "./keyword-popups.module.css";
 import { MatchedKeywordPopup } from "./KeywordPopups";
@@ -62,6 +65,11 @@ export function JobResults({
   const score = result.relevancy_score;
   const missing = text.missingKeywords;
   const tailor = tailorView(result);
+  // F9 empty states, from the server's counts only: every keyword matched, and no line to
+  // tailor. They are separate checks, so either can show without the other.
+  const allMatched = allKeywordsMatched(totals);
+  const noTailoring = tailor === undefined && nothingToTailor(result);
+  const all = text.keywordMatch.allMatched;
   // Add to Skills (C2 After Add to Skills): an added word shows with the matched chips and counts
   // in its group, worked out from the working copy. The score and the headline stay the server's
   // until a re-score.
@@ -133,14 +141,30 @@ export function JobResults({
             {text.keywordMatch.heading}
           </h1>
           <p className={styles.matchHeadline}>
-            {fillPlaceholders(
-              totals.total === 1
-                ? text.keywordMatch.headline.one
-                : text.keywordMatch.headline.other,
-              { matched: totals.matched, total: totals.total },
-            )}
-            {pickKeyword !== undefined ? <> {text.keywordMatch.tapMissing}</> : null}
+            {allMatched
+              ? fillPlaceholders(totals.total === 1 ? all.headline.one : all.headline.other, {
+                  total: totals.total,
+                })
+              : fillPlaceholders(
+                  totals.total === 1
+                    ? text.keywordMatch.headline.one
+                    : text.keywordMatch.headline.other,
+                  { matched: totals.matched, total: totals.total },
+                )}
+            {pickKeyword !== undefined && !allMatched ? <> {text.keywordMatch.tapMissing}</> : null}
           </p>
+          {/* F9 All keywords matched: the card, then the groups with their matched chips only.
+              The frame shows the card alone, but the notes keep the chips because they are the
+              only way into the C2 Matched popup. No group has a missing word, so no "Missing
+              from your CV" row is drawn. */}
+          {allMatched ? (
+            <GoodNewsCard
+              title={fillPlaceholders(totals.total === 1 ? all.title.one : all.title.other, {
+                total: totals.total,
+              })}
+              body={all.body}
+            />
+          ) : null}
           <ul className={styles.keywordGroups}>
             {rows.map((row) => (
               <KeywordGroupRow
@@ -158,6 +182,13 @@ export function JobResults({
             ))}
           </ul>
 
+          {/* F9 Nothing to tailor: the heading and one card, with no AutoFix and no Show more. */}
+          {noTailoring ? (
+            <>
+              <h2 className={styles.sectionTitle}>{text.tailor.heading}</h2>
+              <GoodNewsCard title={text.tailor.nothing.title} body={text.tailor.nothing.body} />
+            </>
+          ) : null}
           {tailor !== undefined ? (
             <TailorSection
               view={tailor}

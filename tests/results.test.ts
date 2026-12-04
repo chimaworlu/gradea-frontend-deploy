@@ -115,7 +115,7 @@ describe("B3 results", () => {
       createElement(Results, { result: result("done", [6, 3, 0, 2]) }),
     );
     expect(html).toContain("80 · 3 issues");
-    expect(html).toContain(`77 · ${text.leftRail.noIssues}`);
+    expect(html).toContain("77 · 0 issues");
     expect(html.match(/>PRO</g)).toHaveLength(2);
   });
 
