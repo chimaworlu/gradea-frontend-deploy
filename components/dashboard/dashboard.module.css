@@ -92,6 +92,11 @@
   letter-spacing: var(--font-body-medium-letter-spacing);
 }
 
+/* The same card with no outline (History, F2 dev notes). */
+.cardFlat {
+  border-color: transparent;
+}
+
 /* "Latest score", "Scans left this month": 14 semibold, muted, 16 above the content. */
 .cardLabel {
   margin-bottom: var(--space-16);

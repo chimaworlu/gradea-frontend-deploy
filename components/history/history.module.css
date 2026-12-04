@@ -1,0 +1,410 @@
+/* F2 History. Token variables only (design-system-rules). Measured on the 1440 frames: the 880
+   column, 48 above the headline, the first card 24 under it, 16 between cards, 24 inside. */
+
+.page {
+  padding: var(--space-48) var(--space-page-gutter) var(--space-96);
+}
+
+/* 880 wide, centred, never wider than the screen. No token is 880: it is the app width (1120)
+   less 240, two 96 steps and a 48 of the spacing scale. */
+.column {
+  width: min(
+    calc(var(--layout-max-width-app) - var(--space-96) - var(--space-96) - var(--space-48)),
+    100%
+  );
+  min-width: 0;
+  margin: 0 auto;
+}
+
+/* "History": Lora Bold 40 (display medium); the phone headline size below 640. */
+.headline {
+  margin-bottom: var(--space-24);
+  color: var(--color-on-surface);
+  font: var(--font-display-medium);
+  letter-spacing: var(--font-display-medium-letter-spacing);
+}
+
+/* ---- Cards ---- */
+
+/* White on the paper background with no outline (removed on purpose, F2 dev notes). */
+.card {
+  min-width: 0;
+  padding: var(--space-card-padding);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-container-lowest);
+  color: var(--color-on-surface);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}
+
+.card + .card,
+.banner + .card {
+  margin-top: var(--space-16);
+}
+
+/* "Your score over time", "All scans": 14 semibold, muted. */
+.cardTitle {
+  color: var(--color-on-surface-variant);
+  font: var(--font-label-large);
+  letter-spacing: var(--font-label-large-letter-spacing);
+}
+
+.muted {
+  color: var(--color-on-surface-variant);
+}
+
+/* While loading: the two cards' shapes, so nothing jumps when they arrive. */
+.skeletonTrend {
+  min-height: calc(var(--space-96) * 3 + var(--space-32));
+}
+
+.skeletonList {
+  min-height: calc(var(--space-96) * 3);
+}
+
+.retry {
+  margin-top: var(--space-16);
+}
+
+/* ---- PRO ended banner ---- */
+
+/* The soft navy band, 24 inside: the lock, the two lines, then Get PRO again. */
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-16) var(--space-24);
+  padding: var(--space-card-padding);
+  border-radius: var(--radius-lg);
+  background: var(--color-primary-soft);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}
+
+.bannerIcon {
+  flex-shrink: 0;
+  width: var(--size-icon);
+  height: var(--size-icon);
+  color: var(--color-on-surface-variant);
+}
+
+.bannerText {
+  flex: 1 1 calc(var(--space-96) * 2);
+  min-width: 0;
+}
+
+.bannerTitle {
+  margin-bottom: var(--space-4);
+  color: var(--color-on-surface);
+  font: var(--font-title-medium);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--font-title-medium-letter-spacing);
+}
+
+/* ---- Trend card ---- */
+
+/* The title and change line on the left, the switch on the right. */
+.trendHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-16);
+}
+
+/* "+6 points since your last scan": 16 semibold, under the title. */
+.change {
+  margin-top: var(--space-4);
+  color: var(--color-on-surface);
+  font: var(--font-title-medium);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--font-title-medium-letter-spacing);
+}
+
+/* All, General, Job-specific: 36 tall on the soft navy, the chosen one on the light navy. */
+.switch {
+  display: inline-flex;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-primary-soft);
+}
+
+.switchOption {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(var(--size-button-small) - var(--space-8));
+  padding: 0 var(--space-12);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-on-surface-variant);
+  font: var(--font-label-large);
+  letter-spacing: var(--font-label-large-letter-spacing);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--easing-standard);
+}
+
+.switchOption:hover {
+  color: var(--color-primary);
+}
+
+.switchOption[aria-checked="true"] {
+  background: var(--color-primary-container);
+  color: var(--color-primary);
+}
+
+/* No scans of the chosen kind. */
+.none {
+  padding: var(--space-48) 0;
+  color: var(--color-on-surface-variant);
+  text-align: center;
+}
+
+/* ---- Chart ---- */
+
+.chart {
+  margin-top: var(--space-32);
+}
+
+/* The plot, 144 tall: lines at the top, middle and bottom of the score range, across the card. */
+.frame {
+  position: relative;
+  height: calc(var(--space-96) + var(--space-48));
+  border-block: var(--border-width) solid var(--color-border-card);
+}
+
+.frame::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: var(--border-width);
+  background: var(--color-border-card);
+}
+
+/* The dots sit 40 in from each end, as in the design, so the end dates fit under them. */
+.plot {
+  position: absolute;
+  inset: 0 calc(var(--space-32) + var(--space-8));
+}
+
+.plotSvg {
+  display: block;
+  overflow: visible;
+}
+
+/* The 2 navy line (no stroke token: the 2 selected border width). */
+.line {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: var(--border-width-selected);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dot {
+  fill: var(--color-primary);
+}
+
+/* The latest dot: amber below 75, green from 75, never red (as on B3). */
+.flagged {
+  fill: var(--color-warning);
+}
+
+.strong {
+  fill: var(--color-success);
+}
+
+/* Dates centred under their dots, inset like the dots. They never animate. */
+.dates {
+  position: relative;
+  height: var(--space-24);
+  margin: var(--space-24) calc(var(--space-32) + var(--space-8)) 0;
+}
+
+.date {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---- Drawing the line (opening the page, and each filter change) ---- */
+
+/* The line draws itself left to right, evenly, in 800 (the score token, 0 with reduced motion). */
+.line.animate {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw var(--duration-score) linear forwards;
+}
+
+/* Each dot appears as the line reaches it (its share of the line, set in --delay). */
+.dot.animate {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dot-in var(--duration-medium) var(--easing-standard) forwards;
+  animation-delay: calc(var(--delay) * var(--duration-score));
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes dot-in {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Reduced motion: the chart shows at once (the page also leaves the animate class off). */
+@media (prefers-reduced-motion: reduce) {
+  .line.animate,
+  .dot.animate {
+    animation: none;
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ---- Scan list ---- */
+
+.rows {
+  margin: var(--space-8) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A row: the date, the type in muted text, the score on the right, 48 tall with a line between
+   rows. PRO rows end with a chevron, ended rows with a lock. */
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  min-height: var(--size-input);
+  padding: var(--space-8) 0;
+}
+
+.row + .row {
+  border-top: var(--border-width) solid var(--color-border-card);
+}
+
+/* Tabular figures on the numbers only: in Inter they also widen the hyphen of "Job-specific". */
+.rowDate {
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.rowType {
+  flex: 1;
+  min-width: 0;
+  color: var(--color-on-surface-variant);
+  overflow-wrap: anywhere;
+}
+
+.rowScore {
+  flex-shrink: 0;
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.rowIcon {
+  flex-shrink: 0;
+  width: var(--size-icon);
+  height: var(--size-icon);
+  color: var(--color-on-surface);
+}
+
+/* PRO ended: muted rows with a lock, not openable. */
+.rowLocked .rowDate,
+.rowLocked .rowScore,
+.rowLocked .rowIcon {
+  color: var(--color-on-surface-variant);
+}
+
+.showMore {
+  margin-top: var(--space-16);
+}
+
+.upgrade {
+  margin-top: var(--space-16);
+  color: var(--color-on-surface-variant);
+}
+
+/* Phones (not designed yet): one column inside the page gutter, the phone headline, the
+   switch across the width with 44 touch targets, and Get PRO again across the width. */
+@media (width < 640px) {
+  .page {
+    padding: var(--space-24) var(--space-page-gutter) var(--space-48);
+  }
+
+  .headline {
+    margin-bottom: var(--space-16);
+    font: var(--font-headline-medium);
+    letter-spacing: var(--font-headline-medium-letter-spacing);
+  }
+
+  .card + .card,
+  .banner + .card {
+    margin-top: var(--space-12);
+  }
+
+  .trendHead > div:first-child {
+    flex: 1 1 100%;
+  }
+
+  .switch {
+    width: 100%;
+  }
+
+  .switchOption {
+    min-height: calc(var(--size-touch-target) - var(--space-8));
+    padding: 0 var(--space-8);
+  }
+
+  /* Less inset on a narrow plot; the end dates still fit under their dots. */
+  .plot {
+    inset: 0 var(--space-24);
+  }
+
+  .dates {
+    margin-inline: var(--space-24);
+  }
+
+  .row {
+    gap: var(--space-12);
+  }
+
+  .banner {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-16) var(--space-12);
+  }
+
+  .bannerIcon {
+    margin-top: calc(var(--space-4) / 2);
+  }
+
+  .banner button {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+}

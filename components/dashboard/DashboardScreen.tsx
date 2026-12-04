@@ -169,10 +169,17 @@ function GetProLink({ label }: { label: string }) {
   );
 }
 
-function NoScansCard() {
+/**
+ * "No scans yet" with "Scan my CV" (F9 empty state), on the Dashboard and on History. History
+ * cards have no outline, so it passes flat.
+ */
+export function NoScansCard({ flat = false }: { flat?: boolean }) {
   const text = getContent("app/dashboard").newUser;
   return (
-    <section className={`${styles.card} ${styles.empty}`} aria-labelledby="no-scans-title">
+    <section
+      className={`${styles.card} ${styles.empty} ${flat ? styles.cardFlat : ""}`}
+      aria-labelledby="no-scans-title"
+    >
       <FieldIcon name="file" className={styles.emptyIcon} />
       <h2 id="no-scans-title" className={styles.emptyTitle}>
         {text.title}

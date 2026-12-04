@@ -43,7 +43,7 @@ describe("S2 account menu", () => {
     expect(guest).not.toContain('aria-haspopup="menu"');
   });
 
-  it("shows the email, Dashboard, Profile and Sign out on, History and Billing off (B3 Avatar menu)", () => {
+  it("shows the email, Dashboard, History, Profile and Sign out on, Billing off (B3 Avatar menu)", () => {
     const html = renderToStaticMarkup(
       createElement(AccountMenu, { email: user.email, initiallyOpen: true }),
     );
@@ -59,10 +59,9 @@ describe("S2 account menu", () => {
       text.menu.billing,
       text.menu.signOut.default,
     ]);
-    // Dashboard (F1) and Profile (F5) work now; History and Billing come later (Phases 6 and 7).
-    for (const index of [1, 3]) expect(items[index]).toContain('aria-disabled="true"');
-    expect(items[0]).not.toContain("aria-disabled");
-    expect(items[2]).not.toContain("aria-disabled");
+    // Dashboard (F1), History (F2) and Profile (F5) work now; Billing comes later (Phase 7).
+    expect(items[3]).toContain('aria-disabled="true"');
+    for (const index of [0, 1, 2]) expect(items[index]).not.toContain("aria-disabled");
     expect(items[4]).not.toContain("aria-disabled");
     // A line under the email and one before Sign out.
     expect(html.match(/role="separator"|role="presentation"/g)).toHaveLength(2);

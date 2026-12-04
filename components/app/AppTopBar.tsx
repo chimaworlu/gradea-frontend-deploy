@@ -7,6 +7,7 @@ import { LOGIN_PATH, problemMessage } from "../../lib/auth/forms";
 import { avatarInitial, menuStep, signOut, type MenuEvent } from "../../lib/auth/session";
 import { getContent } from "../../lib/content";
 import { DASHBOARD_PATH } from "../../lib/dashboard";
+import { HISTORY_PATH } from "../../lib/history";
 import { PROFILE_PATH } from "../../lib/profile";
 import { UPLOAD_PATH } from "../../lib/scan/upload";
 import type { Viewer } from "../../lib/scan/upload";
@@ -66,8 +67,8 @@ export function AppTopBar({
 
 /**
  * The avatar and its menu (B3 "Avatar menu"): the email, then Dashboard, History, Profile and
- * Billing, then Sign out. Dashboard, Profile and Sign out work; History and Billing come later
- * (Build Plan Phases 6 and 7), so they are shown switched off and do nothing. The email is shown to its owner only,
+ * Billing, then Sign out. Dashboard, History, Profile and Sign out work; Billing comes later
+ * (Build Plan Phase 7), so it is shown switched off and does nothing. The email is shown to its owner only,
  * never logged.
  */
 export function AccountMenu({
@@ -116,7 +117,13 @@ export function AccountMenu({
       enabled: true,
       onSelect: () => window.location.assign(DASHBOARD_PATH),
     },
-    { key: "history", label: text.menu.history, icon: "history", enabled: false },
+    {
+      key: "history",
+      label: text.menu.history,
+      icon: "history",
+      enabled: true,
+      onSelect: () => window.location.assign(HISTORY_PATH),
+    },
     {
       key: "profile",
       label: text.menu.profile,
