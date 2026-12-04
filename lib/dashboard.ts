@@ -53,8 +53,8 @@ export function dashboardLoad(
 /**
  * What the page does on load. After a Google sign-in the API sends the browser here; when a
  * guest scan from before sign-in is waiting in this tab, go on to /upload to claim it, as an
- * email log in does (pathAfterLogin). That check is a sessionStorage read only, done before any
- * request, so a forwarded visit makes no API call and the Dashboard is never shown on the way.
+ * email log in does (pathAfterLogin). That check only reads this tab through readWaitingScan,
+ * before any request, so a forwarded visit makes no API call and never shows the Dashboard.
  */
 export async function openDashboard(steps: {
   forward: (path: string) => void;
