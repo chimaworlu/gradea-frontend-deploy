@@ -632,9 +632,11 @@
 
 /* ---- A3 signup wall ---- */
 
+/* minmax(0, 1fr), not 1fr: a column never grows past the screen to fit a long word, such as a
+   file name with no spaces, so a phone never scrolls sideways. */
 .wall {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-48);
   width: 100%;
   max-width: var(--layout-max-width-app);
@@ -736,8 +738,10 @@
   letter-spacing: var(--font-body-medium-letter-spacing);
 }
 
+/* File names often have no spaces (my_cv_final_v2.pdf), so the name breaks where it must. */
 .uploadedFile {
   margin-top: var(--space-4);
+  overflow-wrap: anywhere;
   color: var(--color-on-surface-variant);
   font: var(--font-body-small);
   letter-spacing: var(--font-body-small-letter-spacing);
@@ -749,7 +753,7 @@
 
 @media (width >= 1024px) {
   .wall {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
   }
 }
