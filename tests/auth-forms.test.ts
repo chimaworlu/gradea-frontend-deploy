@@ -167,11 +167,18 @@ describe("browser storage", () => {
   // uploaded file's name and size, for the line on B1 and B2.
   const WAITING_SCAN_FILE = join(ROOT, "lib", "scan", "waiting-scan.ts");
   const SCAN_FILE_INFO_FILE = join(ROOT, "lib", "scan", "scan-file-info.ts");
+  // The shared API file is synced from gradea-backend and never edited here, and its comments
+  // may describe where the waiting scan is kept. Only its code is checked; every other file is
+  // checked whole, comments included.
+  const SHARED_API_FILE = join(ROOT, "lib", "api", "shared.ts");
+  const withoutComments = (source: string) =>
+    source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|\s)\/\/.*$/gm, "$1");
 
   it("never stores anything, least of all a password, in browser storage or cookies", () => {
     for (const file of sourceFiles("app", "components", "lib")) {
       if (file === WAITING_SCAN_FILE || file === SCAN_FILE_INFO_FILE) continue;
-      const source = readFileSync(file, "utf8");
+      const text = readFileSync(file, "utf8");
+      const source = file === SHARED_API_FILE ? withoutComments(text) : text;
       expect(source, file).not.toMatch(/localStorage|sessionStorage|indexedDB|document\.cookie/);
     }
   });

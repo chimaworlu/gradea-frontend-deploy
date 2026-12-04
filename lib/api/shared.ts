@@ -546,8 +546,12 @@ export type CareerLevelUpdateResponse = z.infer<typeof CareerLevelUpdateResponse
 // ---- Google sign-in (SRS Section 4 and 5) ---------------------------------------------------
 
 // Where the API sends the browser after Google, on the site (APP_URL). The frontend serves them.
+// signedIn is the Dashboard, as after an email log in (changed 4 Dec; it was /, the coming-soon
+// page). A waiting guest scan is kept only in the tab's sessionStorage, so the API never sees it:
+// the Dashboard page sends the browser on to /upload, where it is claimed. A new Google account
+// goes to finishSignup, and the frontend sends it to /upload after POST /api/auth/google/complete.
 export const GOOGLE_FRONTEND_PATHS = {
-  signedIn: "/",
+  signedIn: "/dashboard",
   finishSignup: "/signup/google",
   confirmLink: "/link-google",
   failed: "/login?error=google_failed",
