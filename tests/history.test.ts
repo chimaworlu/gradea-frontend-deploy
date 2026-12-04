@@ -175,6 +175,49 @@ describe("the change line", () => {
     expect(cards(free, { filter: "job_specific" })).not.toContain("since your last scan");
     expect(changeLine([])).toBeUndefined();
   });
+
+  // Same kind only, as on the Dashboard: never General against Job-specific.
+  const job = (score: number, day: number): DashboardScan => ({
+    scan_session_id: null,
+    scan_type: "smart_target",
+    score,
+    scanned_at: `2026-11-${String(day).padStart(2, "0")}T10:00:00.000Z`,
+  });
+
+  it("in All, a latest Job-specific scan is compared with the previous Job-specific one", () => {
+    // Newest first: Job-specific 80, then the design's rows (General 64, 58, Job-specific 71, ...).
+    const mixed = [job(80, 20), ...rows];
+    expect(changeLine(mixed)).toBe("+9 points since your last scan");
+    expect(cards({ ...free, scans: mixed })).toContain(">+9 points since your last scan<");
+  });
+
+  it("in All, the line is hidden when there is no earlier scan of the latest's kind", () => {
+    // The only Job-specific scan is the newest: General scans below it are not compared.
+    const onlyJob = [job(80, 20), ...rows.filter((scan) => scan.scan_type === "general")];
+    expect(changeLine(onlyJob)).toBeUndefined();
+    expect(cards({ ...free, scans: onlyJob })).not.toContain("since your last scan");
+    // The same the other way round: a newest General with only Job-specific below it.
+    const onlyGeneral = [{ ...job(64, 20), scan_type: "general" as const }, job(71, 1), job(60, 1)];
+    expect(changeLine(onlyGeneral)).toBeUndefined();
+  });
+
+  it("a mixed history never compares General with Job-specific", () => {
+    // Alternating kinds: each newest scan meets the other kind first, then its own.
+    const alternating = [job(90, 20), ...rows.slice(0, 1), job(50, 1), ...rows.slice(1)];
+    // Job-specific 90 against Job-specific 50 (not General 64): +40.
+    expect(changeLine(alternating)).toBe("+40 points since your last scan");
+    // From a General start: General 64 against General 58 (not Job-specific 50): +6.
+    expect(changeLine(alternating.slice(1))).toBe("+6 points since your last scan");
+  });
+
+  it("the General and Job-specific filters are unchanged: the two newest of that kind", () => {
+    const mixed = [job(80, 20), ...rows, job(62, 1)];
+    expect(changeLine(filterScans(mixed, "general"))).toBe("+6 points since your last scan");
+    expect(changeLine(filterScans(mixed, "job_specific"))).toBe("+9 points since your last scan");
+    expect(cards({ ...free, scans: mixed }, { filter: "general" })).toContain(
+      ">+6 points since your last scan<",
+    );
+  });
 });
 
 describe("the trend line", () => {

@@ -94,12 +94,16 @@ export function filterScans(scans: DashboardScan[], filter: HistoryFilter): Dash
 }
 
 /**
- * "+6 points since your last scan", from the two newest scans shown. Undefined with fewer than
- * two, so the line is hidden.
+ * "+6 points since your last scan": the newest scan shown against the one before it of the same
+ * kind, as the Dashboard does (General with General, Job-specific with Job-specific, never
+ * across). In All that may skip scans of the other kind. Undefined, so the line is hidden, when
+ * there is no earlier scan of that kind.
  */
 export function changeLine(shown: DashboardScan[]): string | undefined {
-  const [latest, before] = shown;
-  if (latest === undefined || before === undefined) return undefined;
+  const [latest, ...older] = shown;
+  if (latest === undefined) return undefined;
+  const before = older.find((scan) => scan.scan_type === latest.scan_type);
+  if (before === undefined) return undefined;
   const change = changeLabel(latest.score - before.score);
   if (change === undefined) return undefined;
   return fillPlaceholders(getContent("app/history").trend.change, { change });
