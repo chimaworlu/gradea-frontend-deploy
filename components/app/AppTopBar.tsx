@@ -201,11 +201,19 @@ export function AccountMenu({
   );
 }
 
-/** The small primary "Scan a CV" button before the avatar on the signed-in pages (F1, F2, F5). */
-export function ScanCvButton() {
+/**
+ * The small "Scan a CV" button before the avatar on the signed-in pages (F1, F2, F5). Primary on
+ * the Dashboard; secondary on pages with their own main button (Profile's Save, History), so
+ * the two never compete (one primary button per section, design-system-rules section 6).
+ */
+export function ScanCvButton({ variant = "primary" }: { variant?: "primary" | "secondary" }) {
   const text = getContent("shared/account-menu");
   return (
-    <Link className={styles.scanCv} href={UPLOAD_PATH}>
+    <Link
+      className={`${styles.scanCv} ${variant === "secondary" ? styles.scanCvSecondary : ""}`}
+      data-variant={variant}
+      href={UPLOAD_PATH}
+    >
       {text.topBar.scanCv}
     </Link>
   );

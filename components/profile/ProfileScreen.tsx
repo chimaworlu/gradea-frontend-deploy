@@ -82,7 +82,7 @@ export function ProfileScreen() {
     <>
       <AppTopBar
         viewer={view.kind === "ready" ? { kind: "signedIn", user: view.user } : undefined}
-        beforeAccount={view.kind === "ready" ? <ScanCvButton /> : null}
+        beforeAccount={view.kind === "ready" ? <ScanCvButton variant="secondary" /> : null}
       />
       <main className={styles.page}>
         <div className={styles.column}>

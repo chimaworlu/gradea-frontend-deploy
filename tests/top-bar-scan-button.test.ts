@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { ScanCvButton } from "../components/app/AppTopBar";
 import { DashboardScreen, DashboardTopBar } from "../components/dashboard/DashboardScreen";
 import { HistoryScreen } from "../components/history/HistoryScreen";
 import type { AuthUser, DashboardResponse, HistoryResponse } from "../lib/api/shared";
@@ -90,11 +91,35 @@ describe("the top bar's Scan a CV button", () => {
       join(ROOT, "components", "dashboard", "DashboardScreen.tsx"),
       join(ROOT, "components", "history", "HistoryScreen.tsx"),
     ]) {
-      const uses = readFileSync(file, "utf8").match(/^.*<ScanCvButton \/>.*$/gm) ?? [];
+      const uses = readFileSync(file, "utf8").match(/^.*<ScanCvButton[ />].*$/gm) ?? [];
       expect(uses, file).toHaveLength(1);
       expect(uses[0], file).toMatch(
-        /beforeAccount=\{showsTopBarScan\(view\) \? <ScanCvButton \/> : null\}/,
+        /beforeAccount=\{showsTopBarScan\(view\) \? <ScanCvButton( variant="\w+")? \/> : null\}/,
       );
+    }
+  });
+
+  // Secondary where the page has its own main button (Profile's Save, History), so the two never
+  // compete; primary on the Dashboard.
+  it("is secondary on /profile and /history and primary on /dashboard", () => {
+    const variant = (html: string) => /data-variant="(\w+)"/.exec(html)?.[1];
+    expect(variant(renderToStaticMarkup(createElement(ScanCvButton)))).toBe("primary");
+    const secondary = renderToStaticMarkup(createElement(ScanCvButton, { variant: "secondary" }));
+    expect(variant(secondary)).toBe("secondary");
+    expect(secondary).toMatch(/class="[^"]*scanCvSecondary/);
+
+    const dashboard = renderToStaticMarkup(
+      createElement(DashboardTopBar, { view: { kind: "ready", user, dashboard: withScans } }),
+    );
+    expect(variant(dashboard)).toBe("primary");
+    expect(dashboard).not.toContain("scanCvSecondary");
+
+    for (const page of [
+      join(ROOT, "components", "profile", "ProfileScreen.tsx"),
+      join(ROOT, "components", "history", "HistoryScreen.tsx"),
+    ]) {
+      const uses = readFileSync(page, "utf8").match(/<ScanCvButton[^>]*\/>/g) ?? [];
+      expect(uses, page).toEqual(['<ScanCvButton variant="secondary" />']);
     }
   });
 });

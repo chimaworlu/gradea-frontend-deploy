@@ -59,7 +59,7 @@ export function HistoryScreen() {
     <>
       <AppTopBar
         viewer={view.kind === "ready" ? { kind: "signedIn", user: view.user } : undefined}
-        beforeAccount={showsTopBarScan(view) ? <ScanCvButton /> : null}
+        beforeAccount={showsTopBarScan(view) ? <ScanCvButton variant="secondary" /> : null}
       />
       <main className={styles.page}>
         <div className={styles.column}>
