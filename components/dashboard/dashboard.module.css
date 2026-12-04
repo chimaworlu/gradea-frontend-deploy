@@ -131,8 +131,10 @@
 
 /* ---- Latest score ---- */
 
+/* With large phone text the change line drops under the ring instead of leaving the card. */
 .scoreRow {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-16);
 }
@@ -237,9 +239,11 @@
   border-top: var(--border-width) solid var(--color-border-card);
 }
 
-/* Tabular figures on the numbers only: in Inter they also widen the hyphen of "Job-specific". */
+/* Tabular figures on the numbers only: in Inter they also widen the hyphen of "Job-specific".
+   The date may wrap ("28" over "Oct") with very large phone text, so the row never gets wider
+   than its card. */
 .scanDate {
-  flex-shrink: 0;
+  min-width: 0;
   font-variant-numeric: tabular-nums;
 }
 
@@ -247,6 +251,7 @@
   flex: 1;
   min-width: 0;
   color: var(--color-on-surface-variant);
+  overflow-wrap: anywhere;
 }
 
 .scanScore {

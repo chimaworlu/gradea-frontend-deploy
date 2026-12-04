@@ -40,6 +40,7 @@ export function AppTopBar({
       <div className={styles.side}>
         {/* Logo / Lockup, used exactly as exported (never redrawn). */}
         <Image
+          className={styles.logo}
           src="/brand/gradea-logo-light.svg"
           alt={text.topBar.logoAlt}
           width={107}
