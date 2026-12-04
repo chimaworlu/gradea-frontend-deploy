@@ -5,10 +5,12 @@ import {
   MAGIC_WRITE_FACT_MAX_LENGTH,
   type MagicWriteChange,
   type PlacementTarget,
+  type ReplacedLine,
 } from "../../lib/api/shared";
 import { fillPlaceholders, getContent } from "../../lib/content";
 import { problemText, type AutoFixPlan } from "../../lib/scan/autofix";
 import {
+  approveBody,
   approveMagicWrite,
   canWrite,
   emptyAnswers,
@@ -22,12 +24,14 @@ import {
   type MagicWriteStart,
 } from "../../lib/scan/magic-write";
 import { FieldIcon } from "../icons/FieldIcon";
+import formStyles from "../auth/form.module.css";
 import scanStyles from "../scan/scan.module.css";
 import uploadStyles from "../scan/upload.module.css";
 import styles from "./autofix.module.css";
 import mwStyles from "./magic-write.module.css";
 import { PAUSE_REASON_ID } from "./FairUsePause";
 import pauseStyles from "./fair-use.module.css";
+import kpStyles from "./keyword-popups.module.css";
 import { FOCUSABLE, keepFocusInside } from "./popup-focus";
 import { PlacementPicker } from "./PlacementPicker";
 import resultStyles from "./results.module.css";
@@ -114,8 +118,19 @@ export type MagicWriteStep =
       change: MagicWriteChange;
       placements: PlacementTarget[];
       suggestedEntryId: string | null;
+      replaces: ReplacedLine | null;
     }
-  | { kind: "failed" };
+  // `message`: the bullet was almost the line again (magic_write_no_improvement).
+  | { kind: "failed"; message?: string };
+
+/** "Replace this line" or "Add as a new line"; a bullet with no line to replace always adds. */
+type DraftMode = "replace" | "add";
+
+function firstMode(step: MagicWriteStep | undefined): DraftMode {
+  return step?.kind === "draft" && step.replaces !== null ? "replace" : "add";
+}
+
+const WHAT_ID = "magic-write-what";
 
 const ANSWER_FIELDS = ["what", "when", "scale", "outcome"] as const;
 
@@ -157,9 +172,19 @@ export function MagicWritePopup({
       ? firstPlacement(initialStep.placements, initialStep.suggestedEntryId, pickedEntry)
       : "",
   );
+  const [mode, setMode] = useState<DraftMode>(firstMode(initialStep));
   const [busy, setBusy] = useState<"write" | "add" | "another" | undefined>(undefined);
   const [error, setError] = useState<string | undefined>(undefined);
+  // magic_write_same_as_line: under "What did you do?", which takes focus once it is typable.
+  const [whatError, setWhatError] = useState<string | undefined>(undefined);
+  const focusWhat = useRef(false);
   const open = useRef(true);
+
+  useEffect(() => {
+    if (busy !== undefined || !focusWhat.current) return;
+    focusWhat.current = false;
+    document.getElementById(WHAT_ID)?.focus();
+  }, [busy, whatError]);
 
   useEffect(() => {
     open.current = true;
@@ -172,6 +197,8 @@ export function MagicWritePopup({
     if (busy !== undefined || !canWrite(answers)) return;
     setBusy(kind);
     setError(undefined);
+    // A new answer replaces any earlier "same as your line" under the field.
+    setWhatError(undefined);
     const outcome = magicWriteOutcome(
       await requestMagicWrite(scanSessionId, magicWriteBody(start, answers)),
     );
@@ -181,11 +208,23 @@ export function MagicWritePopup({
     setBusy(undefined);
     if (outcome.kind === "draft") {
       setEntryId(firstPlacement(outcome.placements, outcome.suggestedEntryId, pickedEntry));
+      setMode(outcome.replaces !== null ? "replace" : "add");
       setStep(outcome);
       return;
     }
     if (outcome.kind === "failed") {
       setStep({ kind: "failed" });
+      return;
+    }
+    // The answers stay as typed in both cases.
+    if (outcome.kind === "sameAsLine") {
+      focusWhat.current = true;
+      setWhatError(outcome.message);
+      setStep({ kind: "form" });
+      return;
+    }
+    if (outcome.kind === "noImprovement") {
+      setStep({ kind: "failed", message: outcome.message });
       return;
     }
     if (outcome.kind === "paused") {
@@ -198,10 +237,19 @@ export function MagicWritePopup({
   }
 
   async function add() {
-    if (step.kind !== "draft" || busy !== undefined || entryId === "") return;
+    if (step.kind !== "draft" || busy !== undefined) return;
+    const replacing = step.replaces !== null && mode === "replace";
+    if (!replacing && entryId === "") return;
     setBusy("add");
     setError(undefined);
-    const result = await approveMagicWrite(scanSessionId, step.change.change_id, entryId);
+    const result = await approveMagicWrite(
+      scanSessionId,
+      step.change.change_id,
+      approveBody(
+        replacing ? { mode: "replace" } : { mode: "add", entryId },
+        step.replaces !== null,
+      ),
+    );
     if (!open.current) return;
     setBusy(undefined);
     if (result.kind !== "ok") {
@@ -319,23 +367,34 @@ export function MagicWritePopup({
               </label>
               <input
                 id={`magic-write-${field}`}
-                className={mwStyles.input}
+                className={`${mwStyles.input} ${field === "what" && whatError !== undefined ? formStyles.invalid : ""}`}
                 type="text"
                 value={answers[field]}
                 onChange={(event) => {
                   const value = event.target.value;
                   setAnswers((current) => ({ ...current, [field]: value }));
                   setError(undefined);
+                  if (field === "what") setWhatError(undefined);
                 }}
                 maxLength={MAGIC_WRITE_FACT_MAX_LENGTH}
                 readOnly={busy !== undefined}
                 autoComplete="off"
                 required={field === "what"}
+                aria-invalid={field === "what" && whatError !== undefined ? true : undefined}
                 aria-describedby={
-                  index === ANSWER_FIELDS.length - 1 ? "magic-write-helper" : undefined
+                  field === "what" && whatError !== undefined
+                    ? `${WHAT_ID}-error`
+                    : index === ANSWER_FIELDS.length - 1
+                      ? "magic-write-helper"
+                      : undefined
                 }
                 data-autofocus={index === 0 ? true : undefined}
               />
+              {field === "what" ? (
+                <p id={`${WHAT_ID}-error`} className={`${formStyles.error} ${mwStyles.fieldError}`}>
+                  {whatError ?? ""}
+                </p>
+              ) : null}
             </div>
           ))}
           <p id="magic-write-helper" className={styles.helper}>
@@ -367,19 +426,63 @@ export function MagicWritePopup({
           <h2 id="magic-write-title" className={styles.title}>
             {text.draft.title}
           </h2>
+          {/* From a flagged line (4 Dec): the line it replaces by default, small and muted. */}
+          {step.replaces !== null ? (
+            <>
+              <h3 className={styles.label}>{text.draft.replaces}</h3>
+              <p className={mwStyles.replacedLine}>{step.replaces.text}</p>
+            </>
+          ) : null}
           <h3 className={styles.label}>{text.draft.yourBullet}</h3>
           <p id="magic-write-bullet" className={`${styles.quote} ${styles.after}`}>
             {step.change.draft_text}
           </p>
-          {step.placements.length > 0 ? (
-            <>
-              <label
-                id="magic-write-where-label"
-                className={mwStyles.fieldLabel}
-                htmlFor="magic-write-where"
-              >
+          {/* Replace or add: offered only when there is a job or project to add it under. */}
+          {step.replaces !== null && step.placements.length > 0 ? (
+            <fieldset
+              className={mwStyles.whereChoice}
+              aria-disabled={busy !== undefined ? true : undefined}
+            >
+              <legend id="magic-write-where-label" className={mwStyles.whereLegend}>
                 {text.draft.where}
-              </label>
+              </legend>
+              <div className={kpStyles.placeList}>
+                {(["replace", "add"] as const).map((option) => (
+                  <label
+                    key={option}
+                    className={`${kpStyles.place} ${option === mode ? kpStyles.placeSelected : ""}`}
+                  >
+                    <input
+                      type="radio"
+                      name="magic-write-mode"
+                      className={kpStyles.radio}
+                      value={option}
+                      checked={option === mode}
+                      onChange={() => {
+                        if (busy !== undefined) return;
+                        setMode(option);
+                        setError(undefined);
+                      }}
+                    />
+                    <span className={kpStyles.placeLabel}>
+                      {option === "replace" ? text.draft.replaceLine : text.draft.addLine}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          ) : null}
+          {step.placements.length > 0 && (step.replaces === null || mode === "add") ? (
+            <>
+              {step.replaces === null ? (
+                <label
+                  id="magic-write-where-label"
+                  className={mwStyles.fieldLabel}
+                  htmlFor="magic-write-where"
+                >
+                  {text.draft.where}
+                </label>
+              ) : null}
               <PlacementPicker
                 id="magic-write-where"
                 labelId="magic-write-where-label"
@@ -412,12 +515,15 @@ export function MagicWritePopup({
             {text.draft.fromAnswers}
           </p>
           <div className={styles.buttons}>
-            {/* An approve needs the place the bullet goes (the contract requires entry_id). */}
+            {/* Adding needs the place the bullet goes (entry_id); replacing needs none. */}
             <button
               type="button"
               className={uploadStyles.primary}
               onClick={() => void add()}
-              disabled={entryId === "" || busy !== undefined}
+              disabled={
+                (entryId === "" && !(step.replaces !== null && mode === "replace")) ||
+                busy !== undefined
+              }
               aria-busy={busy === "add" ? true : undefined}
               data-autofocus
             >
@@ -454,32 +560,46 @@ export function MagicWritePopup({
           </h2>
           <p className={styles.failedHeading}>
             <FieldIcon name="alert" />
-            {text.failed.heading}
+            {step.message ?? text.failed.heading}
           </p>
           <p className={styles.intro}>{text.failed.body}</p>
-          <div className={styles.buttons}>
-            <button
-              type="button"
-              className={uploadStyles.primary}
-              onClick={() => void write("write")}
-              disabled={busy !== undefined}
-              aria-busy={busy === "write" ? true : undefined}
-              data-autofocus
-            >
-              {busy === "write" ? (
-                <FieldIcon name="loader" className={uploadStyles.spinner} />
-              ) : null}
-              {text.failed.tryAgain}
-            </button>
-            <button
-              type="button"
-              className={uploadStyles.textButton}
-              onClick={() => setStep({ kind: "form" })}
-              disabled={busy !== undefined}
-            >
-              {text.failed.editAnswers}
-            </button>
-          </div>
+          {step.message === undefined ? (
+            <div className={styles.buttons}>
+              <button
+                type="button"
+                className={uploadStyles.primary}
+                onClick={() => void write("write")}
+                disabled={busy !== undefined}
+                aria-busy={busy === "write" ? true : undefined}
+                data-autofocus
+              >
+                {busy === "write" ? (
+                  <FieldIcon name="loader" className={uploadStyles.spinner} />
+                ) : null}
+                {text.failed.tryAgain}
+              </button>
+              <button
+                type="button"
+                className={uploadStyles.textButton}
+                onClick={() => setStep({ kind: "form" })}
+                disabled={busy !== undefined}
+              >
+                {text.failed.editAnswers}
+              </button>
+            </div>
+          ) : (
+            // The same answers would give the same line: editing them is the way on.
+            <div className={styles.buttons}>
+              <button
+                type="button"
+                className={uploadStyles.primary}
+                onClick={() => setStep({ kind: "form" })}
+                data-autofocus
+              >
+                {text.failed.editAnswers}
+              </button>
+            </div>
+          )}
           <ActionError message={error} />
         </>
       ) : null}

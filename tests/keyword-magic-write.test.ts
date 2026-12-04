@@ -131,6 +131,7 @@ describe("the draft", () => {
     status: "draft",
     in_working_copy: false,
     placement: null,
+    replaced_line_id: null,
   };
   const placements: PlacementTarget[] = [
     {
@@ -157,6 +158,7 @@ describe("the draft", () => {
       change,
       placements,
       suggestedEntryId: null,
+      replaces: null,
     });
     expect(draft).toMatch(/role="combobox"[^>]*title="UXLens AI"/);
     expect(draft).toContain(">Product Designer, EverTry<");

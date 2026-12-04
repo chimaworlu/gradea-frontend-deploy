@@ -8,6 +8,8 @@ import {
   type MagicWriteRequest,
   type MagicWriteRespondRequest,
   type PlacementTarget,
+  type ReplacedLine,
+  type ScoreCategory,
   type WorkingCopyChange,
 } from "../api/shared";
 import { errorMessage, getContent } from "../content";
@@ -17,13 +19,30 @@ import { errorMessage, getContent } from "../content";
 // live in the popup's memory and go out in the Magic Write request alone: never logged, stored in
 // the browser, put in the address or sent to analytics (PRD Section 19).
 
+/**
+ * The flagged line Magic Write starts from (4 Dec): the bullet replaces it by default. `category`
+ * is the flag being fixed, on a General scan only (a Job-specific line has none).
+ */
+export type FromLine = { lineId: string; category?: ScoreCategory };
+
 /** Where Magic Write was opened from, and what goes with it. */
 export type MagicWriteStart =
-  | { entryPoint: "rail" | "weak_area" }
+  | { entryPoint: "rail" }
+  // The weak-area card: one of the category's lines with no numbers, when one is left to fix.
+  | ({ entryPoint: "weak_area" } & Partial<FromLine>)
   // place (C2 Missing, Magic Write form): the role or project picked in the missing keyword
   // popup. With it the popup opens on the short form for that place.
   | { entryPoint: "missing_keyword"; keyword: string; place?: FitPlace }
-  | { entryPoint: "autofix_unknown"; lineId: string };
+  | ({ entryPoint: "autofix_unknown" } & FromLine);
+
+/** The line and the flag a start fixes, as the request and the working copy need them. */
+export function startLine(start: MagicWriteStart): FromLine | undefined {
+  if (start.entryPoint !== "weak_area" && start.entryPoint !== "autofix_unknown") return undefined;
+  if (start.lineId === undefined) return undefined;
+  return start.category === undefined
+    ? { lineId: start.lineId }
+    : { lineId: start.lineId, category: start.category };
+}
 
 /**
  * Which popup an entry point opens: C8 on PRO, the C9 locked popup on Free (no request is ever
@@ -63,7 +82,8 @@ export function keywordPlace(start: MagicWriteStart): FitPlace | undefined {
 
 /**
  * The request body: the facts (an empty optional box is left out), the entry point, and the
- * keyword (missing_keyword only) or the line (autofix_unknown only), as the contract allows. With
+ * keyword (missing_keyword only) or the flagged line and its category (weak_area and
+ * autofix_unknown; never rail or missing_keyword), as the contract allows. With
  * a picked place (the short form) it sends place_id and only "what" and "outcome": the server
  * takes the dates from that entry and refuses a "when" with it (SRS Section 4, magic-write).
  */
@@ -91,10 +111,14 @@ export function magicWriteBody(
     }
     return { facts, entry_point: entryPoint, keyword: start.keyword };
   }
-  if (start.entryPoint === "autofix_unknown") {
-    return { facts, entry_point: entryPoint, line_id: start.lineId };
-  }
-  return { facts, entry_point: entryPoint };
+  const line = startLine(start);
+  if (line === undefined) return { facts, entry_point: entryPoint };
+  return {
+    facts,
+    entry_point: entryPoint,
+    line_id: line.lineId,
+    ...(line.category === undefined ? {} : { category: line.category }),
+  };
 }
 
 /** POST /api/scan/:id/magic-write: a bullet, where it can go, and the suggested place. */
@@ -112,17 +136,30 @@ export function requestMagicWrite(
   });
 }
 
+/** Where an approved bullet goes: in place of its line, or as a new line under an entry. */
+export type BulletPlacing = { mode: "replace" } | { mode: "add"; entryId: string };
+
 /**
- * POST /api/scan/:id/magic-write/:changeId/respond. "Add to my CV" approves under an entry, which
- * the contract requires; there is no approve without one.
+ * The approve body. A bullet that can replace its line sends the mode every time, since replace
+ * is its default; a rail or missing keyword bullet always adds, and sends what it always has.
  */
+export function approveBody(
+  placing: BulletPlacing,
+  replacesLine: boolean,
+): MagicWriteRespondRequest {
+  if (placing.mode === "replace") return { decision: "approve", mode: "replace" };
+  return replacesLine
+    ? { decision: "approve", mode: "add", entry_id: placing.entryId }
+    : { decision: "approve", entry_id: placing.entryId };
+}
+
+/** POST /api/scan/:id/magic-write/:changeId/respond, approving with the body above. */
 export function approveMagicWrite(
   scanSessionId: string,
   changeId: string,
-  entryId: string,
+  body: MagicWriteRespondRequest,
   fetchFn?: typeof fetch,
 ): Promise<ApiResult<MagicWriteRespondResponse>> {
-  const body: MagicWriteRespondRequest = { decision: "approve", entry_id: entryId };
   return apiRequest({
     method: "POST",
     path: `/api/scan/${encodeURIComponent(scanSessionId)}/magic-write/${encodeURIComponent(changeId)}/respond`,
@@ -139,8 +176,14 @@ export type MagicWriteOutcome =
       change: MagicWriteChange;
       placements: PlacementTarget[];
       suggestedEntryId: string | null;
+      /** The line the bullet replaces by default; null for rail and missing keyword. */
+      replaces: ReplacedLine | null;
     }
   | { kind: "failed" }
+  /** The facts say nothing the line does not: shown under "What did you do?". */
+  | { kind: "sameAsLine"; message: string }
+  /** The bullet was almost the line again: the failed screen, with this wording. */
+  | { kind: "noImprovement"; message: string }
   /** The PRO fair-use pause began: the popup closes and the page shows the D2 banner. */
   | { kind: "paused"; until: string }
   | { kind: "error"; message: string };
@@ -152,6 +195,7 @@ export function magicWriteOutcome(result: ApiResult<MagicWriteResponse>): MagicW
       change: result.data.change,
       placements: result.data.placements,
       suggestedEntryId: result.data.suggested_entry_id,
+      replaces: result.data.replaces,
     };
   }
   if (result.kind === "network") {
@@ -159,6 +203,13 @@ export function magicWriteOutcome(result: ApiResult<MagicWriteResponse>): MagicW
   }
   // No safe bullet: nothing was added (C8 Failed).
   if (result.code === "magic_write_failed") return { kind: "failed" };
+  // From a line (4 Dec): no bullet was made, and neither counts toward fair use.
+  if (result.code === "magic_write_same_as_line") {
+    return { kind: "sameAsLine", message: errorMessage(result.code) };
+  }
+  if (result.code === "magic_write_no_improvement") {
+    return { kind: "noImprovement", message: errorMessage(result.code) };
+  }
   if (result.code === "fair_use_paused" && result.pauseUntil !== undefined) {
     return { kind: "paused", until: result.pauseUntil };
   }
@@ -186,13 +237,33 @@ export function placementLabel(target: PlacementTarget): string {
 }
 
 /**
- * The working copy after "Add to my CV". The bullet is placed where the server says; its own
- * line id comes with the next result, so until then the change id stands in for it.
+ * The working copy after "Add to my CV". A bullet that replaced its line is shown in place of
+ * that line, like an AutoFix change, with the category of the flag it fixed, so that category's
+ * count goes down. A new line is placed where the server says; its own line id comes with the
+ * next result, so until then the change id stands in for it.
  */
 export function withBullet(
   workingCopy: readonly WorkingCopyChange[],
   change: MagicWriteChange,
+  category: ScoreCategory | null = null,
 ): WorkingCopyChange[] {
+  const replaced = change.replaced_line_id;
+  if (replaced !== null) {
+    return [
+      ...workingCopy.filter(
+        (item) => item.change_id !== change.change_id && item.line_id !== replaced,
+      ),
+      {
+        change_id: change.change_id,
+        line_id: replaced,
+        source: "magic_write",
+        text: change.draft_text,
+        placement: null,
+        category,
+        keyword: null,
+      },
+    ];
+  }
   if (change.placement === null) return [...workingCopy];
   return [
     ...workingCopy.filter((item) => item.change_id !== change.change_id),

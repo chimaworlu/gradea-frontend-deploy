@@ -48,6 +48,7 @@ import {
 import {
   addedBullets,
   magicWritePopupFor,
+  startLine,
   withBullet,
   type AddedBullet,
   type MagicWriteStart,
@@ -265,7 +266,14 @@ export function useAutoFix({
     openMagicWrite,
     magicWriteFromDontKnow: (opener) => {
       if (dontKnowLine !== undefined && dontKnowOffersMagicWrite(dontKnowLine)) {
-        openMagicWrite({ entryPoint: "autofix_unknown", lineId: dontKnowLine.lineId }, opener);
+        // The line and the flag being fixed (4 Dec): a Job-specific line has no category.
+        const { lineId, category } = dontKnowLine;
+        openMagicWrite(
+          category === undefined
+            ? { entryPoint: "autofix_unknown", lineId }
+            : { entryPoint: "autofix_unknown", lineId, category },
+          opener,
+        );
       }
     },
     // The C2 popup only reads, and its Add to Skills is never paused; its Magic Write button is
@@ -334,9 +342,11 @@ export function useAutoFix({
           onPaused={onPaused}
           onSettled={onActionDone}
           onApproved={(change) => {
-            // The bullet's id in the CV panel is its change id until the next result.
-            revealNext.current = change.change_id;
-            setWorkingCopy((current) => withBullet(current, change));
+            // A bullet that replaced its line is shown in that line's place, and the CV panel
+            // brings that line into view. A new line's id is its change id until the next result.
+            revealNext.current = change.replaced_line_id ?? change.change_id;
+            const category = startLine(magicWrite.start)?.category ?? null;
+            setWorkingCopy((current) => withBullet(current, change, category));
           }}
           onClose={() => setMagicWrite(undefined)}
         />
@@ -1004,7 +1014,8 @@ export function ChangesMadePopup({
         ) : (
           <ul className={styles.changes}>
             {changes.map((change) => {
-              const bullet = change.source === "magic_write";
+              // A bullet that replaced its line shows Before and After, as AutoFix does.
+              const bullet = change.source === "magic_write" && change.placement !== null;
               const source =
                 change.source === "magic_write"
                   ? text.sourceMagicWrite
