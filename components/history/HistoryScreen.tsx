@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import Link from "next/link";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { DashboardScan, HistoryResponse } from "../../lib/api/shared";
 import { LOGIN_PATH } from "../../lib/auth/forms";
 import { getContent } from "../../lib/content";
 import { dayMonthYear } from "../../lib/dashboard";
+import { historicalReviewPath } from "../../lib/historical-review";
 import {
   HISTORY_FILTERS,
   HISTORY_PAGE_SIZE,
@@ -289,8 +291,8 @@ export function FilterSwitch({
 
 /**
  * Every scan of the chosen kind, newest first, 20 at a time. PRO rows with an id carry the
- * chevron; they open Historical Review (F4) once it is built, so for now they are plain rows.
- * Free rows are a score log only (FR-18). Ended PRO rows are muted with a lock and do not open.
+ * chevron and open Historical Review (F4). Free rows are a score log only (FR-18). Ended PRO rows
+ * are muted with a lock and do not open. The id comes only from the server, on an active plan.
  */
 function ScanList({
   shown,
@@ -316,26 +318,41 @@ function ScanList({
         <p className={styles.none}>{getContent("app/history").trend.none[filter]}</p>
       ) : (
         <ul className={styles.rows}>
-          {rows.map((scan, index) => (
-            // A fixed list from one answer; Free rows have no id to key by.
-            <li
-              key={index}
-              className={`${styles.row} ${version === "ended" ? styles.rowLocked : ""}`}
-            >
-              <span className={styles.rowDate}>{dayMonthYear(scan.scanned_at)}</span>
-              <span className={styles.rowType}>{scanTypeName(scan)}</span>
-              <span className={styles.rowScore}>{scan.score}</span>
-              {version === "ended" ? (
-                <>
-                  <FieldIcon name="lock" className={styles.rowIcon} />
-                  <span className={scanStyles.visuallyHidden}>{text.locked}</span>
-                </>
-              ) : null}
-              {version === "pro" && scan.scan_session_id !== null ? (
-                <FieldIcon name="chevronRight" className={styles.rowIcon} />
-              ) : null}
-            </li>
-          ))}
+          {rows.map((scan, index) => {
+            const id = version === "pro" ? scan.scan_session_id : null;
+            const cells: ReactNode = (
+              <>
+                <span className={styles.rowDate}>{dayMonthYear(scan.scanned_at)}</span>
+                <span className={styles.rowType}>{scanTypeName(scan)}</span>
+                <span className={styles.rowScore}>{scan.score}</span>
+                {version === "ended" ? (
+                  <>
+                    <FieldIcon name="lock" className={styles.rowIcon} />
+                    <span className={scanStyles.visuallyHidden}>{text.locked}</span>
+                  </>
+                ) : null}
+                {id !== null ? <FieldIcon name="chevronRight" className={styles.rowIcon} /> : null}
+              </>
+            );
+            return (
+              // A fixed list from one answer; Free rows have no id to key by.
+              <li
+                key={index}
+                className={`${styles.rowItem} ${version === "ended" ? styles.rowLocked : ""}`}
+              >
+                {id !== null ? (
+                  <Link
+                    className={`${styles.row} ${styles.rowLink}`}
+                    href={historicalReviewPath(id)}
+                  >
+                    {cells}
+                  </Link>
+                ) : (
+                  <div className={styles.row}>{cells}</div>
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
       {rows.length < shown.length ? (

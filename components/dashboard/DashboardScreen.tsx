@@ -21,6 +21,7 @@ import {
   showsTopBarScan,
   type DashboardView,
 } from "../../lib/dashboard";
+import { historicalReviewPath } from "../../lib/historical-review";
 import { PROFILE_PATH } from "../../lib/profile";
 import { fetchViewer, UPLOAD_PATH } from "../../lib/scan/upload";
 import { AppTopBar, ScanCvButton } from "../app/AppTopBar";
@@ -286,9 +287,20 @@ function UsageCard({ fairUse }: { fairUse: boolean }) {
 
 /**
  * The last scans: date, type and score. Free rows are a score log only, with no chevron and no
- * click (FR-18). PRO rows carry the chevron; they open Historical Review once it is built (F4,
- * Build Plan Phase 6), so for now they are plain rows.
+ * click (FR-18). PRO rows carry the chevron and open Historical Review (F4). A row opens only with
+ * the id the server sends, which it sends only on an active plan.
  */
+/** A row's date, type and score. */
+function ScanCells({ scan }: { scan: DashboardResponse["recent_scans"][number] }) {
+  return (
+    <>
+      <span className={styles.scanDate}>{dayMonth(scan.scanned_at)}</span>
+      <span className={styles.scanType}>{scanTypeLabel(scan)}</span>
+      <span className={styles.scanScore}>{scan.score}</span>
+    </>
+  );
+}
+
 function RecentScansCard({
   scans,
   pro,
@@ -302,11 +314,20 @@ function RecentScansCard({
       <ul className={styles.scans}>
         {scans.map((scan, index) => (
           // A fixed list from one answer; Free rows have no id to key by.
-          <li key={index} className={styles.scan}>
-            <span className={styles.scanDate}>{dayMonth(scan.scanned_at)}</span>
-            <span className={styles.scanType}>{scanTypeLabel(scan)}</span>
-            <span className={styles.scanScore}>{scan.score}</span>
-            {pro ? <FieldIcon name="chevronRight" className={styles.chevron} /> : null}
+          <li key={index}>
+            {pro && scan.scan_session_id !== null ? (
+              <Link
+                className={`${styles.scan} ${styles.scanLink}`}
+                href={historicalReviewPath(scan.scan_session_id)}
+              >
+                <ScanCells scan={scan} />
+                <FieldIcon name="chevronRight" className={styles.chevron} />
+              </Link>
+            ) : (
+              <div className={styles.scan}>
+                <ScanCells scan={scan} />
+              </div>
+            )}
           </li>
         ))}
       </ul>

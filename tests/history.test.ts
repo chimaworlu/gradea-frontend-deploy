@@ -113,12 +113,19 @@ const listRows = (page: string) => page.match(/<li /g)?.length ?? 0;
 const dots = (page: string) => page.match(/<circle /g)?.length ?? 0;
 
 describe("the versions", () => {
-  it("PRO: every row has a chevron and opens nothing yet; no note and no banner", () => {
+  it("PRO: every row has a chevron and opens its saved copy (F4); no note and no banner", () => {
     expect(historyVersion(pro)).toBe("pro");
     const page = cards(pro);
     expect(page.match(new RegExp(CHEVRON, "g"))).toHaveLength(5);
-    // Historical Review (F4) is not built yet: the rows are not links.
-    expect(page).not.toMatch(/<a /);
+    // Each row is a link to Historical Review, by the id the server sent, and nothing else is.
+    const links = page.match(/<a [^>]*>/g) ?? [];
+    expect(links.map((link) => /href="([^"]*)"/.exec(link)?.[1])).toEqual([
+      "/history/s0",
+      "/history/s1",
+      "/history/s2",
+      "/history/s3",
+      "/history/s4",
+    ]);
     expect(page).not.toContain(text.list.upgrade);
     expect(page).not.toContain(text.ended.title);
     expect(page).toContain(">12 Nov 2026<");

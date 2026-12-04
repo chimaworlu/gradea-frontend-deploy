@@ -117,6 +117,11 @@ export type AutoFixContext = {
   openKeyword: (info: MissingKeywordInfo, opener: HTMLElement) => void;
   /** The words Add to Skills put in the working copy (C2 After Add to Skills). */
   additions?: SkillsAdditions;
+  /**
+   * A saved copy (F4 Historical Review): the page only shows. No AutoFix, Magic Write, Add to
+   * Skills or Undo is offered, and none can start; Changes made lists the session's changes.
+   */
+  readOnly?: boolean;
 };
 
 /** The added keyword chip of a word, which takes focus once its missing chip has gone. */
@@ -147,6 +152,7 @@ export function useAutoFix({
   paused = false,
   onPaused = () => undefined,
   onActionDone = () => undefined,
+  readOnly = false,
 }: {
   scanSessionId: string;
   viewer: Viewer | undefined;
@@ -163,6 +169,8 @@ export function useAutoFix({
   onPaused?: (until: string) => void;
   /** After each AutoFix or Magic Write request, so the page reads the usage again. */
   onActionDone?: () => void;
+  /** A saved copy (F4): nothing can be changed, so no action starts. */
+  readOnly?: boolean;
 }): { context: AutoFixContext; popups: ReactNode } {
   const plan = autoFixPlan(viewer);
   const [workingCopy, setWorkingCopy] = useState<WorkingCopyChange[]>([...initialWorkingCopy]);
@@ -231,7 +239,7 @@ export function useAutoFix({
   }, [workingCopy]);
 
   const openMagicWrite = (start: MagicWriteStart, opener: HTMLElement) => {
-    if (paused) return;
+    if (paused || readOnly) return;
     const popup = magicWritePopupFor(plan, start);
     if (popup === undefined) return;
     returnFocus.current = { opener, lineId: undefined };
@@ -251,8 +259,9 @@ export function useAutoFix({
     magicWriteOpen: magicWrite !== undefined,
     paused,
     additions,
+    readOnly,
     start: (line, opener) => {
-      if (paused) return;
+      if (paused || readOnly) return;
       returnFocus.current = { opener, lineId: line.lineId };
       setDontKnowLine(undefined);
       // A Free user confirms the one try first (C3); PRO goes straight to the draft.
@@ -280,6 +289,7 @@ export function useAutoFix({
     // the one the fair-use pause turns off (D2).
     openKeyword: (info, opener) => {
       if (plan !== "pro") return;
+      if (readOnly) return;
       returnFocus.current = { opener, lineId: undefined };
       setMagicWrite({ kind: "keyword", info });
     },
@@ -320,6 +330,7 @@ export function useAutoFix({
           scanSessionId={scanSessionId}
           changes={workingCopy}
           lines={lines}
+          readOnly={readOnly}
           onUndone={(changeId) => {
             const undone = workingCopy.find((item) => item.change_id === changeId);
             setWorkingCopy((current) => withoutChange(current, changeId));
@@ -934,18 +945,21 @@ function ActionError({ message }: { message: string | undefined }) {
 /**
  * B3 "Changes made": every approved change, oldest first, with Undo. An AutoFix change shows the
  * line's original text from the CV, which the working copy never changes; a Magic Write bullet is
- * new, so it shows only what was added, under the entry it went to.
+ * new, so it shows only what was added, under the entry it went to. On a saved copy (F4) it only
+ * lists the session's changes: no Undo.
  */
 export function ChangesMadePopup({
   scanSessionId,
   changes,
   lines,
+  readOnly = false,
   onUndone,
   onClose,
 }: {
   scanSessionId: string;
   changes: readonly WorkingCopyChange[];
   lines: ReadonlyMap<string, AutoFixLine>;
+  readOnly?: boolean;
   onUndone: (changeId: string) => void;
   onClose: () => void;
 }) {
@@ -1008,9 +1022,9 @@ export function ChangesMadePopup({
         <h2 id="changes-title" className={styles.title}>
           {text.title}
         </h2>
-        <p className={styles.intro}>{text.intro}</p>
+        <p className={styles.intro}>{readOnly ? text.savedIntro : text.intro}</p>
         {changes.length === 0 ? (
-          <p className={styles.intro}>{text.empty}</p>
+          <p className={styles.intro}>{readOnly ? text.savedEmpty : text.empty}</p>
         ) : (
           <ul className={styles.changes}>
             {changes.map((change) => {
@@ -1041,16 +1055,22 @@ export function ChangesMadePopup({
                   ) : null}
                   <span className={styles.changeLabel}>{bullet ? text.added : text.after}</span>
                   <span className={styles.changeText}>{change.text}</span>
-                  <button
-                    type="button"
-                    className={`${styles.secondary} ${styles.undo}`}
-                    onClick={() => void undo(change.change_id)}
-                    disabled={undoing !== undefined}
-                    aria-busy={undoing === change.change_id ? true : undefined}
-                  >
-                    <span>{text.undo}</span>
-                  </button>
-                  <ActionError message={error === undefined || error === "" ? undefined : error} />
+                  {readOnly ? null : (
+                    <>
+                      <button
+                        type="button"
+                        className={`${styles.secondary} ${styles.undo}`}
+                        onClick={() => void undo(change.change_id)}
+                        disabled={undoing !== undefined}
+                        aria-busy={undoing === change.change_id ? true : undefined}
+                      >
+                        <span>{text.undo}</span>
+                      </button>
+                      <ActionError
+                        message={error === undefined || error === "" ? undefined : error}
+                      />
+                    </>
+                  )}
                 </li>
               );
             })}

@@ -403,6 +403,15 @@ button.lineCard:hover {
   overflow-wrap: anywhere;
 }
 
+/* A saved copy (F4): a missing keyword as a plain chip. The outlined look stays, but it is not a
+   button, so no hover and no 44 touch height on phones. Doubled to win over the chip's own. */
+.plainChip.plainChip,
+.plainChip.plainChip:hover {
+  min-height: calc(var(--space-24) + var(--space-4));
+  background: var(--color-surface-container-lowest);
+  cursor: default;
+}
+
 /* Green means matched (design-system-rules section 2). */
 .chipIcon {
   display: flex;
