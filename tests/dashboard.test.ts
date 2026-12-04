@@ -4,7 +4,11 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { metadata } from "../app/dashboard/page";
-import { DashboardCards, DashboardScreen } from "../components/dashboard/DashboardScreen";
+import {
+  DashboardCards,
+  DashboardScreen,
+  DashboardTopBar,
+} from "../components/dashboard/DashboardScreen";
 import type { AuthUser, DashboardResponse } from "../lib/api/shared";
 import { AFTER_AUTH_PATH, AFTER_SIGNUP_PATH } from "../lib/auth/forms";
 import { getContent } from "../lib/content";
@@ -17,6 +21,8 @@ import {
   planName,
   renewsLine,
   ringTone,
+  showsTopBarScan,
+  type DashboardView,
 } from "../lib/dashboard";
 import { pathAfterLogin, readWaitingScan, saveWaitingScan } from "../lib/scan/waiting-scan";
 
@@ -315,5 +321,42 @@ describe("a guest scan waiting after Google sign-in", () => {
     const expired = steps(storage);
     expect((await openDashboard(expired)).kind).toBe("ready");
     expect(expired.forward).not.toHaveBeenCalled();
+  });
+});
+
+describe("the top bar's Scan a CV button", () => {
+  const scanCv = getContent("shared/account-menu").topBar.scanCv;
+  const topBar = (view: DashboardView) =>
+    html(renderToStaticMarkup(createElement(DashboardTopBar, { view })));
+  const button = new RegExp(`<a[^>]*href="/upload"[^>]*>${scanCv}</a>`);
+
+  it("is hidden for a user with no scans; the No scans yet card has Scan my CV", () => {
+    const view: DashboardView = { kind: "ready", user, dashboard: newUser };
+    expect(showsTopBarScan(view)).toBe(false);
+    expect(topBar(view)).not.toContain(scanCv);
+    // The avatar stays.
+    expect(topBar(view)).toContain('aria-haspopup="menu"');
+    expect(cards(newUser).match(/href="\/upload"/g)).toHaveLength(1);
+  });
+
+  it("is shown for a user with scans, Free or PRO", () => {
+    for (const dashboard of [free, pro]) {
+      const view: DashboardView = { kind: "ready", user, dashboard };
+      expect(showsTopBarScan(view)).toBe(true);
+      expect(topBar(view)).toMatch(button);
+    }
+  });
+
+  it("is not shown while checking, loading or after a failure", () => {
+    for (const view of [
+      { kind: "checking" },
+      { kind: "loading" },
+      { kind: "failed" },
+    ] satisfies DashboardView[]) {
+      expect(showsTopBarScan(view)).toBe(false);
+      expect(topBar(view)).not.toContain(scanCv);
+    }
+    // The first render (the server's HTML) has no button either.
+    expect(html(renderToStaticMarkup(createElement(DashboardScreen)))).not.toContain(scanCv);
   });
 });

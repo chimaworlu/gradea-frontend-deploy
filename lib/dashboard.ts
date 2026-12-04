@@ -74,6 +74,18 @@ export async function openDashboard(steps: {
   return dashboardLoad(me, dashboard);
 }
 
+/** What the page shows: before the waiting-scan check, while loading, or the loaded answer. */
+export type DashboardView = DashboardLoad | { kind: "checking" } | { kind: "loading" };
+
+/**
+ * The top bar's small "Scan a CV" button: only once the answer has arrived and shows at least
+ * one scan. New user already has "Scan my CV" in its No scans yet card, so one is enough, and
+ * nothing is shown while checking or loading, so the button never flashes.
+ */
+export function showsTopBarScan(view: DashboardView): boolean {
+  return view.kind === "ready" && dashboardState(view.dashboard) !== "newUser";
+}
+
 /** The three F1 states: New user (no scored scan yet), Free and PRO. */
 export type DashboardState = "newUser" | "free" | "pro";
 
