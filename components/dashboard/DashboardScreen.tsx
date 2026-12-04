@@ -18,7 +18,8 @@ import {
   ringTone,
   scansLeftLabel,
   scanTypeLabel,
-  type DashboardLoad,
+  showsTopBarScan,
+  type DashboardView,
 } from "../../lib/dashboard";
 import { PROFILE_PATH } from "../../lib/profile";
 import { fetchViewer, UPLOAD_PATH } from "../../lib/scan/upload";
@@ -28,19 +29,13 @@ import scanStyles from "../scan/scan.module.css";
 import styles from "./dashboard.module.css";
 
 /**
- * "checking": before the waiting-scan check has run (and the server's HTML), nothing is shown
- * under the top bar, so someone forwarded to their waiting scan never sees the Dashboard.
- */
-type View = DashboardLoad | { kind: "checking" } | { kind: "loading" };
-
-/**
  * F1 Dashboard (Build Plan Phase 5, PRD Section 15). Signed-in people only: one GET /api/auth/me
  * for the avatar menu and one GET /api/dashboard for everything else, side by side on load.
  * Everything shown comes from the server as it is; Free is never sent locked data (FR-18).
  */
 export function DashboardScreen() {
   const text = getContent("app/dashboard");
-  const [view, setView] = useState<View>({ kind: "checking" });
+  const [view, setView] = useState<DashboardView>({ kind: "checking" });
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -65,10 +60,7 @@ export function DashboardScreen() {
 
   return (
     <>
-      <AppTopBar
-        viewer={view.kind === "ready" ? { kind: "signedIn", user: view.user } : undefined}
-        beforeAccount={view.kind === "ready" ? <ScanCvButton /> : null}
-      />
+      <DashboardTopBar view={view} />
       <main className={styles.page}>
         <div className={styles.column}>
           {view.kind === "checking" ? null : <h1 className={styles.headline}>{text.headline}</h1>}
@@ -92,6 +84,19 @@ export function DashboardScreen() {
         </div>
       </main>
     </>
+  );
+}
+
+/**
+ * The app top bar: the avatar once the person is known, and "Scan a CV" only for someone with
+ * scans (not New user, and not while checking or loading).
+ */
+export function DashboardTopBar({ view }: { view: DashboardView }) {
+  return (
+    <AppTopBar
+      viewer={view.kind === "ready" ? { kind: "signedIn", user: view.user } : undefined}
+      beforeAccount={showsTopBarScan(view) ? <ScanCvButton /> : null}
+    />
   );
 }
 
