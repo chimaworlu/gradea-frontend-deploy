@@ -272,7 +272,7 @@ describe("B3 file issue cards", () => {
       expect(html).not.toContain(text.middleDetail.noIssues.body);
     }
     // The server's count, with nothing added for the card.
-    expect(thin(0)).toContain(`74 · ${text.leftRail.noIssues}`);
+    expect(thin(0)).toContain("74 · 0 issues");
     expect(thin(2)).toContain("74 · 2 issues");
   });
 

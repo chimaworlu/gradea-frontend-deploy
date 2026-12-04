@@ -12,6 +12,17 @@
       "one": "You match {matched} of {total} keyword from this job description.",
       "other": "You match {matched} of {total} keywords from this job description."
     },
+    "allMatched": {
+      "headline": {
+        "one": "You match the 1 keyword from this job description.",
+        "other": "You match all {total} keywords from this job description."
+      },
+      "title": {
+        "one": "You match the 1 keyword",
+        "other": "You match all {total} keywords"
+      },
+      "body": "Every keyword from the job description is already on your CV."
+    },
     "groups": {
       "hard_skills": "Hard skills",
       "soft_skills": "Soft skills",
@@ -65,6 +76,10 @@
   },
   "tailor": {
     "heading": "Lines to tailor for this job",
+    "nothing": {
+      "title": "Nothing to tailor",
+      "body": "Your CV already speaks this job's language."
+    },
     "showMore": "Show {count} more",
     "showOnCv": "Show this line on your CV"
   }

@@ -28,6 +28,7 @@ import {
   getScanResult,
   issuesLabel,
   lineMeta,
+  noIssuesSummary,
   resultScanType,
   resultView,
   retryLineDetail,
@@ -53,6 +54,7 @@ import {
   type AutoFixContext,
 } from "./AutoFix";
 import { CvPage, cvLineId } from "./CvPage";
+import { GoodNewsCard } from "./GoodNewsCard";
 import { MagicWriteRow, WeakAreaCard } from "./MagicWrite";
 import mwStyles from "./magic-write.module.css";
 import { FairUseBanner, usePause } from "./FairUsePause";
@@ -559,9 +561,9 @@ function Rail({
             >
               <span className={styles.categoryName}>{scoreCategoryLabel(row.category)}</span>
               <span className={styles.categoryMeta}>
+                {/* "100 · 0 issues" for a category with none, as its header says (F9). */}
                 <span>
-                  {row.score} ·{" "}
-                  {row.state === "noIssues" ? text.noIssues : issuesLabel(row.flaggedCount)}
+                  {row.score} · {issuesLabel(row.flaggedCount)}
                 </span>
                 {row.state === "locked" ? (
                   <span className={styles.proTag}>
@@ -651,15 +653,17 @@ function CategoryDetail({
         {scoreCategoryLabel(row.category)}
       </h1>
       <p className={styles.detailSummary}>
-        {fillPlaceholders(text.summary, { score: row.score })} ·{" "}
-        {row.state === "noIssues"
-          ? getContent("app/results").leftRail.noIssues
-          : issuesLabel(row.flaggedCount)}
+        {fillPlaceholders(text.summary, { score: row.score })} · {issuesLabel(row.flaggedCount)}
       </p>
 
       {/* The category's one-sentence summary, from line detail, when the server kept one. */}
       {row.state === "open" && detail.summary !== null ? (
         <p className={styles.detailBody}>{detail.summary}</p>
+      ) : null}
+      {/* No issues (F9): the category stays open with a positive line, the server's if it kept
+          one, else the content file's for that category. */}
+      {row.state === "noIssues" ? (
+        <p className={styles.detailBody}>{noIssuesSummary(row.category, detail.summary)}</p>
       ) : null}
 
       {/* B3 PRO weak area: the category's flagged lines include lines with no numbers. */}
@@ -680,14 +684,21 @@ function CategoryDetail({
         />
       ) : null}
 
-      {/* No counted issue, but the file can still carry a message (thin_cv): its card shows in
-          place of "Nothing in this category needs work". */}
+      {/* F9 Category no issues: the green check card in place of the flagged lines, then the
+          passed checks. No counted issue, but the file can still carry a message (thin_cv): its
+          card shows in place of the good news. */}
       {row.state === "noIssues" && fileIssues.length === 0 ? (
-        <p className={styles.detailBody}>{text.noIssues.body}</p>
+        <GoodNewsCard
+          title={text.noIssues.title}
+          body={text.noIssues.body}
+          tone="green"
+          className={styles.goodNewsAfterText}
+        />
       ) : null}
       {row.state === "noIssues" && fileIssues.length > 0 ? (
         <ul className={styles.lines}>{fileIssueCards}</ul>
       ) : null}
+      {row.state === "noIssues" ? <PassedChecks checks={result.passed_checks} /> : null}
 
       {row.state === "locked" ? (
         <>

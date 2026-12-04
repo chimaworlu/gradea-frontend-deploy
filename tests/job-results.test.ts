@@ -372,7 +372,7 @@ describe("C1 lines to tailor", () => {
     expect(page("none", "e0")).not.toContain("data-flagged");
   });
 
-  it("is hidden with no lines, and never shows a reason without its CV line", () => {
+  it("shows Nothing to tailor with no lines, and never shows a reason without its CV line", () => {
     const empty = job({
       cv,
       tailor_groups: KeywordGroup.options.map((group) => ({
@@ -383,8 +383,10 @@ describe("C1 lines to tailor", () => {
       })),
     });
     expect(tailorView(empty)).toBeUndefined();
-    expect(render(empty)).not.toContain(text.tailor.heading);
-    expect(render(job())).not.toContain(text.tailor.heading);
+    // F9: no line in any group is good news, under the heading, not a hidden section.
+    expect(render(empty)).toContain(text.tailor.heading);
+    expect(render(empty)).toContain(text.tailor.nothing.title);
+    expect(render(job())).toContain(text.tailor.nothing.title);
     // Free with lines only in locked groups: nothing to show, so no section.
     const onlyLocked = job({
       cv,

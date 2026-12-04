@@ -632,6 +632,58 @@ button.lineCard:hover {
   color: var(--color-success);
 }
 
+/* ---- F9 good news ---- */
+
+/* The soft tint card with no outline (F9 frames): 16 inside, the check in its own column 12
+   from the text, the title in 16 semibold and one line under it in muted 14. As wide as the
+   middle panel, and inside the page margins on phones. */
+.goodNews {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--space-12);
+  row-gap: var(--space-4);
+  margin-top: var(--space-12);
+  padding: var(--space-16);
+  border-radius: var(--radius-md);
+  background: var(--color-primary-soft);
+}
+
+/* After body text rather than a heading: the gap of a section (Category no issues). */
+.goodNewsAfterText {
+  margin-top: var(--space-32);
+}
+
+/* Navy by default; green only for a category with no issues (strong or passed). */
+.goodNewsIcon {
+  display: flex;
+  grid-row: 1 / span 2;
+  margin-top: calc(var(--space-4) / 2);
+  color: var(--color-primary);
+}
+
+.goodNewsIcon[data-tone="green"] {
+  color: var(--color-success);
+}
+
+.goodNewsIcon svg {
+  width: var(--size-icon);
+  height: var(--size-icon);
+}
+
+.goodNewsTitle {
+  color: var(--color-on-surface);
+  font: var(--font-title-medium);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--font-title-medium-letter-spacing);
+}
+
+.goodNewsBody {
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+  text-wrap: pretty;
+}
+
 /* ---- CV panel ---- */
 
 /* Scrolls on its own; a 24 grey margin around the page. */

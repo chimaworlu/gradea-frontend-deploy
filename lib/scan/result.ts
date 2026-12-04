@@ -226,6 +226,33 @@ export function keywordTotals(rows: readonly KeywordRow[]): {
   return { matched, missing, total: matched + missing };
 }
 
+/**
+ * F9 "All keywords matched": the server counts no missing keyword in any group. From the counts
+ * alone, which every tier gets, so it says nothing a Free user may not see. Words added since by
+ * Add to Skills do not count: only a re-score changes the server's counts. Never with no keyword
+ * at all, which is no match to praise.
+ */
+export function allKeywordsMatched(totals: { missing: number; total: number }): boolean {
+  return totals.missing === 0 && totals.total > 0;
+}
+
+/**
+ * F9 "Nothing to tailor": no group has a line to tailor, open or locked. A separate check from
+ * the keywords, so it can show while keywords are missing. A locked group with lines is not
+ * "nothing": those lines exist, Free just does not see them.
+ */
+export function nothingToTailor(result: JobResultResponse): boolean {
+  return result.tailor_groups.every((item) => item.line_count === 0 && item.lines.length === 0);
+}
+
+/**
+ * The one-line summary under a category with no issues (F9): the server's own when line detail
+ * kept one, else the plain positive line for that category from the content file.
+ */
+export function noIssuesSummary(category: ScoreCategory, summary: string | null): string {
+  return summary ?? getContent("app/results").middleDetail.noIssues.summaries[category];
+}
+
 /** A line to tailor as shown: the CV line's own words and place, and the server's reason. */
 export type TailorCard = { lineId: string; meta: string; text: string; reason: string };
 
