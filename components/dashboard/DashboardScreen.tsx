@@ -1,0 +1,340 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import type { DashboardResponse, UsageAllowance } from "../../lib/api/shared";
+import { LOGIN_PATH } from "../../lib/auth/forms";
+import { careerLevelLabel, fillPlaceholders, getContent } from "../../lib/content";
+import {
+  changeLabel,
+  dashboardState,
+  dayMonth,
+  fetchDashboard,
+  nearlyOut,
+  openDashboard,
+  planName,
+  renewsLine,
+  resetLine,
+  ringTone,
+  scansLeftLabel,
+  scanTypeLabel,
+  type DashboardLoad,
+} from "../../lib/dashboard";
+import { PROFILE_PATH } from "../../lib/profile";
+import { fetchViewer, UPLOAD_PATH } from "../../lib/scan/upload";
+import { AppTopBar, ScanCvButton } from "../app/AppTopBar";
+import { FieldIcon } from "../icons/FieldIcon";
+import scanStyles from "../scan/scan.module.css";
+import styles from "./dashboard.module.css";
+
+/**
+ * "checking": before the waiting-scan check has run (and the server's HTML), nothing is shown
+ * under the top bar, so someone forwarded to their waiting scan never sees the Dashboard.
+ */
+type View = DashboardLoad | { kind: "checking" } | { kind: "loading" };
+
+/**
+ * F1 Dashboard (Build Plan Phase 5, PRD Section 15). Signed-in people only: one GET /api/auth/me
+ * for the avatar menu and one GET /api/dashboard for everything else, side by side on load.
+ * Everything shown comes from the server as it is; Free is never sent locked data (FR-18).
+ */
+export function DashboardScreen() {
+  const text = getContent("app/dashboard");
+  const [view, setView] = useState<View>({ kind: "checking" });
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let current = true;
+    void openDashboard({
+      forward: (path) => window.location.replace(path),
+      onLoading: () => setView((now) => (now.kind === "checking" ? { kind: "loading" } : now)),
+      fetchMe: () => fetchViewer(),
+      fetchDashboard: () => fetchDashboard(),
+    }).then((next) => {
+      if (!current || next.kind === "forwarded") return;
+      if (next.kind === "signedOut") {
+        window.location.assign(LOGIN_PATH);
+        return;
+      }
+      setView(next);
+    });
+    return () => {
+      current = false;
+    };
+  }, [attempt]);
+
+  return (
+    <>
+      <AppTopBar
+        viewer={view.kind === "ready" ? { kind: "signedIn", user: view.user } : undefined}
+        beforeAccount={view.kind === "ready" ? <ScanCvButton /> : null}
+      />
+      <main className={styles.page}>
+        <div className={styles.column}>
+          {view.kind === "checking" ? null : <h1 className={styles.headline}>{text.headline}</h1>}
+          {view.kind === "ready" ? <DashboardCards dashboard={view.dashboard} /> : null}
+          {view.kind === "loading" || view.kind === "signedOut" ? <Loading /> : null}
+          {view.kind === "failed" ? (
+            <div className={styles.loadError} role="alert">
+              <p>{text.loadError.message}</p>
+              <button
+                type="button"
+                className={styles.secondary}
+                onClick={() => {
+                  setView({ kind: "loading" });
+                  setAttempt((count) => count + 1);
+                }}
+              >
+                {text.loadError.retry}
+              </button>
+            </div>
+          ) : null}
+        </div>
+      </main>
+    </>
+  );
+}
+
+/** Empty card shapes where the first row will be, so the page does not jump when it arrives. */
+function Loading() {
+  const text = getContent("app/dashboard");
+  return (
+    <div className={styles.rowThree}>
+      <p className={scanStyles.visuallyHidden} role="status">
+        {text.loading}
+      </p>
+      {[0, 1, 2].map((key) => (
+        <div key={key} className={`${styles.card} ${styles.skeleton}`} aria-hidden="true" />
+      ))}
+    </div>
+  );
+}
+
+/** The cards of the state the server's answer is in: New user, Free or PRO. */
+export function DashboardCards({ dashboard }: { dashboard: DashboardResponse }) {
+  const state = dashboardState(dashboard);
+  if (state === "newUser") {
+    return (
+      <>
+        <NoScansCard />
+        <div className={styles.rowTwo}>
+          <ScansLeftCard dashboard={dashboard} />
+          <TrialCard used={dashboard.autofix_trial_used} />
+        </div>
+        <ProBand />
+      </>
+    );
+  }
+  const pro = state === "pro";
+  return (
+    <>
+      <div className={styles.rowThree}>
+        <LatestScoreCard latest={dashboard.latest_score} />
+        {pro ? <PlanCard plan={dashboard.plan} /> : <ScansLeftCard dashboard={dashboard} />}
+        {pro ? (
+          <UsageCard fairUse={dashboard.usage.fair_use_applies} />
+        ) : (
+          <TrialCard used={dashboard.autofix_trial_used} />
+        )}
+      </div>
+      <div className={styles.rowWide}>
+        <RecentScansCard scans={dashboard.recent_scans} pro={pro} />
+        <CareerLevelCard level={dashboard.career_level} />
+      </div>
+      {pro ? null : <ProBand />}
+    </>
+  );
+}
+
+function Card({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <section className={styles.card} aria-label={label}>
+      <h2 className={styles.cardLabel}>{label}</h2>
+      {children}
+    </section>
+  );
+}
+
+/** Billing is not built (Build Plan Phase 7): every Get PRO is shown switched off. */
+function GetProLink({ label }: { label: string }) {
+  return (
+    <button type="button" className={styles.textLink} disabled>
+      {label}
+    </button>
+  );
+}
+
+function NoScansCard() {
+  const text = getContent("app/dashboard").newUser;
+  return (
+    <section className={`${styles.card} ${styles.empty}`} aria-labelledby="no-scans-title">
+      <FieldIcon name="file" className={styles.emptyIcon} />
+      <h2 id="no-scans-title" className={styles.emptyTitle}>
+        {text.title}
+      </h2>
+      <p className={styles.muted}>{text.body}</p>
+      <Link className={styles.primary} href={UPLOAD_PATH}>
+        {text.scan}
+      </Link>
+    </section>
+  );
+}
+
+function LatestScoreCard({ latest }: { latest: DashboardResponse["latest_score"] }) {
+  const text = getContent("app/dashboard").latestScore;
+  if (latest === null) return null;
+  const change = changeLabel(latest.change);
+  // The arc's length is the score; the custom property feeds the CSS conic gradient.
+  const ringStyle: CSSProperties & Record<"--score", number> = { "--score": latest.score };
+  const tone = ringTone(latest.score);
+  return (
+    <Card label={text.label}>
+      <div className={styles.scoreRow}>
+        <div
+          className={`${styles.ring} ${tone === "strong" ? styles.ringStrong : ""}`}
+          style={ringStyle}
+          data-tone={tone}
+          role="img"
+          aria-label={fillPlaceholders(text.ring, { score: latest.score })}
+        >
+          <span className={styles.ringNumber} aria-hidden="true">
+            {latest.score}
+          </span>
+        </div>
+        {/* Hidden with only one scan of that kind: the server sends no change. */}
+        {change === undefined ? null : (
+          <p className={styles.change}>
+            <span className={styles.strong}>{change}</span>
+            <span className={styles.muted}>{text.since}</span>
+          </p>
+        )}
+      </div>
+    </Card>
+  );
+}
+
+function ScansLeftCard({ dashboard }: { dashboard: DashboardResponse }) {
+  const text = getContent("app/dashboard").scansLeft;
+  const rows: { key: string; label: string; allowance: UsageAllowance }[] = [
+    { key: "general", label: text.general, allowance: dashboard.usage.general },
+    { key: "job", label: text.jobSpecific, allowance: dashboard.usage.job_specific },
+  ];
+  return (
+    <Card label={text.label}>
+      <dl className={styles.allowances}>
+        {rows.map(({ key, label, allowance }) => (
+          <div key={key} className={styles.allowance}>
+            <div className={styles.allowanceRow}>
+              <dt>{label}</dt>
+              <dd className={styles.strong}>{scansLeftLabel(allowance)}</dd>
+            </div>
+            {/* Nearly out: a short line, never red (F1 dev notes). */}
+            {nearlyOut(allowance) ? (
+              <dd className={styles.nearlyOut}>
+                {resetLine(dashboard.usage.reset_at)} <GetProLink label={text.getPro} />
+              </dd>
+            ) : null}
+          </div>
+        ))}
+      </dl>
+    </Card>
+  );
+}
+
+function TrialCard({ used }: { used: boolean }) {
+  const text = getContent("app/dashboard").autofixTrial;
+  return (
+    <Card label={text.label}>
+      <p className={styles.body}>{used ? text.used : text.notUsed}</p>
+    </Card>
+  );
+}
+
+function PlanCard({ plan }: { plan: DashboardResponse["plan"] }) {
+  const text = getContent("app/dashboard").plan;
+  const renews = renewsLine(plan);
+  return (
+    <Card label={text.label}>
+      <p className={styles.value}>{planName(plan)}</p>
+      {/* No date until billing exists: no line at all rather than an empty one. */}
+      {renews === undefined ? null : <p className={styles.muted}>{renews}</p>}
+    </Card>
+  );
+}
+
+function UsageCard({ fairUse }: { fairUse: boolean }) {
+  const text = getContent("app/dashboard").usage;
+  return (
+    <Card label={text.label}>
+      <p className={styles.value}>{text.unlimited}</p>
+      {fairUse ? <p className={styles.muted}>{text.fairUse}</p> : null}
+    </Card>
+  );
+}
+
+/**
+ * The last scans: date, type and score. Free rows are a score log only, with no chevron and no
+ * click (FR-18). PRO rows carry the chevron; they open Historical Review once it is built (F4,
+ * Build Plan Phase 6), so for now they are plain rows.
+ */
+function RecentScansCard({
+  scans,
+  pro,
+}: {
+  scans: DashboardResponse["recent_scans"];
+  pro: boolean;
+}) {
+  const text = getContent("app/dashboard").recentScans;
+  return (
+    <Card label={text.label}>
+      <ul className={styles.scans}>
+        {scans.map((scan, index) => (
+          // A fixed list from one answer; Free rows have no id to key by.
+          <li key={index} className={styles.scan}>
+            <span className={styles.scanDate}>{dayMonth(scan.scanned_at)}</span>
+            <span className={styles.scanType}>{scanTypeLabel(scan)}</span>
+            <span className={styles.scanScore}>{scan.score}</span>
+            {pro ? <FieldIcon name="chevronRight" className={styles.chevron} /> : null}
+          </li>
+        ))}
+      </ul>
+      {pro ? null : (
+        <p className={styles.upgrade}>
+          {text.upgrade} <GetProLink label={text.getPro} />
+        </p>
+      )}
+    </Card>
+  );
+}
+
+function CareerLevelCard({ level }: { level: DashboardResponse["career_level"] }) {
+  const text = getContent("app/dashboard").careerLevel;
+  return (
+    <Card label={text.label}>
+      <p className={styles.value}>{careerLevelLabel(level)}</p>
+      <p className={styles.muted}>{text.body}</p>
+      <Link className={styles.edit} href={PROFILE_PATH}>
+        {text.edit}
+      </Link>
+    </Card>
+  );
+}
+
+/** Free and New user: what PRO adds, with Get PRO switched off until billing exists. */
+function ProBand() {
+  const text = getContent("app/dashboard").proBand;
+  return (
+    <section className={styles.band} aria-labelledby="pro-band-title">
+      <FieldIcon name="lock" className={styles.bandIcon} />
+      <div className={styles.bandText}>
+        <h2 id="pro-band-title" className={styles.bandTitle}>
+          {text.title}
+        </h2>
+        <p className={styles.muted}>{text.body}</p>
+      </div>
+      <button type="button" className={styles.primary} disabled>
+        {text.getPro}
+      </button>
+    </section>
+  );
+}

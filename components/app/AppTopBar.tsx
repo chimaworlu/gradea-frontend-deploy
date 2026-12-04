@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { LOGIN_PATH, problemMessage } from "../../lib/auth/forms";
 import { avatarInitial, menuStep, signOut, type MenuEvent } from "../../lib/auth/session";
 import { getContent } from "../../lib/content";
+import { DASHBOARD_PATH } from "../../lib/dashboard";
 import { PROFILE_PATH } from "../../lib/profile";
 import { UPLOAD_PATH } from "../../lib/scan/upload";
 import type { Viewer } from "../../lib/scan/upload";
@@ -64,8 +65,8 @@ export function AppTopBar({
 
 /**
  * The avatar and its menu (B3 "Avatar menu"): the email, then Dashboard, History, Profile and
- * Billing, then Sign out. Profile and Sign out work; the other three pages come later (Build Plan
- * Phases 5 and 6), so they are shown switched off and do nothing. The email is shown to its owner only,
+ * Billing, then Sign out. Dashboard, Profile and Sign out work; History and Billing come later
+ * (Build Plan Phases 6 and 7), so they are shown switched off and do nothing. The email is shown to its owner only,
  * never logged.
  */
 export function AccountMenu({
@@ -107,7 +108,13 @@ export function AccountMenu({
 
   // Pages still to come are shown switched off, in the design's order and icons.
   const entries: MenuEntry[] = [
-    { key: "dashboard", label: text.menu.dashboard, icon: "layoutDashboard", enabled: false },
+    {
+      key: "dashboard",
+      label: text.menu.dashboard,
+      icon: "layoutDashboard",
+      enabled: true,
+      onSelect: () => window.location.assign(DASHBOARD_PATH),
+    },
     { key: "history", label: text.menu.history, icon: "history", enabled: false },
     {
       key: "profile",

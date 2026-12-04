@@ -1,0 +1,493 @@
+/* F1 Dashboard. Token variables only (design-system-rules). Measured on the 1440 frames: the
+   1040 column, 48 above the headline, the cards 24 under it, 16 between cards and rows, 24
+   inside each card. */
+
+.page {
+  padding: var(--space-48) var(--space-page-gutter) var(--space-96);
+}
+
+/* 1040 wide, centred, never wider than the screen. No token is 1040: it is the app width (1120)
+   less 80, the same two steps of the spacing scale on each side. */
+.column {
+  width: min(calc(var(--layout-max-width-app) - var(--space-48) - var(--space-32)), 100%);
+  min-width: 0;
+  margin: 0 auto;
+}
+
+/* "Welcome back": Lora Bold 40 (display medium); the phone headline size below 640. */
+.headline {
+  margin-bottom: var(--space-24);
+  color: var(--color-on-surface);
+  font: var(--font-display-medium);
+  letter-spacing: var(--font-display-medium-letter-spacing);
+}
+
+/* ---- Rows ---- */
+
+/* Row 1: three equal cards, each as tall as its content (the frames do not stretch them).
+   Phones: one column. Tablets: two columns, with the first card (Latest score) across the
+   width so no card is left alone on a row. Desktop: three columns. */
+.rowThree,
+.rowTwo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-16);
+}
+
+@media (width >= 640px) {
+  .rowThree,
+  .rowTwo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* first-of-type skips the hidden loading line, so the skeleton has the same shape. */
+  .rowThree > .card:first-of-type {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (width >= 1024px) {
+  .rowThree {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .rowThree > .card:first-of-type {
+    grid-column: auto;
+  }
+}
+
+/* New user: Scans left and AutoFix trial, two halves. */
+.rowTwo {
+  margin-top: var(--space-16);
+}
+
+/* Row 2: Recent scans 672 and Career level 352, exactly 42 to 22 of the width after the gap.
+   Stacked below desktop. */
+.rowWide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-16);
+  margin-top: var(--space-16);
+}
+
+@media (width >= 1024px) {
+  .rowWide {
+    grid-template-columns: minmax(0, 42fr) minmax(0, 22fr);
+  }
+}
+
+/* ---- Cards ---- */
+
+/* An app card: white, the 1px card line, radius 10. 24 inside, 16 on phones (the token). */
+.card {
+  min-width: 0;
+  padding: var(--space-card-padding);
+  border: var(--border-width) solid var(--color-border-card);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-container-lowest);
+  color: var(--color-on-surface);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}
+
+/* "Latest score", "Scans left this month": 14 semibold, muted, 16 above the content. */
+.cardLabel {
+  margin-bottom: var(--space-16);
+  color: var(--color-on-surface-variant);
+  font: var(--font-label-large);
+  letter-spacing: var(--font-label-large-letter-spacing);
+}
+
+/* While loading: the first row's shape, so nothing jumps when the cards arrive. */
+.skeleton {
+  min-height: calc(var(--space-96) + var(--space-48));
+  background: var(--color-surface-container-lowest);
+}
+
+.muted {
+  color: var(--color-on-surface-variant);
+}
+
+.strong {
+  color: var(--color-on-surface);
+  font-weight: var(--font-weight-semibold);
+}
+
+.body {
+  color: var(--color-on-surface);
+  text-wrap: pretty;
+}
+
+/* "PRO Monthly", "Unlimited scans", "Entry level": 18 bold, 8 above the muted line under it. */
+.value {
+  margin-bottom: var(--space-8);
+  color: var(--color-on-surface);
+  font: var(--font-title-large);
+  letter-spacing: var(--font-title-large-letter-spacing);
+  overflow-wrap: anywhere;
+}
+
+/* ---- Latest score ---- */
+
+.scoreRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+}
+
+/* The 72 ring: a 6 track, amber below 75 and green from 75, never red (as on B3). */
+.ring {
+  --ring-color: var(--color-warning);
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--space-64) + var(--space-8));
+  height: calc(var(--space-64) + var(--space-8));
+  border-radius: var(--radius-full);
+  background: conic-gradient(var(--ring-color) calc(var(--score) * 1%), var(--color-border-card) 0);
+}
+
+.ringStrong {
+  --ring-color: var(--color-success);
+}
+
+.ring::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--space-12) / 2);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-container-lowest);
+}
+
+/* The number in Inter, as in the frame; scores are always tabular. */
+.ringNumber {
+  position: relative;
+  color: var(--color-on-surface);
+  font: var(--font-title-large);
+  letter-spacing: var(--font-title-large-letter-spacing);
+  font-variant-numeric: tabular-nums;
+}
+
+/* "+6 points" over "since your last scan". */
+.change {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.change .strong {
+  font: var(--font-title-medium);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--font-title-medium-letter-spacing);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Scans left (Free) ---- */
+
+.allowances {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  margin: 0;
+}
+
+.allowanceRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-16);
+}
+
+.allowanceRow dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Nearly out: a short muted line under its row, never red (F1 dev notes). */
+.nearlyOut {
+  margin: var(--space-4) 0 0;
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+/* ---- Recent scans ---- */
+
+.scans {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A row: the date, the type in muted text, the score on the right; 48 tall with a line between
+   rows. PRO rows end with a chevron. */
+.scan {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  min-height: var(--size-input);
+  padding: var(--space-8) 0;
+}
+
+.scan + .scan {
+  border-top: var(--border-width) solid var(--color-border-card);
+}
+
+/* Tabular figures on the numbers only: in Inter they also widen the hyphen of "Job-specific". */
+.scanDate {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.scanType {
+  flex: 1;
+  min-width: 0;
+  color: var(--color-on-surface-variant);
+}
+
+.scanScore {
+  flex-shrink: 0;
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.chevron {
+  flex-shrink: 0;
+  width: var(--size-icon);
+  height: var(--size-icon);
+  color: var(--color-on-surface);
+}
+
+.upgrade {
+  margin-top: var(--space-16);
+  color: var(--color-on-surface-variant);
+}
+
+/* ---- Links and buttons ---- */
+
+/* Get PRO inside a line: a navy semibold text link, switched off (dimmed) until billing exists. */
+.textLink {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+.textLink:disabled {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}
+
+/* Career level's "Edit": navy semibold, a full touch target. */
+.edit {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-touch-target);
+  margin-top: var(--space-4);
+  color: var(--color-primary);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+}
+
+.edit:hover {
+  text-decoration: underline;
+}
+
+/* "Scan my CV" and the band's Get PRO: the primary button, 44 tall. */
+.primary {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-button);
+  padding: 0 var(--space-32);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font: var(--font-body-medium);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--easing-standard);
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+
+.primary:active:not(:disabled) {
+  background: var(--color-primary-pressed);
+}
+
+.primary:disabled {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}
+
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-button);
+  padding: 0 var(--space-16);
+  border: var(--border-width) solid var(--color-border-input);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container-lowest);
+  color: var(--color-primary);
+  font: var(--font-body-medium);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+  cursor: pointer;
+}
+
+.secondary:hover {
+  background: var(--color-primary-soft);
+}
+
+/* ---- New user ---- */
+
+/* "No scans yet": centred, 48 inside top and bottom. */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-48) var(--space-card-padding);
+  text-align: center;
+}
+
+.empty .primary {
+  margin-top: var(--space-16);
+}
+
+.emptyIcon {
+  width: var(--space-32);
+  height: var(--space-32);
+  margin-bottom: var(--space-8);
+  color: var(--color-primary);
+}
+
+.emptyTitle {
+  color: var(--color-on-surface);
+  font: var(--font-title-large);
+  letter-spacing: var(--font-title-large-letter-spacing);
+}
+
+/* ---- With PRO band (Free and New user) ---- */
+
+/* The soft navy band, no outline, 24 inside: the lock, the two lines, then Get PRO. */
+.band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-16) var(--space-24);
+  margin-top: var(--space-16);
+  padding: var(--space-card-padding);
+  border-radius: var(--radius-lg);
+  background: var(--color-primary-soft);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}
+
+.bandIcon {
+  flex-shrink: 0;
+  width: var(--size-icon);
+  height: var(--size-icon);
+  color: var(--color-on-surface-variant);
+}
+
+.bandText {
+  flex: 1 1 calc(var(--space-96) * 2);
+  min-width: 0;
+}
+
+.bandTitle {
+  margin-bottom: var(--space-4);
+  color: var(--color-on-surface);
+  font: var(--font-title-medium);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--font-title-medium-letter-spacing);
+}
+
+/* ---- Load error ---- */
+
+.loadError {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-16);
+  padding: var(--space-card-padding);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-container-lowest);
+  color: var(--color-on-surface);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}
+
+/* Phones (not designed yet): less space above the headline, the phone headline token, smaller
+   gaps (cards and gutter take 16 from the tokens), the band's lock beside its title with the
+   text under it at full width, and every main button across the width. */
+@media (width < 640px) {
+  .page {
+    padding: var(--space-24) var(--space-page-gutter) var(--space-48);
+  }
+
+  .headline {
+    margin-bottom: var(--space-16);
+    font: var(--font-headline-medium);
+    letter-spacing: var(--font-headline-medium-letter-spacing);
+  }
+
+  .rowTwo,
+  .rowWide,
+  .band {
+    margin-top: var(--space-12);
+  }
+
+  .rowThree,
+  .rowTwo,
+  .rowWide {
+    gap: var(--space-12);
+  }
+
+  .band {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-16) var(--space-12);
+  }
+
+  /* Level with the first line of the title: (25 line - 20 icon) / 2, about 2. */
+  .bandIcon {
+    margin-top: calc(var(--space-4) / 2);
+  }
+
+  .band .primary {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .empty {
+    padding-block: var(--space-32);
+  }
+
+  .empty .primary {
+    align-self: stretch;
+  }
+
+  .loadError .secondary {
+    align-self: stretch;
+  }
+}

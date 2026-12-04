@@ -22,7 +22,7 @@ function answer(status: number, body: unknown) {
 }
 
 describe("B8 More menu", () => {
-  it("lists Dashboard and Download CV switched off, and Feedback on, in that order", () => {
+  it("lists Dashboard on, Download CV switched off, and Feedback on, in that order", () => {
     const html = renderToStaticMarkup(
       createElement(MoreMenu, {
         onFeedback: () => undefined,
@@ -38,7 +38,8 @@ describe("B8 More menu", () => {
       "Download CV",
       "Feedback",
     ]);
-    expect(items[0]).toContain('aria-disabled="true"');
+    // Dashboard opens F1 (Build Plan Phase 5); Download CV waits for Phase 7.
+    expect(items[0]).not.toContain("aria-disabled");
     expect(items[1]).toContain('aria-disabled="true"');
     expect(items[2]).not.toContain("aria-disabled");
     // Only the arrow keys reach the items; the "..." button names the menu it opens.
