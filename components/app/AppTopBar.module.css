@@ -56,7 +56,8 @@
   background: var(--color-primary-container);
 }
 
-/* Signed-in pages (F1, F2, F5): "Scan a CV" as the small primary button before the avatar. */
+/* Signed-in pages (F1, F2, F5): "Scan a CV" as the small button before the avatar, primary or
+   secondary, exactly the same size. */
 .scanCv {
   display: inline-flex;
   align-items: center;
@@ -77,6 +78,24 @@
 
 .scanCv:active {
   background: var(--color-primary-pressed);
+}
+
+/* Secondary: white with a navy outline and navy text (11.5 to 1 on the white bar), and the
+   secondary hover and pressed fills of "Log in". The focus ring is the global navy one. The
+   outline takes its width from the padding, so it is the primary's size to the pixel. */
+.scanCvSecondary {
+  padding: 0 calc(var(--space-16) - var(--border-width));
+  border: var(--border-width) solid var(--color-primary);
+  background: var(--color-surface-container-lowest);
+  color: var(--color-primary);
+}
+
+.scanCvSecondary:hover {
+  background: var(--color-primary-soft);
+}
+
+.scanCvSecondary:active {
+  background: var(--color-primary-container);
 }
 
 /* The avatar never shrinks, so it always stays on the screen. Only with very large phone text
@@ -192,6 +211,10 @@
     position: relative;
     height: var(--size-button-small);
     padding: 0 var(--space-12);
+  }
+
+  .scanCvSecondary {
+    padding: 0 calc(var(--space-12) - var(--border-width));
   }
 
   .scanCv::after {

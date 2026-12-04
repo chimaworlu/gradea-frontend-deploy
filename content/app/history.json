@@ -1,0 +1,53 @@
+{
+  "id": "F2",
+  "title": "History",
+  "meta": {
+    "title": "History | Gradea"
+  },
+  "headline": "History",
+  "loading": "Loading your history...",
+  "loadError": {
+    "message": "We couldn't load your history. Check your connection and try again.",
+    "retry": "Try again"
+  },
+  "ended": {
+    "title": "Your PRO has ended",
+    "body": "Your past results are saved until {date}. Get PRO again to open them.",
+    "bodyNoDate": "Get PRO again to open your past results.",
+    "getProAgain": "Get PRO again"
+  },
+  "trend": {
+    "title": "Your score over time",
+    "change": "{change} since your last scan",
+    "filterLabel": "Show scans",
+    "filters": {
+      "all": "All",
+      "general": "General",
+      "job_specific": "Job-specific"
+    },
+    "summary": {
+      "one": "1 scan, with a score of {latest}.",
+      "other": "{count} scans, from a first score of {first} to a latest score of {latest}."
+    },
+    "none": {
+      "all": "No scans yet.",
+      "general": "No General scans yet.",
+      "job_specific": "No Job-specific scans yet."
+    }
+  },
+  "list": {
+    "titles": {
+      "all": "All scans",
+      "general": "General scans",
+      "job_specific": "Job-specific scans"
+    },
+    "types": {
+      "general": "General",
+      "smart_target": "Job-specific"
+    },
+    "locked": "Locked",
+    "showMore": "Show more",
+    "upgrade": "Upgrade to open past results.",
+    "getPro": "Get PRO"
+  }
+}

@@ -7,6 +7,7 @@ import fairUse from "../content/app/fair-use.json";
 import feedback from "../content/app/feedback.json";
 import forgotPassword from "../content/app/forgot-password.json";
 import googleSignup from "../content/app/google-signup.json";
+import history from "../content/app/history.json";
 import jobResults from "../content/app/job-results.json";
 import magicWrite from "../content/app/magic-write.json";
 import processing from "../content/app/processing.json";
@@ -50,6 +51,7 @@ const contentFiles = {
   "app/feedback": feedback,
   "app/forgot-password": forgotPassword,
   "app/google-signup": googleSignup,
+  "app/history": history,
   "app/job-results": jobResults,
   "app/magic-write": magicWrite,
   "app/processing": processing,
