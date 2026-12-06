@@ -50,3 +50,16 @@ Status: 3 of 5 tasks done.
 
 - ⬜ A developer can sign up and log in via email/password or Google. The frontend screens (A4, A5, A6) are not started; the backend auth is (other repo).
 - (other repo) The database stores a user with the defaults (subscription_status free, region nigeria; career_level required at signup).
+
+---
+
+## Phase 6: Free Tier AutoFix Trial & Paywall UX (frontend part)
+
+Noted 6 December 2026 on branch `feat/free-autofix-trial-ui` (local, not yet on `origin/staging`). The backend tasks are (other repo).
+
+- ✅ **Trial on the results page** (built in Phase 4, checked again). Rail card "Try AutoFix free" with "Pick a line", which scrolls to and focuses the open category's first AutoFix button; C3 "Use your free AutoFix?" calling `POST /api/scan/:id/autofix/:lineId`; the C4 drafts with one Free "Try another version" from `free_tries_left`; C6 "This didn't use your free try."; 403, 409, 503 and 404 use `content/shared/errors.json`.
+- ✅ **After the trial.** The used card ("Your free AutoFix is used", "See PRO plans"), "Updated in your CV copy" on the fixed line and the locked "AutoFix this line" (PRO) on the others (C4 Applied).
+- ✅ **Magic Write locked (C9)** with "Unlock with PRO" and "Maybe later".
+- 🟡 **B7 Get PRO.** Opens from the locked AutoFix buttons, "See PRO plans" and "Unlock with PRO" (over C9), information only, focus back to the opener. Missing until Phase 7: the Day Pass and Weekly prices and the launch offer box (they need the plans endpoint, local currency and the real redemption counter), and "See PRO plans" inside B7 stays dimmed until the plan picker exists.
+- ⬜ **Top bar "Get PRO" for Free** (the B7 frames hang the popover from it). Comes with billing (Phase 7).
+- Saved copies (`/history/[id]`) show none of this.

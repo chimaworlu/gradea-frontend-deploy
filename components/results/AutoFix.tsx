@@ -67,6 +67,7 @@ import { getScanResult } from "../../lib/scan/result";
 import { FieldIcon } from "../icons/FieldIcon";
 import uploadStyles from "../scan/upload.module.css";
 import styles from "./autofix.module.css";
+import { GetProPopup } from "./GetPro";
 import { MagicWriteLockedPopup, MagicWritePopup } from "./MagicWrite";
 import { MissingKeywordPopup } from "./KeywordPopups";
 import { cvLineId } from "./CvPage";
@@ -113,6 +114,11 @@ export type AutoFixContext = {
   openMagicWrite: (start: MagicWriteStart, opener: HTMLElement) => void;
   /** "Magic Write (PRO) can help..." after "I don't know": Magic Write from that line. */
   magicWriteFromDontKnow: (opener: HTMLElement) => void;
+  /**
+   * B7 Get PRO (Free only), from a locked AutoFix button, "See PRO plans" or C9's "Unlock with
+   * PRO". Focus goes back to the opener when it closes.
+   */
+  openGetPro: (opener: HTMLElement) => void;
   /** A PRO missing keyword (C2), whose popup leads to Magic Write. */
   openKeyword: (info: MissingKeywordInfo, opener: HTMLElement) => void;
   /** The words Add to Skills put in the working copy (C2 After Add to Skills). */
@@ -182,6 +188,8 @@ export function useAutoFix({
   const [dontKnowLine, setDontKnowLine] = useState<AutoFixLine | undefined>(undefined);
   const [changesOpen, setChangesOpen] = useState(false);
   const [magicWrite, setMagicWrite] = useState<MagicWriteOpen | undefined>(undefined);
+  // B7 Get PRO, with the button that opened it. It can open over C9, which stays open below.
+  const [getProFrom, setGetProFrom] = useState<HTMLElement | undefined>(undefined);
   // Where focus goes back to once a popup closes: the button that opened it, or the line card.
   // Kept here, not read from the page's focus, because a click does not focus a button in every
   // browser.
@@ -285,6 +293,10 @@ export function useAutoFix({
         );
       }
     },
+    openGetPro: (opener) => {
+      if (plan !== "free" || readOnly) return;
+      setGetProFrom(opener);
+    },
     // The C2 popup only reads, and its Add to Skills is never paused; its Magic Write button is
     // the one the fair-use pause turns off (D2).
     openKeyword: (info, opener) => {
@@ -363,7 +375,10 @@ export function useAutoFix({
         />
       ) : null}
       {magicWrite?.kind === "locked" ? (
-        <MagicWriteLockedPopup onClose={() => setMagicWrite(undefined)} />
+        <MagicWriteLockedPopup
+          onClose={() => setMagicWrite(undefined)}
+          onUnlock={(opener) => context.openGetPro(opener)}
+        />
       ) : null}
       {magicWrite?.kind === "keyword" ? (
         <MissingKeywordPopup
@@ -397,6 +412,15 @@ export function useAutoFix({
             setMagicWrite(undefined);
           }}
           onClose={() => setMagicWrite(undefined)}
+        />
+      ) : null}
+      {/* Last, so it sits over C9 when opened from "Unlock with PRO". */}
+      {getProFrom !== undefined ? (
+        <GetProPopup
+          onClose={() => {
+            setGetProFrom(undefined);
+            getProFrom.focus();
+          }}
         />
       ) : null}
     </>
@@ -1086,8 +1110,17 @@ export function ChangesMadePopup({
   );
 }
 
-/** The rail card for a Free user's one try: "Try AutoFix free", or used (C3, C4 Applied). */
-export function TrialCard({ trial }: { trial: FreeTrial }) {
+/**
+ * The rail card for a Free user's one try: "Try AutoFix free", or used (C3, C4 Applied), where
+ * "See PRO plans" opens B7 Get PRO.
+ */
+export function TrialCard({
+  trial,
+  onSeePlans,
+}: {
+  trial: FreeTrial;
+  onSeePlans: (opener: HTMLElement) => void;
+}) {
   const text = getContent("app/results").leftRail.autofixTrial;
   if (trial === "available") {
     return (
@@ -1115,8 +1148,12 @@ export function TrialCard({ trial }: { trial: FreeTrial }) {
     <div className={styles.trialCard}>
       <p className={styles.trialTitle}>{text.used.title}</p>
       <p className={styles.trialBody}>{text.used.body}</p>
-      {/* Off until billing exists (Build Plan Phase 5): it leads nowhere yet. */}
-      <button type="button" className={`${styles.secondary} ${styles.trialButton}`} disabled>
+      <button
+        type="button"
+        className={`${styles.secondary} ${styles.trialButton}`}
+        aria-haspopup="dialog"
+        onClick={(event) => onSeePlans(event.currentTarget)}
+      >
         <span>{text.used.seePlans}</span>
       </button>
     </div>
@@ -1200,6 +1237,7 @@ export function LineCard({
   changedText,
   button,
   onAutoFix,
+  onLocked,
   paused = false,
 }: {
   line: AutoFixLine;
@@ -1210,6 +1248,8 @@ export function LineCard({
   changedText: string | undefined;
   button: AutoFixButtonState;
   onAutoFix: (opener: HTMLElement) => void;
+  /** Free after the try: the locked button opens B7 Get PRO. */
+  onLocked?: (opener: HTMLElement) => void;
   /** The PRO fair-use pause (D2): the AutoFix button is off. */
   paused?: boolean;
 }) {
@@ -1253,12 +1293,14 @@ export function LineCard({
         </button>
       ) : null}
       {withAction && button === "locked" ? (
-        // Off until billing exists (Build Plan Phase 5): locked to PRO, as in C4 Applied.
+        // Locked to PRO, as in C4 Applied: it opens B7 Get PRO.
         <button
           type="button"
           className={`${styles.secondary} ${styles.lineAction}`}
-          disabled
           aria-label={text.autofixLocked}
+          aria-haspopup="dialog"
+          data-autofix="locked"
+          onClick={(event) => onLocked?.(event.currentTarget)}
         >
           <span className={styles.lockedLabel}>
             <FieldIcon name="lock" />

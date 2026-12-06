@@ -580,7 +580,7 @@ function Rail({
       {/* Free: the one AutoFix try (C3, C4 Applied). PRO: Changes made. Magic Write comes with
           its feature. */}
       {autofix?.plan === "free" && autofix.readOnly !== true ? (
-        <TrialCard trial={autofix.trial} />
+        <TrialCard trial={autofix.trial} onSeePlans={autofix.openGetPro} />
       ) : null}
       {/* A saved copy (F4): Changes made alone, read only. */}
       {autofix?.readOnly === true ? (
@@ -761,6 +761,7 @@ function CategoryDetail({
                   changedText={autofix?.changed.get(line.line_id)}
                   button={button}
                   onAutoFix={(opener) => autofix?.start(card, opener)}
+                  onLocked={(opener) => autofix?.openGetPro(opener)}
                   paused={autofix?.paused}
                 />
               );

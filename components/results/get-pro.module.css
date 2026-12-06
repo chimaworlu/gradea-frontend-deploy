@@ -1,0 +1,62 @@
+/* B7 Get PRO popover. Token variables only (design-system-rules). */
+
+/* About 360 wide in the design, narrower than the other popups. */
+.popup.popup {
+  max-width: calc(var(--layout-max-width-auth) - var(--space-96) - var(--space-24));
+}
+
+/* "Get PRO": 18 semibold, as in B7. */
+.title.title {
+  font: var(--font-title-medium);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--font-title-medium-letter-spacing);
+}
+
+.benefits {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: var(--space-12) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.benefit {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  color: var(--color-on-surface);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}
+
+/* Navy checks in B7: a benefit, not a passed check, so not green (design-system-rules 2). */
+.check {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--color-primary);
+}
+
+.check svg {
+  width: var(--size-icon);
+  height: var(--size-icon);
+}
+
+/* The full-width primary, dimmed while billing does not exist. */
+.seePlans {
+  width: 100%;
+  min-height: var(--size-touch-target);
+  margin-top: var(--space-24);
+  padding: 0 var(--space-24);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font: var(--font-label-large);
+  letter-spacing: var(--font-label-large-letter-spacing);
+}
+
+.seePlans:disabled {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}

@@ -47,6 +47,7 @@ export function Popup({
   onClose,
   closeDisabled = false,
   focusKey,
+  className = "",
   children,
 }: {
   labelledBy: string;
@@ -54,6 +55,8 @@ export function Popup({
   closeDisabled?: boolean;
   /** Focus moves to the step's main control each time this changes. */
   focusKey: string;
+  /** A popup's own size, such as the narrower B7 Get PRO. */
+  className?: string;
   children: ReactNode;
 }) {
   const dialog = useRef<HTMLDivElement>(null);
@@ -77,7 +80,7 @@ export function Popup({
     <div className={uploadStyles.scrim} onKeyDown={onKeyDown}>
       <div
         ref={dialog}
-        className={`${uploadStyles.popup} ${styles.popup}`}
+        className={`${uploadStyles.popup} ${styles.popup} ${className}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={labelledBy}
@@ -607,8 +610,17 @@ export function MagicWritePopup({
   );
 }
 
-/** C9 Magic Write locked (Free): the labeled example, and no request at all. */
-export function MagicWriteLockedPopup({ onClose }: { onClose: () => void }) {
+/**
+ * C9 Magic Write locked (Free): the labeled example, and no request at all. "Unlock with PRO"
+ * opens B7 Get PRO over it, and focus comes back to the button when B7 closes.
+ */
+export function MagicWriteLockedPopup({
+  onClose,
+  onUnlock,
+}: {
+  onClose: () => void;
+  onUnlock: (opener: HTMLElement) => void;
+}) {
   const text = getContent("app/magic-write").locked;
   return (
     <Popup labelledBy="magic-write-locked-title" onClose={onClose} focusKey="locked">
@@ -630,8 +642,12 @@ export function MagicWriteLockedPopup({ onClose }: { onClose: () => void }) {
       </p>
       <p className={styles.note}>{text.note}</p>
       <div className={styles.buttons}>
-        {/* Off until billing exists (Build Plan Phase 5): it leads nowhere yet. */}
-        <button type="button" className={uploadStyles.primary} disabled>
+        <button
+          type="button"
+          className={uploadStyles.primary}
+          aria-haspopup="dialog"
+          onClick={(event) => onUnlock(event.currentTarget)}
+        >
           {text.unlock}
         </button>
         <button type="button" className={uploadStyles.textButton} onClick={onClose} data-autofocus>
