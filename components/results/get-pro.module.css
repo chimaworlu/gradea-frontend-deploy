@@ -60,3 +60,24 @@
   opacity: var(--opacity-disabled);
   cursor: not-allowed;
 }
+
+/* Desktop with an anchor (the top bar's Get PRO): a popover hung under the button and lined up
+   with its right edge, as in the B7 frames, with no dimmed page behind it. Phones and tablets
+   keep the centred popup. */
+@media (width >= 1024px) {
+  .anchored.anchored {
+    align-items: flex-start;
+    justify-content: flex-end;
+  }
+
+  /* Doubled, to win over the shared backdrop whichever stylesheet loads first. */
+  .anchored.anchored::before {
+    opacity: 0;
+  }
+
+  .anchored .popup.popup {
+    position: absolute;
+    top: calc(var(--get-pro-top, var(--space-64)) + var(--space-8));
+    right: var(--get-pro-right, var(--space-page-gutter));
+  }
+}
