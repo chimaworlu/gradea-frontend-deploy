@@ -154,6 +154,7 @@ function context(overrides: Partial<AutoFixContext>): AutoFixContext {
     openMagicWrite: () => undefined,
     magicWriteFromDontKnow: () => undefined,
     openKeyword: () => undefined,
+    openGetPro: () => undefined,
     ...overrides,
   };
 }
@@ -249,7 +250,7 @@ describe("PRO sees four categories, Free sees one (PRD Section 12.1)", () => {
     expect(html.match(/data-autofix="ready"/g)).toHaveLength(2);
   });
 
-  it("Free with the try used: the used card with See PRO plans off, and every button locked", () => {
+  it("Free with the try used: the used card with See PRO plans for B7, every button locked", () => {
     const html = renderToStaticMarkup(
       createElement(Results, {
         result: result("free"),
@@ -257,7 +258,9 @@ describe("PRO sees four categories, Free sees one (PRD Section 12.1)", () => {
       }),
     );
     expect(html).toContain(results.leftRail.autofixTrial.used.title);
-    expect(html).toMatch(/<button[^>]*disabled=""[^>]*><span>See PRO plans<\/span>/);
+    // Phase 6: See PRO plans opens B7 Get PRO; it was switched off before.
+    expect(html).toMatch(/<button[^>]*aria-haspopup="dialog"[^>]*><span>See PRO plans<\/span>/);
+    expect(html).not.toMatch(/<button[^>]*disabled=""[^>]*><span>See PRO plans<\/span>/);
     expect(html).not.toContain('data-autofix="ready"');
     expect(html.match(/aria-label="AutoFix this line. Locked, needs PRO."/g)).toHaveLength(2);
   });

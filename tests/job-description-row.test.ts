@@ -136,6 +136,7 @@ describe("where it shows", () => {
     openMagicWrite: () => undefined,
     magicWriteFromDontKnow: () => undefined,
     openKeyword: () => undefined,
+    openGetPro: () => undefined,
   });
   const page = (job: ScoredJobResult, plan: AutoFixContext["plan"]) =>
     renderToStaticMarkup(createElement(JobResults, { result: job, autofix: context(plan) }));

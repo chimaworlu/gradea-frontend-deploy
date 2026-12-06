@@ -89,6 +89,7 @@ function context(paused: boolean): AutoFixContext {
     openMagicWrite: () => undefined,
     magicWriteFromDontKnow: () => undefined,
     openKeyword: () => undefined,
+    openGetPro: () => undefined,
   };
 }
 

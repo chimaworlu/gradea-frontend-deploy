@@ -1,0 +1,15 @@
+{
+  "id": "B7",
+  "title": "Get PRO popover",
+  "popover": {
+    "title": "Get PRO",
+    "benefits": [
+      "Unlimited scans",
+      "Full line-by-line feedback",
+      "AutoFix on every flagged line",
+      "Magic Write for new bullets",
+      "Historical Review of past scans"
+    ],
+    "seePlans": "See PRO plans"
+  }
+}

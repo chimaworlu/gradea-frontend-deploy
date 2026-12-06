@@ -257,6 +257,7 @@ const context: AutoFixContext = {
   openMagicWrite: () => undefined,
   magicWriteFromDontKnow: () => undefined,
   openKeyword: () => undefined,
+  openGetPro: () => undefined,
 };
 
 const freeJob: ScoredJobResult = {

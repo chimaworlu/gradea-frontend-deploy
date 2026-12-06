@@ -248,6 +248,7 @@ const baseContext: AutoFixContext = {
   openMagicWrite: () => undefined,
   magicWriteFromDontKnow: () => undefined,
   openKeyword: () => undefined,
+  openGetPro: () => undefined,
 };
 
 describe("Re-score my working copy (PRO, PRD FR-39)", () => {
