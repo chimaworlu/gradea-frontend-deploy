@@ -45,6 +45,7 @@ import { FieldIcon } from "../icons/FieldIcon";
 import { ProcessingMain } from "../scan/ScanProcessing";
 import { SessionExpired } from "../scan/SessionExpired";
 import scanStyles from "../scan/scan.module.css";
+import uploadStyles from "../scan/upload.module.css";
 import {
   ChangesMadeButton,
   DontKnowNote,
@@ -605,7 +606,27 @@ function Rail({
   );
 }
 
-function CategoryDetail({
+/**
+ * "Unlock with PRO" under a locked category's cards (B3 Free, Locked category): opens B7 Get PRO.
+ * Free only; PRO and saved copies from History never see it. No price here: prices come from the
+ * plans endpoint with billing (Build Plan Phase 7), never typed in.
+ */
+export function UnlockCategory({ autofix }: { autofix: AutoFixContext | undefined }) {
+  if (autofix?.plan !== "free" || autofix.readOnly === true) return null;
+  return (
+    <button
+      type="button"
+      className={`${uploadStyles.primary} ${styles.unlockPro}`}
+      aria-haspopup="dialog"
+      data-unlock="category"
+      onClick={(event) => autofix.openGetPro(event.currentTarget)}
+    >
+      {getContent("app/results").middleDetail.locked.unlock}
+    </button>
+  );
+}
+
+export function CategoryDetail({
   row,
   result,
   activeLine,
@@ -729,8 +750,7 @@ function CategoryDetail({
               </li>
             ))}
           </ul>
-          {/* "Unlock with PRO" and its price go here once the plans endpoint exists: the price
-              must come from the server, never typed in (as in the limit popup). */}
+          <UnlockCategory autofix={autofix} />
         </>
       ) : null}
 

@@ -62,4 +62,5 @@ Noted 6 December 2026: the trial and B7 are on `origin/staging` (PR #106); the t
 - ✅ **Magic Write locked (C9)** with "Unlock with PRO" and "Maybe later".
 - 🟡 **B7 Get PRO.** Opens from the top bar Get PRO, the locked AutoFix buttons, "See PRO plans", "Unlock with PRO" (over C9) and the Dashboard Get PRO buttons, information only, focus back to the opener. Missing until Phase 7: the Day Pass and Weekly prices and the launch offer box (they need the plans endpoint, local currency and the real redemption counter), and "See PRO plans" inside B7 stays dimmed until the plan picker exists.
 - ✅ **Top bar "Get PRO" for Free.** Navy, after Re-score on the results pages; PRO never sees it, nor do saved copies. On desktop B7 hangs under it as in the B7 frames; on tablets it is centred. On phones (no phone frame) the bar has no room, so Get PRO is the first item in the "..." menu and B7 opens centred.
+- ✅ **"Unlock with PRO" on a locked category** (B3 Free, Locked category). Full-width navy button under the blurred cards, Free only, opens B7. Branch `fix/locked-category-unlock-button` (local).
 - Saved copies (`/history/[id]`) show none of this.

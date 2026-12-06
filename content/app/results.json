@@ -62,7 +62,8 @@
       "body": {
         "one": "Unlock the line behind this issue with PRO.",
         "other": "Unlock the lines behind these {count} issues with PRO."
-      }
+      },
+      "unlock": "Unlock with PRO"
     },
     "detailsFailed": {
       "heading": "We couldn't load the details for this category.",
