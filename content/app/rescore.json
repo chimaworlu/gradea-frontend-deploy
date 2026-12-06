@@ -4,6 +4,7 @@
   "topBar": {
     "modeSwitchLabel": "Type of results",
     "rescore": "Re-score",
+    "getPro": "Get PRO",
     "pro": "PRO",
     "uploadLink": "Upload a CV",
     "more": {

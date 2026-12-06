@@ -131,8 +131,9 @@ describe("the three states", () => {
     expect(page).toContain(">Entry level<");
     expect(page).toMatch(/<a[^>]*href="\/profile"[^>]*>Edit<\/a>/);
     expect(page).not.toContain(text.plan.label);
-    // Every Get PRO is switched off until billing exists.
-    expect(page.match(/<button[^>]*disabled=""[^>]*>Get PRO<\/button>/g)).toHaveLength(2);
+    // Every Get PRO opens B7 (information only until billing exists, Build Plan Phase 7).
+    expect(page.match(/<button[^>]*aria-haspopup="dialog"[^>]*>Get PRO<\/button>/g)).toHaveLength(2);
+    expect(page).not.toMatch(/<button[^>]*disabled=""[^>]*>Get PRO<\/button>/);
   });
 
   it("PRO: plan and usage, chevron rows, no upgrade note and no PRO band", () => {

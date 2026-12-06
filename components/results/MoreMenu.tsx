@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { getContent } from "../../lib/content";
 import { DASHBOARD_PATH } from "../../lib/dashboard";
+import { usePhone } from "../../lib/use-phone";
 import { MenuPanel, type MenuEntry } from "../app/MenuPanel";
 import { FieldIcon } from "../icons/FieldIcon";
 import uploadStyles from "../scan/upload.module.css";
@@ -11,14 +12,18 @@ import styles from "./more.module.css";
 /**
  * The "..." button in the results top bar and its menu (B8 "More menu", PRD FR-28), on the menu
  * shared with the avatar menu. Dashboard opens F1; Download CV is shown switched off until it
- * exists (Build Plan Phase 7); Feedback opens D4.
+ * exists (Build Plan Phase 7); Feedback opens D4. For Free on a phone, Get PRO comes first and
+ * opens B7: the bar has no room for its own Get PRO button there.
  */
 export function MoreMenu({
   onFeedback,
+  onGetPro,
   button,
   initiallyOpen = false,
 }: {
   onFeedback: () => void;
+  /** Free only: opens B7 from the "..." button, which gets focus back when B7 closes. */
+  onGetPro?: (opener: HTMLButtonElement) => void;
   /** The "..." button, so the page can put focus back on it after the Feedback popup. */
   button: RefObject<HTMLButtonElement | null>;
   initiallyOpen?: boolean;
@@ -27,6 +32,7 @@ export function MoreMenu({
   const [open, setOpen] = useState(initiallyOpen);
   const root = useRef<HTMLDivElement>(null);
   const menuId = "more-menu";
+  const phone = usePhone();
 
   // A press anywhere else closes it.
   useEffect(() => {
@@ -38,7 +44,24 @@ export function MoreMenu({
     return () => document.removeEventListener("pointerdown", outside);
   }, [open]);
 
+  const getPro: MenuEntry[] =
+    onGetPro !== undefined && phone
+      ? [
+          {
+            key: "getPro",
+            label: getContent("app/rescore").topBar.getPro,
+            icon: "lock",
+            enabled: true,
+            onSelect: () => {
+              setOpen(false);
+              if (button.current !== null) onGetPro(button.current);
+            },
+          },
+        ]
+      : [];
+
   const entries: MenuEntry[] = [
+    ...getPro,
     {
       key: "dashboard",
       label: text.dashboard,

@@ -114,6 +114,13 @@
 }
 
 /* The PRO chip in the top bar (B6 PRO frames): the soft navy chip, not a button. */
+/* Get PRO for Free (B7 frames): the top bar's small navy button, as a button, so no outline. */
+.getPro {
+  flex-shrink: 0;
+  border: 0;
+  cursor: pointer;
+}
+
 .proChip {
   display: inline-flex;
   align-items: center;
@@ -158,6 +165,12 @@
   /* Phones: no PRO chip, so logo, Re-score, More and the avatar fit; the avatar menu shows a
      PRO tag next to the email instead. */
   .proChip {
+    display: none;
+  }
+
+  /* Phones: Get PRO moves into the "..." menu, so the logo keeps its full size. Doubled, to win over
+     the top bar's button style whichever stylesheet loads first. */
+  .getPro.getPro {
     display: none;
   }
 

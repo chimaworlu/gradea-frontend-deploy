@@ -17,6 +17,7 @@ import uploadStyles from "../scan/upload.module.css";
 import { PAUSE_REASON_ID } from "./FairUsePause";
 import pauseStyles from "./fair-use.module.css";
 import { FeedbackPopup } from "./FeedbackPopup";
+import { GetProPopup, TopBarGetPro } from "./GetPro";
 import { MoreMenu } from "./MoreMenu";
 import { RescorePopup, type RescoreStarted } from "./RescorePopup";
 import styles from "./rescore.module.css";
@@ -71,6 +72,8 @@ export function ResultsTopBar({
   const opener = useRef<HTMLButtonElement | null>(null);
   const moreButton = useRef<HTMLButtonElement | null>(null);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
+  // B7 opened from Get PRO: the button, to hang B7 under it and to give focus back to.
+  const [getProFrom, setGetProFrom] = useState<HTMLButtonElement | undefined>(undefined);
 
   function closePopups() {
     setPopupMode(undefined);
@@ -159,13 +162,25 @@ export function ResultsTopBar({
     </button>
   ) : null;
 
-  // Re-score, the PRO chip for PRO (B6 PRO frames), then "..." before the avatar, as in the B8
-  // top bar (Get PRO for Free comes with billing).
+  const plan = autoFixPlan(viewer);
+  // Free only (B7 frames): navy Get PRO after Re-score opens B7. PRO never sees it, and saved
+  // copies from History have their own top bar without it.
+  const getPro = (
+    <TopBarGetPro plan={plan} open={getProFrom !== undefined} onOpen={setGetProFrom} />
+  );
+
+  // Re-score, then Get PRO for Free or the PRO chip for PRO (B6 PRO frames), then "..." before
+  // the avatar, as in the B7 and B8 top bars.
   const accountSide = signedIn ? (
     <>
       {rescore}
-      {autoFixPlan(viewer) === "pro" ? <span className={styles.proChip}>{text.pro}</span> : null}
-      <MoreMenu button={moreButton} onFeedback={() => setFeedbackOpen(true)} />
+      {getPro}
+      {plan === "pro" ? <span className={styles.proChip}>{text.pro}</span> : null}
+      <MoreMenu
+        button={moreButton}
+        onFeedback={() => setFeedbackOpen(true)}
+        onGetPro={plan === "free" ? setGetProFrom : undefined}
+      />
     </>
   ) : null;
 
@@ -175,7 +190,7 @@ export function ResultsTopBar({
         viewer={viewer}
         afterLogo={modeSwitch}
         beforeAccount={accountSide}
-        proTag={autoFixPlan(viewer) === "pro"}
+        proTag={plan === "pro"}
       />
       {popupMode !== undefined && viewer?.kind === "signedIn" ? (
         <RescorePopup
@@ -203,6 +218,15 @@ export function ResultsTopBar({
       ) : null}
       {limit !== undefined ? (
         <LimitPopup resetAt={limit.resetAt} scanType={limit.scanType} onClose={closePopups} />
+      ) : null}
+      {getProFrom !== undefined ? (
+        <GetProPopup
+          anchor={getProFrom}
+          onClose={() => {
+            setGetProFrom(undefined);
+            getProFrom.focus();
+          }}
+        />
       ) : null}
       {feedbackOpen && viewer?.kind === "signedIn" ? (
         <FeedbackPopup

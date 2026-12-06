@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import {
   MAGIC_WRITE_FACT_MAX_LENGTH,
   type MagicWriteChange,
@@ -48,6 +55,9 @@ export function Popup({
   closeDisabled = false,
   focusKey,
   className = "",
+  scrimClassName = "",
+  scrimStyle,
+  onScrimPress,
   children,
 }: {
   labelledBy: string;
@@ -57,6 +67,11 @@ export function Popup({
   focusKey: string;
   /** A popup's own size, such as the narrower B7 Get PRO. */
   className?: string;
+  /** A popover's own backdrop, such as B7 hung under the top bar's Get PRO on desktop. */
+  scrimClassName?: string;
+  scrimStyle?: CSSProperties;
+  /** A press on the backdrop itself, outside the popup. */
+  onScrimPress?: () => void;
   children: ReactNode;
 }) {
   const dialog = useRef<HTMLDivElement>(null);
@@ -77,7 +92,17 @@ export function Popup({
   }
 
   return (
-    <div className={uploadStyles.scrim} onKeyDown={onKeyDown}>
+    <div
+      className={`${uploadStyles.scrim} ${scrimClassName}`}
+      style={scrimStyle}
+      onKeyDown={onKeyDown}
+      onMouseDown={(event) => {
+        if (event.target !== event.currentTarget || onScrimPress === undefined) return;
+        // Keeps the browser from moving focus to the page, so closing can give it back.
+        event.preventDefault();
+        onScrimPress();
+      }}
+    >
       <div
         ref={dialog}
         className={`${uploadStyles.popup} ${styles.popup} ${className}`}

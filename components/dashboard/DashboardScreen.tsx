@@ -26,6 +26,7 @@ import { PROFILE_PATH } from "../../lib/profile";
 import { fetchViewer, UPLOAD_PATH } from "../../lib/scan/upload";
 import { AppTopBar, ScanCvButton } from "../app/AppTopBar";
 import { FieldIcon } from "../icons/FieldIcon";
+import { GetProPopup } from "../results/GetPro";
 import scanStyles from "../scan/scan.module.css";
 import styles from "./dashboard.module.css";
 
@@ -116,18 +117,36 @@ function Loading() {
   );
 }
 
-/** The cards of the state the server's answer is in: New user, Free or PRO. */
+/** Opens B7 Get PRO with the button that was pressed, so closing it gives focus back. */
+type OpenGetPro = (opener: HTMLButtonElement) => void;
+
+/**
+ * The cards of the state the server's answer is in: New user, Free or PRO. Every Get PRO opens
+ * B7, which is information only until billing exists (Build Plan Phase 7).
+ */
 export function DashboardCards({ dashboard }: { dashboard: DashboardResponse }) {
   const state = dashboardState(dashboard);
+  const [getProFrom, setGetProFrom] = useState<HTMLButtonElement | undefined>(undefined);
+  const onGetPro: OpenGetPro = (opener) => setGetProFrom(opener);
+  const getPro =
+    getProFrom !== undefined && state !== "pro" ? (
+      <GetProPopup
+        onClose={() => {
+          setGetProFrom(undefined);
+          getProFrom.focus();
+        }}
+      />
+    ) : null;
   if (state === "newUser") {
     return (
       <>
         <NoScansCard />
         <div className={styles.rowTwo}>
-          <ScansLeftCard dashboard={dashboard} />
+          <ScansLeftCard dashboard={dashboard} onGetPro={onGetPro} />
           <TrialCard used={dashboard.autofix_trial_used} />
         </div>
-        <ProBand />
+        <ProBand onGetPro={onGetPro} />
+        {getPro}
       </>
     );
   }
@@ -136,7 +155,11 @@ export function DashboardCards({ dashboard }: { dashboard: DashboardResponse }) 
     <>
       <div className={styles.rowThree}>
         <LatestScoreCard latest={dashboard.latest_score} />
-        {pro ? <PlanCard plan={dashboard.plan} /> : <ScansLeftCard dashboard={dashboard} />}
+        {pro ? (
+          <PlanCard plan={dashboard.plan} />
+        ) : (
+          <ScansLeftCard dashboard={dashboard} onGetPro={onGetPro} />
+        )}
         {pro ? (
           <UsageCard fairUse={dashboard.usage.fair_use_applies} />
         ) : (
@@ -144,10 +167,11 @@ export function DashboardCards({ dashboard }: { dashboard: DashboardResponse }) 
         )}
       </div>
       <div className={styles.rowWide}>
-        <RecentScansCard scans={dashboard.recent_scans} pro={pro} />
+        <RecentScansCard scans={dashboard.recent_scans} pro={pro} onGetPro={onGetPro} />
         <CareerLevelCard level={dashboard.career_level} />
       </div>
-      {pro ? null : <ProBand />}
+      {pro ? null : <ProBand onGetPro={onGetPro} />}
+      {getPro}
     </>
   );
 }
@@ -161,10 +185,15 @@ function Card({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-/** Billing is not built (Build Plan Phase 7): every Get PRO is shown switched off. */
-function GetProLink({ label }: { label: string }) {
+/** Get PRO as a text link: opens B7. */
+function GetProLink({ label, onGetPro }: { label: string; onGetPro: OpenGetPro }) {
   return (
-    <button type="button" className={styles.textLink} disabled>
+    <button
+      type="button"
+      className={styles.textLink}
+      aria-haspopup="dialog"
+      onClick={(event) => onGetPro(event.currentTarget)}
+    >
       {label}
     </button>
   );
@@ -226,7 +255,13 @@ function LatestScoreCard({ latest }: { latest: DashboardResponse["latest_score"]
   );
 }
 
-function ScansLeftCard({ dashboard }: { dashboard: DashboardResponse }) {
+function ScansLeftCard({
+  dashboard,
+  onGetPro,
+}: {
+  dashboard: DashboardResponse;
+  onGetPro: OpenGetPro;
+}) {
   const text = getContent("app/dashboard").scansLeft;
   const rows: { key: string; label: string; allowance: UsageAllowance }[] = [
     { key: "general", label: text.general, allowance: dashboard.usage.general },
@@ -244,7 +279,8 @@ function ScansLeftCard({ dashboard }: { dashboard: DashboardResponse }) {
             {/* Nearly out: a short line, never red (F1 dev notes). */}
             {nearlyOut(allowance) ? (
               <dd className={styles.nearlyOut}>
-                {resetLine(dashboard.usage.reset_at)} <GetProLink label={text.getPro} />
+                {resetLine(dashboard.usage.reset_at)}{" "}
+                <GetProLink label={text.getPro} onGetPro={onGetPro} />
               </dd>
             ) : null}
           </div>
@@ -304,9 +340,11 @@ function ScanCells({ scan }: { scan: DashboardResponse["recent_scans"][number] }
 function RecentScansCard({
   scans,
   pro,
+  onGetPro,
 }: {
   scans: DashboardResponse["recent_scans"];
   pro: boolean;
+  onGetPro: OpenGetPro;
 }) {
   const text = getContent("app/dashboard").recentScans;
   return (
@@ -333,7 +371,7 @@ function RecentScansCard({
       </ul>
       {pro ? null : (
         <p className={styles.upgrade}>
-          {text.upgrade} <GetProLink label={text.getPro} />
+          {text.upgrade} <GetProLink label={text.getPro} onGetPro={onGetPro} />
         </p>
       )}
     </Card>
@@ -353,8 +391,8 @@ function CareerLevelCard({ level }: { level: DashboardResponse["career_level"] }
   );
 }
 
-/** Free and New user: what PRO adds, with Get PRO switched off until billing exists. */
-function ProBand() {
+/** Free and New user: what PRO adds, with Get PRO opening B7. */
+function ProBand({ onGetPro }: { onGetPro: OpenGetPro }) {
   const text = getContent("app/dashboard").proBand;
   return (
     <section className={styles.band} aria-labelledby="pro-band-title">
@@ -365,7 +403,12 @@ function ProBand() {
         </h2>
         <p className={styles.muted}>{text.body}</p>
       </div>
-      <button type="button" className={styles.primary} disabled>
+      <button
+        type="button"
+        className={styles.primary}
+        aria-haspopup="dialog"
+        onClick={(event) => onGetPro(event.currentTarget)}
+      >
         {text.getPro}
       </button>
     </section>
