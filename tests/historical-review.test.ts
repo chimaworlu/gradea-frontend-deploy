@@ -259,7 +259,9 @@ describe("the archive strip", () => {
 
 describe("the top bar", () => {
   it("has Back to Dashboard, the PRO chip and More, with no Re-score and no mode switch", () => {
-    const bar = html(createElement(SavedScanTopBar, { viewer, scanType: "general" }));
+    const bar = html(
+      createElement(SavedScanTopBar, { viewer, scanType: "general", scanSessionId: "s1" }),
+    );
     expect(bar).toMatch(/<a[^>]*href="\/dashboard"[^>]*>.*Back to Dashboard<\/a>/);
     expect(bar).toContain(`>${getContent("app/rescore").topBar.pro}<`);
     expect(bar).toContain(`aria-label="${getContent("app/rescore").topBar.more.button}"`);

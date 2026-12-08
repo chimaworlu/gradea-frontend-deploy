@@ -1,0 +1,100 @@
+/* B8 Download popups: Generating, Done and Failed. Token variables only (design-system-rules). */
+
+/* 360 wide in the design, like B7, with everything centred. */
+.popup.popup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-24);
+  max-width: calc(var(--layout-max-width-auth) - var(--space-96) - var(--space-24));
+  text-align: center;
+}
+
+.popup:focus {
+  outline: none;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-16);
+  width: 100%;
+}
+
+/* 32 in the design. FieldIcon drops its own size when given a class. */
+.icon {
+  flex-shrink: 0;
+  width: var(--space-32);
+  height: var(--space-32);
+}
+
+/* Navy for a file made, red only for a real error (design-system-rules section 2). */
+.done,
+.spinner {
+  color: var(--color-primary);
+}
+
+.failed {
+  color: var(--color-error);
+}
+
+.spinner {
+  animation: spin var(--duration-score) linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}
+
+/* "Your CV is ready.": 18 bold, as drawn. */
+.title {
+  margin: 0;
+  color: var(--color-on-surface);
+  font: var(--font-title-large);
+  letter-spacing: var(--font-title-large-letter-spacing);
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  width: 100%;
+}
+
+/* 14 on 24 in the secondary ink. */
+.line {
+  margin: 0;
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  line-height: var(--font-body-medium-line-height);
+  letter-spacing: var(--font-body-small-letter-spacing);
+  overflow-wrap: anywhere;
+}
+
+/* The main button and Close side by side and centred; they stack only when they cannot fit. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-12);
+}
+
+/* Close is a text button with room around it, as drawn (20 each side, here the nearest step). */
+.close.close {
+  padding: 0 var(--space-16);
+}
+
+/* As wide as its words, not the 200 of a page's main button. */
+.primary.primary {
+  min-width: 0;
+}

@@ -17,6 +17,7 @@ import uploadStyles from "../scan/upload.module.css";
 import { PAUSE_REASON_ID } from "./FairUsePause";
 import pauseStyles from "./fair-use.module.css";
 import { FeedbackPopup } from "./FeedbackPopup";
+import { useCvDownload } from "./Download";
 import { GetProPopup, TopBarGetPro } from "./GetPro";
 import { MoreMenu } from "./MoreMenu";
 import { RescorePopup, type RescoreStarted } from "./RescorePopup";
@@ -74,6 +75,8 @@ export function ResultsTopBar({
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   // B7 opened from Get PRO: the button, to hang B7 under it and to give focus back to.
   const [getProFrom, setGetProFrom] = useState<HTMLButtonElement | undefined>(undefined);
+  // B8: the CV of the scan on this page, Free and PRO (PRD Section 14).
+  const download = useCvDownload(scanSessionId, moreButton);
 
   function closePopups() {
     setPopupMode(undefined);
@@ -179,6 +182,7 @@ export function ResultsTopBar({
       <MoreMenu
         button={moreButton}
         onFeedback={() => setFeedbackOpen(true)}
+        onDownload={download.start}
         onGetPro={plan === "free" ? setGetProFrom : undefined}
       />
     </>
@@ -219,6 +223,7 @@ export function ResultsTopBar({
       {limit !== undefined ? (
         <LimitPopup resetAt={limit.resetAt} scanType={limit.scanType} onClose={closePopups} />
       ) : null}
+      {download.popup}
       {getProFrom !== undefined ? (
         <GetProPopup
           anchor={getProFrom}

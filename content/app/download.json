@@ -1,0 +1,23 @@
+{
+  "id": "B8",
+  "title": "Download",
+  "generating": {
+    "title": "Preparing your CV...",
+    "body": "This takes a few seconds."
+  },
+  "done": {
+    "title": "Your CV is ready.",
+    "downloading": "It should download now.",
+    "expectation": "This is a clean version built from your content, in the same format as your upload.",
+    "approvedChanges": "This includes your approved changes.",
+    "skippedSymbols": "A few symbols couldn't be included in the PDF.",
+    "downloadAgain": "Download again",
+    "close": "Close"
+  },
+  "failed": {
+    "title": "We couldn't prepare your file.",
+    "body": "Nothing was lost. Please try again.",
+    "tryAgain": "Try again",
+    "close": "Close"
+  }
+}

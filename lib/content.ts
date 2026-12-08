@@ -3,6 +3,7 @@ import auth from "../content/app/auth.json";
 import autofix from "../content/app/autofix.json";
 import dashboard from "../content/app/dashboard.json";
 import deleteAccount from "../content/app/delete-account.json";
+import download from "../content/app/download.json";
 import fairUse from "../content/app/fair-use.json";
 import feedback from "../content/app/feedback.json";
 import forgotPassword from "../content/app/forgot-password.json";
@@ -52,6 +53,7 @@ const contentFiles = {
   "app/fair-use": fairUse,
   "app/feedback": feedback,
   "app/forgot-password": forgotPassword,
+  "app/download": download,
   "app/get-pro": getPro,
   "app/google-signup": googleSignup,
   "app/historical-review": historicalReview,

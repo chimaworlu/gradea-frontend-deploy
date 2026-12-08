@@ -64,3 +64,14 @@ Noted 6 December 2026: the trial and B7 are on `origin/staging` (PR #106); the t
 - ✅ **Top bar "Get PRO" for Free.** Navy, after Re-score on the results pages; PRO never sees it, nor do saved copies. On desktop B7 hangs under it as in the B7 frames; on tablets it is centred. On phones (no phone frame) the bar has no room, so Get PRO is the first item in the "..." menu and B7 opens centred.
 - ✅ **"Unlock with PRO" on a locked category** (B3 Free, Locked category). Full-width navy button under the blurred cards, Free only, opens B7. Branch `fix/locked-category-unlock-button` (local).
 - Saved copies (`/history/[id]`) show none of this.
+
+---
+
+## Phase 8: Generation & Download (frontend part)
+
+Noted 8 December 2026 on branch `feat/cv-download-ui` (local, not yet on `origin/staging`). Generation itself is (other repo).
+
+- ✅ **B8 Download.** "Download CV" in the results More menu (Free and PRO, the scan on the page) and in Historical Review (F4, PRO only, once the saved copy has loaded; Download CV and Feedback, no Dashboard row). `GET /api/scan/:id/download` with the Generating, Done and Failed popups. The file is saved under the server's own name (gradea-cv-YYYY-MM-DD) and its media type, file name and headers are checked first. Done shows "This includes your approved changes." only when `x-approved-changes` is above 0, and the symbols line only with `x-skipped-symbols: 1` on a PDF. "Download again" saves the same file with no new request.
+- ✅ **Errors.** `download_not_available` (past Free scans) and `not_signed_in` say why, with no Try again; `rate_limited` and any other failure offer Try again. Server errors, dropped connections and files that break the contract go to Sentry by reason name only.
+- ✅ **Build Plan Phase 1 item:** "The More menu's Dashboard and Download CV entries: switched off until ... Download (Phase 8) exist" is now done for Download CV (frontend).
+- ⬜ **24-hour download grace after PRO ends** (FR-38): comes with billing (Phase 7).
