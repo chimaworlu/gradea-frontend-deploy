@@ -10,6 +10,7 @@ import {
   type ErrorCode,
 } from "../api/shared";
 import { errorMessage, getContent } from "../content";
+import type { AutoFixPlan } from "./autofix";
 
 /**
  * The CV download (B8, PRD Section 14, FR-16): GET /api/scan/:id/download answers the file
@@ -18,6 +19,14 @@ import { errorMessage, getContent } from "../content";
  * contract, the file name the server chose, and both headers. Errors use the one JSON error
  * shape, like every other route.
  */
+
+/**
+ * Whether Download CV is on in the More menu for this page: any signed-in viewer on the live
+ * results page, and only PRO on a saved copy (F4). Guests have no More menu.
+ */
+export function downloadOn(plan: AutoFixPlan, readOnly: boolean): boolean {
+  return readOnly ? plan === "pro" : plan !== "none";
+}
 
 /** A file ready to save, with what the B8 Done popup says about it. */
 export type CvFile = {
