@@ -18,6 +18,7 @@ import {
   scoreCategoryLabel,
 } from "../../lib/content";
 import { autoFixButton, autoFixPlan, shownIssueCount } from "../../lib/scan/autofix";
+import { downloadOn } from "../../lib/scan/download";
 import { pauseShown } from "../../lib/scan/pause";
 import type { AddedBullet } from "../../lib/scan/magic-write";
 import {
@@ -661,10 +662,15 @@ export function CategoryDetail({
     (line) => line.issue === "no_numbers" && autofix?.changed.has(line.line_id) !== true,
   );
   const weakLine = weakLines.find((line) => line.line_id === activeLine) ?? weakLines[0];
+  // Tables also points to Download CV's clean version, only where Download CV is on (B8).
+  const canDownload = autofix !== undefined && downloadOn(autofix.plan, autofix.readOnly === true);
   const fileIssueCards = fileIssues.map((item) => (
     <li key={item.issue} className={styles.lineCard}>
       <span className={styles.lineSection}>{fileIssueLabel(item.issue)}</span>
       <span className={styles.lineReason}>{item.reason}</span>
+      {item.issue === "tables" && canDownload ? (
+        <span className={styles.lineReason}>{text.tablesDownload}</span>
+      ) : null}
     </li>
   ));
 

@@ -23,6 +23,7 @@ import { UPLOAD_PATH, fetchViewer, type Viewer } from "../../lib/scan/upload";
 import { AppTopBar } from "../app/AppTopBar";
 import dashStyles from "../dashboard/dashboard.module.css";
 import { FieldIcon } from "../icons/FieldIcon";
+import { useCvDownload } from "../results/Download";
 import { FeedbackPopup } from "../results/FeedbackPopup";
 import { MoreMenu } from "../results/MoreMenu";
 import rescoreStyles from "../results/rescore.module.css";
@@ -78,6 +79,8 @@ export function HistoricalReviewScreen({ scanSessionId }: { scanSessionId: strin
       <SavedScanTopBar
         viewer={viewer}
         scanType={view.kind === "ready" ? view.review.scan_type : "general"}
+        scanSessionId={scanSessionId}
+        loaded={view.kind === "ready"}
       />
       {view.kind === "loading" || view.kind === "signedOut" ? <Loading /> : null}
       {view.kind === "failed" ? (
@@ -98,19 +101,27 @@ export function HistoricalReviewScreen({ scanSessionId }: { scanSessionId: strin
 
 /**
  * The results top bar for a saved copy: "Back to Dashboard" in place of the General and
- * Job-specific switch, no Re-score, and the PRO chip and the More menu as on the live page.
+ * Job-specific switch, no Re-score, and the PRO chip and the More menu as on the live page. The
+ * menu has Download CV and Feedback, with no Dashboard row (F4 dev notes); Download CV gives the
+ * working copy as it was at the end of that session, PRO only, once the saved copy has loaded.
  */
 export function SavedScanTopBar({
   viewer,
   scanType,
+  scanSessionId,
+  loaded = false,
 }: {
   viewer: Viewer | undefined;
   scanType: HistoricalReviewResponse["scan_type"];
+  scanSessionId: string;
+  /** The saved copy is on the page, so there is a scan to download. */
+  loaded?: boolean;
 }) {
   const text = getContent("app/historical-review").topBar;
   const pro = autoFixPlan(viewer) === "pro";
   const moreButton = useRef<HTMLButtonElement | null>(null);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const download = useCvDownload(scanSessionId, moreButton);
   return (
     <>
       <AppTopBar
@@ -129,12 +140,18 @@ export function SavedScanTopBar({
                   {getContent("app/rescore").topBar.pro}
                 </span>
               ) : null}
-              <MoreMenu button={moreButton} onFeedback={() => setFeedbackOpen(true)} />
+              <MoreMenu
+                button={moreButton}
+                onFeedback={() => setFeedbackOpen(true)}
+                onDownload={pro && loaded ? download.start : undefined}
+                showDashboard={false}
+              />
             </>
           ) : null
         }
         proTag={pro}
       />
+      {download.popup}
       {feedbackOpen && viewer?.kind === "signedIn" ? (
         <FeedbackPopup
           email={viewer.user.email}

@@ -93,6 +93,7 @@
       "fonts": "Fonts",
       "thin_cv": "Short CV"
     },
+    "tablesDownload": "Download CV gives you a clean version without the table.",
     "passedChecks": {
       "heading": "Passed checks",
       "checks": {

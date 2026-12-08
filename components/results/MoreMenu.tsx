@@ -11,17 +11,24 @@ import styles from "./more.module.css";
 
 /**
  * The "..." button in the results top bar and its menu (B8 "More menu", PRD FR-28), on the menu
- * shared with the avatar menu. Dashboard opens F1; Download CV is shown switched off until it
- * exists (Build Plan Phase 7); Feedback opens D4. For Free on a phone, Get PRO comes first and
+ * shared with the avatar menu. Dashboard opens F1; Download CV starts the B8 download, and is
+ * shown switched off where the page gives it none; Feedback opens D4. On a saved copy (F4) there
+ * is no Dashboard row: "Back to Dashboard" is already in the top bar. For Free on a phone, Get PRO comes first and
  * opens B7: the bar has no room for its own Get PRO button there.
  */
 export function MoreMenu({
   onFeedback,
+  onDownload,
+  showDashboard = true,
   onGetPro,
   button,
   initiallyOpen = false,
 }: {
   onFeedback: () => void;
+  /** Starts the B8 download of this scan; without it, Download CV is switched off. */
+  onDownload?: () => void;
+  /** False on a saved copy (F4 dev notes). */
+  showDashboard?: boolean;
   /** Free only: opens B7 from the "..." button, which gets focus back when B7 closes. */
   onGetPro?: (opener: HTMLButtonElement) => void;
   /** The "..." button, so the page can put focus back on it after the Feedback popup. */
@@ -60,19 +67,35 @@ export function MoreMenu({
         ]
       : [];
 
+  const dashboard: MenuEntry[] = showDashboard
+    ? [
+        {
+          key: "dashboard",
+          label: text.dashboard,
+          icon: "layoutDashboard",
+          enabled: true,
+          onSelect: () => {
+            setOpen(false);
+            window.location.assign(DASHBOARD_PATH);
+          },
+        },
+      ]
+    : [];
+
   const entries: MenuEntry[] = [
     ...getPro,
+    ...dashboard,
     {
-      key: "dashboard",
-      label: text.dashboard,
-      icon: "layoutDashboard",
-      enabled: true,
+      key: "download",
+      label: text.download,
+      icon: "download",
+      enabled: onDownload !== undefined,
       onSelect: () => {
+        // The menu closes and B8 Generating takes over (B8 dev notes).
         setOpen(false);
-        window.location.assign(DASHBOARD_PATH);
+        onDownload?.();
       },
     },
-    { key: "download", label: text.download, icon: "download", enabled: false },
     {
       key: "feedback",
       label: text.feedback,
