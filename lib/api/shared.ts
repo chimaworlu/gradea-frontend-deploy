@@ -120,6 +120,10 @@ export const ErrorCode = z.enum([
   // for this action (a skills place for Add to Skills, a role or project for Magic Write).
   "keyword_not_missing",
   "place_not_found",
+  // Downloading the CV (8 Dec, B8, PRD Section 14): this scan's CV content is not kept for this
+  // user any more (a Free user's past scan keeps its score and date only, FR-18; any scan past
+  // 12 months or whose content was removed), so there is nothing to build the file from.
+  "download_not_available",
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 
@@ -184,6 +188,7 @@ export const ERROR_STATUSES = {
   google_reauth_required: [403],
   keyword_not_missing: [400],
   place_not_found: [400],
+  download_not_available: [409],
 } as const satisfies Record<ErrorCode, readonly number[]>;
 
 // Every error from every route has this body. `message` is safe to show, but the frontend
@@ -1463,6 +1468,34 @@ export const HistoricalReviewResponse = z.strictObject({
   result: z.union([ScanResultResponse, JobResultResponse]),
 });
 export type HistoricalReviewResponse = z.infer<typeof HistoricalReviewResponse>;
+
+// ---- CV download (8 Dec, Phase 8, PRD Section 14, FR-16, B8) ------------------------------
+
+// GET /api/scan/:id/download answers the file itself, not JSON: a clean CV rebuilt from the
+// scan's stored content in the format of the original upload (a PDF upload gives a PDF, a Word
+// upload a DOCX; never converted). The original file is never kept. Content-Type is the format's
+// media type below; Content-Disposition is an attachment with a file name like
+// gradea-cv-2026-12-08.pdf (the scan's date, never the person's name). Never cached.
+// Errors use the one JSON error shape: 401 not_signed_in, 404 not_found (not the caller's scan),
+// 409 scan_not_scored, 409 download_not_available, 429 rate_limited, 500 internal_error.
+export const CvDownloadFormat = z.enum(["pdf", "docx"]);
+export type CvDownloadFormat = z.infer<typeof CvDownloadFormat>;
+
+export const CV_DOWNLOAD_MEDIA_TYPES = {
+  pdf: "application/pdf",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+} as const satisfies Record<CvDownloadFormat, string>;
+
+// How many approved changes the file holds, as a whole number ("0" with none). The B8 Done popup
+// shows "This includes your approved changes." only when it is above 0. Exposed to the site
+// through CORS, with Content-Disposition.
+export const CV_DOWNLOAD_CHANGES_HEADER = "x-approved-changes";
+
+// Set to "1" on a PDF download only when symbols the PDF font cannot draw (an emoji, a tick or a
+// phone sign used as an icon) were left out of the file; absent otherwise, and never on a DOCX,
+// which keeps every character. Letters, numbers, spaces and punctuation are never left out.
+// Exposed to the site through CORS like x-approved-changes.
+export const CV_DOWNLOAD_SKIPPED_SYMBOLS_HEADER = "x-skipped-symbols";
 
 // ---- Analytics (PRD Section 19, analytics.md) -----------------------------------------------
 
