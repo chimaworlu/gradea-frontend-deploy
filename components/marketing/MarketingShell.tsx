@@ -28,7 +28,7 @@ export function MarketingShell({ children }: { children: ReactNode }) {
 
 /**
  * One marketing section: 48 above and below (96 between sections; 32 and 64 on phones), the
- * 1120 column centred, then an optional title (Lora Bold), the line under it 8 below, and the
+ * 1120 column centred, then an optional title (Lora Medium), the line under it 8 below, and the
  * content 32 below that (design tokens "marketing site > section rhythm").
  */
 export function MarketingSection({
@@ -58,7 +58,7 @@ export function MarketingSection({
   );
 }
 
-/** The shared section title: Lora SemiBold, headline large (30, 26 on phones), and its line. */
+/** The shared section title: Lora Medium, headline large (30, 26 on phones), and its 16 line. */
 export function SectionTitle({ title, line }: { title: string; line?: string }) {
   return (
     <div className={styles.titleBlock}>

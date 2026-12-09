@@ -40,7 +40,7 @@
   gap: var(--space-8);
 }
 
-/* Lora SemiBold, headline large: 30 on desktop, 26 on phones (fluid through the token). */
+/* Lora Medium, headline large: 30 on desktop, 26 on phones (fluid through the token). */
 .sectionTitle {
   margin: 0;
   color: var(--color-on-surface);
@@ -49,11 +49,12 @@
   text-wrap: balance;
 }
 
+/* The lead line under a section title: Inter 16. */
 .sectionLine {
   margin: 0;
   color: var(--color-on-surface-variant);
-  font: var(--font-body-large);
-  letter-spacing: var(--font-body-large-letter-spacing);
+  font: var(--font-body-lead);
+  letter-spacing: var(--font-body-lead-letter-spacing);
   text-wrap: pretty;
 }
 

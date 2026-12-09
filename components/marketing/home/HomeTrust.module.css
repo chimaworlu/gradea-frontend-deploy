@@ -1,0 +1,139 @@
+/* G1 Trust section (G1 notes, "Trust section"). Token variables only. Cards have no border
+   (marketing cards, design-system-rules section 5): white, with the soft amber tint behind the
+   pills and white pills on it. */
+
+/* The statement and the note are centred (the section is); the cards read from the left. */
+.cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-24);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+/* Three side by side from desktop; stacked below that. */
+@media (width >= 1024px) {
+  .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container-lowest);
+}
+
+/* The tint fills the space above the text, so the three cards line up; pills sit in the middle. */
+.preview {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--space-12);
+  padding: var(--space-card-padding);
+  background: var(--color-tertiary-container);
+}
+
+/* The last pill in each card steps in a little, as in the design. */
+.pill:last-child {
+  margin-left: var(--space-24);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  max-width: 100%;
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-container-lowest);
+  color: var(--color-on-surface);
+  font: var(--font-body-extra-small);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-body-extra-small-letter-spacing);
+}
+
+/* Green for strong, amber for flagged (never decoration), navy for the score. The word on the
+   pill and the strike carry the meaning too, never the colour alone. */
+.dot {
+  flex: none;
+  width: var(--space-8);
+  height: var(--space-8);
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+}
+
+.pill[data-tone="strong"] .dot {
+  background: var(--color-success);
+}
+
+.pill[data-tone="flagged"] .dot {
+  background: var(--color-warning);
+}
+
+/* A line that gets struck through: the strike fades in and the word turns muted. */
+.pill[data-struck] .pillText {
+  text-decoration-line: line-through;
+  text-decoration-color: transparent;
+  transition:
+    text-decoration-color var(--duration-medium) var(--easing-standard),
+    color var(--duration-medium) var(--easing-standard);
+}
+
+.pill[data-struck="true"] .pillText {
+  color: var(--color-on-surface-variant);
+  text-decoration-color: currentColor;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-card-padding);
+}
+
+/* Card titles: Inter 16, medium. */
+.cardTitle {
+  margin: 0;
+  color: var(--color-on-surface);
+  font: var(--font-title-small);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-title-small-letter-spacing);
+}
+
+/* Card text: Inter 15. */
+.cardLine {
+  margin: 0;
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}
+
+.note {
+  margin: var(--space-32) 0 0;
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-lead);
+  letter-spacing: var(--font-body-lead-letter-spacing);
+  text-align: center;
+}
+
+/* Before it plays the cards and pills wait faded and a little lower; GSAP brings each to rest.
+   Only when motion is allowed: with reduced motion, and without JavaScript (the shell's noscript
+   style), they are drawn finished from the first paint. */
+@media (prefers-reduced-motion: no-preference) {
+  .card[data-reveal="waiting"] {
+    opacity: 0;
+    transform: translateY(var(--space-24));
+  }
+
+  .pill[data-reveal="waiting"] {
+    opacity: 0;
+    transform: translateY(var(--space-12));
+  }
+}

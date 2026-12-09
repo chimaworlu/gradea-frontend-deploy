@@ -107,3 +107,18 @@ Noted 9 December 2026 on branch `feat/phase-9-home-hero-demo` (local, not yet on
 - ⚠️ **11px section labels.** The design rules set 12 as the smallest text. The founder asked for 11 on the demo's sample CV labels, so the token file's "minimum size" line records that one exception. `.claude/rules/design-system-rules.md` still says 12 everywhere and 48-tall marketing buttons; it needs the same update.
 - ⚠️ **Phones at 320.** The hero lead takes three lines and Add your CV and Match my CV wrap onto two rows; there is no room for one row at 44 tall.
 - ⚠️ **Ring colour at 71.** The frames draw General's 71 green ("Good start"); the app's `scoreTone` turns green only from 75. The demo follows the frames, with the tone set per beat in `content/marketing/home.json`.
+
+---
+
+## Phase 9: Marketing Site (homepage part 2, Trust and How it works)
+
+Noted 9 December 2026 on branch `feat/phase-9-home-trust-how` (local, not yet on `origin/staging`).
+
+- ✅ **G1 Trust section.** The statement (Lora Medium, at most 30 like every section title), three white cards with no border (Honest feedback, Real fixes, Nothing made up), the soft amber tint (`--color-tertiary-container`) behind white pills, and "We don't keep your original file." under them. Card titles Inter Medium 16, card text 15, pills Inter Medium 13. Three side by side from 1024, stacked below that.
+- ✅ **Trust animation** (G1 notes and the founder's follow-up, 9 Dec): GSAP 3.15.1, loaded only when the section starts, plays once at about half visible. The cards fade and slide up 150ms apart, then the pills in each card one after another: Contact details, Tables, Score 74 of 100; "Helped with events" appears, is struck through, then "Ran 6 events for 300 guests" comes in and types; "From your CV", then "Invented job title", struck last. Fade and slide only. The order lives in `lib/marketing/trust.ts` (tested) and GSAP only times it; timings in `lib/config.ts`. Reduced motion, no JavaScript and a failed GSAP load all show the finished state (lines already struck, the rewrite already typed). Screen readers get one short sentence per card; the pills are hidden from them.
+- ✅ **G1 How it works.** Centred title and line, four steps (Upload, Get scored, See the flags, Fix and download), each a 48 numbered circle with the `--color-border-input` hairline, a title (Inter Medium 16) and one line (14), with a thin connector line behind the circles. The steps fade and slide in once, in order (the shared `Reveal`, 0.08s apart). Four in a row from 640; on phones they stack with the circle on the left and the connector running down. Measured: the connector runs exactly centre to centre at 320, 375, 390, 1024 and 1440.
+- ✅ **Section lead lines are 16.** The shared section line (`.sectionLine`) moved from `--font-body-large` (18) to `--font-body-lead` (16); no other page used it yet.
+- ✅ **Checked** at 320, 375, 390, 1024 and 1440: no sideways scroll, no pill wider than its card, finished state with reduced motion before any scrolling.
+- ⚠️ **Build Plan ticks** go in the backend master: "Hero scan animation and How It Works scroll-reveal animations" is now done, and "Build the structure" has Hero, Trust and How it works of its sections.
+- ⚠️ **Pills at 13, not 14.** At 1024 wide three cards side by side leave room for "Ran 6 events for 300 guests" only at 13.
+- ⚠️ **The Trust statement does not animate.** The notes animate only the cards and pills.

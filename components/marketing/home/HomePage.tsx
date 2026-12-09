@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { getContent } from "../../../lib/content";
+import { HomeHowItWorks } from "./HomeHowItWorks";
 import { HomeTop } from "./HomeTop";
+import { HomeTrust } from "./HomeTrust";
 
 const text = getContent("marketing/home");
 
@@ -13,7 +15,13 @@ export function homeMetadata(preview: boolean): Metadata {
   };
 }
 
-/** G1 Homepage, in page order (G1 notes). The sections after the demo come in later batches. */
+/** G1 Homepage, in page order (G1 notes). The sections after How it works come in later batches. */
 export function HomePage() {
-  return <HomeTop />;
+  return (
+    <>
+      <HomeTop />
+      <HomeTrust />
+      <HomeHowItWorks />
+    </>
+  );
 }
