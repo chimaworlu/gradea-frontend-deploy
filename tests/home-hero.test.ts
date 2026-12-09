@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -83,5 +84,29 @@ describe("where G1 lives", () => {
     expect(homeMetadata(true).robots).toEqual({ index: false, follow: false });
     expect(homeMetadata(false).robots).toBeUndefined();
     expect(homeMetadata(false).title).toBe(getContent("marketing/home").meta.title);
+  });
+});
+
+describe("hero field focus", () => {
+  const css = readFileSync("components/marketing/home/HomeHero.module.css", "utf8").replace(
+    /\/\*[\s\S]*?\*\//g,
+    "",
+  );
+  const rule = (selector: string) => {
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(`(^|\\n)${escaped}\\s*\\{([^}]*)\\}`).exec(css)?.[2] ?? "";
+  };
+  const ring = /outline: var\(--focus-ring-width\) solid var\(--color-focus-ring\);/;
+
+  it("the paste box is rounded like a field and rings on any focus, click or keyboard", () => {
+    expect(rule(".paste")).toMatch(/border-radius: var\(--radius-md\);/);
+    expect(rule(".paste")).toMatch(/padding: var\(--space-8\);/);
+    expect(rule(".paste:focus")).toMatch(ring);
+  });
+
+  it("the link field rings round its rounded box, never a square ring on the input", () => {
+    expect(rule(".linkField")).toMatch(/border-radius: var\(--radius-md\);/);
+    expect(rule(".linkField:focus-within")).toMatch(ring);
+    expect(rule(".linkInput:focus,\n.linkInput:focus-visible")).toMatch(/outline: none;/);
   });
 });

@@ -178,17 +178,27 @@
   border-bottom: var(--border-width) solid var(--color-border-card);
 }
 
-/* The paste box: three lines high, no outline inside the card, as drawn. Inputs stay at 16. */
+/* The paste box: three lines high, no outline inside the card, as drawn. Inputs stay at 16.
+   8 of padding inside, taken back by the margin, so the text stays in line with the tabs and the
+   focus ring sits 8 clear of the text. Rounded like every field (8). */
 .paste {
   display: block;
-  width: 100%;
-  padding: 0;
+  width: calc(100% + var(--space-16));
+  margin: calc(var(--space-8) * -1);
+  padding: var(--space-8);
   border: 0;
+  border-radius: var(--radius-md);
   background: none;
   color: var(--color-on-surface);
   font: var(--font-body-lead);
   letter-spacing: var(--font-body-lead-letter-spacing);
   resize: vertical;
+}
+
+/* Focus, from a click or the keyboard: a 2px navy ring that follows the rounded corners. */
+.paste:focus {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: 0;
 }
 
 .paste::placeholder,
@@ -214,9 +224,11 @@
   background: var(--color-surface-container-lowest);
 }
 
+/* Focus, from a click or the keyboard: the 2px navy ring round the whole rounded field, 2 out,
+   never a square one on the input inside it. */
 .linkField:focus-within {
-  outline: var(--border-width-selected) solid var(--color-focus-ring);
-  outline-offset: var(--border-width-selected);
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
 }
 
 .linkIcon {
@@ -239,7 +251,8 @@
   letter-spacing: var(--font-title-small-letter-spacing);
 }
 
-.linkInput:focus {
+.linkInput:focus,
+.linkInput:focus-visible {
   outline: none;
 }
 
