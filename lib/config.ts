@@ -63,3 +63,16 @@ export const MARKETING_TYPING_MS_PER_CHARACTER = 30;
 export const HOME_DEMO_BEAT_MS = [2000, 2500, 2500, 2000, 3000] as const;
 export const HOME_DEMO_FIX_PRESS_MS = 1000;
 export const HOME_DEMO_COUNT_MS = 800;
+
+/**
+ * G1 Trust section timings in ms (G1 notes, "Trust section", adjust in the build review): the
+ * three cards start 150 apart, each takes this long to fade and slide in, then its pills come
+ * one after another. A pill is struck through after a short pause, and the next one waits for it.
+ * The rewrite types at the typing speed above.
+ */
+export const HOME_TRUST_CARD_STAGGER_MS = 150;
+export const HOME_TRUST_CARD_MS = 500;
+export const HOME_TRUST_PILL_MS = 350;
+export const HOME_TRUST_PILL_STAGGER_MS = 300;
+export const HOME_TRUST_STRIKE_PAUSE_MS = 400;
+export const HOME_TRUST_STRIKE_MS = 250;

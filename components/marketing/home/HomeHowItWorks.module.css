@@ -1,0 +1,98 @@
+/* G1 How it works (G1 notes, "How it works"). Token variables only. No cards: outlined number
+   circles on a thin connector line, a title and one short line each.
+
+   Phones (the default): the steps stack, circle on the left, and the connector runs down from
+   each circle to the next. From tablet width (640): four in a row, connector across. */
+
+.steps {
+  display: grid;
+  gap: var(--space-24);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--space-48) minmax(0, 1fr);
+  column-gap: var(--space-16);
+  align-items: center;
+}
+
+/* From this circle's centre down to the next one's (each step is the same height). */
+.connector {
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  left: calc(var(--space-48) / 2);
+  width: var(--border-width);
+  height: calc(100% + var(--space-24));
+  background: var(--color-border-card);
+}
+
+/* The circle hides the line behind it with the page colour. */
+.number {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--space-48);
+  height: var(--space-48);
+  border: var(--border-width) solid var(--color-border-input);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  font: var(--font-title-small);
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--font-title-small-letter-spacing);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+/* Step titles: Inter 16, medium. */
+.title {
+  margin: 0;
+  color: var(--color-on-surface);
+  font: var(--font-title-small);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-title-small-letter-spacing);
+}
+
+/* Step lines: Inter 14. */
+.line {
+  margin: 0;
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+@media (width >= 640px) {
+  /* Four equal columns with no gap, so each connector runs exactly to the next circle. */
+  .steps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    text-align: center;
+  }
+
+  .inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-24);
+    padding-inline: var(--space-8);
+  }
+
+  .connector {
+    top: calc(var(--space-48) / 2);
+    left: 50%;
+    width: 100%;
+    height: var(--border-width);
+  }
+}

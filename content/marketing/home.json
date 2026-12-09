@@ -249,5 +249,57 @@
         "result": "Match {from} to {to}. We only used facts from your CV."
       }
     }
+  },
+  "trust": {
+    "title": "Honest feedback. Real fixes. Nothing made up.",
+    "cards": [
+      {
+        "key": "honest",
+        "title": "Honest feedback",
+        "line": "A real score, with reasons.",
+        "summary": "For example, contact details read, a table flagged and a score of 74 out of 100.",
+        "pills": [
+          { "text": "Contact details", "tone": "strong", "struck": false, "typed": false },
+          { "text": "Tables", "tone": "flagged", "struck": false, "typed": false },
+          { "text": "Score 74 of 100", "tone": "score", "struck": false, "typed": false }
+        ]
+      },
+      {
+        "key": "fixes",
+        "title": "Real fixes",
+        "line": "Weak lines rewritten for you.",
+        "summary": "For example, \"Helped with events\" rewritten as \"Ran 6 events for 300 guests\".",
+        "pills": [
+          { "text": "Helped with events", "tone": "flagged", "struck": true, "typed": false },
+          {
+            "text": "Ran 6 events for 300 guests",
+            "tone": "strong",
+            "struck": false,
+            "typed": true
+          }
+        ]
+      },
+      {
+        "key": "madeUp",
+        "title": "Nothing made up",
+        "line": "Only what is in your CV.",
+        "summary": "For example, a line from your CV is kept and an invented job title is struck out.",
+        "pills": [
+          { "text": "From your CV", "tone": "strong", "struck": false, "typed": false },
+          { "text": "Invented job title", "tone": "flagged", "struck": true, "typed": false }
+        ]
+      }
+    ],
+    "note": "We don't keep your original file."
+  },
+  "howItWorks": {
+    "title": "How it works",
+    "line": "From upload to a better CV in a few minutes.",
+    "steps": [
+      { "title": "Upload", "line": "PDF or DOCX." },
+      { "title": "Get scored", "line": "A grade out of 100." },
+      { "title": "See the flags", "line": "Weak lines, by category." },
+      { "title": "Fix and download", "line": "Approve fixes, then save." }
+    ]
   }
 }
