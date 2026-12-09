@@ -286,6 +286,20 @@
   --color-on-warning:                var(--primitive-warning-100); /* warning100 #ffffff */
   --color-warning-container:         #fef1e4; /* literal #fef1e4: no matching primitive */
   --color-on-warning-container:      var(--primitive-warning-30); /* warning30 #7e4a1b */
+  --color-on-dark-text:              var(--primitive-neutral-100); /* neutral100 #ffffff */
+  --color-on-dark-muted-text:        var(--primitive-primary-80); /* primary80 #b9cee9 */
+  --color-on-dark-blue:              var(--primitive-primary-70); /* primary70 #92b2dd */
+  --color-on-dark-blue-strong:       var(--primitive-primary-60); /* primary60 #6c97d0 */
+  --color-on-dark-green:             var(--primitive-secondary-50); /* secondary50 #47b88b */
+  --color-on-dark-green-text:        var(--primitive-secondary-70); /* secondary70 #98d7be */
+  --color-on-dark-green-line:        var(--primitive-secondary-60); /* secondary60 #73c9a7 */
+  --color-on-dark-amber:             var(--primitive-tertiary-50); /* tertiary50 #d37b2c */
+  --color-on-dark-amber-text:        var(--primitive-tertiary-70); /* tertiary70 #e6b589 */
+  --color-on-dark-green-chip-fill:   #2f7a5c59; /* literal #2f7a5c59: no matching primitive */
+  --color-on-dark-amber-chip-fill:   #d37b2c2e; /* literal #d37b2c2e: no matching primitive */
+  --color-on-dark-panel:             #ffffff0f; /* literal #ffffff0f: no matching primitive */
+  --color-on-dark-tab-fill:          #ffffff14; /* literal #ffffff14: no matching primitive */
+  --color-on-dark-track:             #ffffff29; /* literal #ffffff29: no matching primitive */
 
   /* ----------------------------------------------------------------------
    * TIER 2 / COLOUR ROLES: borders, interaction states
