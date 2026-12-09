@@ -42,6 +42,7 @@
   align-items: center;
   min-height: var(--size-touch-target);
   border-radius: var(--radius-sm);
+  text-decoration: none;
 }
 
 .links {
