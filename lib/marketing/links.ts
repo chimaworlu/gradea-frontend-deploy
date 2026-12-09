@@ -10,7 +10,7 @@ export const MARKETING_PATHS = {
   home: "/",
   generalAnalysis: "/general-analysis",
   smartTarget: "/smart-target",
-  howItWorks: "/#how-it-works",
+  howItWorks: "/how-it-works",
   pricing: "/pricing",
   about: "/about",
   contact: "/contact",
@@ -40,12 +40,13 @@ export function logInPath(linked: boolean = MARKETING_APP_LINKED): string {
 export { DASHBOARD_PATH };
 
 /** Which nav link is the current page (S1 "current page" state), if any. */
-export type NavCurrent = "product" | "pricing" | undefined;
+export type NavCurrent = "product" | "howItWorks" | "pricing" | undefined;
 
 export function navCurrent(pathname: string): NavCurrent {
   if (pathname === MARKETING_PATHS.generalAnalysis || pathname === MARKETING_PATHS.smartTarget) {
     return "product";
   }
+  if (pathname === MARKETING_PATHS.howItWorks) return "howItWorks";
   if (pathname === MARKETING_PATHS.pricing) return "pricing";
   return undefined;
 }

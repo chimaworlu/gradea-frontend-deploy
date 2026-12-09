@@ -50,6 +50,8 @@ describe("S1 nav", () => {
     expect(MARKETING_APP_LINKED).toBe(false);
     expect(hrefOf(loggedOut, site.nav.getStarted)).toBe("/contact");
     expect(hrefOf(loggedOut, site.nav.logIn)).toBe("/contact");
+    // How it works is its own page, not a homepage anchor.
+    expect(hrefOf(loggedOut, site.nav.howItWorks)).toBe("/how-it-works");
     expect(getStartedPath(true)).toBe("/upload");
     expect(logInPath(true)).toBe("/login");
   });
@@ -64,6 +66,7 @@ describe("S1 nav", () => {
   it("marks the current page, and only that link", () => {
     expect(navCurrent("/pricing")).toBe("pricing");
     expect(navCurrent("/smart-target")).toBe("product");
+    expect(navCurrent("/how-it-works")).toBe("howItWorks");
     expect(navCurrent("/about")).toBeUndefined();
     const pricing = html(createElement(MarketingNav, { current: "pricing", signedIn: false }));
     expect(pricing.match(/aria-current="page"/g)).toHaveLength(2); // the bar and the phone menu
@@ -92,6 +95,7 @@ describe("S1 footer", () => {
     ]);
     const company = footer.split(columns.company.heading)[1]?.split("</ul>")[0] ?? "";
     expect(hrefOf(company, columns.company.earn)).toBe("/earn");
+    expect(hrefOf(company, columns.company.howItWorks)).toBe("/how-it-works");
     expect(hrefOf(footer, columns.comingSoon.vote)).toBe("/coming-soon");
   });
 
@@ -99,7 +103,7 @@ describe("S1 footer", () => {
     const link = /<a[^>]*>WhatsApp channel<span[^>]*> \(opens in a new tab\)<\/span><\/a>/.exec(
       footer,
     )?.[0];
-    expect(link).toContain(`href="${columns.community.whatsappUrl}"`);
+    expect(link).toContain('href="https://whatsapp.com/channel/0029Vb9l1w90VycF1ZX3wA1h"');
     expect(link).toContain('target="_blank"');
     expect(link).toContain('rel="noopener noreferrer"');
   });

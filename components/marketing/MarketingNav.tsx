@@ -133,7 +133,11 @@ export function MarketingNav({ current, signedIn }: { current: NavCurrent; signe
             </div>
           </li>
           <li>
-            <Link className={linkClass(false)} href={MARKETING_PATHS.howItWorks}>
+            <Link
+              className={linkClass(current === "howItWorks")}
+              href={MARKETING_PATHS.howItWorks}
+              aria-current={currentPage(current === "howItWorks")}
+            >
               {text.howItWorks}
             </Link>
           </li>
@@ -181,8 +185,9 @@ export function MarketingNav({ current, signedIn }: { current: NavCurrent; signe
           ))}
           <li>
             <Link
-              className={styles.phoneLink}
+              className={`${styles.phoneLink} ${current === "howItWorks" ? styles.current : ""}`}
               href={MARKETING_PATHS.howItWorks}
+              aria-current={currentPage(current === "howItWorks")}
               onClick={() => setMenuOpen(false)}
             >
               {text.howItWorks}
