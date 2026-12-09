@@ -29,14 +29,15 @@
   text-wrap: balance;
 }
 
-/* The lead: Inter 16, two short lines. */
+/* The lead: Inter 16, 32rem wide and centred, so it wraps naturally: two lines on desktop,
+   a fuller first line and a shorter second. */
 .line {
-  max-width: var(--layout-max-width-form);
-  margin: var(--space-12) 0 0;
+  max-width: var(--layout-max-width-hero-lead);
+  margin: var(--space-12) auto 0;
   color: var(--color-on-surface-variant);
   font: var(--font-body-lead);
   letter-spacing: var(--font-body-lead-letter-spacing);
-  text-wrap: balance;
+  text-wrap: wrap;
 }
 
 /* ---- General / Job-specific: the selected tab filled, the other outlined ---- */

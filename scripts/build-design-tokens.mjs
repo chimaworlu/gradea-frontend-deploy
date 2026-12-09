@@ -807,6 +807,8 @@ function buildLayout(tokens, css) {
   section.add('--layout-max-width-form', rem(form), `${form}px: form and waitlist column`);
   const auth = get(widths, 'auth form column (A4, A5, A6)');
   section.add('--layout-max-width-auth', rem(auth), `${auth}px: sign up, log in, reset, Google link`);
+  const heroLead = get(widths, 'homepage hero lead (G1)');
+  section.add('--layout-max-width-hero-lead', rem(heroLead), `${heroLead}px: the homepage hero lead, two lines on desktop`);
   section.add('--layout-max-width-reading', '70ch', 'about 70 characters per line');
 
   const results = get(layout, 'results screen desktop');

@@ -550,6 +550,7 @@
   --layout-max-width-text:      45rem; /* 720px: About, Privacy, Terms */
   --layout-max-width-form:      40rem; /* 640px: form and waitlist column */
   --layout-max-width-auth:      30rem; /* 480px: sign up, log in, reset, Google link */
+  --layout-max-width-hero-lead: 32rem; /* 512px: the homepage hero lead, two lines on desktop */
   --layout-max-width-reading:   70ch; /* about 70 characters per line */
   --layout-results-rail:        15.5rem; /* 248px */
   --layout-results-detail:      27.5rem; /* 440px */
