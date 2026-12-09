@@ -10,23 +10,23 @@
   background: var(--color-surface);
 }
 
-/* The hairline under the bar shows only once the page has scrolled. It is drawn inside the
-   bar's bottom edge and fades in, so nothing moves. */
+/* The hairline under the bar, always on, the width of the content column so it meets the frame
+   lines. Drawn inside the bar's bottom edge, so nothing moves. */
 .header::after {
   position: absolute;
-  right: 0;
   bottom: 0;
-  left: 0;
+  left: 50%;
+  width: var(--marketing-column-width, 100%);
   height: var(--border-width);
   background: var(--color-border-card);
   content: "";
-  opacity: 0;
   pointer-events: none;
-  transition: opacity var(--duration-fast) var(--easing-standard);
+  transform: translateX(-50%);
 }
 
-.header[data-scrolled="true"]::after {
-  opacity: 1;
+/* The open phone menu draws its own hairline right under the bar. */
+.header[data-menu-open="true"]::after {
+  opacity: 0;
 }
 
 /* "Skip to content": off screen until it has keyboard focus. */

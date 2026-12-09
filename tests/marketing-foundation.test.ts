@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { FaqAccordion, toggleRow } from "../components/marketing/FaqAccordion";
 import { MarketingFooter } from "../components/marketing/MarketingFooter";
+import { SectionDivider } from "../components/marketing/SectionDivider";
 import {
   MarketingNav,
   PHONE_MENU_CLOSED,
@@ -215,15 +216,15 @@ describe("S1 nav bar background", () => {
     expect(header).toMatch(/position: sticky;/);
   });
 
-  it("shows its hairline only once scrolled, with no layout shift", () => {
+  it("always shows its hairline, the column wide, with no layout shift", () => {
     const line = rule(".header::after");
     expect(line).toMatch(/position: absolute;/);
     expect(line).toMatch(/background: var\(--color-border-card\);/);
-    expect(line).toMatch(/opacity: 0;/);
-    expect(rule(`.header[data-scrolled="true"]::after`)).toMatch(/opacity: 1;/);
+    expect(line).toMatch(/width: var\(--marketing-column-width, 100%\);/);
+    expect(line).not.toMatch(/opacity/);
     expect(rule(".header")).not.toMatch(/border/);
-    const markup = html(createElement(MarketingNav, { current: undefined, signedIn: false }));
-    expect(markup).toMatch(/<header[^>]*data-scrolled="false"/);
+    // Hidden only under the open phone menu, which draws its own hairline.
+    expect(rule(`.header[data-menu-open="true"]::after`)).toMatch(/opacity: 0;/);
   });
 
   it("keeps the Product dropdown white with a hairline border", () => {
@@ -242,6 +243,41 @@ describe("marketing layout", () => {
     const site = /\.site\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
     expect(site).toMatch(/overflow-x: clip;/);
     expect(site).not.toMatch(/overflow(-x)?: hidden/);
+  });
+
+  it("draws the frame on desktop only, behind everything, at the column edges", () => {
+    const css = readFileSync("components/marketing/marketing.module.css", "utf8").replace(
+      /\/\*[\s\S]*?\*\//g,
+      "",
+    );
+    const desktop =
+      /@media \(width >= 1024px\)\s*\{\s*\.site::before\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(desktop).toMatch(/z-index: -1;/);
+    expect(desktop).toMatch(/width: var\(--marketing-column-width\);/);
+    expect(desktop).toMatch(
+      /border-inline: var\(--border-width\) solid var\(--color-border-card\);/,
+    );
+    expect(desktop).toMatch(/pointer-events: none;/);
+    // Outside the desktop block there is no frame.
+    expect(css.replace(/@media \(width >= 1024px\)\s*\{[\s\S]*?\}\s*\}/, "")).not.toContain(
+      ".site::before",
+    );
+    const site = /\.site\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(site).toMatch(/isolation: isolate;/);
+  });
+
+  it("the section divider is a decorative hairline the column wide", () => {
+    const markup = html(createElement(SectionDivider));
+    expect(markup).toMatch(/^<hr[^>]*aria-hidden="true"[^>]*\/?>$/);
+    const css = readFileSync("components/marketing/marketing.module.css", "utf8");
+    const divider = /\.divider\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(divider).toMatch(/width: var\(--marketing-column-width\);/);
+    expect(divider).toMatch(/border-top: var\(--border-width\) solid var\(--color-border-card\);/);
+  });
+
+  it("the homepage puts a divider between the hero and the demo", () => {
+    const source = readFileSync("components/marketing/home/HomeTop.tsx", "utf8");
+    expect(source).toMatch(/<HomeHero[^>]*\/>\s*<SectionDivider \/>\s*<HomeDemo/);
   });
 });
 

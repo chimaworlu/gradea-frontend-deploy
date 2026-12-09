@@ -6,6 +6,7 @@ import { demoReducer, initialDemoState, type DemoKind } from "../../../lib/marke
 import { REDUCED_MOTION_QUERY } from "../../../lib/marketing/motion";
 import { HomeDemo } from "./HomeDemo";
 import { HERO_FOCUS_ATTRIBUTE, HomeHero, type HeroMode } from "./HomeHero";
+import { SectionDivider } from "../SectionDivider";
 
 /**
  * Scrolls up to the hero's upload box (smoothly, or a jump with reduced motion) and focuses it.
@@ -48,6 +49,7 @@ export function HomeTop() {
   return (
     <>
       <HomeHero mode={mode} onModeChange={onModeChange} />
+      <SectionDivider />
       <HomeDemo state={demo} dispatch={dispatch} onTryIt={onTryIt} />
     </>
   );
