@@ -75,3 +75,17 @@ Noted 8 December 2026 on branch `feat/cv-download-ui` (local, not yet on `origin
 - ✅ **Errors.** `download_not_available` (past Free scans) and `not_signed_in` say why, with no Try again; `rate_limited` and any other failure offer Try again. Server errors, dropped connections and files that break the contract go to Sentry by reason name only.
 - ✅ **Build Plan Phase 1 item:** "The More menu's Dashboard and Download CV entries: switched off until ... Download (Phase 8) exist" is now done for Download CV (frontend).
 - ⬜ **24-hour download grace after PRO ends** (FR-38): comes with billing (Phase 7).
+
+---
+
+## Phase 9: Marketing Site (batch 1, foundation)
+
+Noted 9 December 2026 on branch `feat/phase-9-foundation` (local, not yet on `origin/staging`). No marketing page is built yet; this is what every page will share.
+
+- ✅ **Shared layout.** `app/(marketing)/layout.tsx` and `MarketingShell`: the S1 nav, the page on Warm Paper (`--color-surface`), then the footer. `MarketingSection` centres the 1120 column with 48 above and below (32 on phones); `SectionTitle` is Lora Bold headline medium (28, 24 on phones), its line 8 below, the content 32 below. G12 stays at `/` outside the group.
+- ✅ **S1 nav.** Product (General Analysis, Smart Target; opens on hover and click, chevron turns, Esc and a press outside close it), How it works, Pricing, Log in, Get started. Current page navy and semi bold. Logged-in version with Go to dashboard. Under 1024 the links fold into a menu button. "Skip to content" link.
+- ✅ **S1 footer.** Product, Company (with Earn with Gradea), Legal, Community (WhatsApp channel, new tab), Coming soon (Vote for what's next); the copyright, the currency note and the social icons in the shared order, each only when its link is filled. The social list moved to `content/shared/socials.json`, used by G12 and the footer.
+- ✅ **Motion helpers, without GSAP** (founder decision, 9 Dec: GSAP is not in the SRS stack). `Reveal` (fade, slide or grow, once, at about half visible, 0.08s stagger), `TypingText` and `useTypingPlaceholder` (about 30ms a character, thin caret that goes when done, stops on focus). Reduced motion and no JavaScript show the finished state. Timings in `lib/config.ts`.
+- ✅ **FAQ accordion.** All rows closed on load, several open at once, a press toggles only that row, plus and minus, a hairline under each row, real buttons (Enter and Space), answers in the HTML while closed, no height animation with reduced motion.
+- ✅ **Temporary links.** `MARKETING_APP_LINKED = false` in `lib/marketing/links.ts`: Get started and Log in go to Contact and the nav makes no session request. Page paths are in `MARKETING_PATHS` (none of the pages exist yet).
+- ⬜ **Affiliate navs** (S1): Phase 9B.

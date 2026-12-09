@@ -1,0 +1,73 @@
+/* Marketing animations (Marketing dev notes, "Animation rules"): fade, slide and grow only, once,
+   no bounce. Token variables only. The durations are 0ms with reduced motion (tokens.css), and the
+   waiting state below only hides anything when motion is allowed, so reduced motion is finished
+   from the first paint. */
+
+.reveal {
+  transition:
+    opacity var(--duration-medium) var(--easing-standard),
+    transform var(--duration-medium) var(--easing-standard);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveal[data-reveal="waiting"] {
+    opacity: 0;
+  }
+
+  /* Rises by 24 into place. */
+  .slide[data-reveal="waiting"] {
+    transform: translateY(var(--space-24));
+  }
+
+  /* Grows from 96% of its size. */
+  .grow[data-reveal="waiting"] {
+    transform: scale(0.96);
+  }
+}
+
+/* ---- Typing text ---- */
+
+.typing {
+  position: relative;
+}
+
+/* The typed text sits over the full text, which holds the final size but is not drawn. */
+.typed {
+  display: inline-grid;
+}
+
+.ghost,
+.typedText {
+  grid-area: 1 / 1;
+}
+
+.ghost {
+  visibility: hidden;
+}
+
+/* The thin caret while typing; it goes when the text is finished. It blinks, as the notes ask. */
+.caret {
+  display: inline-block;
+  width: var(--border-width);
+  height: 1em;
+  margin-left: calc(var(--border-width) * 2);
+  vertical-align: text-bottom;
+  background: currentColor;
+  animation: blink var(--duration-score) steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* The same as the app's visually hidden text (scan.module.css). */
+.visuallyHidden {
+  position: absolute;
+  width: var(--border-width);
+  height: var(--border-width);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

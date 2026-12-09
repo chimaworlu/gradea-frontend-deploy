@@ -1,0 +1,131 @@
+/* S1 Marketing footer. Token variables only. White, the 1120 column centred. */
+
+.footer {
+  background: var(--color-surface-container-lowest);
+}
+
+.inner {
+  max-width: calc(var(--layout-max-width-marketing) + var(--space-page-gutter) * 2);
+  margin: 0 auto;
+  padding: var(--space-48) var(--space-page-gutter) var(--space-32);
+}
+
+/* Five equal columns on desktop. */
+.columns {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-32);
+  padding-bottom: var(--space-32);
+  border-bottom: var(--border-width) solid var(--color-border-card);
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+/* "Product": Inter Semi Bold 16. */
+.heading {
+  margin: 0;
+  color: var(--color-on-surface);
+  font: var(--font-title-small);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--font-title-small-letter-spacing);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Inter 16, muted; navy on hover. */
+.link {
+  color: var(--color-on-surface-variant);
+  font: var(--font-title-small);
+  font-weight: var(--font-weight-regular);
+  letter-spacing: var(--font-title-small-letter-spacing);
+  text-decoration: none;
+  transition: color var(--duration-fast) var(--easing-standard);
+}
+
+.link:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-decoration-thickness: var(--border-width);
+}
+
+/* The copyright on the left; the currency note and the icons on the right. */
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16) var(--space-24);
+  padding-top: var(--space-24);
+}
+
+.bottomEnd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-16) var(--space-24);
+}
+
+.small {
+  margin: 0;
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+/* The same as the app's visually hidden text (scan.module.css). */
+.visuallyHidden {
+  position: absolute;
+  width: var(--border-width);
+  height: var(--border-width);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Tablet: three columns. */
+@media (width < 1024px) {
+  .columns {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Phones: two columns, each link a 44 tall target; the bottom row stacks. */
+@media (width < 640px) {
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-24) var(--space-16);
+  }
+
+  .list {
+    gap: 0;
+  }
+
+  .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--size-touch-target);
+  }
+
+  .bottom,
+  .bottomEnd {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  /* The icons line up with the text: the first icon's tile starts at the edge. */
+  .bottomEnd > ul {
+    justify-content: flex-start;
+    margin-left: calc((var(--size-touch-target) - var(--size-icon)) / -2);
+  }
+}

@@ -1,0 +1,76 @@
+/* Marketing FAQ (Marketing dev notes and G1 "Questions"). Token variables only. */
+
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+/* The hairline under each row. */
+.row {
+  border-bottom: var(--border-width) solid var(--color-border-card);
+}
+
+.heading {
+  margin: 0;
+}
+
+/* The question: Inter Semi Bold 16, the whole row pressable, at least 44 tall. */
+.question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  width: 100%;
+  min-height: var(--size-touch-target);
+  padding: var(--space-16) 0;
+  border: 0;
+  background: none;
+  color: var(--color-on-surface);
+  font: var(--font-title-small);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--font-title-small-letter-spacing);
+  text-align: left;
+  cursor: pointer;
+}
+
+.question:hover {
+  color: var(--color-primary);
+}
+
+/* Plus or minus, navy, Lucide 1.5. */
+.icon {
+  flex-shrink: 0;
+  width: var(--size-icon);
+  height: var(--size-icon);
+  color: var(--color-primary);
+}
+
+/* Opens by its height (rows 0fr to 1fr) in about 250ms; 0ms with reduced motion (tokens.css).
+   A closed answer stays in the HTML but is not drawn or reachable. */
+.panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--duration-medium) var(--easing-standard),
+    visibility var(--duration-medium);
+}
+
+.row[data-open="true"] .panel {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+
+.panelInner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* The answer: Inter 15, muted. */
+.answer {
+  margin: 0;
+  padding-bottom: var(--space-16);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}

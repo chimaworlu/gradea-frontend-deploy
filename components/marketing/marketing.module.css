@@ -1,0 +1,59 @@
+/* The shared marketing layout (S1 and design tokens "marketing site"). Token variables only. */
+
+/* Warm Paper behind every marketing page; the footer stays at the bottom of short pages. */
+.site {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+}
+
+.main {
+  flex: 1;
+}
+
+/* 48 above and below each section, so 96 between two (32 and 64 on phones). */
+.section {
+  padding-block: calc(var(--space-section-marketing) / 2);
+  scroll-margin-top: var(--layout-nav-height);
+}
+
+/* The 1120 content column, centred, with the page gutter at the sides. */
+.column {
+  max-width: calc(var(--layout-max-width-marketing) + var(--space-page-gutter) * 2);
+  margin: 0 auto;
+  padding-inline: var(--space-page-gutter);
+}
+
+.centred {
+  text-align: center;
+}
+
+.titleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+/* Lora Bold, headline medium: 28 on desktop, 24 on phones (fluid through the token). */
+.sectionTitle {
+  margin: 0;
+  color: var(--color-on-surface);
+  font: var(--font-headline-medium);
+  letter-spacing: var(--font-headline-medium-letter-spacing);
+  text-wrap: balance;
+}
+
+.sectionLine {
+  margin: 0;
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-large);
+  letter-spacing: var(--font-body-large-letter-spacing);
+  text-wrap: pretty;
+}
+
+.titleBlock + .content {
+  margin-top: var(--space-32);
+}

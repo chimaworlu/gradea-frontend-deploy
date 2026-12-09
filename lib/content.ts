@@ -22,11 +22,13 @@ import sessionExpired from "../content/app/session-expired.json";
 import signupWall from "../content/app/signup-wall.json";
 import upload from "../content/app/upload.json";
 import comingSoon from "../content/marketing/coming-soon.json";
+import marketingSite from "../content/marketing/site.json";
 import accountMenu from "../content/shared/account-menu.json";
 import contact from "../content/shared/contact.json";
 import errors from "../content/shared/errors.json";
 import forms from "../content/shared/forms.json";
 import jobDescription from "../content/shared/job-description.json";
+import socials from "../content/shared/socials.json";
 import type {
   CareerLevel,
   CvSection,
@@ -69,11 +71,13 @@ const contentFiles = {
   "app/signup-wall": signupWall,
   "app/upload": upload,
   "marketing/coming-soon": comingSoon,
+  "marketing/site": marketingSite,
   "shared/account-menu": accountMenu,
   "shared/contact": contact,
   "shared/errors": errors,
   "shared/forms": forms,
   "shared/job-description": jobDescription,
+  "shared/socials": socials,
 } satisfies Record<string, ContentFileHeader>;
 
 /**

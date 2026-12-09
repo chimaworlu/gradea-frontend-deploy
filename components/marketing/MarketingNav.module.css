@@ -1,0 +1,326 @@
+/* S1 Marketing nav. Token variables only. 64 tall and white; the 1120 column centred, which is
+   the design's 160 at the sides at 1440. */
+
+.header {
+  position: relative;
+  z-index: 10;
+  background: var(--color-surface-container-lowest);
+}
+
+/* "Skip to content": off screen until it has keyboard focus. */
+.skip {
+  position: absolute;
+  top: var(--space-8);
+  left: var(--space-8);
+  z-index: 1;
+  padding: var(--space-8) var(--space-16);
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font: var(--font-label-large);
+  letter-spacing: var(--font-label-large-letter-spacing);
+  transform: translateY(calc(-100% - var(--space-16)));
+}
+
+.skip:focus-visible {
+  transform: none;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space-32) + var(--space-8));
+  max-width: calc(var(--layout-max-width-marketing) + var(--space-page-gutter) * 2);
+  height: var(--layout-nav-height);
+  margin: 0 auto;
+  padding: 0 var(--space-page-gutter);
+}
+
+.logo {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  min-height: var(--size-touch-target);
+  border-radius: var(--radius-sm);
+}
+
+.links {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-32);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Inter Medium 16, muted; navy on hover. */
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--size-touch-target);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-on-surface-variant);
+  font: var(--font-title-small);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-title-small-letter-spacing);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--easing-standard);
+}
+
+.link:hover {
+  color: var(--color-primary);
+}
+
+/* The current page: navy and semi bold (S1 "current page"). */
+.current.current {
+  color: var(--color-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* ---- Product menu ---- */
+
+.product {
+  position: relative;
+}
+
+.chevron {
+  width: var(--space-16);
+  height: var(--space-16);
+  transition: transform var(--duration-medium) var(--easing-standard);
+}
+
+/* The chevron turns over while the menu is open (Marketing dev notes). */
+.productButton[aria-expanded="true"] {
+  color: var(--color-primary);
+}
+
+.productButton[aria-expanded="true"] .chevron {
+  transform: rotate(180deg);
+}
+
+/* The open menu: a white floating card 320 wide, 8 inside, just under the nav bar as drawn. */
+.productMenu {
+  position: absolute;
+  top: calc(100% + (var(--layout-nav-height) - var(--size-touch-target)) / 2);
+  left: calc(var(--space-16) * -1);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: calc(var(--space-96) * 3 + var(--space-32));
+  margin: 0;
+  padding: var(--space-8);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-container-lowest);
+  box-shadow: var(--shadow-floating);
+  list-style: none;
+}
+
+.productMenu[hidden] {
+  display: none;
+}
+
+/* An invisible bridge over the gap above the card, so moving the pointer down to it does not
+   leave the Product box and close it. */
+.productMenu::before {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  height: calc((var(--layout-nav-height) - var(--size-touch-target)) / 2);
+  content: "";
+}
+
+.productItem,
+.phoneProduct {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--easing-standard);
+}
+
+.productItem:hover,
+.productItem:focus-visible {
+  background: var(--color-primary-soft);
+}
+
+/* "General Analysis": Inter Semi Bold 16. */
+.productLabel {
+  color: var(--color-on-surface);
+  font: var(--font-title-small);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--font-title-small-letter-spacing);
+}
+
+/* "Score your CV on its own": muted. */
+.productLine {
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}
+
+/* ---- Log in, Get started, Go to dashboard ---- */
+
+.actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-24);
+}
+
+.logIn {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-touch-target);
+  color: var(--color-on-surface);
+  font: var(--font-title-small);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--font-title-small-letter-spacing);
+  text-decoration: none;
+}
+
+.logIn:hover {
+  color: var(--color-primary);
+}
+
+/* The small primary button (36) in the bar, as the design rules allow on desktop. */
+.primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-button-small);
+  padding: 0 var(--space-16);
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font: var(--font-title-small);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--font-title-small-letter-spacing);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--duration-fast) var(--easing-standard);
+}
+
+.primary:hover {
+  background: var(--color-primary-hover);
+}
+
+.primary:active {
+  background: var(--color-primary-pressed);
+}
+
+/* ---- Menu button and the folded menu (under 1024) ---- */
+
+.menuButton {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-touch-target);
+  height: var(--size-touch-target);
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.menuButton:hover {
+  background: var(--color-primary-soft);
+}
+
+.menuIcon {
+  width: var(--size-icon);
+  height: var(--size-icon);
+}
+
+.phoneMenu {
+  display: none;
+}
+
+@media (width < 1024px) {
+  .links,
+  .actions {
+    display: none;
+  }
+
+  .menuButton {
+    display: inline-flex;
+  }
+
+  /* Stacked under the bar, over the page, with a hairline at the top. */
+  .phoneMenu:not([hidden]) {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    max-height: calc(100dvh - var(--layout-nav-height));
+    padding: var(--space-16) var(--space-page-gutter) var(--space-24);
+    overflow-y: auto;
+    border-top: var(--border-width) solid var(--color-border-card);
+    background: var(--color-surface-container-lowest);
+    box-shadow: var(--shadow-floating);
+  }
+
+  .phoneGroup {
+    margin: 0;
+    color: var(--color-on-surface-variant);
+    font: var(--font-label-large);
+    letter-spacing: var(--font-label-large-letter-spacing);
+  }
+
+  .phoneList {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .phoneProduct {
+    padding-inline: 0;
+  }
+
+  .phoneLink {
+    display: flex;
+    align-items: center;
+    min-height: var(--size-touch-target);
+    color: var(--color-on-surface);
+    font: var(--font-title-small);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--font-title-small-letter-spacing);
+    text-decoration: none;
+  }
+
+  /* Log in and Get started across the width, 48 tall as on every marketing page. */
+  .phoneActions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+    padding-top: var(--space-8);
+  }
+
+  .phoneActions .logIn,
+  .phoneActions .primary {
+    justify-content: center;
+    min-height: var(--size-button-marketing);
+    border-radius: var(--radius-md);
+  }
+
+  .phoneActions .logIn {
+    border: var(--border-width) solid var(--color-border-input);
+    color: var(--color-primary);
+  }
+}

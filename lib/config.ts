@@ -42,3 +42,15 @@ export const FEEDBACK_MESSAGE_MAX_LENGTH = 2_000;
 
 /** A1 and B6: a job link still reading after this many seconds counts as failed (A1 dev notes). */
 export const JOB_LINK_READ_TIMEOUT_SECONDS = 8;
+
+/**
+ * Marketing animations (Marketing dev notes, "Animation rules"): a block starts when about this
+ * share of it is visible, and plays once.
+ */
+export const MARKETING_REVEAL_VISIBLE_SHARE = 0.5;
+
+/** G1 notes: items in one group (a title and its rows) start 0.08s apart. */
+export const MARKETING_REVEAL_STAGGER_MS = 80;
+
+/** Typing text (G1 notes, "Typing text rule"): about 30ms a character. */
+export const MARKETING_TYPING_MS_PER_CHARACTER = 30;
