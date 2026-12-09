@@ -3,7 +3,12 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { FaqAccordion, toggleRow } from "../components/marketing/FaqAccordion";
 import { MarketingFooter } from "../components/marketing/MarketingFooter";
-import { MarketingNav } from "../components/marketing/MarketingNav";
+import {
+  MarketingNav,
+  PHONE_MENU_CLOSED,
+  phoneMenuReducer,
+  type PhoneMenuAction,
+} from "../components/marketing/MarketingNav";
 import { Reveal } from "../components/marketing/Reveal";
 import { TypingText } from "../components/marketing/Typing";
 import { getContent } from "../lib/content";
@@ -77,6 +82,62 @@ describe("S1 nav", () => {
     expect(loggedOut).toContain(`aria-label="${site.nav.openMenu}"`);
     expect(loggedOut).toMatch(/aria-controls="[^"]*-menu"/);
     expect(loggedOut).toMatch(/id="[^"]*-menu"[^>]*hidden=""/);
+  });
+});
+
+describe("S1 phone menu", () => {
+  const loggedOut = html(createElement(MarketingNav, { current: undefined, signedIn: false }));
+  const run = (...actions: PhoneMenuAction[]) =>
+    actions.reduce(phoneMenuReducer, PHONE_MENU_CLOSED);
+
+  it("the menu button opens and closes the menu", () => {
+    expect(run({ type: "toggle" })).toEqual({ open: true, productOpen: false });
+    expect(run({ type: "toggle" }, { type: "toggle" })).toEqual(PHONE_MENU_CLOSED);
+    expect(run({ type: "toggle" }, { type: "close" })).toEqual(PHONE_MENU_CLOSED);
+  });
+
+  it("Product starts collapsed, a tap opens and closes it, and it is collapsed again on reopen", () => {
+    expect(run({ type: "toggle" }, { type: "toggleProduct" }).productOpen).toBe(true);
+    expect(
+      run({ type: "toggle" }, { type: "toggleProduct" }, { type: "toggleProduct" }).productOpen,
+    ).toBe(false);
+    const reopened = run(
+      { type: "toggle" },
+      { type: "toggleProduct" },
+      { type: "close" },
+      { type: "toggle" },
+    );
+    expect(reopened).toEqual({ open: true, productOpen: false });
+    expect(run({ type: "toggleProduct" })).toEqual(PHONE_MENU_CLOSED);
+  });
+
+  it("Escape closes the open menu; other keys change nothing", () => {
+    const open = run({ type: "toggle" }, { type: "toggleProduct" });
+    expect(phoneMenuReducer(open, { type: "key", key: "Escape" })).toEqual(PHONE_MENU_CLOSED);
+    expect(phoneMenuReducer(open, { type: "key", key: "Tab" })).toBe(open);
+    expect(phoneMenuReducer(open, { type: "key", key: "Enter" })).toBe(open);
+  });
+
+  it("Product is a real button, collapsed, that names the hidden list it controls", () => {
+    const button =
+      /<button[^>]*aria-expanded="false"[^>]*aria-controls="([^"]*-phone-product)"[^>]*>Product/.exec(
+        loggedOut,
+      );
+    expect(button).not.toBeNull();
+    expect(button?.[0]).toContain(`type="button"`);
+    const listId = button?.[1] ?? "";
+    expect(loggedOut).toMatch(new RegExp(`<ul id="${listId}"[^>]*hidden=""`));
+    const list = loggedOut.split(`id="${listId}"`)[1]?.split("</ul>")[0] ?? "";
+    for (const item of site.nav.productItems) {
+      expect(list).toContain(item.label);
+      expect(list).toContain(item.line);
+    }
+  });
+
+  it("keeps Log in and Get started in the menu, after the rows", () => {
+    const menu = loggedOut.split(/id="[^"]*-menu"/)[1] ?? "";
+    expect(menu.indexOf(site.nav.pricing)).toBeLessThan(menu.indexOf(site.nav.logIn));
+    expect(menu.indexOf(site.nav.logIn)).toBeLessThan(menu.indexOf(site.nav.getStarted));
   });
 });
 
