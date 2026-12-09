@@ -30,7 +30,7 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: calc(var(--space-32) + var(--space-8));
+  gap: var(--space-32);
   max-width: calc(var(--layout-max-width-marketing) + var(--space-page-gutter) * 2);
   height: var(--layout-nav-height);
   margin: 0 auto;
@@ -46,11 +46,13 @@
   text-decoration: none;
 }
 
+/* About 56 between the words: 16 inside each link either side plus 24 between them. With the
+   bar's 32, the logo sits 48 from "Product". */
 .links {
   display: flex;
   flex: 1;
   align-items: center;
-  gap: var(--space-32);
+  gap: var(--space-24);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -61,8 +63,8 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-4);
-  min-height: var(--size-touch-target);
-  padding: 0;
+  min-height: var(--size-button-marketing);
+  padding: 0 var(--space-16);
   border: 0;
   background: none;
   color: var(--color-on-surface-variant);
@@ -109,8 +111,8 @@
 /* The open menu: a white floating card 320 wide, 8 inside, just under the nav bar as drawn. */
 .productMenu {
   position: absolute;
-  top: calc(100% + (var(--layout-nav-height) - var(--size-touch-target)) / 2);
-  left: calc(var(--space-16) * -1);
+  top: calc(100% + (var(--layout-nav-height) - var(--size-button-marketing)) / 2);
+  left: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -134,7 +136,7 @@
   right: 0;
   bottom: 100%;
   left: 0;
-  height: calc((var(--layout-nav-height) - var(--size-touch-target)) / 2);
+  height: calc((var(--layout-nav-height) - var(--size-button-marketing)) / 2);
   content: "";
 }
 

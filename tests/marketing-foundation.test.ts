@@ -35,13 +35,13 @@ function hrefOf(markup: string, label: string): string | undefined {
 describe("S1 nav", () => {
   const loggedOut = html(createElement(MarketingNav, { current: undefined, signedIn: false }));
 
-  it("logged out: Product, How it works, Pricing, Log in and Get started", () => {
+  it("logged out: Product, How it works, Pricing, Log in and Try for free", () => {
     for (const label of [
       site.nav.product,
       site.nav.howItWorks,
       site.nav.pricing,
       site.nav.logIn,
-      site.nav.getStarted,
+      site.nav.tryForFree,
     ]) {
       expect(loggedOut).toContain(`>${label}<`);
     }
@@ -51,9 +51,19 @@ describe("S1 nav", () => {
     expect(loggedOut).toMatch(/aria-expanded="false"[^>]*aria-controls="[^"]*-product"/);
   });
 
-  it("Get started and Log in go to Contact until the app is linked", () => {
+  it("the nav button reads Try for free in both bars, never Get started", () => {
+    expect(site.nav.tryForFree).toBe("Try for free");
+    expect(
+      loggedOut.match(
+        new RegExp(`<a[^>]*href="${getStartedPath()}"[^>]*>${site.nav.tryForFree}</a>`, "g"),
+      ),
+    ).toHaveLength(2);
+    expect(loggedOut).not.toContain("Get started");
+  });
+
+  it("Try for free and Log in go to Contact until the app is linked", () => {
     expect(MARKETING_APP_LINKED).toBe(false);
-    expect(hrefOf(loggedOut, site.nav.getStarted)).toBe("/contact");
+    expect(hrefOf(loggedOut, site.nav.tryForFree)).toBe("/contact");
     expect(hrefOf(loggedOut, site.nav.logIn)).toBe("/contact");
     // How it works is its own page, not a homepage anchor.
     expect(hrefOf(loggedOut, site.nav.howItWorks)).toBe("/how-it-works");
@@ -61,11 +71,11 @@ describe("S1 nav", () => {
     expect(logInPath(true)).toBe("/login");
   });
 
-  it("logged in: Go to dashboard in place of Log in and Get started", () => {
+  it("logged in: Go to dashboard in place of Log in and Try for free", () => {
     const signedIn = html(createElement(MarketingNav, { current: undefined, signedIn: true }));
     expect(hrefOf(signedIn, site.nav.goToDashboard)).toBe("/dashboard");
     expect(signedIn).not.toContain(`>${site.nav.logIn}<`);
-    expect(signedIn).not.toContain(`>${site.nav.getStarted}<`);
+    expect(signedIn).not.toContain(`>${site.nav.tryForFree}<`);
   });
 
   it("marks the current page, and only that link", () => {
@@ -143,22 +153,22 @@ describe("S1 phone menu", () => {
     expect(at.every((index) => index >= 0)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
     expect(menu).toMatch(new RegExp(`<a[^>]*href="${logInPath()}"[^>]*>${site.nav.logIn}</a>`));
-    expect(menu).not.toContain(site.nav.getStarted);
+    expect(menu).not.toContain(site.nav.tryForFree);
   });
 
-  it("the folded bar has Get started just before the menu button", () => {
+  it("the folded bar has Try for free just before the menu button", () => {
     const bar = loggedOut.split("</nav>")[0] ?? "";
-    const getStarted = bar.lastIndexOf(`>${site.nav.getStarted}</a>`);
+    const getStarted = bar.lastIndexOf(`>${site.nav.tryForFree}</a>`);
     expect(getStarted).toBeGreaterThan(-1);
     expect(getStarted).toBeLessThan(bar.indexOf(`aria-label="${site.nav.openMenu}"`));
   });
 
-  it("signed in: Go to dashboard is the last row and the bar has no Get started", () => {
+  it("signed in: Go to dashboard is the last row and the bar has no Try for free", () => {
     const signedIn = html(createElement(MarketingNav, { current: undefined, signedIn: true }));
     const menu = signedIn.split(/id="[^"]*-menu"/)[1] ?? "";
     expect(menu).toContain(site.nav.goToDashboard);
     expect(menu).not.toContain(`>${site.nav.logIn}<`);
-    expect(signedIn).not.toContain(site.nav.getStarted);
+    expect(signedIn).not.toContain(site.nav.tryForFree);
   });
 });
 

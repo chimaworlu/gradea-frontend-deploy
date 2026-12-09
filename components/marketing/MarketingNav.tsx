@@ -132,7 +132,7 @@ export function MarketingNav({ current, signedIn }: { current: NavCurrent; signe
         {text.logIn}
       </Link>
       <Link className={styles.primary} href={getStartedPath()}>
-        {text.getStarted}
+        {text.tryForFree}
       </Link>
     </>
   );
@@ -214,7 +214,7 @@ export function MarketingNav({ current, signedIn }: { current: NavCurrent; signe
             holds Go to dashboard instead. */}
         {!signedIn && (
           <Link className={styles.barCta} href={getStartedPath()} onClick={closeMenu}>
-            {text.getStarted}
+            {text.tryForFree}
           </Link>
         )}
 
