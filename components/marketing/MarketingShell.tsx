@@ -58,7 +58,7 @@ export function MarketingSection({
   );
 }
 
-/** The shared section title: Lora Bold, headline medium (28, 24 on phones), and its line. */
+/** The shared section title: Lora SemiBold, headline large (30, 26 on phones), and its line. */
 export function SectionTitle({ title, line }: { title: string; line?: string }) {
   return (
     <div className={styles.titleBlock}>

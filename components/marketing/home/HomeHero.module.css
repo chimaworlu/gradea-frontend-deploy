@@ -6,11 +6,11 @@
   align-items: center;
   max-width: calc(var(--layout-max-width-marketing) + var(--space-page-gutter) * 2);
   margin: 0 auto;
-  padding: var(--space-64) var(--space-page-gutter) calc(var(--space-section-marketing) / 2);
+  padding: var(--space-48) var(--space-page-gutter) calc(var(--space-section-marketing) / 2);
   text-align: center;
 }
 
-/* Lora Bold, display large. */
+/* Lora SemiBold, display large (52 at most). */
 .title {
   max-width: calc(var(--layout-max-width-marketing) - var(--space-96) * 2);
   margin: 0;
@@ -24,8 +24,8 @@
   max-width: var(--layout-max-width-form);
   margin: var(--space-16) 0 0;
   color: var(--color-on-surface-variant);
-  font: var(--font-body-large);
-  letter-spacing: var(--font-body-large-letter-spacing);
+  font: var(--font-body-lead);
+  letter-spacing: var(--font-body-lead-letter-spacing);
   text-wrap: pretty;
 }
 
@@ -43,14 +43,14 @@
 }
 
 .mode {
-  min-height: var(--size-touch-target);
+  min-height: var(--size-button-marketing);
   padding: 0 var(--space-16);
   border: 0;
   background: none;
   color: var(--color-on-surface-variant);
-  font: var(--font-title-small);
+  font: var(--font-label-large);
   font-weight: var(--font-weight-medium);
-  letter-spacing: var(--font-title-small-letter-spacing);
+  letter-spacing: var(--font-label-large-letter-spacing);
   cursor: pointer;
   transition:
     background-color var(--duration-fast) var(--easing-standard),
@@ -64,7 +64,6 @@
 .mode[aria-selected="true"] {
   background: var(--color-primary-container);
   color: var(--color-on-primary-container);
-  font-weight: var(--font-weight-semibold);
 }
 
 /* ---- The composer: 760 wide, fading in on a mode switch ---- */
@@ -113,9 +112,9 @@
 .dropTitle {
   margin: 0;
   color: var(--color-on-surface);
-  font: var(--font-title-small);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--font-title-small-letter-spacing);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-large-letter-spacing);
 }
 
 .rules {
@@ -141,15 +140,15 @@
 }
 
 .source {
-  min-height: var(--size-touch-target);
+  min-height: var(--size-button-marketing);
   padding: 0;
   border: 0;
   border-bottom: var(--border-width-selected) solid transparent;
   background: none;
   color: var(--color-on-surface-variant);
-  font: var(--font-title-small);
+  font: var(--font-label-large);
   font-weight: var(--font-weight-medium);
-  letter-spacing: var(--font-title-small-letter-spacing);
+  letter-spacing: var(--font-label-large-letter-spacing);
   cursor: pointer;
 }
 
@@ -160,7 +159,6 @@
 .source[aria-selected="true"] {
   border-bottom-color: var(--color-primary);
   color: var(--color-primary);
-  font-weight: var(--font-weight-semibold);
 }
 
 .sourcePanel {
@@ -258,7 +256,7 @@
   gap: var(--space-12) var(--space-16);
 }
 
-/* ---- Buttons: 48 tall on marketing pages ---- */
+/* ---- Buttons: Inter Medium 14, 40 tall on marketing pages (44 on phones) ---- */
 
 .primary,
 .secondary {
@@ -269,9 +267,9 @@
   min-height: var(--size-button-marketing);
   padding: 0 var(--space-24);
   border-radius: var(--radius-md);
-  font: var(--font-title-small);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--font-title-small-letter-spacing);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-large-letter-spacing);
   text-decoration: none;
   white-space: nowrap;
   transition: background-color var(--duration-fast) var(--easing-standard);
@@ -326,10 +324,18 @@
   text-decoration-thickness: var(--border-width);
 }
 
-/* Phones: 32 above the title; the composer's buttons across the width. */
+/* Phones: 32 above the title; tabs and buttons at least 44 tall; the composer's buttons across
+   the width. */
 @media (width < 640px) {
   .hero {
     padding-top: var(--space-32);
+  }
+
+  .mode,
+  .source,
+  .primary,
+  .secondary {
+    min-height: var(--size-touch-target);
   }
 
   .jobCard {

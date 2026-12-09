@@ -37,12 +37,12 @@
   gap: var(--space-8);
 }
 
-/* Lora Bold, headline medium: 28 on desktop, 24 on phones (fluid through the token). */
+/* Lora SemiBold, headline large: 30 on desktop, 26 on phones (fluid through the token). */
 .sectionTitle {
   margin: 0;
   color: var(--color-on-surface);
-  font: var(--font-headline-medium);
-  letter-spacing: var(--font-headline-medium-letter-spacing);
+  font: var(--font-headline-large);
+  letter-spacing: var(--font-headline-large-letter-spacing);
   text-wrap: balance;
 }
 

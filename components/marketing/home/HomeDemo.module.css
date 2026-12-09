@@ -7,13 +7,13 @@
 }
 
 .card {
-  padding: var(--space-32);
+  padding: var(--space-24);
   border-radius: var(--radius-lg);
   background: var(--gradient-hero);
   color: var(--color-on-dark-text);
 }
 
-/* ---- Header: the title and the two tabs ---- */
+/* ---- Header: the title (Inter SemiBold 16) and the two tabs ---- */
 
 .header {
   display: flex;
@@ -21,14 +21,15 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-16) var(--space-24);
-  margin-bottom: var(--space-32);
+  margin-bottom: var(--space-16);
 }
 
 .title {
   margin: 0;
   color: var(--color-on-dark-text);
-  font: var(--font-title-large);
-  letter-spacing: var(--font-title-large-letter-spacing);
+  font: var(--font-title-small);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--font-title-small-letter-spacing);
 }
 
 .tabs {
@@ -42,14 +43,14 @@
 }
 
 .tab {
-  min-height: var(--size-touch-target);
+  min-height: var(--size-button-marketing);
   padding: 0 var(--space-16);
   border: 0;
   background: none;
   color: var(--color-on-dark-muted-text);
-  font: var(--font-title-small);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--font-title-small-letter-spacing);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-large-letter-spacing);
   cursor: pointer;
   transition:
     background-color var(--duration-fast) var(--easing-standard),
@@ -81,7 +82,7 @@
   grid-template-areas:
     "paper results"
     "paper actions";
-  gap: var(--space-24) var(--space-32);
+  gap: var(--space-16) var(--space-24);
   align-items: start;
 }
 
@@ -89,7 +90,7 @@
   grid-area: paper;
   position: relative;
   overflow: hidden;
-  padding: var(--space-24);
+  padding: var(--space-16);
   border-radius: var(--radius-lg);
   background: var(--color-on-dark-panel);
 }
@@ -103,7 +104,7 @@
    fades in above it. */
 .scanLane {
   position: absolute;
-  inset: var(--space-24);
+  inset: var(--space-16);
   overflow: hidden;
   border-radius: var(--radius-lg);
   pointer-events: none;
@@ -134,7 +135,7 @@
 
 /* The white page: the sample CV or the job description. */
 .sheet {
-  padding: var(--space-24);
+  padding: var(--space-16) var(--space-24);
   border-radius: var(--radius-lg);
   background: var(--color-surface-container-lowest);
   color: var(--color-on-surface);
@@ -145,37 +146,38 @@
   margin: 0;
 }
 
+/* The name (or the job title): Inter SemiBold 15. */
 .sheetName {
-  font: var(--font-title-large);
-  letter-spacing: var(--font-title-large-letter-spacing);
+  font: var(--font-body-medium);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--font-body-medium-letter-spacing);
 }
 
 .sheetMeta {
-  margin-top: var(--space-8) !important;
   color: var(--color-on-surface-variant);
-  font: var(--font-body-small);
-  letter-spacing: var(--font-body-small-letter-spacing);
+  font: var(--font-body-extra-small);
+  letter-spacing: var(--font-body-extra-small-letter-spacing);
 }
 
 .sheetHeading {
-  margin: var(--space-16) 0 var(--space-8) !important;
+  margin: var(--space-12) 0 var(--space-8) !important;
   color: var(--color-primary);
-  font: var(--font-label-medium);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--font-label-medium-letter-spacing);
+  font: var(--font-label-small);
+  letter-spacing: var(--font-label-small-letter-spacing);
   text-transform: uppercase;
 }
 
+/* The sample page text: Inter 13. */
 .sheetText {
-  font: var(--font-body-small);
-  letter-spacing: var(--font-body-small-letter-spacing);
+  font: var(--font-body-extra-small);
+  letter-spacing: var(--font-body-extra-small-letter-spacing);
 }
 
 .sheetRole {
   margin-bottom: var(--space-8) !important;
-  font: var(--font-body-small);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: var(--font-body-small-letter-spacing);
+  font: var(--font-body-extra-small);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--font-body-extra-small-letter-spacing);
 }
 
 .sheetLines,
@@ -207,8 +209,8 @@
   padding: var(--space-8) var(--space-12);
   isolation: isolate;
   border-radius: var(--radius-sm);
-  font: var(--font-body-small);
-  letter-spacing: var(--font-body-small-letter-spacing);
+  font: var(--font-body-extra-small);
+  letter-spacing: var(--font-body-extra-small-letter-spacing);
 }
 
 .cvLine::before {
@@ -273,7 +275,7 @@
   grid-area: results;
   display: flex;
   flex-direction: column;
-  gap: var(--space-24);
+  gap: var(--space-16);
   min-width: 0;
 }
 
@@ -353,7 +355,7 @@
 /* General: the four category bars. */
 .bars {
   display: grid;
-  gap: var(--space-16);
+  gap: var(--space-12);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -469,7 +471,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
-  padding: var(--space-24);
+  padding: var(--space-16) var(--space-24);
   border-radius: var(--radius-lg);
   background: var(--color-on-dark-panel);
   animation: fade-in var(--duration-medium) var(--easing-standard);
@@ -499,8 +501,8 @@
 
 .cardLine {
   color: var(--color-on-dark-text);
-  font: var(--font-body-large);
-  letter-spacing: var(--font-body-large-letter-spacing);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
 }
 
 .cardNote {
@@ -523,8 +525,8 @@
   justify-content: space-between;
   gap: var(--space-16);
   color: var(--color-on-dark-muted-text);
-  font: var(--font-body-large);
-  letter-spacing: var(--font-body-large-letter-spacing);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
 }
 
 .step[data-state="running"] {
@@ -548,14 +550,14 @@
 .fakeButton {
   display: inline-flex;
   align-items: center;
-  min-height: var(--size-touch-target);
+  min-height: var(--size-button-marketing);
   padding: 0 var(--space-24);
   border-radius: var(--radius-md);
   background: var(--color-surface-container-lowest);
   color: var(--color-primary);
-  font: var(--font-title-small);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--font-title-small-letter-spacing);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-large-letter-spacing);
   transition: background-color var(--duration-fast) var(--easing-standard);
 }
 
@@ -624,9 +626,9 @@
   border-radius: var(--radius-md);
   background: var(--color-surface-container-lowest);
   color: var(--color-primary);
-  font: var(--font-title-small);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--font-title-small-letter-spacing);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-large-letter-spacing);
   cursor: pointer;
   transition: background-color var(--duration-fast) var(--easing-standard);
 }
@@ -643,15 +645,15 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-8);
-  min-height: var(--size-touch-target);
+  min-height: var(--size-button-marketing);
   padding: 0 var(--space-8);
   border: 0;
   border-radius: var(--radius-md);
   background: none;
   color: var(--color-on-dark-muted-text);
-  font: var(--font-title-small);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--font-title-small-letter-spacing);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-large-letter-spacing);
   cursor: pointer;
   transition: color var(--duration-fast) var(--easing-standard);
 }
@@ -685,6 +687,33 @@
   }
 }
 
+/* Desktop: the card is never taller than the view under the nav (with 2rem to spare); the
+   sample page scrolls inside it if needed. Phones and tablets keep the normal flow. */
+@media (width >= 1024px) {
+  .card {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100svh - var(--layout-nav-height) - var(--space-32));
+  }
+
+  .header {
+    flex-shrink: 0;
+  }
+
+  .body {
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .paper {
+    align-self: stretch;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
 /* Tablets and phones: the results sit under the sample page, the same beats in the same order. */
 @media (width < 1024px) {
   .body {
@@ -704,6 +733,12 @@
 
   .tabs {
     width: 100%;
+  }
+
+  .tab,
+  .tryIt,
+  .replay {
+    min-height: var(--size-touch-target);
   }
 
   .paper,

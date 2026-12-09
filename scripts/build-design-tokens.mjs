@@ -824,7 +824,7 @@ function buildComponents(tokens, css) {
   const section = css.section(':root', 'COMPONENT SIZES', [
     'Source: "components", "layout > touch targets", "icons", "marketing site".',
     'App buttons 44 tall (36 small, desktop only, top bar and inside cards).',
-    'Marketing pages use 48 for buttons and inputs.',
+    'Marketing pages: buttons 40, inputs 48.',
     'On phones every button and tappable icon is at least 44 x 44.',
   ]);
   const size = (name, n, note) => section.add(name, rem(n), note ? `${n}px: ${note}` : `${n}px`);

@@ -54,7 +54,7 @@
   list-style: none;
 }
 
-/* Inter Medium 16, muted; navy on hover. */
+/* Inter Medium 14, muted; navy on hover. */
 .link {
   display: inline-flex;
   align-items: center;
@@ -64,9 +64,9 @@
   border: 0;
   background: none;
   color: var(--color-on-surface-variant);
-  font: var(--font-title-small);
+  font: var(--font-label-large);
   font-weight: var(--font-weight-medium);
-  letter-spacing: var(--font-title-small-letter-spacing);
+  letter-spacing: var(--font-label-large-letter-spacing);
   text-decoration: none;
   cursor: pointer;
   transition: color var(--duration-fast) var(--easing-standard);
@@ -175,14 +175,15 @@
   gap: var(--space-24);
 }
 
+/* Log in and Get started: Inter Medium 14, 36 tall in the bar. */
 .logIn {
   display: inline-flex;
   align-items: center;
-  min-height: var(--size-touch-target);
+  min-height: var(--size-button-small);
   color: var(--color-on-surface);
-  font: var(--font-title-small);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--font-title-small-letter-spacing);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-large-letter-spacing);
   text-decoration: none;
 }
 
@@ -200,9 +201,9 @@
   border-radius: var(--radius-md);
   background: var(--color-primary);
   color: var(--color-on-primary);
-  font: var(--font-title-small);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--font-title-small-letter-spacing);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-large-letter-spacing);
   text-decoration: none;
   white-space: nowrap;
   transition: background-color var(--duration-fast) var(--easing-standard);
@@ -298,13 +299,13 @@
     align-items: center;
     min-height: var(--size-touch-target);
     color: var(--color-on-surface);
-    font: var(--font-title-small);
-    font-weight: var(--font-weight-semibold);
-    letter-spacing: var(--font-title-small-letter-spacing);
+    font: var(--font-label-large);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: var(--font-label-large-letter-spacing);
     text-decoration: none;
   }
 
-  /* Log in and Get started across the width, 48 tall as on every marketing page. */
+  /* Log in and Get started across the width, 44 tall (the phone touch target). */
   .phoneActions {
     display: flex;
     flex-direction: column;
@@ -315,7 +316,7 @@
   .phoneActions .logIn,
   .phoneActions .primary {
     justify-content: center;
-    min-height: var(--size-button-marketing);
+    min-height: var(--size-touch-target);
     border-radius: var(--radius-md);
   }
 
