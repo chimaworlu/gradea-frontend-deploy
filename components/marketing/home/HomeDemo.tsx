@@ -50,6 +50,26 @@ export function HomeDemo({
   const panelId = `${ids}-panel`;
   const card = useRef<HTMLDivElement>(null);
   const scan = useRef<HTMLDivElement>(null);
+  const paper = useRef<HTMLDivElement>(null);
+  const sizer = useRef<HTMLDivElement>(null);
+
+  // The sample page has one size everywhere (same lines at every width). Where its column is
+  // narrower than the page, the whole page is drawn smaller, like a picture, instead of reflowing.
+  useEffect(() => {
+    const element = paper.current;
+    const natural = sizer.current;
+    if (element === null || natural === null) return;
+    const fit = () => {
+      const style = getComputedStyle(element);
+      const room =
+        element.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      const scale = natural.offsetWidth > 0 ? Math.min(1, room / natural.offsetWidth) : 1;
+      element.style.setProperty("--cv-scale", String(scale));
+    };
+    const observer = new ResizeObserver(fit);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
   // Starts by itself when the card is about half visible (never with reduced motion).
   const waiting = state.status === "waiting";
@@ -134,18 +154,33 @@ export function HomeDemo({
         >
           <p className={motion.visuallyHidden}>{demo.description}</p>
 
-          <div className={styles.paper} aria-hidden="true">
-            {/* Keyed by run and page, so each start (and the CV after the job) slides in. */}
-            <div key={`${state.run}-${frame.page}`} className={styles.page}>
-              {frame.page === "job" ? <JobPage /> : <CvPage frame={frame} />}
-            </div>
-            {/* The scan line stays inside the white page; the lane is not keyed, so for Job-specific
-                the same line crosses the job, then the CV. */}
-            {frame.scanning && !reduced && (
-              <div className={styles.scanLane}>
-                <div ref={scan} className={styles.scan} />
+          <div ref={paper} className={styles.paper} aria-hidden="true">
+            <div ref={sizer} className={styles.sizer} />
+            {/* The job and the CV share one spot, so the card keeps its height when the CV takes
+                over from the job. The page showing is keyed by run, so each start slides in. */}
+            <div className={styles.pages}>
+              <div
+                key={`cv-${state.run}-${frame.page === "cv"}`}
+                className={styles.page}
+                data-shown={frame.page === "cv"}
+              >
+                <CvPage frame={frame} />
               </div>
-            )}
+              <div
+                key={`job-${state.run}-${frame.page === "job"}`}
+                className={styles.page}
+                data-shown={frame.page === "job"}
+              >
+                <JobPage />
+              </div>
+              {/* The scan line stays inside the page; the lane is not keyed, so for Job-specific
+                  the same line crosses the job, then the CV. */}
+              {frame.scanning && !reduced && (
+                <div className={styles.scanLane}>
+                  <div ref={scan} className={styles.scan} />
+                </div>
+              )}
+            </div>
           </div>
 
           <div className={styles.results} aria-hidden="true">

@@ -180,7 +180,12 @@ describe("the demo card", () => {
     expect(markup).toContain(text.job.title);
     expect(markup).toContain(text.jobSpecific.requirementsFound);
     expect(markup).toContain(text.jobSpecific.scoreLabel);
-    expect(markup).not.toContain(text.cv.name);
+    // Both pages are in the markup so the card keeps one height; only the job is shown.
+    const shown = markup.split('data-shown="true"')[1]?.split('data-shown="false"')[0] ?? "";
+    const hidden = markup.split('data-shown="false"')[1]?.split('data-shown="true"')[0] ?? "";
+    expect(shown).toContain(text.job.title);
+    expect(shown).not.toContain(text.cv.name);
+    expect(hidden).toContain(text.cv.name);
   });
 });
 

@@ -77,22 +77,22 @@
     "display": {
       "large": {
         "fontFamily": "Lora",
-        "fontSize": 52,
-        "fontWeight": 600,
+        "fontSize": 44,
+        "fontWeight": 500,
         "letterSpacing": -1.5,
         "lineHeight": 1.1
       },
       "medium": {
         "fontFamily": "Lora",
         "fontSize": 40,
-        "fontWeight": 600,
+        "fontWeight": 500,
         "letterSpacing": -1,
         "lineHeight": 1.1458
       },
       "small": {
         "fontFamily": "Lora",
         "fontSize": 32,
-        "fontWeight": 600,
+        "fontWeight": 500,
         "letterSpacing": -0.5,
         "lineHeight": 1.175
       }
@@ -101,21 +101,21 @@
       "large": {
         "fontFamily": "Lora",
         "fontSize": 30,
-        "fontWeight": 600,
+        "fontWeight": 500,
         "letterSpacing": 0,
         "lineHeight": 1.2222
       },
       "medium": {
         "fontFamily": "Lora",
         "fontSize": 28,
-        "fontWeight": 600,
+        "fontWeight": 500,
         "letterSpacing": 0,
         "lineHeight": 1.25
       },
       "small": {
         "fontFamily": "Lora",
         "fontSize": 22,
-        "fontWeight": 600,
+        "fontWeight": 500,
         "letterSpacing": 0,
         "lineHeight": 1.3333
       }
@@ -153,10 +153,10 @@
       },
       "lead": {
         "fontFamily": "Inter",
-        "fontSize": 17,
+        "fontSize": 16,
         "fontWeight": 400,
         "letterSpacing": 0,
-        "lineHeight": 28
+        "lineHeight": 24
       },
       "medium": {
         "fontFamily": "Inter",
@@ -201,6 +201,13 @@
         "fontWeight": 500,
         "letterSpacing": 0,
         "lineHeight": 16
+      },
+      "extra small": {
+        "fontFamily": "Inter",
+        "fontSize": 11,
+        "fontWeight": 500,
+        "letterSpacing": 0,
+        "lineHeight": 16
       }
     },
     "phone sizes": {
@@ -210,7 +217,7 @@
         "to": 1440
       },
       "display": {
-        "large": { "fontSize": 34 },
+        "large": { "fontSize": 30 },
         "medium": { "fontSize": 30 },
         "small": { "fontSize": 26 }
       },
@@ -233,9 +240,9 @@
       "lora": "Big moments only: hero headline, section titles, the score number, About page headings. Never in buttons, labels, tables, forms or prices.",
       "inter": "Everything else: UI, body, labels, tables, forms.",
       "currency": "Prices and currency are always Inter. Lora has no Naira sign. Load Inter's latin-ext subset so the Naira sign renders.",
-      "minimum size": "12px. The 11px size is removed.",
+      "minimum size": "12px. One exception: 11px (label extra small) for the section labels on the homepage demo's sample CV (founder, 9 Dec).",
       "numbers": "Use tabular (aligned) digits in Inter for prices, usage counts and tables.",
-      "loading": "Self-host fonts (e.g., next/font). Load only: Lora 500 and 600; Inter 400, 500, 600 and 700."
+      "loading": "Self-host fonts (e.g., next/font). Load only: Lora 500; Inter 400, 500, 600 and 700."
     }
   },
   "primitive colors": {
@@ -700,8 +707,8 @@
   "marketing site": {
     "note": "Rules learned while designing G1 to G9 and the coming-soon pages. Desktop is designed in Figma. Phones are built responsive in code from these rules.",
     "frame": "1440 wide. Nav 56 tall. Content column 1120, centered.",
-    "section rhythm": "48 top and bottom padding per section (96 between sections). Section title Lora SemiBold, headline large (30 desktop, 26 phone), then 8 to subline, then 32 to content.",
-    "buttons and inputs": "Buttons 40 tall and inputs 48 tall on marketing pages (44 in the app), 14 Inter Medium. On phones every button stays at least 44 tall.",
+    "section rhythm": "48 top and bottom padding per section (96 between sections). Section title Lora Medium, headline large (30 desktop, 26 phone), then 8 to subline, then 32 to content.",
+    "buttons and inputs": "Buttons 40 tall and inputs 48 tall on marketing pages (44 in the app), 14 Inter Medium. The hero mode toggle is 36. On phones every button stays at least 44 tall.",
     "cards": "No outline. Radius 10. Padding 24 to 32.",
     "accent": "Navy only. Green only for strong or passed. Amber only for flagged or missing. Red only for delete and form errors. Ink is used for text only (not for buttons or backgrounds) until the post-MVP accent decision.",
     "FAQ dropdown": "White card, rows split by 1px soft dividers. Question Inter Semi Bold 16, answer Inter 15 muted. Plus icon when closed, minus icon when open (Lucide, 1.5px, Ink) on the right. All rows closed on load. Several can be open together and a click toggles only that row.",

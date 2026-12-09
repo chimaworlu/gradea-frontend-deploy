@@ -352,20 +352,20 @@
    * (letter-spacing is not part of the CSS `font` shorthand, set it too.)
    * ---------------------------------------------------------------------- */
   --font-display-large-family:          var(--font-family-lora);
-  --font-display-large-size:            clamp(2.125rem, 1.70714rem + 1.71429vw, 3.25rem); /* 3.25rem at 1440 wide, 2.125rem at 390 wide */
-  --font-display-large-weight:          600;
+  --font-display-large-size:            clamp(1.875rem, 1.55rem + 1.33333vw, 2.75rem); /* 2.75rem at 1440 wide, 1.875rem at 390 wide */
+  --font-display-large-weight:          500;
   --font-display-large-line-height:     1.1; /* a ratio of the font size */
   --font-display-large-letter-spacing:  -0.09375rem; /* -1.5px */
   --font-display-large:                 var(--font-display-large-weight) var(--font-display-large-size)/var(--font-display-large-line-height) var(--font-display-large-family);
   --font-display-medium-family:         var(--font-family-lora);
   --font-display-medium-size:           clamp(1.875rem, 1.64286rem + 0.95238vw, 2.5rem); /* 2.5rem at 1440 wide, 1.875rem at 390 wide */
-  --font-display-medium-weight:         600;
+  --font-display-medium-weight:         500;
   --font-display-medium-line-height:    1.1458; /* a ratio of the font size */
   --font-display-medium-letter-spacing: -0.0625rem; /* -1px */
   --font-display-medium:                var(--font-display-medium-weight) var(--font-display-medium-size)/var(--font-display-medium-line-height) var(--font-display-medium-family);
   --font-display-small-family:          var(--font-family-lora);
   --font-display-small-size:            clamp(1.625rem, 1.48571rem + 0.57143vw, 2rem); /* 2rem at 1440 wide, 1.625rem at 390 wide */
-  --font-display-small-weight:          600;
+  --font-display-small-weight:          500;
   --font-display-small-line-height:     1.175; /* a ratio of the font size */
   --font-display-small-letter-spacing:  -0.03125rem; /* -0.5px */
   --font-display-small:                 var(--font-display-small-weight) var(--font-display-small-size)/var(--font-display-small-line-height) var(--font-display-small-family);
@@ -379,19 +379,19 @@
    * ---------------------------------------------------------------------- */
   --font-headline-large-family:          var(--font-family-lora);
   --font-headline-large-size:            clamp(1.625rem, 1.53214rem + 0.38095vw, 1.875rem); /* 1.875rem at 1440 wide, 1.625rem at 390 wide */
-  --font-headline-large-weight:          600;
+  --font-headline-large-weight:          500;
   --font-headline-large-line-height:     1.2222; /* a ratio of the font size */
   --font-headline-large-letter-spacing:  0; /* 0px */
   --font-headline-large:                 var(--font-headline-large-weight) var(--font-headline-large-size)/var(--font-headline-large-line-height) var(--font-headline-large-family);
   --font-headline-medium-family:         var(--font-family-lora);
   --font-headline-medium-size:           clamp(1.5rem, 1.40714rem + 0.38095vw, 1.75rem); /* 1.75rem at 1440 wide, 1.5rem at 390 wide */
-  --font-headline-medium-weight:         600;
+  --font-headline-medium-weight:         500;
   --font-headline-medium-line-height:    1.25; /* a ratio of the font size */
   --font-headline-medium-letter-spacing: 0; /* 0px */
   --font-headline-medium:                var(--font-headline-medium-weight) var(--font-headline-medium-size)/var(--font-headline-medium-line-height) var(--font-headline-medium-family);
   --font-headline-small-family:          var(--font-family-lora);
   --font-headline-small-size:            clamp(1.25rem, 1.20357rem + 0.19048vw, 1.375rem); /* 1.375rem at 1440 wide, 1.25rem at 390 wide */
-  --font-headline-small-weight:          600;
+  --font-headline-small-weight:          500;
   --font-headline-small-line-height:     1.3333; /* a ratio of the font size */
   --font-headline-small-letter-spacing:  0; /* 0px */
   --font-headline-small:                 var(--font-headline-small-weight) var(--font-headline-small-size)/var(--font-headline-small-line-height) var(--font-headline-small-family);
@@ -436,9 +436,9 @@
   --font-body-large-letter-spacing:       0; /* 0px */
   --font-body-large:                      var(--font-body-large-weight) var(--font-body-large-size)/var(--font-body-large-line-height) var(--font-body-large-family);
   --font-body-lead-family:                var(--font-family-inter);
-  --font-body-lead-size:                  1.0625rem; /* 17px */
+  --font-body-lead-size:                  1rem; /* 16px */
   --font-body-lead-weight:                400;
-  --font-body-lead-line-height:           1.75rem; /* 28px */
+  --font-body-lead-line-height:           1.5rem; /* 24px */
   --font-body-lead-letter-spacing:        0; /* 0px */
   --font-body-lead:                       var(--font-body-lead-weight) var(--font-body-lead-size)/var(--font-body-lead-line-height) var(--font-body-lead-family);
   --font-body-medium-family:              var(--font-family-inter);
@@ -467,24 +467,30 @@
    *   letter-spacing: var(--font-label-large-letter-spacing);
    * (letter-spacing is not part of the CSS `font` shorthand, set it too.)
    * ---------------------------------------------------------------------- */
-  --font-label-large-family:          var(--font-family-inter);
-  --font-label-large-size:            0.875rem; /* 14px */
-  --font-label-large-weight:          600;
-  --font-label-large-line-height:     1.25rem; /* 20px */
-  --font-label-large-letter-spacing:  0; /* 0px */
-  --font-label-large:                 var(--font-label-large-weight) var(--font-label-large-size)/var(--font-label-large-line-height) var(--font-label-large-family);
-  --font-label-medium-family:         var(--font-family-inter);
-  --font-label-medium-size:           0.75rem; /* 12px */
-  --font-label-medium-weight:         600;
-  --font-label-medium-line-height:    1rem; /* 16px */
-  --font-label-medium-letter-spacing: 0; /* 0px */
-  --font-label-medium:                var(--font-label-medium-weight) var(--font-label-medium-size)/var(--font-label-medium-line-height) var(--font-label-medium-family);
-  --font-label-small-family:          var(--font-family-inter);
-  --font-label-small-size:            0.75rem; /* 12px */
-  --font-label-small-weight:          500;
-  --font-label-small-line-height:     1rem; /* 16px */
-  --font-label-small-letter-spacing:  0; /* 0px */
-  --font-label-small:                 var(--font-label-small-weight) var(--font-label-small-size)/var(--font-label-small-line-height) var(--font-label-small-family);
+  --font-label-large-family:               var(--font-family-inter);
+  --font-label-large-size:                 0.875rem; /* 14px */
+  --font-label-large-weight:               600;
+  --font-label-large-line-height:          1.25rem; /* 20px */
+  --font-label-large-letter-spacing:       0; /* 0px */
+  --font-label-large:                      var(--font-label-large-weight) var(--font-label-large-size)/var(--font-label-large-line-height) var(--font-label-large-family);
+  --font-label-medium-family:              var(--font-family-inter);
+  --font-label-medium-size:                0.75rem; /* 12px */
+  --font-label-medium-weight:              600;
+  --font-label-medium-line-height:         1rem; /* 16px */
+  --font-label-medium-letter-spacing:      0; /* 0px */
+  --font-label-medium:                     var(--font-label-medium-weight) var(--font-label-medium-size)/var(--font-label-medium-line-height) var(--font-label-medium-family);
+  --font-label-small-family:               var(--font-family-inter);
+  --font-label-small-size:                 0.75rem; /* 12px */
+  --font-label-small-weight:               500;
+  --font-label-small-line-height:          1rem; /* 16px */
+  --font-label-small-letter-spacing:       0; /* 0px */
+  --font-label-small:                      var(--font-label-small-weight) var(--font-label-small-size)/var(--font-label-small-line-height) var(--font-label-small-family);
+  --font-label-extra-small-family:         var(--font-family-inter);
+  --font-label-extra-small-size:           0.6875rem; /* 11px */
+  --font-label-extra-small-weight:         500;
+  --font-label-extra-small-line-height:    1rem; /* 16px */
+  --font-label-extra-small-letter-spacing: 0; /* 0px */
+  --font-label-extra-small:                var(--font-label-extra-small-weight) var(--font-label-extra-small-size)/var(--font-label-extra-small-line-height) var(--font-label-extra-small-family);
 
   /* ----------------------------------------------------------------------
    * SPACING: scale

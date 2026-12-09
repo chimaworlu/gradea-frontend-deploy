@@ -6,11 +6,20 @@
   align-items: center;
   max-width: calc(var(--layout-max-width-marketing) + var(--space-page-gutter) * 2);
   margin: 0 auto;
-  padding: var(--space-48) var(--space-page-gutter) calc(var(--space-section-marketing) / 2);
+  padding: var(--space-32) var(--space-page-gutter);
   text-align: center;
 }
 
-/* Lora SemiBold, display large (52 at most). */
+/* Desktop: the hero is the first screen on its own (heading, toggle and upload box in one view);
+   the demo is the next section. */
+@media (width >= 1024px) {
+  .hero {
+    justify-content: center;
+    min-height: calc(100svh - var(--layout-nav-height));
+  }
+}
+
+/* Lora Medium, display large (44 at most), two lines from tablet up. */
 .title {
   max-width: calc(var(--layout-max-width-marketing) - var(--space-96) * 2);
   margin: 0;
@@ -20,13 +29,14 @@
   text-wrap: balance;
 }
 
+/* The lead: Inter 16, two short lines. */
 .line {
   max-width: var(--layout-max-width-form);
-  margin: var(--space-16) 0 0;
+  margin: var(--space-12) 0 0;
   color: var(--color-on-surface-variant);
   font: var(--font-body-lead);
   letter-spacing: var(--font-body-lead-letter-spacing);
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 
 /* ---- General / Job-specific: the selected tab filled, the other outlined ---- */
@@ -35,15 +45,16 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   width: min(100%, calc(var(--space-96) * 3 + var(--space-32)));
-  margin-top: var(--space-32);
+  margin-top: var(--space-24);
   overflow: hidden;
   border: var(--border-width) solid var(--color-border-input);
   border-radius: var(--radius-md);
   background: var(--color-surface-container-lowest);
 }
 
+/* The mode toggle is 36 tall (44 on phones). */
 .mode {
-  min-height: var(--size-button-marketing);
+  min-height: var(--size-button-small);
   padding: 0 var(--space-16);
   border: 0;
   background: none;
@@ -87,8 +98,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-12);
-  padding: var(--space-32) var(--space-24);
+  gap: var(--space-8);
+  padding: var(--space-24);
   border: var(--border-width-selected) dashed var(--color-border-input);
   border-radius: var(--radius-lg);
   background: var(--color-surface-container-lowest);
@@ -128,7 +139,7 @@
 .jobCard {
   display: flex;
   flex-direction: column;
-  padding: var(--space-24);
+  padding: var(--space-16) var(--space-24);
   border-radius: var(--radius-lg);
   background: var(--color-surface-container-lowest);
 }
@@ -162,21 +173,20 @@
 }
 
 .sourcePanel {
-  padding: var(--space-16) 0 var(--space-24);
+  padding: var(--space-12) 0 var(--space-16);
   border-bottom: var(--border-width) solid var(--color-border-card);
 }
 
-/* The paste box: no outline inside the card, as drawn. Inputs on phones stay at 16 or more. */
+/* The paste box: three lines high, no outline inside the card, as drawn. Inputs stay at 16. */
 .paste {
   display: block;
   width: 100%;
-  min-height: var(--space-96);
   padding: 0;
   border: 0;
   background: none;
   color: var(--color-on-surface);
-  font: var(--font-body-large);
-  letter-spacing: var(--font-body-large-letter-spacing);
+  font: var(--font-body-lead);
+  letter-spacing: var(--font-body-lead-letter-spacing);
   resize: vertical;
 }
 
@@ -246,7 +256,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-16);
-  padding-top: var(--space-24);
+  padding-top: var(--space-16);
 }
 
 .addCvRow {
@@ -306,7 +316,7 @@
 
 /* "Free to start. We don't keep your original file."  "How we handle your data" */
 .reassurance {
-  margin: var(--space-24) 0 0;
+  margin: var(--space-16) 0 0;
   color: var(--color-on-surface-variant);
   font: var(--font-body-small);
   letter-spacing: var(--font-body-small-letter-spacing);
@@ -324,11 +334,11 @@
   text-decoration-thickness: var(--border-width);
 }
 
-/* Phones: 32 above the title; tabs and buttons at least 44 tall; the composer's buttons across
-   the width. */
+/* Phones: 24 above the title; tabs and buttons at least 44 tall; Add your CV and Match my CV
+   share one row (they wrap only where the row is too narrow), the file rules under them. */
 @media (width < 640px) {
   .hero {
-    padding-top: var(--space-32);
+    padding-top: var(--space-24);
   }
 
   .mode,
@@ -342,18 +352,22 @@
     padding: var(--space-16);
   }
 
-  .jobActions,
-  .addCvRow {
-    flex-direction: column;
-    align-items: stretch;
+  .jobActions {
+    gap: var(--space-12);
   }
 
   .addCvRow {
-    align-items: flex-start;
+    display: contents;
   }
 
-  .addCvRow .secondary,
+  .jobActions .secondary,
   .jobActions .primary {
-    width: 100%;
+    flex: 1 1 auto;
+    padding: 0 var(--space-16);
+  }
+
+  .addCvRow .rules {
+    order: 1;
+    flex-basis: 100%;
   }
 }

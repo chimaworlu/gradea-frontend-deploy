@@ -224,7 +224,7 @@ function PasteField() {
       className={styles.paste}
       aria-label={text.pasteLabel}
       placeholder={placeholder}
-      rows={4}
+      rows={3}
       data-hero-focus
     />
   );

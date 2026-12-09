@@ -1,9 +1,9 @@
 import { Inter, Lora } from "next/font/google";
 
-// Lora 500 and 600 for headings (design tokens, "font > loading"), Inter 400 to 700 for text.
+// Lora 500 for headings (design tokens, "font > loading"), Inter 400 to 700 for text.
 // The variable names are the ones tokens.css reads (--font-family-lora, --font-family-inter).
 export const lora = Lora({
-  weight: ["500", "600"],
+  weight: "500",
   subsets: ["latin"],
   display: "swap",
   variable: "--font-lora",

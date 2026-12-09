@@ -57,11 +57,11 @@
     "cv": {
       "label": "Sample CV",
       "name": "Amara Okafor",
-      "contact": "Lagos, Nigeria | amara@example.com | +234 800 000 0000",
+      "contact": "Lagos, Nigeria | amara@example.com",
       "summaryHeading": "Summary",
-      "summary": "Marketing associate with three years of experience in social media and events.",
+      "summary": "Three years in social media marketing and events.",
       "experienceHeading": "Experience",
-      "role": "Marketing Associate | BrightPath Media | Lagos | 2023 to Present",
+      "role": "Marketing Associate | BrightPath Media | 2023 to date",
       "lines": [
         "Responsible for managing social media accounts.",
         "Grew Instagram followers by 38% in six months through a weekly short video series.",
