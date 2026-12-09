@@ -3,7 +3,15 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useReducer,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+} from "react";
 import { getContent } from "../../lib/content";
 import {
   DASHBOARD_PATH,
@@ -22,6 +30,32 @@ function productPath(key: string): string {
   return key === "smartTarget" ? MARKETING_PATHS.smartTarget : MARKETING_PATHS.generalAnalysis;
 }
 
+/** Each panel row knows its place, so the rows fade in one after another. */
+function rowOrder(index: number): CSSProperties & Record<"--order", number> {
+  return { "--order": index };
+}
+
+/** The folded menu (under 1024): open or closed, and Product expanded or not. */
+export type PhoneMenuState = { open: boolean; productOpen: boolean };
+export type PhoneMenuAction =
+  { type: "toggle" } | { type: "close" } | { type: "toggleProduct" } | { type: "key"; key: string };
+
+export const PHONE_MENU_CLOSED: PhoneMenuState = { open: false, productOpen: false };
+
+/** Opening always starts with Product collapsed; Escape closes the whole menu. */
+export function phoneMenuReducer(state: PhoneMenuState, action: PhoneMenuAction): PhoneMenuState {
+  switch (action.type) {
+    case "toggle":
+      return state.open ? PHONE_MENU_CLOSED : { open: true, productOpen: false };
+    case "close":
+      return PHONE_MENU_CLOSED;
+    case "toggleProduct":
+      return state.open ? { ...state, productOpen: !state.productOpen } : state;
+    case "key":
+      return action.key === "Escape" && state.open ? PHONE_MENU_CLOSED : state;
+  }
+}
+
 /**
  * S1 Marketing nav: the logo, Product (General Analysis and Smart Target), How it works and
  * Pricing, then Log in and Get started, or Go to dashboard once signed in. The current page's
@@ -30,13 +64,33 @@ function productPath(key: string): string {
 export function MarketingNav({ current, signedIn }: { current: NavCurrent; signedIn: boolean }) {
   const text = getContent("marketing/site").nav;
   const [productOpen, setProductOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [phone, dispatchPhone] = useReducer(phoneMenuReducer, PHONE_MENU_CLOSED);
+  const menuOpen = phone.open;
   const productButton = useRef<HTMLButtonElement>(null);
   const productBox = useRef<HTMLDivElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const ids = useId();
   const productMenuId = `${ids}-product`;
   const phoneMenuId = `${ids}-menu`;
+  const phoneProductId = `${ids}-phone-product`;
+
+  // While the menu is open the page behind it does not scroll, and widening the window to the
+  // desktop bar (1024 and up) closes it.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const root = document.documentElement;
+    const before = root.style.overflow;
+    root.style.overflow = "hidden";
+    const desktop = window.matchMedia("(width >= 1024px)");
+    const onWide = (event: MediaQueryListEvent) => {
+      if (event.matches) dispatchPhone({ type: "close" });
+    };
+    desktop.addEventListener("change", onWide);
+    return () => {
+      root.style.overflow = before;
+      desktop.removeEventListener("change", onWide);
+    };
+  }, [menuOpen]);
 
   // A press anywhere else closes the Product menu.
   useEffect(() => {
@@ -56,12 +110,14 @@ export function MarketingNav({ current, signedIn }: { current: NavCurrent; signe
     productButton.current?.focus();
   }
 
-  function onMenuKey(event: KeyboardEvent<HTMLDivElement>) {
+  function onMenuKey(event: KeyboardEvent<HTMLElement>) {
     if (event.key !== "Escape" || !menuOpen) return;
     event.preventDefault();
-    setMenuOpen(false);
+    dispatchPhone({ type: "key", key: event.key });
     menuButton.current?.focus();
   }
+
+  const closeMenu = () => dispatchPhone({ type: "close" });
 
   const linkClass = (isCurrent: boolean) => `${styles.link} ${isCurrent ? styles.current : ""}`;
   const currentPage = (isCurrent: boolean) => (isCurrent ? "page" : undefined);
@@ -76,13 +132,13 @@ export function MarketingNav({ current, signedIn }: { current: NavCurrent; signe
         {text.logIn}
       </Link>
       <Link className={styles.primary} href={getStartedPath()}>
-        {text.getStarted}
+        {text.tryForFree}
       </Link>
     </>
   );
 
   return (
-    <header className={styles.header} onKeyDown={onMenuKey}>
+    <header className={styles.header} data-menu-open={menuOpen} onKeyDown={onMenuKey}>
       <a className={styles.skip} href="#main">
         {text.skipToContent}
       </a>
@@ -154,6 +210,14 @@ export function MarketingNav({ current, signedIn }: { current: NavCurrent; signe
 
         <div className={styles.actions}>{actions}</div>
 
+        {/* Folded bar (under 1024): Get started next to the menu button. Signed in, the menu
+            holds Go to dashboard instead. */}
+        {!signedIn && (
+          <Link className={styles.barCta} href={getStartedPath()} onClick={closeMenu}>
+            {text.tryForFree}
+          </Link>
+        )}
+
         <button
           ref={menuButton}
           type="button"
@@ -161,50 +225,86 @@ export function MarketingNav({ current, signedIn }: { current: NavCurrent; signe
           aria-expanded={menuOpen}
           aria-controls={phoneMenuId}
           aria-label={menuOpen ? text.closeMenu : text.openMenu}
-          onClick={() => setMenuOpen((open) => !open)}
+          onClick={() => dispatchPhone({ type: "toggle" })}
         >
-          <FieldIcon name={menuOpen ? "close" : "menu"} className={styles.menuIcon} />
+          {/* Three lines that turn into the X (CSS only). */}
+          <span className={styles.menuIcon} aria-hidden="true">
+            <span className={styles.menuLine} />
+            <span className={styles.menuLine} />
+            <span className={styles.menuLine} />
+          </span>
         </button>
       </nav>
 
-      {/* Phones and tablets: the same links, stacked under the bar. */}
-      <div id={phoneMenuId} className={styles.phoneMenu} hidden={!menuOpen}>
-        <p className={styles.phoneGroup}>{text.product}</p>
+      {/* Phones and tablets: a full-screen panel under the bar. Closed, it stays in the page but
+          is invisible and inert, so it can fade out. */}
+      <div id={phoneMenuId} className={styles.phoneMenu} data-open={menuOpen} inert={!menuOpen}>
         <ul className={styles.phoneList}>
-          {text.productItems.map((item) => (
-            <li key={item.key}>
-              <Link
-                className={styles.phoneProduct}
-                href={productPath(item.key)}
-                onClick={() => setMenuOpen(false)}
-              >
-                <span className={styles.productLabel}>{item.label}</span>
-                <span className={styles.productLine}>{item.line}</span>
-              </Link>
-            </li>
-          ))}
-          <li>
+          <li className={styles.phoneRow} style={rowOrder(0)}>
+            <button
+              type="button"
+              className={`${styles.phoneLink} ${styles.phoneProductButton} ${current === "product" ? styles.current : ""}`}
+              aria-expanded={phone.productOpen}
+              aria-controls={phoneProductId}
+              onClick={() => dispatchPhone({ type: "toggleProduct" })}
+            >
+              {text.product}
+              <FieldIcon name="chevronDown" className={styles.chevron} />
+            </button>
+            {/* Opens inline and pushes the rows below down. */}
+            <div
+              id={phoneProductId}
+              className={styles.phoneProducts}
+              data-open={phone.productOpen}
+              inert={!phone.productOpen}
+            >
+              <ul className={styles.phoneProductList}>
+                {text.productItems.map((item) => (
+                  <li key={item.key}>
+                    <Link
+                      className={styles.phoneProduct}
+                      href={productPath(item.key)}
+                      onClick={closeMenu}
+                    >
+                      <span className={styles.phoneProductLabel}>{item.label}</span>
+                      <span className={styles.phoneProductLine}>{item.line}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </li>
+          <li className={styles.phoneRow} style={rowOrder(1)}>
             <Link
               className={`${styles.phoneLink} ${current === "howItWorks" ? styles.current : ""}`}
               href={MARKETING_PATHS.howItWorks}
               aria-current={currentPage(current === "howItWorks")}
-              onClick={() => setMenuOpen(false)}
+              onClick={closeMenu}
             >
               {text.howItWorks}
             </Link>
           </li>
-          <li>
+          <li className={styles.phoneRow} style={rowOrder(2)}>
             <Link
               className={`${styles.phoneLink} ${current === "pricing" ? styles.current : ""}`}
               href={MARKETING_PATHS.pricing}
               aria-current={currentPage(current === "pricing")}
-              onClick={() => setMenuOpen(false)}
+              onClick={closeMenu}
             >
               {text.pricing}
             </Link>
           </li>
+          <li className={styles.phoneRow} style={rowOrder(3)}>
+            {/* A plain row, not a button. */}
+            <Link
+              className={styles.phoneLink}
+              href={signedIn ? DASHBOARD_PATH : logInPath()}
+              onClick={closeMenu}
+            >
+              {signedIn ? text.goToDashboard : text.logIn}
+            </Link>
+          </li>
         </ul>
-        <div className={styles.phoneActions}>{actions}</div>
       </div>
     </header>
   );

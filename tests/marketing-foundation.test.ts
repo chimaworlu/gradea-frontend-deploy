@@ -1,9 +1,15 @@
+import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { FaqAccordion, toggleRow } from "../components/marketing/FaqAccordion";
 import { MarketingFooter } from "../components/marketing/MarketingFooter";
-import { MarketingNav } from "../components/marketing/MarketingNav";
+import {
+  MarketingNav,
+  PHONE_MENU_CLOSED,
+  phoneMenuReducer,
+  type PhoneMenuAction,
+} from "../components/marketing/MarketingNav";
 import { Reveal } from "../components/marketing/Reveal";
 import { TypingText } from "../components/marketing/Typing";
 import { getContent } from "../lib/content";
@@ -30,13 +36,13 @@ function hrefOf(markup: string, label: string): string | undefined {
 describe("S1 nav", () => {
   const loggedOut = html(createElement(MarketingNav, { current: undefined, signedIn: false }));
 
-  it("logged out: Product, How it works, Pricing, Log in and Get started", () => {
+  it("logged out: Product, How it works, Pricing, Log in and Try for free", () => {
     for (const label of [
       site.nav.product,
       site.nav.howItWorks,
       site.nav.pricing,
       site.nav.logIn,
-      site.nav.getStarted,
+      site.nav.tryForFree,
     ]) {
       expect(loggedOut).toContain(`>${label}<`);
     }
@@ -46,9 +52,19 @@ describe("S1 nav", () => {
     expect(loggedOut).toMatch(/aria-expanded="false"[^>]*aria-controls="[^"]*-product"/);
   });
 
-  it("Get started and Log in go to Contact until the app is linked", () => {
+  it("the nav button reads Try for free in both bars, never Get started", () => {
+    expect(site.nav.tryForFree).toBe("Try for free");
+    expect(
+      loggedOut.match(
+        new RegExp(`<a[^>]*href="${getStartedPath()}"[^>]*>${site.nav.tryForFree}</a>`, "g"),
+      ),
+    ).toHaveLength(2);
+    expect(loggedOut).not.toContain("Get started");
+  });
+
+  it("Try for free and Log in go to Contact until the app is linked", () => {
     expect(MARKETING_APP_LINKED).toBe(false);
-    expect(hrefOf(loggedOut, site.nav.getStarted)).toBe("/contact");
+    expect(hrefOf(loggedOut, site.nav.tryForFree)).toBe("/contact");
     expect(hrefOf(loggedOut, site.nav.logIn)).toBe("/contact");
     // How it works is its own page, not a homepage anchor.
     expect(hrefOf(loggedOut, site.nav.howItWorks)).toBe("/how-it-works");
@@ -56,11 +72,11 @@ describe("S1 nav", () => {
     expect(logInPath(true)).toBe("/login");
   });
 
-  it("logged in: Go to dashboard in place of Log in and Get started", () => {
+  it("logged in: Go to dashboard in place of Log in and Try for free", () => {
     const signedIn = html(createElement(MarketingNav, { current: undefined, signedIn: true }));
     expect(hrefOf(signedIn, site.nav.goToDashboard)).toBe("/dashboard");
     expect(signedIn).not.toContain(`>${site.nav.logIn}<`);
-    expect(signedIn).not.toContain(`>${site.nav.getStarted}<`);
+    expect(signedIn).not.toContain(`>${site.nav.tryForFree}<`);
   });
 
   it("marks the current page, and only that link", () => {
@@ -76,7 +92,158 @@ describe("S1 nav", () => {
   it("folds into a menu button that starts closed", () => {
     expect(loggedOut).toContain(`aria-label="${site.nav.openMenu}"`);
     expect(loggedOut).toMatch(/aria-controls="[^"]*-menu"/);
-    expect(loggedOut).toMatch(/id="[^"]*-menu"[^>]*hidden=""/);
+    // Closed, the panel stays in the page (so it can fade out) but is inert: nothing in it can
+    // be reached or focused.
+    expect(loggedOut).toMatch(/id="[^"]*-menu"[^>]*data-open="false"[^>]*inert=""/);
+  });
+});
+
+describe("S1 phone menu", () => {
+  const loggedOut = html(createElement(MarketingNav, { current: undefined, signedIn: false }));
+  const run = (...actions: PhoneMenuAction[]) =>
+    actions.reduce(phoneMenuReducer, PHONE_MENU_CLOSED);
+
+  it("the menu button opens and closes the menu", () => {
+    expect(run({ type: "toggle" })).toEqual({ open: true, productOpen: false });
+    expect(run({ type: "toggle" }, { type: "toggle" })).toEqual(PHONE_MENU_CLOSED);
+    expect(run({ type: "toggle" }, { type: "close" })).toEqual(PHONE_MENU_CLOSED);
+  });
+
+  it("Product starts collapsed, a tap opens and closes it, and it is collapsed again on reopen", () => {
+    expect(run({ type: "toggle" }, { type: "toggleProduct" }).productOpen).toBe(true);
+    expect(
+      run({ type: "toggle" }, { type: "toggleProduct" }, { type: "toggleProduct" }).productOpen,
+    ).toBe(false);
+    const reopened = run(
+      { type: "toggle" },
+      { type: "toggleProduct" },
+      { type: "close" },
+      { type: "toggle" },
+    );
+    expect(reopened).toEqual({ open: true, productOpen: false });
+    expect(run({ type: "toggleProduct" })).toEqual(PHONE_MENU_CLOSED);
+  });
+
+  it("Escape closes the open menu; other keys change nothing", () => {
+    const open = run({ type: "toggle" }, { type: "toggleProduct" });
+    expect(phoneMenuReducer(open, { type: "key", key: "Escape" })).toEqual(PHONE_MENU_CLOSED);
+    expect(phoneMenuReducer(open, { type: "key", key: "Tab" })).toBe(open);
+    expect(phoneMenuReducer(open, { type: "key", key: "Enter" })).toBe(open);
+  });
+
+  it("Product is a real button, collapsed, that names the inert list it controls", () => {
+    const button =
+      /<button[^>]*aria-expanded="false"[^>]*aria-controls="([^"]*-phone-product)"[^>]*>Product/.exec(
+        loggedOut,
+      );
+    expect(button).not.toBeNull();
+    expect(button?.[0]).toContain(`type="button"`);
+    const listId = button?.[1] ?? "";
+    expect(loggedOut).toMatch(new RegExp(`id="${listId}"[^>]*data-open="false"[^>]*inert=""`));
+    const list = loggedOut.split(`id="${listId}"`)[1]?.split("</ul>")[0] ?? "";
+    for (const item of site.nav.productItems) {
+      expect(list).toContain(item.label);
+      expect(list).toContain(item.line);
+    }
+  });
+
+  it("rows run Product, How it works, Pricing, then Log in as a plain link; no buttons below", () => {
+    const menu = loggedOut.split(/id="[^"]*-menu"/)[1] ?? "";
+    const order = [site.nav.product, site.nav.howItWorks, site.nav.pricing, site.nav.logIn];
+    const at = order.map((label) => menu.indexOf(label));
+    expect(at.every((index) => index >= 0)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+    expect(menu).toMatch(new RegExp(`<a[^>]*href="${logInPath()}"[^>]*>${site.nav.logIn}</a>`));
+    expect(menu).not.toContain(site.nav.tryForFree);
+  });
+
+  it("the folded bar has Try for free just before the menu button", () => {
+    const bar = loggedOut.split("</nav>")[0] ?? "";
+    const getStarted = bar.lastIndexOf(`>${site.nav.tryForFree}</a>`);
+    expect(getStarted).toBeGreaterThan(-1);
+    expect(getStarted).toBeLessThan(bar.indexOf(`aria-label="${site.nav.openMenu}"`));
+  });
+
+  it("signed in: Go to dashboard is the last row and the bar has no Try for free", () => {
+    const signedIn = html(createElement(MarketingNav, { current: undefined, signedIn: true }));
+    const menu = signedIn.split(/id="[^"]*-menu"/)[1] ?? "";
+    expect(menu).toContain(site.nav.goToDashboard);
+    expect(menu).not.toContain(`>${site.nav.logIn}<`);
+    expect(signedIn).not.toContain(site.nav.tryForFree);
+  });
+});
+
+describe("S1 menu button", () => {
+  // CSS Modules are not applied in these tests, so read the rules from the stylesheet itself.
+  const css = readFileSync("components/marketing/MarketingNav.module.css", "utf8").replace(
+    /\/\*[\s\S]*?\*\//g,
+    "",
+  );
+  const rules = [...css.matchAll(/([^{}]*\.menuButton[^{}]*)\{([^}]*)\}/g)].map((match) => ({
+    selector: (match[1] ?? "").trim(),
+    body: match[2] ?? "",
+  }));
+
+  it("is see-through at rest and open, and only a press tints it", () => {
+    const base = rules.find((rule) => rule.selector === ".menuButton");
+    expect(base?.body).toMatch(/background: transparent;/);
+    expect(base?.body).toMatch(/border: 0;/);
+    expect(base?.body).toMatch(/transition: background-color var\(--duration-menu-press\)/);
+    const filled = rules.filter((rule) => /background:/.test(rule.body) && rule !== base);
+    expect(filled.map((rule) => rule.selector)).toEqual([".menuButton:active"]);
+  });
+
+  it("never fills on hover or focus, so a tap leaves no box behind", () => {
+    const fills = rules.filter((rule) => /:hover|:focus/.test(rule.selector));
+    for (const rule of fills) expect(rule.body).not.toMatch(/background/);
+  });
+});
+
+describe("S1 nav bar background", () => {
+  const css = readFileSync("components/marketing/MarketingNav.module.css", "utf8").replace(
+    /\/\*[\s\S]*?\*\//g,
+    "",
+  );
+  const rule = (selector: string) => {
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(`(^|\\n)${escaped}\\s*\\{([^}]*)\\}`).exec(css)?.[2] ?? "";
+  };
+
+  it("is solid Warm Paper and stays at the top", () => {
+    const header = rule(".header");
+    expect(header).toMatch(/background: var\(--color-surface\);/);
+    expect(header).toMatch(/position: sticky;/);
+  });
+
+  it("always shows its hairline, the full screen width, edge to edge, with no layout shift", () => {
+    const line = rule(".header::after");
+    expect(line).toMatch(/position: absolute;/);
+    expect(line).toMatch(/right: 0;/);
+    expect(line).toMatch(/left: 0;/);
+    expect(line).toMatch(/background: var\(--color-border-card\);/);
+    expect(line).not.toMatch(/(^|\s)(width|transform|opacity):/);
+    expect(rule(".header")).not.toMatch(/border/);
+    // It stays under the bar while the phone menu is open; the panel draws no second line.
+    expect(css).not.toContain(`.header[data-menu-open="true"]::after`);
+    expect(/\.phoneMenu\s*\{([^}]*)\}/.exec(css)?.[1] ?? "").not.toMatch(/border/);
+  });
+
+  it("keeps the Product dropdown white with a hairline border", () => {
+    const menu = rule(".productMenu");
+    expect(menu).toMatch(/background: var\(--color-surface-container-lowest\);/);
+    expect(menu).toMatch(/border: var\(--border-width\) solid var\(--color-border-card\);/);
+  });
+});
+
+describe("marketing layout", () => {
+  it("never lets a phone pan sideways, and keeps the sticky nav (clip, not hidden)", () => {
+    const css = readFileSync("components/marketing/marketing.module.css", "utf8").replace(
+      /\/\*[\s\S]*?\*\//g,
+      "",
+    );
+    const site = /\.site\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(site).toMatch(/overflow-x: clip;/);
+    expect(site).not.toMatch(/overflow(-x)?: hidden/);
   });
 });
 

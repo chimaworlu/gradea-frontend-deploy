@@ -77,22 +77,22 @@
     "display": {
       "large": {
         "fontFamily": "Lora",
-        "fontSize": 48,
-        "fontWeight": 700,
+        "fontSize": 44,
+        "fontWeight": 500,
         "letterSpacing": -1.5,
         "lineHeight": 1.1
       },
       "medium": {
         "fontFamily": "Lora",
         "fontSize": 40,
-        "fontWeight": 700,
+        "fontWeight": 500,
         "letterSpacing": -1,
         "lineHeight": 1.1458
       },
       "small": {
         "fontFamily": "Lora",
         "fontSize": 32,
-        "fontWeight": 700,
+        "fontWeight": 500,
         "letterSpacing": -0.5,
         "lineHeight": 1.175
       }
@@ -101,21 +101,21 @@
       "large": {
         "fontFamily": "Lora",
         "fontSize": 30,
-        "fontWeight": 700,
+        "fontWeight": 500,
         "letterSpacing": 0,
         "lineHeight": 1.2222
       },
       "medium": {
         "fontFamily": "Lora",
         "fontSize": 28,
-        "fontWeight": 700,
+        "fontWeight": 500,
         "letterSpacing": 0,
         "lineHeight": 1.25
       },
       "small": {
         "fontFamily": "Lora",
         "fontSize": 22,
-        "fontWeight": 700,
+        "fontWeight": 500,
         "letterSpacing": 0,
         "lineHeight": 1.3333
       }
@@ -151,6 +151,13 @@
         "letterSpacing": 0,
         "lineHeight": 30
       },
+      "lead": {
+        "fontFamily": "Inter",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "letterSpacing": 0,
+        "lineHeight": 24
+      },
       "medium": {
         "fontFamily": "Inter",
         "fontSize": 15,
@@ -164,6 +171,13 @@
         "fontWeight": 400,
         "letterSpacing": 0,
         "lineHeight": 22
+      },
+      "extra small": {
+        "fontFamily": "Inter",
+        "fontSize": 13,
+        "fontWeight": 400,
+        "letterSpacing": 0,
+        "lineHeight": 20
       }
     },
     "label": {
@@ -187,6 +201,13 @@
         "fontWeight": 500,
         "letterSpacing": 0,
         "lineHeight": 16
+      },
+      "extra small": {
+        "fontFamily": "Inter",
+        "fontSize": 11,
+        "fontWeight": 500,
+        "letterSpacing": 0,
+        "lineHeight": 16
       }
     },
     "phone sizes": {
@@ -196,7 +217,7 @@
         "to": 1440
       },
       "display": {
-        "large": { "fontSize": 34 },
+        "large": { "fontSize": 30 },
         "medium": { "fontSize": 30 },
         "small": { "fontSize": 26 }
       },
@@ -219,9 +240,9 @@
       "lora": "Big moments only: hero headline, section titles, the score number, About page headings. Never in buttons, labels, tables, forms or prices.",
       "inter": "Everything else: UI, body, labels, tables, forms.",
       "currency": "Prices and currency are always Inter. Lora has no Naira sign. Load Inter's latin-ext subset so the Naira sign renders.",
-      "minimum size": "12px. The 11px size is removed.",
+      "minimum size": "12px. One exception: 11px (label extra small) for the section labels on the homepage demo's sample CV (founder, 9 Dec).",
       "numbers": "Use tabular (aligned) digits in Inter for prices, usage counts and tables.",
-      "loading": "Self-host fonts (e.g., next/font). Load only: Lora 700 (and 600 only if a screen needs it); Inter 400, 500, 600 and 700."
+      "loading": "Self-host fonts (e.g., next/font). Load only: Lora 500; Inter 400, 500, 600 and 700."
     }
   },
   "primitive colors": {
@@ -449,7 +470,21 @@
     "warning (score: flagged)": "{primitive colors.key colors.warning key color}",
     "on warning": "{primitive colors.warning color palette (= tertiary/amber).warning100}",
     "warning container": "#FEF1E4",
-    "on warning container": "{primitive colors.warning color palette (= tertiary/amber).warning30}"
+    "on warning container": "{primitive colors.warning color palette (= tertiary/amber).warning30}",
+    "on dark text": "{primitive colors.neutral color palette (slate).neutral100}",
+    "on dark muted text": "{primitive colors.primary color palette (navy).primary80}",
+    "on dark blue": "{primitive colors.primary color palette (navy).primary70}",
+    "on dark blue strong": "{primitive colors.primary color palette (navy).primary60}",
+    "on dark green": "{primitive colors.secondary color palette (green).secondary50}",
+    "on dark green text": "{primitive colors.secondary color palette (green).secondary70}",
+    "on dark green line": "{primitive colors.secondary color palette (green).secondary60}",
+    "on dark amber": "{primitive colors.tertiary color palette (amber).tertiary50}",
+    "on dark amber text": "{primitive colors.tertiary color palette (amber).tertiary70}",
+    "on dark green chip fill": "#2f7a5c59",
+    "on dark amber chip fill": "#d37b2c2e",
+    "on dark panel": "#ffffff0f",
+    "on dark tab fill": "#ffffff14",
+    "on dark track": "#ffffff29"
   },
   "typography": "see 'font' block above — display/headline use Lora, title/body/label use Inter",
   "notes": [
@@ -507,6 +542,7 @@
       "text pages (About, Privacy, Terms)": 720,
       "coming-soon page column (G12)": 640,
       "auth form column (A4, A5, A6)": 480,
+      "homepage hero lead (G1)": 512,
       "reading text": "about 70 characters per line"
     },
     "touch targets": "At least 44 x 44 on phones for every button and tappable icon.",
@@ -627,7 +663,7 @@
       "CV highlight when a category opens",
       "green check when a fix is approved"
     ],
-    "reduced motion": "When the user's device asks for reduced motion, all animation switches off and final values show immediately.",
+    "reduced motion": "When the user's device asks for reduced motion, all animation switches off and final values show immediately. One exception: the marketing phone menu keeps a plain 100ms fade with no movement (marketing site > phone menu).",
     "honest waiting": "The processing screen shows real stages (e.g., 'Reading your CV...', 'Scoring...'), never a fake percentage bar. After about 15 seconds a 'taking longer than usual' message appears."
   },
   "locked content": {
@@ -671,17 +707,35 @@
   },
   "marketing site": {
     "note": "Rules learned while designing G1 to G9 and the coming-soon pages. Desktop is designed in Figma. Phones are built responsive in code from these rules.",
-    "frame": "1440 wide. Nav 64 tall. Content column 1120, centered.",
-    "section rhythm": "48 top and bottom padding per section (96 between sections). Section title Lora Bold, headline medium (28 desktop, 24 phone), then 8 to subline, then 32 to content.",
-    "buttons and inputs": "Buttons 48 tall and inputs 48 tall on marketing pages (44 in the app).",
+    "frame": "1440 wide. Nav 56 tall. Content column 1120, centered.",
+    "section rhythm": "48 top and bottom padding per section (96 between sections). Section title Lora Medium, headline large (30 desktop, 26 phone), then 8 to subline, then 32 to content.",
+    "buttons and inputs": "Buttons 40 tall and inputs 48 tall on marketing pages (44 in the app), 14 Inter Medium. The hero mode toggle is 36. On phones every button stays at least 44 tall.",
     "cards": "No outline. Radius 10. Padding 24 to 32.",
     "accent": "Navy only. Green only for strong or passed. Amber only for flagged or missing. Red only for delete and form errors. Ink is used for text only (not for buttons or backgrounds) until the post-MVP accent decision.",
-    "FAQ dropdown": "White card, rows split by 1px soft dividers. Question Inter Semi Bold 16, answer Inter 15 muted. Chevron (Lucide, 1.5px, navy) on the right: down when closed, up when open. First item open, the rest closed. Several can be open together.",
+    "FAQ dropdown": "White card, rows split by 1px soft dividers. Question Inter Semi Bold 16, answer Inter 15 muted. Plus icon when closed, minus icon when open (Lucide, 1.5px, Ink) on the right. All rows closed on load. Several can be open together and a click toggles only that row.",
     "plans": "Day Pass is the default selected plan on the homepage. The currency switch changes every price on the page. Prices are in Inter because Lora has no naira sign.",
     "how it works": "One section: video poster on top (click to play, never autoplay), then equal-width step cards with centered text. No second separate video section.",
     "legal pages": "Two columns: sticky \"On this page\" list 280 wide and a 720 text column, 120 apart. Section headings Inter Bold 22, body Inter 17 or 16 muted.",
     "forms": "Label Inter Semi Bold 14 above the field. Error text red 13 below the field and a red outline on the field. A sent or joined state replaces the form with a green check and a short message.",
-    "coming soon": "G12 has no form: logo, one line and the social icons. G13 has four vote cards, no counts shown."
+    "coming soon": "G12 has no form: logo, one line and the social icons. G13 has four vote cards, no counts shown.",
+    "phone menu": {
+      "note": "Under 1024 the nav folds: logo, Get started and the menu button in the bar. The menu is a full-screen Warm Paper panel under the bar with a hairline, no radius and no overlay. Rows Inter Medium 16 with a hairline under each; the Product items Inter Medium 15 with a muted Inter 13 line. Motion is CSS only, transform and opacity, plus the Product height. Reduced motion: a plain 100ms fade, no movement.",
+      "bar Get started height": 34,
+      "row height": 56,
+      "product item height": 48,
+      "side padding": 20,
+      "open slide": 8,
+      "row rise": 6,
+      "durations": {
+        "open": 200,
+        "close": 150,
+        "row stagger": 40,
+        "menu icon": 180,
+        "press": 100,
+        "product": 220,
+        "reduced motion fade": 100
+      }
+    }
   },
   "logo": {
     "lockup": "Component \"Logo / Lockup\": navy mark 28px, lowercase \"gradea\" Inter Bold 21 navy, gap 10.",

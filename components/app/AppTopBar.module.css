@@ -5,7 +5,8 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-12);
-  height: var(--layout-nav-height);
+  /* 64, as designed for the app; --layout-nav-height is the marketing nav (56). */
+  height: var(--space-64);
   padding: 0 var(--space-page-gutter);
   background: var(--color-surface-container-lowest);
 }

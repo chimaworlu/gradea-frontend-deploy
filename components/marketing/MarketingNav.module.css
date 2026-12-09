@@ -1,10 +1,26 @@
-/* S1 Marketing nav. Token variables only. 64 tall and white; the 1120 column centred, which is
-   the design's 160 at the sides at 1440. */
+/* S1 Marketing nav. Token variables only. 56 tall on Warm Paper (the page background, solid);
+   the 1120 column centred, which is the design's 160 at the sides at 1440. Marketing only: the
+   app has its own top bar. */
 
+/* The bar stays at the top while the page scrolls. */
 .header {
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 10;
-  background: var(--color-surface-container-lowest);
+  background: var(--color-surface);
+}
+
+/* The hairline under the bar: always on, the full width of the screen, edge to edge, also under
+   the open phone menu. Drawn inside the bar's bottom edge, so nothing moves. */
+.header::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--border-width);
+  background: var(--color-border-card);
+  content: "";
+  pointer-events: none;
 }
 
 /* "Skip to content": off screen until it has keyboard focus. */
@@ -27,46 +43,58 @@
 }
 
 .bar {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: calc(var(--space-32) + var(--space-8));
+  gap: var(--space-32);
   max-width: calc(var(--layout-max-width-marketing) + var(--space-page-gutter) * 2);
   height: var(--layout-nav-height);
   margin: 0 auto;
   padding: 0 var(--space-page-gutter);
 }
 
+/* The logo gives way first when the bar is tight (a narrow phone with large text): it scales
+   down as exported, never redrawn, so the bar never runs off the screen. */
 .logo {
   display: flex;
-  flex-shrink: 0;
+  flex-shrink: 1;
   align-items: center;
+  min-width: 0;
   min-height: var(--size-touch-target);
   border-radius: var(--radius-sm);
+  text-decoration: none;
+}
+
+/* About 56 between the words: 16 inside each link either side plus 24 between them. With the
+   bar's 32, the logo sits 48 from "Product". */
+.logo img {
+  max-width: 100%;
+  height: auto;
 }
 
 .links {
   display: flex;
   flex: 1;
   align-items: center;
-  gap: var(--space-32);
+  gap: var(--space-24);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* Inter Medium 16, muted; navy on hover. */
+/* Inter Medium 14, muted; navy on hover. */
 .link {
   display: inline-flex;
   align-items: center;
   gap: var(--space-4);
-  min-height: var(--size-touch-target);
-  padding: 0;
+  min-height: var(--size-button-marketing);
+  padding: 0 var(--space-16);
   border: 0;
   background: none;
   color: var(--color-on-surface-variant);
-  font: var(--font-title-small);
+  font: var(--font-label-large);
   font-weight: var(--font-weight-medium);
-  letter-spacing: var(--font-title-small-letter-spacing);
+  letter-spacing: var(--font-label-large-letter-spacing);
   text-decoration: none;
   cursor: pointer;
   transition: color var(--duration-fast) var(--easing-standard);
@@ -99,21 +127,23 @@
   color: var(--color-primary);
 }
 
-.productButton[aria-expanded="true"] .chevron {
+.productButton[aria-expanded="true"] .chevron,
+.phoneProductButton[aria-expanded="true"] .chevron {
   transform: rotate(180deg);
 }
 
 /* The open menu: a white floating card 320 wide, 8 inside, just under the nav bar as drawn. */
 .productMenu {
   position: absolute;
-  top: calc(100% + (var(--layout-nav-height) - var(--size-touch-target)) / 2);
-  left: calc(var(--space-16) * -1);
+  top: calc(100% + (var(--layout-nav-height) - var(--size-button-marketing)) / 2);
+  left: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
   width: calc(var(--space-96) * 3 + var(--space-32));
   margin: 0;
   padding: var(--space-8);
+  border: var(--border-width) solid var(--color-border-card);
   border-radius: var(--radius-lg);
   background: var(--color-surface-container-lowest);
   box-shadow: var(--shadow-floating);
@@ -131,12 +161,11 @@
   right: 0;
   bottom: 100%;
   left: 0;
-  height: calc((var(--layout-nav-height) - var(--size-touch-target)) / 2);
+  height: calc((var(--layout-nav-height) - var(--size-button-marketing)) / 2);
   content: "";
 }
 
-.productItem,
-.phoneProduct {
+.productItem {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -175,14 +204,15 @@
   gap: var(--space-24);
 }
 
+/* Log in and Get started: Inter Medium 14, 36 tall in the bar. */
 .logIn {
   display: inline-flex;
   align-items: center;
-  min-height: var(--size-touch-target);
+  min-height: var(--size-button-small);
   color: var(--color-on-surface);
-  font: var(--font-title-small);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--font-title-small-letter-spacing);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-large-letter-spacing);
   text-decoration: none;
 }
 
@@ -200,9 +230,9 @@
   border-radius: var(--radius-md);
   background: var(--color-primary);
   color: var(--color-on-primary);
-  font: var(--font-title-small);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--font-title-small-letter-spacing);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-large-letter-spacing);
   text-decoration: none;
   white-space: nowrap;
   transition: background-color var(--duration-fast) var(--easing-standard);
@@ -216,10 +246,44 @@
   background: var(--color-primary-pressed);
 }
 
-/* ---- Menu button and the folded menu (under 1024) ---- */
+/* ---- The folded nav (under 1024): Get started, the menu button and the full-screen menu ---- */
 
-.menuButton {
+.barCta,
+.menuButton,
+.phoneMenu {
   display: none;
+}
+
+/* Get started in the folded bar: Inter Medium 14, 34 tall. */
+.barCta {
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-button-phone-nav);
+  margin-left: auto;
+  padding: 0 var(--space-12);
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-large-letter-spacing);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--duration-fast) var(--easing-standard);
+}
+
+.barCta:hover {
+  background: var(--color-primary-hover);
+}
+
+.barCta:active {
+  background: var(--color-primary-pressed);
+}
+
+/* The menu button is see-through at rest and while the menu is open. Only a press tints it,
+   and the tint fades out over 100 when released. No hover or focus fill, so a tap on a touch
+   screen never leaves a box behind; keyboard focus shows the global focus ring only. */
+.menuButton {
   align-items: center;
   justify-content: center;
   width: var(--size-touch-target);
@@ -228,22 +292,60 @@
   padding: 0;
   border: 0;
   border-radius: var(--radius-md);
-  background: none;
+  background: transparent;
   color: var(--color-primary);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--duration-menu-press) var(--easing-standard);
 }
 
-.menuButton:hover {
+.barCta + .menuButton {
+  margin-left: 0;
+}
+
+.menuButton:active {
   background: var(--color-primary-soft);
 }
 
+/* Three lines, 1.5 thick like the Lucide icons. Open, the outer two turn into the X and the
+   middle one fades. */
 .menuIcon {
+  position: relative;
   width: var(--size-icon);
   height: var(--size-icon);
 }
 
-.phoneMenu {
-  display: none;
+.menuLine {
+  position: absolute;
+  top: calc(50% - var(--icon-stroke-width) / 2);
+  left: calc(var(--size-icon) / 8);
+  width: calc(var(--size-icon) * 3 / 4);
+  height: var(--icon-stroke-width);
+  border-radius: var(--icon-stroke-width);
+  background: currentColor;
+  transition:
+    transform var(--duration-menu-icon) var(--easing-standard),
+    opacity var(--duration-menu-icon) var(--easing-standard);
+}
+
+.menuLine:nth-child(1) {
+  transform: translateY(calc(var(--size-icon) * -0.3));
+}
+
+.menuLine:nth-child(3) {
+  transform: translateY(calc(var(--size-icon) * 0.3));
+}
+
+.menuButton[aria-expanded="true"] .menuLine:nth-child(1) {
+  transform: rotate(45deg);
+}
+
+.menuButton[aria-expanded="true"] .menuLine:nth-child(2) {
+  opacity: 0;
+}
+
+.menuButton[aria-expanded="true"] .menuLine:nth-child(3) {
+  transform: rotate(-45deg);
 }
 
 @media (width < 1024px) {
@@ -252,75 +354,204 @@
     display: none;
   }
 
+  .bar {
+    gap: var(--space-8);
+  }
+
+  .barCta,
   .menuButton {
     display: inline-flex;
   }
 
-  /* Stacked under the bar, over the page, with a hairline at the top. */
-  .phoneMenu:not([hidden]) {
-    position: absolute;
-    top: 100%;
-    right: 0;
-    left: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-8);
-    max-height: calc(100dvh - var(--layout-nav-height));
-    padding: var(--space-16) var(--space-page-gutter) var(--space-24);
+  /* The menu: full width and height right under the bar (the bar's own hairline sits between),
+     Warm Paper, no radius and no overlay. Closed, it fades out (150) and stays invisible and inert; open, it fades in and
+     slides down 8 (200, ease-out). It scrolls inside only if Product open does not fit. */
+  .phoneMenu {
+    position: fixed;
+    inset: var(--layout-nav-height) 0 0;
+    display: block;
     overflow-y: auto;
-    border-top: var(--border-width) solid var(--color-border-card);
-    background: var(--color-surface-container-lowest);
-    box-shadow: var(--shadow-floating);
+    overscroll-behavior: contain;
+    background: var(--color-surface);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(calc(var(--motion-phone-menu-slide) * -1));
+    transition:
+      opacity var(--duration-menu-close) var(--easing-standard),
+      visibility 0s linear var(--duration-menu-close),
+      transform 0s linear var(--duration-menu-close);
   }
 
-  .phoneGroup {
-    margin: 0;
-    color: var(--color-on-surface-variant);
-    font: var(--font-label-large);
-    letter-spacing: var(--font-label-large-letter-spacing);
+  .phoneMenu[data-open="true"] {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity var(--duration-menu-open) var(--easing-standard),
+      transform var(--duration-menu-open) var(--easing-standard),
+      visibility 0s;
   }
 
   .phoneList {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
+  /* A hairline under each row. On open the rows fade in and rise 6, 40 apart. */
+  .phoneRow {
+    border-bottom: var(--border-width) solid var(--color-border-card);
+  }
+
+  .phoneMenu[data-open="true"] .phoneRow {
+    animation: rowIn var(--duration-menu-open) var(--easing-standard) both;
+    animation-delay: calc((var(--order) + 1) * var(--duration-menu-stagger));
+  }
+
+  /* Product, How it works, Pricing and Log in: Inter Medium 16, at least 56 tall, 20 at the
+     sides. Hover and focus change the colour only; a press tints the row and turns the text Ink.
+     The focus ring is drawn inside, so the panel never clips it. */
+  .phoneLink,
   .phoneProduct {
-    padding-inline: 0;
+    display: flex;
+    width: 100%;
+    padding: 0 var(--space-phone-menu-inset);
+    border: 0;
+    background: none;
+    color: var(--color-on-surface);
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      color var(--duration-menu-press) var(--easing-standard),
+      background-color var(--duration-menu-press) var(--easing-standard);
   }
 
   .phoneLink {
-    display: flex;
     align-items: center;
-    min-height: var(--size-touch-target);
-    color: var(--color-on-surface);
+    min-height: var(--size-phone-menu-row);
     font: var(--font-title-small);
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--font-weight-medium);
     letter-spacing: var(--font-title-small-letter-spacing);
+  }
+
+  .phoneLink:hover,
+  .phoneLink:focus-visible,
+  .phoneProduct:hover .phoneProductLabel,
+  .phoneProduct:focus-visible .phoneProductLabel {
+    color: var(--color-primary);
     text-decoration: none;
   }
 
-  /* Log in and Get started across the width, 48 tall as on every marketing page. */
-  .phoneActions {
-    display: flex;
+  .phoneLink:active,
+  .phoneProduct:active {
+    background: var(--color-primary-soft);
+    color: var(--color-on-surface);
+  }
+
+  .phoneProduct:active .phoneProductLabel {
+    color: var(--color-on-surface);
+  }
+
+  .phoneLink:focus-visible,
+  .phoneProduct:focus-visible {
+    outline-offset: calc(var(--focus-ring-width) * -1);
+  }
+
+  .phoneProductButton {
+    justify-content: space-between;
+  }
+
+  .phoneProductButton .chevron {
+    transition-duration: var(--duration-menu-expand);
+  }
+
+  /* Product's items open inline (height and fade, 220) and push the rows below down. */
+  .phoneProducts {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows var(--duration-menu-expand) var(--easing-standard),
+      opacity var(--duration-menu-expand) var(--easing-standard);
+  }
+
+  .phoneProducts[data-open="true"] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  .phoneProductList {
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    list-style: none;
+  }
+
+  /* General Analysis and Smart Target, indented 12: Inter Medium 15, the line under it Inter 13,
+     muted. At least 48 tall. */
+  .phoneProduct {
     flex-direction: column;
-    gap: var(--space-12);
-    padding-top: var(--space-8);
-  }
-
-  .phoneActions .logIn,
-  .phoneActions .primary {
     justify-content: center;
-    min-height: var(--size-button-marketing);
-    border-radius: var(--radius-md);
+    gap: var(--space-4);
+    min-height: var(--size-phone-menu-item);
+    padding-block: var(--space-4);
+    padding-left: calc(var(--space-phone-menu-inset) + var(--space-12));
   }
 
-  .phoneActions .logIn {
-    border: var(--border-width) solid var(--color-border-input);
-    color: var(--color-primary);
+  .phoneProductList li:last-child .phoneProduct {
+    margin-bottom: var(--space-8);
+  }
+
+  .phoneProductLabel {
+    color: var(--color-on-surface);
+    font: var(--font-body-medium);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: var(--font-body-medium-letter-spacing);
+    transition: color var(--duration-menu-press) var(--easing-standard);
+  }
+
+  .phoneProductLine {
+    color: var(--color-on-surface-variant);
+    font: var(--font-body-extra-small);
+    letter-spacing: var(--font-body-extra-small-letter-spacing);
+  }
+}
+
+@keyframes rowIn {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-phone-menu-rise));
+  }
+}
+
+/* Reduced motion: a plain 100 fade for the menu and Product's items, no movement anywhere.
+   !important wins over the global reduced-motion rule (globals.css), which turns every
+   transition off, because this one fade is kept (tokens, "marketing site > phone menu"). */
+@media (width < 1024px) and (prefers-reduced-motion: reduce) {
+  .phoneMenu,
+  .phoneMenu[data-open="true"] {
+    transform: none;
+  }
+
+  .phoneMenu {
+    transition:
+      opacity var(--duration-menu-reduced) linear,
+      visibility 0s linear var(--duration-menu-reduced) !important;
+  }
+
+  .phoneMenu[data-open="true"] {
+    transition:
+      opacity var(--duration-menu-reduced) linear,
+      visibility 0s !important;
+  }
+
+  .phoneMenu[data-open="true"] .phoneRow {
+    animation: none;
+  }
+
+  .phoneProducts {
+    transition: opacity var(--duration-menu-reduced) linear !important;
   }
 }

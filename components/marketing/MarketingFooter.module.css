@@ -7,15 +7,15 @@
 .inner {
   max-width: calc(var(--layout-max-width-marketing) + var(--space-page-gutter) * 2);
   margin: 0 auto;
-  padding: var(--space-48) var(--space-page-gutter) var(--space-32);
+  padding: var(--space-32) var(--space-page-gutter) var(--space-24);
 }
 
 /* Five equal columns on desktop. */
 .columns {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--space-32);
-  padding-bottom: var(--space-32);
+  gap: var(--space-24);
+  padding-bottom: var(--space-24);
   border-bottom: var(--border-width) solid var(--color-border-card);
 }
 
@@ -25,13 +25,12 @@
   gap: var(--space-12);
 }
 
-/* "Product": Inter Semi Bold 16. */
+/* "Product": Inter Medium 12. */
 .heading {
   margin: 0;
   color: var(--color-on-surface);
-  font: var(--font-title-small);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--font-title-small-letter-spacing);
+  font: var(--font-label-small);
+  letter-spacing: var(--font-label-small-letter-spacing);
 }
 
 .list {
@@ -43,20 +42,20 @@
   list-style: none;
 }
 
-/* Inter 16, muted; navy on hover. */
+/* Inter Regular 13, muted; Ink on hover and focus, never underlined. Keyboard focus keeps the
+   global focus ring (globals.css). */
 .link {
   color: var(--color-on-surface-variant);
-  font: var(--font-title-small);
-  font-weight: var(--font-weight-regular);
-  letter-spacing: var(--font-title-small-letter-spacing);
+  font: var(--font-body-extra-small);
+  letter-spacing: var(--font-body-extra-small-letter-spacing);
   text-decoration: none;
   transition: color var(--duration-fast) var(--easing-standard);
 }
 
-.link:hover {
-  color: var(--color-primary);
-  text-decoration: underline;
-  text-decoration-thickness: var(--border-width);
+.link:hover,
+.link:focus-visible {
+  color: var(--color-on-surface);
+  text-decoration: none;
 }
 
 /* The copyright on the left; the currency note and the icons on the right. */
@@ -65,8 +64,8 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-16) var(--space-24);
-  padding-top: var(--space-24);
+  gap: var(--space-8) var(--space-24);
+  padding-top: var(--space-16);
 }
 
 .bottomEnd {
@@ -76,11 +75,12 @@
   gap: var(--space-16) var(--space-24);
 }
 
+/* The copyright and the currency note: Inter 13. */
 .small {
   margin: 0;
   color: var(--color-on-surface-variant);
-  font: var(--font-body-small);
-  letter-spacing: var(--font-body-small-letter-spacing);
+  font: var(--font-body-extra-small);
+  letter-spacing: var(--font-body-extra-small-letter-spacing);
 }
 
 /* The same as the app's visually hidden text (scan.module.css). */
@@ -121,6 +121,7 @@
   .bottomEnd {
     flex-direction: column;
     align-items: flex-start;
+    gap: var(--space-8);
   }
 
   /* The icons line up with the text: the first icon's tile starts at the edge. */

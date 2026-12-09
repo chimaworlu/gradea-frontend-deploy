@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { SocialLinks } from "../components/SocialLinks";
+import { MarketingShell } from "../components/marketing/MarketingShell";
+import { HomePage, homeMetadata } from "../components/marketing/home/HomePage";
 import { WaitingScanRedirect } from "../components/scan/WaitingScanRedirect";
 import { fillPlaceholders, getContent } from "../lib/content";
+import { HOMEPAGE_AT_ROOT } from "../lib/marketing/links";
 import { selectShownSocials, toSocialItems } from "../lib/socials";
 import styles from "./page.module.css";
 
@@ -13,12 +16,26 @@ const socialText = getContent("shared/socials");
 const socials = selectShownSocials(toSocialItems(socialText.items));
 
 // Indexable on purpose (Marketing dev notes, "Coming soon page: keep indexable").
-export const metadata: Metadata = {
+const comingSoonMetadata: Metadata = {
   title: content.meta.title,
   description: content.meta.description,
 };
 
-export default function ComingSoonPage() {
+// One setting (lib/marketing/links.ts) moves the G1 homepage onto / at launch.
+export const metadata: Metadata = HOMEPAGE_AT_ROOT ? homeMetadata(false) : comingSoonMetadata;
+
+export default function RootPage() {
+  if (HOMEPAGE_AT_ROOT) {
+    return (
+      <MarketingShell>
+        <HomePage />
+      </MarketingShell>
+    );
+  }
+  return <ComingSoonPage />;
+}
+
+function ComingSoonPage() {
   return (
     <div className={styles.page}>
       <header className={styles.header}>

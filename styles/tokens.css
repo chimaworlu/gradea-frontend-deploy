@@ -286,6 +286,20 @@
   --color-on-warning:                var(--primitive-warning-100); /* warning100 #ffffff */
   --color-warning-container:         #fef1e4; /* literal #fef1e4: no matching primitive */
   --color-on-warning-container:      var(--primitive-warning-30); /* warning30 #7e4a1b */
+  --color-on-dark-text:              var(--primitive-neutral-100); /* neutral100 #ffffff */
+  --color-on-dark-muted-text:        var(--primitive-primary-80); /* primary80 #b9cee9 */
+  --color-on-dark-blue:              var(--primitive-primary-70); /* primary70 #92b2dd */
+  --color-on-dark-blue-strong:       var(--primitive-primary-60); /* primary60 #6c97d0 */
+  --color-on-dark-green:             var(--primitive-secondary-50); /* secondary50 #47b88b */
+  --color-on-dark-green-text:        var(--primitive-secondary-70); /* secondary70 #98d7be */
+  --color-on-dark-green-line:        var(--primitive-secondary-60); /* secondary60 #73c9a7 */
+  --color-on-dark-amber:             var(--primitive-tertiary-50); /* tertiary50 #d37b2c */
+  --color-on-dark-amber-text:        var(--primitive-tertiary-70); /* tertiary70 #e6b589 */
+  --color-on-dark-green-chip-fill:   #2f7a5c59; /* literal #2f7a5c59: no matching primitive */
+  --color-on-dark-amber-chip-fill:   #d37b2c2e; /* literal #d37b2c2e: no matching primitive */
+  --color-on-dark-panel:             #ffffff0f; /* literal #ffffff0f: no matching primitive */
+  --color-on-dark-tab-fill:          #ffffff14; /* literal #ffffff14: no matching primitive */
+  --color-on-dark-track:             #ffffff29; /* literal #ffffff29: no matching primitive */
 
   /* ----------------------------------------------------------------------
    * TIER 2 / COLOUR ROLES: borders, interaction states
@@ -338,20 +352,20 @@
    * (letter-spacing is not part of the CSS `font` shorthand, set it too.)
    * ---------------------------------------------------------------------- */
   --font-display-large-family:          var(--font-family-lora);
-  --font-display-large-size:            clamp(2.125rem, 1.8rem + 1.33333vw, 3rem); /* 3rem at 1440 wide, 2.125rem at 390 wide */
-  --font-display-large-weight:          700;
+  --font-display-large-size:            clamp(1.875rem, 1.55rem + 1.33333vw, 2.75rem); /* 2.75rem at 1440 wide, 1.875rem at 390 wide */
+  --font-display-large-weight:          500;
   --font-display-large-line-height:     1.1; /* a ratio of the font size */
   --font-display-large-letter-spacing:  -0.09375rem; /* -1.5px */
   --font-display-large:                 var(--font-display-large-weight) var(--font-display-large-size)/var(--font-display-large-line-height) var(--font-display-large-family);
   --font-display-medium-family:         var(--font-family-lora);
   --font-display-medium-size:           clamp(1.875rem, 1.64286rem + 0.95238vw, 2.5rem); /* 2.5rem at 1440 wide, 1.875rem at 390 wide */
-  --font-display-medium-weight:         700;
+  --font-display-medium-weight:         500;
   --font-display-medium-line-height:    1.1458; /* a ratio of the font size */
   --font-display-medium-letter-spacing: -0.0625rem; /* -1px */
   --font-display-medium:                var(--font-display-medium-weight) var(--font-display-medium-size)/var(--font-display-medium-line-height) var(--font-display-medium-family);
   --font-display-small-family:          var(--font-family-lora);
   --font-display-small-size:            clamp(1.625rem, 1.48571rem + 0.57143vw, 2rem); /* 2rem at 1440 wide, 1.625rem at 390 wide */
-  --font-display-small-weight:          700;
+  --font-display-small-weight:          500;
   --font-display-small-line-height:     1.175; /* a ratio of the font size */
   --font-display-small-letter-spacing:  -0.03125rem; /* -0.5px */
   --font-display-small:                 var(--font-display-small-weight) var(--font-display-small-size)/var(--font-display-small-line-height) var(--font-display-small-family);
@@ -365,19 +379,19 @@
    * ---------------------------------------------------------------------- */
   --font-headline-large-family:          var(--font-family-lora);
   --font-headline-large-size:            clamp(1.625rem, 1.53214rem + 0.38095vw, 1.875rem); /* 1.875rem at 1440 wide, 1.625rem at 390 wide */
-  --font-headline-large-weight:          700;
+  --font-headline-large-weight:          500;
   --font-headline-large-line-height:     1.2222; /* a ratio of the font size */
   --font-headline-large-letter-spacing:  0; /* 0px */
   --font-headline-large:                 var(--font-headline-large-weight) var(--font-headline-large-size)/var(--font-headline-large-line-height) var(--font-headline-large-family);
   --font-headline-medium-family:         var(--font-family-lora);
   --font-headline-medium-size:           clamp(1.5rem, 1.40714rem + 0.38095vw, 1.75rem); /* 1.75rem at 1440 wide, 1.5rem at 390 wide */
-  --font-headline-medium-weight:         700;
+  --font-headline-medium-weight:         500;
   --font-headline-medium-line-height:    1.25; /* a ratio of the font size */
   --font-headline-medium-letter-spacing: 0; /* 0px */
   --font-headline-medium:                var(--font-headline-medium-weight) var(--font-headline-medium-size)/var(--font-headline-medium-line-height) var(--font-headline-medium-family);
   --font-headline-small-family:          var(--font-family-lora);
   --font-headline-small-size:            clamp(1.25rem, 1.20357rem + 0.19048vw, 1.375rem); /* 1.375rem at 1440 wide, 1.25rem at 390 wide */
-  --font-headline-small-weight:          700;
+  --font-headline-small-weight:          500;
   --font-headline-small-line-height:     1.3333; /* a ratio of the font size */
   --font-headline-small-letter-spacing:  0; /* 0px */
   --font-headline-small:                 var(--font-headline-small-weight) var(--font-headline-small-size)/var(--font-headline-small-line-height) var(--font-headline-small-family);
@@ -415,24 +429,36 @@
    *   letter-spacing: var(--font-body-large-letter-spacing);
    * (letter-spacing is not part of the CSS `font` shorthand, set it too.)
    * ---------------------------------------------------------------------- */
-  --font-body-large-family:          var(--font-family-inter);
-  --font-body-large-size:            1.125rem; /* 18px */
-  --font-body-large-weight:          400;
-  --font-body-large-line-height:     1.875rem; /* 30px */
-  --font-body-large-letter-spacing:  0; /* 0px */
-  --font-body-large:                 var(--font-body-large-weight) var(--font-body-large-size)/var(--font-body-large-line-height) var(--font-body-large-family);
-  --font-body-medium-family:         var(--font-family-inter);
-  --font-body-medium-size:           0.9375rem; /* 15px */
-  --font-body-medium-weight:         400;
-  --font-body-medium-line-height:    1.5rem; /* 24px */
-  --font-body-medium-letter-spacing: 0; /* 0px */
-  --font-body-medium:                var(--font-body-medium-weight) var(--font-body-medium-size)/var(--font-body-medium-line-height) var(--font-body-medium-family);
-  --font-body-small-family:          var(--font-family-inter);
-  --font-body-small-size:            0.875rem; /* 14px */
-  --font-body-small-weight:          400;
-  --font-body-small-line-height:     1.375rem; /* 22px */
-  --font-body-small-letter-spacing:  0; /* 0px */
-  --font-body-small:                 var(--font-body-small-weight) var(--font-body-small-size)/var(--font-body-small-line-height) var(--font-body-small-family);
+  --font-body-large-family:               var(--font-family-inter);
+  --font-body-large-size:                 1.125rem; /* 18px */
+  --font-body-large-weight:               400;
+  --font-body-large-line-height:          1.875rem; /* 30px */
+  --font-body-large-letter-spacing:       0; /* 0px */
+  --font-body-large:                      var(--font-body-large-weight) var(--font-body-large-size)/var(--font-body-large-line-height) var(--font-body-large-family);
+  --font-body-lead-family:                var(--font-family-inter);
+  --font-body-lead-size:                  1rem; /* 16px */
+  --font-body-lead-weight:                400;
+  --font-body-lead-line-height:           1.5rem; /* 24px */
+  --font-body-lead-letter-spacing:        0; /* 0px */
+  --font-body-lead:                       var(--font-body-lead-weight) var(--font-body-lead-size)/var(--font-body-lead-line-height) var(--font-body-lead-family);
+  --font-body-medium-family:              var(--font-family-inter);
+  --font-body-medium-size:                0.9375rem; /* 15px */
+  --font-body-medium-weight:              400;
+  --font-body-medium-line-height:         1.5rem; /* 24px */
+  --font-body-medium-letter-spacing:      0; /* 0px */
+  --font-body-medium:                     var(--font-body-medium-weight) var(--font-body-medium-size)/var(--font-body-medium-line-height) var(--font-body-medium-family);
+  --font-body-small-family:               var(--font-family-inter);
+  --font-body-small-size:                 0.875rem; /* 14px */
+  --font-body-small-weight:               400;
+  --font-body-small-line-height:          1.375rem; /* 22px */
+  --font-body-small-letter-spacing:       0; /* 0px */
+  --font-body-small:                      var(--font-body-small-weight) var(--font-body-small-size)/var(--font-body-small-line-height) var(--font-body-small-family);
+  --font-body-extra-small-family:         var(--font-family-inter);
+  --font-body-extra-small-size:           0.8125rem; /* 13px */
+  --font-body-extra-small-weight:         400;
+  --font-body-extra-small-line-height:    1.25rem; /* 20px */
+  --font-body-extra-small-letter-spacing: 0; /* 0px */
+  --font-body-extra-small:                var(--font-body-extra-small-weight) var(--font-body-extra-small-size)/var(--font-body-extra-small-line-height) var(--font-body-extra-small-family);
 
   /* ----------------------------------------------------------------------
    * TYPOGRAPHY: label
@@ -441,24 +467,30 @@
    *   letter-spacing: var(--font-label-large-letter-spacing);
    * (letter-spacing is not part of the CSS `font` shorthand, set it too.)
    * ---------------------------------------------------------------------- */
-  --font-label-large-family:          var(--font-family-inter);
-  --font-label-large-size:            0.875rem; /* 14px */
-  --font-label-large-weight:          600;
-  --font-label-large-line-height:     1.25rem; /* 20px */
-  --font-label-large-letter-spacing:  0; /* 0px */
-  --font-label-large:                 var(--font-label-large-weight) var(--font-label-large-size)/var(--font-label-large-line-height) var(--font-label-large-family);
-  --font-label-medium-family:         var(--font-family-inter);
-  --font-label-medium-size:           0.75rem; /* 12px */
-  --font-label-medium-weight:         600;
-  --font-label-medium-line-height:    1rem; /* 16px */
-  --font-label-medium-letter-spacing: 0; /* 0px */
-  --font-label-medium:                var(--font-label-medium-weight) var(--font-label-medium-size)/var(--font-label-medium-line-height) var(--font-label-medium-family);
-  --font-label-small-family:          var(--font-family-inter);
-  --font-label-small-size:            0.75rem; /* 12px */
-  --font-label-small-weight:          500;
-  --font-label-small-line-height:     1rem; /* 16px */
-  --font-label-small-letter-spacing:  0; /* 0px */
-  --font-label-small:                 var(--font-label-small-weight) var(--font-label-small-size)/var(--font-label-small-line-height) var(--font-label-small-family);
+  --font-label-large-family:               var(--font-family-inter);
+  --font-label-large-size:                 0.875rem; /* 14px */
+  --font-label-large-weight:               600;
+  --font-label-large-line-height:          1.25rem; /* 20px */
+  --font-label-large-letter-spacing:       0; /* 0px */
+  --font-label-large:                      var(--font-label-large-weight) var(--font-label-large-size)/var(--font-label-large-line-height) var(--font-label-large-family);
+  --font-label-medium-family:              var(--font-family-inter);
+  --font-label-medium-size:                0.75rem; /* 12px */
+  --font-label-medium-weight:              600;
+  --font-label-medium-line-height:         1rem; /* 16px */
+  --font-label-medium-letter-spacing:      0; /* 0px */
+  --font-label-medium:                     var(--font-label-medium-weight) var(--font-label-medium-size)/var(--font-label-medium-line-height) var(--font-label-medium-family);
+  --font-label-small-family:               var(--font-family-inter);
+  --font-label-small-size:                 0.75rem; /* 12px */
+  --font-label-small-weight:               500;
+  --font-label-small-line-height:          1rem; /* 16px */
+  --font-label-small-letter-spacing:       0; /* 0px */
+  --font-label-small:                      var(--font-label-small-weight) var(--font-label-small-size)/var(--font-label-small-line-height) var(--font-label-small-family);
+  --font-label-extra-small-family:         var(--font-family-inter);
+  --font-label-extra-small-size:           0.6875rem; /* 11px */
+  --font-label-extra-small-weight:         500;
+  --font-label-extra-small-line-height:    1rem; /* 16px */
+  --font-label-extra-small-letter-spacing: 0; /* 0px */
+  --font-label-extra-small:                var(--font-label-extra-small-weight) var(--font-label-extra-small-size)/var(--font-label-extra-small-line-height) var(--font-label-extra-small-family);
 
   /* ----------------------------------------------------------------------
    * SPACING: scale
@@ -518,22 +550,23 @@
   --layout-max-width-text:      45rem; /* 720px: About, Privacy, Terms */
   --layout-max-width-form:      40rem; /* 640px: form and waitlist column */
   --layout-max-width-auth:      30rem; /* 480px: sign up, log in, reset, Google link */
+  --layout-max-width-hero-lead: 32rem; /* 512px: the homepage hero lead, two lines on desktop */
   --layout-max-width-reading:   70ch; /* about 70 characters per line */
   --layout-results-rail:        15.5rem; /* 248px */
   --layout-results-detail:      27.5rem; /* 440px */
   --layout-results-cv-page:     47.5rem; /* 760px: CV page max width */
-  --layout-nav-height:          4rem; /* 64px: marketing nav */
+  --layout-nav-height:          3.5rem; /* 56px: marketing nav */
 
   /* ----------------------------------------------------------------------
    * COMPONENT SIZES
    * Source: "components", "layout > touch targets", "icons", "marketing site".
    * App buttons 44 tall (36 small, desktop only, top bar and inside cards).
-   * Marketing pages use 48 for buttons and inputs.
+   * Marketing pages: buttons 40, inputs 48.
    * On phones every button and tappable icon is at least 44 x 44.
    * ---------------------------------------------------------------------- */
   --size-button:           2.75rem; /* 44px */
   --size-button-small:     2.25rem; /* 36px: desktop only */
-  --size-button-marketing: 3rem; /* 48px */
+  --size-button-marketing: 2.5rem; /* 40px */
   --size-input:            3rem; /* 48px */
   --size-input-marketing:  3rem; /* 48px */
   --size-touch-target:     2.75rem; /* 44px: minimum on phones */
@@ -551,6 +584,26 @@
   --duration-medium: 250ms; /* menus, popups, banners */
   --duration-score:  800ms; /* score count-up */
   --easing-standard: ease-out;
+
+  /* ----------------------------------------------------------------------
+   * MARKETING PHONE MENU
+   * Source: "marketing site > phone menu". The folded nav under 1024: the bar
+   * Get started, the full-screen panel rows and their CSS-only motion.
+   * Reduced motion: the menu uses --duration-menu-reduced (a plain fade).
+   * ---------------------------------------------------------------------- */
+  --size-button-phone-nav:   2.125rem; /* 34px: Get started in the folded bar */
+  --size-phone-menu-row:     3.5rem; /* 56px: Product, How it works, Pricing, Log in */
+  --size-phone-menu-item:    3rem; /* 48px: General Analysis, Smart Target */
+  --space-phone-menu-inset:  1.25rem; /* 20px: row side padding */
+  --motion-phone-menu-slide: 0.5rem; /* 8px: the panel slides down on open */
+  --motion-phone-menu-rise:  0.375rem; /* 6px: each row rises on open */
+  --duration-menu-open:      200ms; /* panel fade and slide in */
+  --duration-menu-close:     150ms; /* panel fade out */
+  --duration-menu-stagger:   40ms; /* between rows on open */
+  --duration-menu-icon:      180ms; /* menu lines to X */
+  --duration-menu-press:     100ms; /* row press tint */
+  --duration-menu-expand:    220ms; /* Product items open and close */
+  --duration-menu-reduced:   100ms; /* the only motion with reduced motion */
 }
 
 @media (width < 640px) {

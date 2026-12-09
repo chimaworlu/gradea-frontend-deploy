@@ -32,13 +32,19 @@ export type FieldIconName =
   | "pause"
   | "plus"
   | "minus"
-  | "menu";
+  | "menu"
+  | "paperclip"
+  | "link"
+  | "arrowRight"
+  | "rotateCcw";
 
 /**
  * Lucide outline icons at 1.5px stroke (design tokens "icons"): eye, eye-off, chevron-down,
  * chevron-up, check, circle-check, upload, file-text, circle-alert, x, lock, loader-circle, log-out, circle, clock, flag,
  * ellipsis, layout-dashboard, download, message-square, history, user, credit-card, shield-check,
- * undo-2, chevron-right, chevron-left, sparkles, pause, plus, minus and menu.
+ * undo-2, chevron-right, chevron-left, sparkles, pause, plus, minus, menu,
+ * paperclip, link, arrow-right
+ * and rotate-ccw.
  * Decorative only: the control around an icon carries the accessible name.
  */
 export function FieldIcon({ name, className }: { name: FieldIconName; className?: string }) {
@@ -167,6 +173,12 @@ export function FieldIcon({ name, className }: { name: FieldIconName; className?
           <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" />
         </>
       )}
+      {name === "rotateCcw" && (
+        <>
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+          <path d="M3 3v5h5" />
+        </>
+      )}
       {name === "chevronRight" && <path d="m9 18 6-6-6-6" />}
       {name === "plus" && (
         <>
@@ -175,6 +187,21 @@ export function FieldIcon({ name, className }: { name: FieldIconName; className?
         </>
       )}
       {name === "minus" && <path d="M5 12h14" />}
+      {name === "paperclip" && (
+        <path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551" />
+      )}
+      {name === "link" && (
+        <>
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+        </>
+      )}
+      {name === "arrowRight" && (
+        <>
+          <path d="M5 12h14" />
+          <path d="m12 5 7 7-7 7" />
+        </>
+      )}
       {name === "menu" && (
         <>
           <path d="M4 12h16" />

@@ -1,11 +1,14 @@
 /* The shared marketing layout (S1 and design tokens "marketing site"). Token variables only. */
 
-/* Warm Paper behind every marketing page; the footer stays at the bottom of short pages. */
+/* Warm Paper behind every marketing page; the footer stays at the bottom of short pages.
+   Nothing may make the page wider than the screen: anything that pokes out at the sides is
+   clipped, so a phone can never pan sideways. "clip", not "hidden", keeps the sticky nav working. */
 .site {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
   min-height: 100dvh;
+  overflow-x: clip;
   background: var(--color-surface);
   color: var(--color-on-surface);
 }
@@ -37,12 +40,12 @@
   gap: var(--space-8);
 }
 
-/* Lora Bold, headline medium: 28 on desktop, 24 on phones (fluid through the token). */
+/* Lora SemiBold, headline large: 30 on desktop, 26 on phones (fluid through the token). */
 .sectionTitle {
   margin: 0;
   color: var(--color-on-surface);
-  font: var(--font-headline-medium);
-  letter-spacing: var(--font-headline-medium-letter-spacing);
+  font: var(--font-headline-large);
+  letter-spacing: var(--font-headline-large-letter-spacing);
   text-wrap: balance;
 }
 
