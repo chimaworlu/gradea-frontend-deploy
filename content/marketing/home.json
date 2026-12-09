@@ -301,5 +301,171 @@
       { "title": "See the flags", "line": "Weak lines, by category." },
       { "title": "Fix and download", "line": "Approve fixes, then save." }
     ]
+  },
+  "ats": {
+    "title": "See your CV the way an ATS reads it",
+    "line": "Spot what gets lost before you apply.",
+    "platformsLabel": "Paste job links from",
+    "platforms": [
+      { "key": "greenhouse", "name": "Greenhouse" },
+      { "key": "lever", "name": "Lever" },
+      { "key": "bamboohr", "name": "BambooHR" },
+      { "key": "workable", "name": "Workable" },
+      { "key": "ashby", "name": "Ashby" }
+    ],
+    "description": "A sample CV read the way an ATS, the software employers use to filter CVs, reads it: five of six parts are read, and the Languages table is not.",
+    "replay": "Replay",
+    "cv": {
+      "name": "Ada Eze",
+      "role": "Event Coordinator",
+      "contact": [
+        "Lagos, Nigeria",
+        "ada.eze@example.com",
+        "+234 800 000 0000",
+        "linkedin.com/in/adaeze"
+      ],
+      "summaryHeading": "Professional summary",
+      "summary": "Event coordinator with five years of experience planning corporate and community events across Lagos. Organised, calm under pressure and good with vendors and clients.",
+      "experienceHeading": "Professional experience",
+      "roles": [
+        {
+          "title": "Event Coordinator, Brightside Events",
+          "dates": "Jan 2022 - Present",
+          "lines": [
+            "Planned and ran 40+ events for corporate clients, from 50 to 500 guests.",
+            "Negotiated with vendors and cut average event costs by 15%.",
+            "Led a team of 6 freelancers on event days and handled client updates."
+          ]
+        },
+        {
+          "title": "Events Assistant, Lagos Arts Fair",
+          "dates": "Jun 2019 - Dec 2021",
+          "lines": [
+            "Helped the team with events and other tasks.",
+            "Managed guest lists and registration for three yearly fairs."
+          ]
+        }
+      ],
+      "educationHeading": "Education",
+      "education": {
+        "title": "BSc Mass Communication, University of Lagos",
+        "dates": "2015 - 2018"
+      },
+      "skillsHeading": "Skills",
+      "skills": [
+        { "label": "Planning:", "text": "Event planning, Scheduling, Budgeting, Run sheets" },
+        { "label": "People:", "text": "Vendor management, Client relations, Team leadership" },
+        { "label": "Tools:", "text": "Excel, Canva, Eventbrite, Google Workspace" }
+      ],
+      "languagesHeading": "Languages",
+      "languages": {
+        "header": ["Language", "Level"],
+        "rows": [
+          ["English", "Fluent"],
+          ["Yoruba", "Fluent"],
+          ["Igbo", "Conversational"]
+        ]
+      },
+      "tableTag": "Table not read"
+    },
+    "readout": {
+      "title": "Your CV",
+      "subtitle": {
+        "submitted": "Submitted",
+        "reading": "Reading your CV",
+        "read": "Read by an ATS"
+      },
+      "pill": { "waiting": "Waiting to scan", "scanning": "Scanning", "issue": "1 issue found" },
+      "score": "{read} of {total}",
+      "parsedLabel": "Parsed fields",
+      "waiting": "Waiting for the scan to start.",
+      "scanning": "Scanning",
+      "fields": [
+        { "key": "name", "label": "Name", "result": "Detected", "read": true },
+        { "key": "contact", "label": "Contact details", "result": "Detected", "read": true },
+        { "key": "experience", "label": "Experience", "result": "2 roles detected", "read": true },
+        { "key": "education", "label": "Education", "result": "Detected", "read": true },
+        { "key": "skills", "label": "Skills", "result": "Detected", "read": true },
+        { "key": "tables", "label": "Tables", "result": "Not read", "read": false }
+      ],
+      "chips": [
+        {
+          "key": "found",
+          "label": "Skills found",
+          "tone": "strong",
+          "items": ["Budgeting", "Scheduling", "Vendor management", "Excel"]
+        },
+        {
+          "key": "lost",
+          "label": "Lost in the table",
+          "tone": "flagged",
+          "items": ["English", "Yoruba", "Igbo"]
+        }
+      ]
+    }
+  },
+  "checks": {
+    "title": "What Gradea checks",
+    "line": "Four scores, one overall grade out of 100.",
+    "outOf": "/ 100",
+    "note": "Every flagged line comes with a fix you can approve.",
+    "strongLabel": "Strong line:",
+    "flaggedLabel": "Flagged line:",
+    "categories": [
+      {
+        "key": "impact",
+        "name": "Impact & Achievements",
+        "line": "Results, not just duties.",
+        "score": 41,
+        "tone": "flagged",
+        "lines": [
+          {
+            "text": "Planned and ran 40+ events for corporate clients, from 50 to 500 guests.",
+            "tag": ""
+          },
+          { "text": "Helped the team with events and other tasks.", "tag": "No result" },
+          { "text": "Negotiated with vendors and cut average event costs by 15%.", "tag": "" }
+        ]
+      },
+      {
+        "key": "brevity",
+        "name": "Brevity & Style",
+        "line": "Clear, tight and easy to skim.",
+        "score": 72,
+        "tone": "plain",
+        "lines": [
+          { "text": "Cut average event costs by 15% through vendor negotiation.", "tag": "" },
+          {
+            "text": "Responsible for the coordination and management of a wide range of events and related activities for a number of corporate clients.",
+            "tag": "Too long"
+          },
+          { "text": "Led a team of 6 freelancers on event days.", "tag": "" }
+        ]
+      },
+      {
+        "key": "leadership",
+        "name": "Leadership & Growth Signals",
+        "line": "Ownership and progress.",
+        "score": 58,
+        "tone": "plain",
+        "lines": [
+          { "text": "Led a team of 6 freelancers on event days.", "tag": "" },
+          { "text": "Assisted senior staff with various tasks.", "tag": "No ownership" },
+          { "text": "Promoted to Event Coordinator after two years.", "tag": "" }
+        ]
+      },
+      {
+        "key": "ats",
+        "name": "ATS & Formatting",
+        "line": "Software can read it all.",
+        "score": 80,
+        "tone": "plain",
+        "lines": [
+          { "text": "Contact details were read correctly.", "tag": "" },
+          { "text": "The Languages table was not read.", "tag": "Table" },
+          { "text": "Headings are clear and in a standard order.", "tag": "" }
+        ]
+      }
+    ]
   }
 }

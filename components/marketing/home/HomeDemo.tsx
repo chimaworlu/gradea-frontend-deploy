@@ -26,6 +26,7 @@ import { FieldIcon } from "../../icons/FieldIcon";
 import motion from "../motion.module.css";
 import { nextTab } from "./HomeHero";
 import styles from "./HomeDemo.module.css";
+import { useFitScale } from "./useFitScale";
 
 /**
  * G1 Demo: one dark card with the General and Job-specific demos, six beats each (G1 notes,
@@ -53,23 +54,8 @@ export function HomeDemo({
   const paper = useRef<HTMLDivElement>(null);
   const sizer = useRef<HTMLDivElement>(null);
 
-  // The sample page has one size everywhere (same lines at every width). Where its column is
-  // narrower than the page, the whole page is drawn smaller, like a picture, instead of reflowing.
-  useEffect(() => {
-    const element = paper.current;
-    const natural = sizer.current;
-    if (element === null || natural === null) return;
-    const fit = () => {
-      const style = getComputedStyle(element);
-      const room =
-        element.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-      const scale = natural.offsetWidth > 0 ? Math.min(1, room / natural.offsetWidth) : 1;
-      element.style.setProperty("--cv-scale", String(scale));
-    };
-    const observer = new ResizeObserver(fit);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
+  // The sample page keeps one size and is drawn smaller as a whole where its column is narrower.
+  useFitScale(paper, sizer);
 
   // Starts by itself when the card is about half visible (never with reduced motion).
   const waiting = state.status === "waiting";
