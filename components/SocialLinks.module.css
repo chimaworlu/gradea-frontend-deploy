@@ -32,3 +32,26 @@
   background: var(--color-primary-container);
   color: var(--color-primary-pressed);
 }
+
+/* S1 footer: the plain navy icons in a row, no tile. 36 apart on desktop, 44 targets on phones. */
+.plain {
+  gap: var(--space-4);
+}
+
+.plain .item {
+  width: var(--size-button-small);
+  height: var(--size-button-small);
+  background: none;
+}
+
+.plain .link:hover,
+.plain .link:active {
+  background: var(--color-primary-soft);
+}
+
+@media (width < 640px) {
+  .plain .item {
+    width: var(--size-touch-target);
+    height: var(--size-touch-target);
+  }
+}

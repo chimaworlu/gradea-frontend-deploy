@@ -9,7 +9,8 @@ import styles from "./page.module.css";
 // G12 Coming-soon landing page (FR-55). It stays at / until the full marketing site launches.
 // No form: Gradea collects no emails here and the page makes no API call (PRD FR-55).
 const content = getContent("marketing/coming-soon");
-const socials = selectShownSocials(toSocialItems(content.socials.items));
+const socialText = getContent("shared/socials");
+const socials = selectShownSocials(toSocialItems(socialText.items));
 
 // Indexable on purpose (Marketing dev notes, "Coming soon page: keep indexable").
 export const metadata: Metadata = {
@@ -40,8 +41,8 @@ export default function ComingSoonPage() {
 
       <footer className={styles.footer}>
         <SocialLinks
-          listLabel={content.socials.listLabel}
-          linkLabel={content.socials.linkLabel}
+          listLabel={socialText.listLabel}
+          linkLabel={socialText.linkLabel}
           items={socials}
         />
         <p className={styles.copyright}>

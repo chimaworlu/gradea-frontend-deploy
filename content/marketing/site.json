@@ -1,0 +1,68 @@
+{
+  "id": "S1",
+  "title": "Marketing nav and footer",
+  "nav": {
+    "skipToContent": "Skip to content",
+    "label": "Main",
+    "logoAlt": "Gradea",
+    "homeLabel": "Gradea home",
+    "product": "Product",
+    "productItems": [
+      {
+        "key": "generalAnalysis",
+        "label": "General Analysis",
+        "line": "Score your CV on its own"
+      },
+      {
+        "key": "smartTarget",
+        "label": "Smart Target",
+        "line": "Match your CV to one job"
+      }
+    ],
+    "howItWorks": "How it works",
+    "pricing": "Pricing",
+    "logIn": "Log in",
+    "getStarted": "Get started",
+    "goToDashboard": "Go to dashboard",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "footer": {
+    "label": "Footer",
+    "columns": {
+      "product": {
+        "heading": "Product",
+        "generalAnalysis": "General Analysis",
+        "smartTarget": "Smart Target"
+      },
+      "company": {
+        "heading": "Company",
+        "about": "About",
+        "howItWorks": "How it works",
+        "pricing": "Pricing",
+        "contact": "Contact",
+        "earn": "Earn with Gradea"
+      },
+      "legal": {
+        "heading": "Legal",
+        "privacy": "Privacy",
+        "terms": "Terms"
+      },
+      "community": {
+        "heading": "Community",
+        "whatsapp": "WhatsApp channel",
+        "whatsappUrl": "https://whatsapp.com/channel/0029Vb9l1w90VycF1ZX3wA1h"
+      },
+      "comingSoon": {
+        "heading": "Coming soon",
+        "vote": "Vote for what's next"
+      }
+    },
+    "newTab": "(opens in a new tab)",
+    "copyright": "© {year} Gradea",
+    "currencyNote": "Prices are shown in naira or dollars, based on your location."
+  },
+  "faq": {
+    "label": "Questions"
+  }
+}

@@ -29,13 +29,16 @@ export type FieldIconName =
   | "chevronRight"
   | "chevronLeft"
   | "sparkles"
-  | "pause";
+  | "pause"
+  | "plus"
+  | "minus"
+  | "menu";
 
 /**
  * Lucide outline icons at 1.5px stroke (design tokens "icons"): eye, eye-off, chevron-down,
  * chevron-up, check, circle-check, upload, file-text, circle-alert, x, lock, loader-circle, log-out, circle, clock, flag,
  * ellipsis, layout-dashboard, download, message-square, history, user, credit-card, shield-check,
- * undo-2, chevron-right, chevron-left, sparkles and pause.
+ * undo-2, chevron-right, chevron-left, sparkles, pause, plus, minus and menu.
  * Decorative only: the control around an icon carries the accessible name.
  */
 export function FieldIcon({ name, className }: { name: FieldIconName; className?: string }) {
@@ -165,6 +168,20 @@ export function FieldIcon({ name, className }: { name: FieldIconName; className?
         </>
       )}
       {name === "chevronRight" && <path d="m9 18 6-6-6-6" />}
+      {name === "plus" && (
+        <>
+          <path d="M5 12h14" />
+          <path d="M12 5v14" />
+        </>
+      )}
+      {name === "minus" && <path d="M5 12h14" />}
+      {name === "menu" && (
+        <>
+          <path d="M4 12h16" />
+          <path d="M4 6h16" />
+          <path d="M4 18h16" />
+        </>
+      )}
       {name === "chevronLeft" && <path d="m15 18-6-6 6-6" />}
       {name === "pause" && (
         <>

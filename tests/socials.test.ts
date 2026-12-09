@@ -5,7 +5,8 @@ import { SocialLinks } from "../components/SocialLinks";
 import { getContent } from "../lib/content";
 import { selectShownSocials, toSocialItems, type SocialItem } from "../lib/socials";
 
-const content = getContent("marketing/coming-soon");
+// The shared list used by G12 and the marketing footer (S1).
+const content = { socials: getContent("shared/socials") };
 const contentItems = toSocialItems(content.socials.items);
 
 function item(network: SocialItem["network"], visible: boolean, url = ""): SocialItem {

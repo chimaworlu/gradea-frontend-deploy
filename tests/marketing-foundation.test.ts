@@ -1,0 +1,185 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { FaqAccordion, toggleRow } from "../components/marketing/FaqAccordion";
+import { MarketingFooter } from "../components/marketing/MarketingFooter";
+import { MarketingNav } from "../components/marketing/MarketingNav";
+import { Reveal } from "../components/marketing/Reveal";
+import { TypingText } from "../components/marketing/Typing";
+import { getContent } from "../lib/content";
+import {
+  MARKETING_APP_LINKED,
+  getStartedPath,
+  logInPath,
+  navCurrent,
+} from "../lib/marketing/links";
+import { halfVisible, revealDelay, typedText } from "../lib/marketing/motion";
+
+// Phase 9 foundation: the S1 nav and footer, the FAQ accordion and the motion helpers.
+
+const site = getContent("marketing/site");
+const html = (element: Parameters<typeof renderToStaticMarkup>[0]) =>
+  renderToStaticMarkup(element).replaceAll("&#x27;", "'").replaceAll("&amp;", "&");
+
+/** The href of the link whose text is exactly this. */
+function hrefOf(markup: string, label: string): string | undefined {
+  const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`<a[^>]*href="([^"]*)"[^>]*>${escaped}<`).exec(markup)?.[1];
+}
+
+describe("S1 nav", () => {
+  const loggedOut = html(createElement(MarketingNav, { current: undefined, signedIn: false }));
+
+  it("logged out: Product, How it works, Pricing, Log in and Get started", () => {
+    for (const label of [
+      site.nav.product,
+      site.nav.howItWorks,
+      site.nav.pricing,
+      site.nav.logIn,
+      site.nav.getStarted,
+    ]) {
+      expect(loggedOut).toContain(`>${label}<`);
+    }
+    expect(loggedOut).not.toContain(site.nav.goToDashboard);
+    // The Product menu holds both products and starts closed.
+    for (const item of site.nav.productItems) expect(loggedOut).toContain(`>${item.line}<`);
+    expect(loggedOut).toMatch(/aria-expanded="false"[^>]*aria-controls="[^"]*-product"/);
+  });
+
+  it("Get started and Log in go to Contact until the app is linked", () => {
+    expect(MARKETING_APP_LINKED).toBe(false);
+    expect(hrefOf(loggedOut, site.nav.getStarted)).toBe("/contact");
+    expect(hrefOf(loggedOut, site.nav.logIn)).toBe("/contact");
+    // How it works is its own page, not a homepage anchor.
+    expect(hrefOf(loggedOut, site.nav.howItWorks)).toBe("/how-it-works");
+    expect(getStartedPath(true)).toBe("/upload");
+    expect(logInPath(true)).toBe("/login");
+  });
+
+  it("logged in: Go to dashboard in place of Log in and Get started", () => {
+    const signedIn = html(createElement(MarketingNav, { current: undefined, signedIn: true }));
+    expect(hrefOf(signedIn, site.nav.goToDashboard)).toBe("/dashboard");
+    expect(signedIn).not.toContain(`>${site.nav.logIn}<`);
+    expect(signedIn).not.toContain(`>${site.nav.getStarted}<`);
+  });
+
+  it("marks the current page, and only that link", () => {
+    expect(navCurrent("/pricing")).toBe("pricing");
+    expect(navCurrent("/smart-target")).toBe("product");
+    expect(navCurrent("/how-it-works")).toBe("howItWorks");
+    expect(navCurrent("/about")).toBeUndefined();
+    const pricing = html(createElement(MarketingNav, { current: "pricing", signedIn: false }));
+    expect(pricing.match(/aria-current="page"/g)).toHaveLength(2); // the bar and the phone menu
+    expect(loggedOut).not.toContain("aria-current");
+  });
+
+  it("folds into a menu button that starts closed", () => {
+    expect(loggedOut).toContain(`aria-label="${site.nav.openMenu}"`);
+    expect(loggedOut).toMatch(/aria-controls="[^"]*-menu"/);
+    expect(loggedOut).toMatch(/id="[^"]*-menu"[^>]*hidden=""/);
+  });
+});
+
+describe("S1 footer", () => {
+  const footer = html(createElement(MarketingFooter, { year: 2026 }));
+  const { columns } = site.footer;
+
+  it("has the five columns in order, with Earn with Gradea under Company", () => {
+    const headings = [...footer.matchAll(/<h2[^>]*>([^<]*)</g)].map((match) => match[1]);
+    expect(headings).toEqual([
+      columns.product.heading,
+      columns.company.heading,
+      columns.legal.heading,
+      columns.community.heading,
+      columns.comingSoon.heading,
+    ]);
+    const company = footer.split(columns.company.heading)[1]?.split("</ul>")[0] ?? "";
+    expect(hrefOf(company, columns.company.earn)).toBe("/earn");
+    expect(hrefOf(company, columns.company.howItWorks)).toBe("/how-it-works");
+    expect(hrefOf(footer, columns.comingSoon.vote)).toBe("/coming-soon");
+  });
+
+  it("opens the WhatsApp channel in a new tab, and says so to screen readers", () => {
+    const link = /<a[^>]*>WhatsApp channel<span[^>]*> \(opens in a new tab\)<\/span><\/a>/.exec(
+      footer,
+    )?.[0];
+    expect(link).toContain('href="https://whatsapp.com/channel/0029Vb9l1w90VycF1ZX3wA1h"');
+    expect(link).toContain('target="_blank"');
+    expect(link).toContain('rel="noopener noreferrer"');
+  });
+
+  it("shows the copyright, the currency note and only the filled socials, in order", () => {
+    expect(footer).toContain(">© 2026 Gradea<");
+    expect(footer).toContain(`>${site.footer.currencyNote}<`);
+    const labels = [...footer.matchAll(/<a[^>]*aria-label="Gradea on ([^"]+)"/g)].map((m) => m[1]);
+    const filled = getContent("shared/socials")
+      .items.filter((item) => item.visible && item.url !== "")
+      .map((item) => item.name);
+    expect(labels).toEqual(filled);
+    expect(labels).toEqual(["LinkedIn", "TikTok", "YouTube", "X"]);
+  });
+});
+
+describe("FAQ accordion", () => {
+  const items = [
+    { question: "Is Gradea free?", answer: "Free gives 5 General scans a month." },
+    { question: "Do you keep my CV?", answer: "The original file is never kept." },
+    { question: "Which files work?", answer: "PDF or DOCX, in English." },
+  ];
+  const markup = html(createElement(FaqAccordion, { items }));
+
+  it("starts with every row closed, each a real button with a plus", () => {
+    expect(markup.match(/<button[^>]*type="button"[^>]*aria-expanded="false"/g)).toHaveLength(3);
+    expect(markup).not.toContain('aria-expanded="true"');
+    expect(markup.match(/role="region"[^>]*inert=""/g)).toHaveLength(3);
+    // A plus has two strokes; a minus has one. Closed rows draw the plus.
+    expect(markup.match(/<path d="M12 5v14"/g)).toHaveLength(3);
+  });
+
+  it("keeps every answer in the HTML while closed (for search and the FAQ data)", () => {
+    for (const item of items) expect(markup).toContain(`>${item.answer}<`);
+  });
+
+  it("a press toggles only that row, and several can be open", () => {
+    let open = toggleRow(new Set(), 1);
+    expect([...open]).toEqual([1]);
+    open = toggleRow(open, 2);
+    expect([...open].sort()).toEqual([1, 2]);
+    open = toggleRow(open, 1);
+    expect([...open]).toEqual([2]);
+  });
+});
+
+describe("motion helpers", () => {
+  it("types about 30ms a character and ends on the full text", () => {
+    expect(typedText("Paste here", 0)).toBe("");
+    expect(typedText("Paste here", 30)).toBe("P");
+    expect(typedText("Paste here", 89)).toBe("Pa");
+    expect(typedText("Paste here", 10_000)).toBe("Paste here");
+    expect(typedText("₦4,000", 60)).toBe("₦4");
+  });
+
+  it("starts when about half visible, tall blocks included", () => {
+    const entry = (ratio: number, height: number, screen: number, on = true) => ({
+      isIntersecting: on,
+      intersectionRatio: ratio,
+      intersectionRect: { height },
+      rootBounds: { height: screen },
+    });
+    expect(halfVisible(entry(0.49, 200, 900))).toBe(false);
+    expect(halfVisible(entry(0.5, 200, 900))).toBe(true);
+    expect(halfVisible(entry(0.3, 450, 900))).toBe(true); // a block twice the screen's height
+    expect(halfVisible(entry(0.6, 200, 900, false))).toBe(false);
+  });
+
+  it("staggers items in a group 0.08s apart", () => {
+    expect([0, 1, 2].map(revealDelay)).toEqual([0, 80, 160]);
+  });
+
+  it("a reveal waits on the server; a typing text keeps its whole text for screen readers", () => {
+    expect(html(createElement(Reveal, null, "Hello"))).toContain('data-reveal="waiting"');
+    const typing = html(createElement(TypingText, { text: "Paste the job description here" }));
+    expect(typing).toMatch(/class="[^"]*visuallyHidden[^"]*">Paste the job description here</);
+    expect(typing).toContain('data-typing="waiting"');
+  });
+});
