@@ -199,6 +199,18 @@ describe("S1 menu button", () => {
   });
 });
 
+describe("marketing layout", () => {
+  it("never lets a phone pan sideways, and keeps the sticky nav (clip, not hidden)", () => {
+    const css = readFileSync("components/marketing/marketing.module.css", "utf8").replace(
+      /\/\*[\s\S]*?\*\//g,
+      "",
+    );
+    const site = /\.site\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(site).toMatch(/overflow-x: clip;/);
+    expect(site).not.toMatch(/overflow(-x)?: hidden/);
+  });
+});
+
 describe("S1 footer", () => {
   const footer = html(createElement(MarketingFooter, { year: 2026 }));
   const { columns } = site.footer;

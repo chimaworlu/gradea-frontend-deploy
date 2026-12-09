@@ -1,11 +1,14 @@
 /* The shared marketing layout (S1 and design tokens "marketing site"). Token variables only. */
 
-/* Warm Paper behind every marketing page; the footer stays at the bottom of short pages. */
+/* Warm Paper behind every marketing page; the footer stays at the bottom of short pages.
+   Nothing may make the page wider than the screen: anything that pokes out at the sides is
+   clipped, so a phone can never pan sideways. "clip", not "hidden", keeps the sticky nav working. */
 .site {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
   min-height: 100dvh;
+  overflow-x: clip;
   background: var(--color-surface);
   color: var(--color-on-surface);
 }
