@@ -26,6 +26,9 @@ import { fetchViewer, viewerFrom } from "../../lib/scan/upload";
 import { FieldIcon } from "../icons/FieldIcon";
 import styles from "./MarketingNav.module.css";
 
+/** How far the page scrolls (px) before the hairline shows under the bar. */
+const SCROLLED_AFTER = 8;
+
 function productPath(key: string): string {
   return key === "smartTarget" ? MARKETING_PATHS.smartTarget : MARKETING_PATHS.generalAnalysis;
 }
@@ -65,6 +68,19 @@ export function MarketingNav({ current, signedIn }: { current: NavCurrent; signe
   const text = getContent("marketing/site").nav;
   const [productOpen, setProductOpen] = useState(false);
   const [phone, dispatchPhone] = useReducer(phoneMenuReducer, PHONE_MENU_CLOSED);
+  const [scrolled, setScrolled] = useState(false);
+
+  // The hairline under the bar once the page has scrolled. Checked on scroll (passive) and once
+  // after load, in case the page opens part way down.
+  useEffect(() => {
+    const check = () => setScrolled(window.scrollY > SCROLLED_AFTER);
+    const frame = window.requestAnimationFrame(check);
+    window.addEventListener("scroll", check, { passive: true });
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", check);
+    };
+  }, []);
   const menuOpen = phone.open;
   const productButton = useRef<HTMLButtonElement>(null);
   const productBox = useRef<HTMLDivElement>(null);
@@ -138,7 +154,12 @@ export function MarketingNav({ current, signedIn }: { current: NavCurrent; signe
   );
 
   return (
-    <header className={styles.header} data-menu-open={menuOpen} onKeyDown={onMenuKey}>
+    <header
+      className={styles.header}
+      data-menu-open={menuOpen}
+      data-scrolled={scrolled}
+      onKeyDown={onMenuKey}
+    >
       <a className={styles.skip} href="#main">
         {text.skipToContent}
       </a>

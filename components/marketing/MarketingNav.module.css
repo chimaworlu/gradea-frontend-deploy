@@ -1,10 +1,32 @@
-/* S1 Marketing nav. Token variables only. 64 tall and white; the 1120 column centred, which is
-   the design's 160 at the sides at 1440. */
+/* S1 Marketing nav. Token variables only. 56 tall on Warm Paper (the page background, solid);
+   the 1120 column centred, which is the design's 160 at the sides at 1440. Marketing only: the
+   app has its own top bar. */
 
+/* The bar stays at the top while the page scrolls. */
 .header {
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 10;
-  background: var(--color-surface-container-lowest);
+  background: var(--color-surface);
+}
+
+/* The hairline under the bar shows only once the page has scrolled. It is drawn inside the
+   bar's bottom edge and fades in, so nothing moves. */
+.header::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--border-width);
+  background: var(--color-border-card);
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-fast) var(--easing-standard);
+}
+
+.header[data-scrolled="true"]::after {
+  opacity: 1;
 }
 
 /* "Skip to content": off screen until it has keyboard focus. */
@@ -127,6 +149,7 @@
   width: calc(var(--space-96) * 3 + var(--space-32));
   margin: 0;
   padding: var(--space-8);
+  border: var(--border-width) solid var(--color-border-card);
   border-radius: var(--radius-lg);
   background: var(--color-surface-container-lowest);
   box-shadow: var(--shadow-floating);
@@ -344,12 +367,6 @@
   .barCta,
   .menuButton {
     display: inline-flex;
-  }
-
-  /* While the menu is open the bar holds the top of the screen, even if the page was scrolled. */
-  .header[data-menu-open="true"] {
-    position: sticky;
-    top: 0;
   }
 
   /* The menu: full width and height under the bar, a hairline between, Warm Paper, no radius and

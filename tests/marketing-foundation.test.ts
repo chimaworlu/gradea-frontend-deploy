@@ -199,6 +199,40 @@ describe("S1 menu button", () => {
   });
 });
 
+describe("S1 nav bar background", () => {
+  const css = readFileSync("components/marketing/MarketingNav.module.css", "utf8").replace(
+    /\/\*[\s\S]*?\*\//g,
+    "",
+  );
+  const rule = (selector: string) => {
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(`(^|\\n)${escaped}\\s*\\{([^}]*)\\}`).exec(css)?.[2] ?? "";
+  };
+
+  it("is solid Warm Paper and stays at the top", () => {
+    const header = rule(".header");
+    expect(header).toMatch(/background: var\(--color-surface\);/);
+    expect(header).toMatch(/position: sticky;/);
+  });
+
+  it("shows its hairline only once scrolled, with no layout shift", () => {
+    const line = rule(".header::after");
+    expect(line).toMatch(/position: absolute;/);
+    expect(line).toMatch(/background: var\(--color-border-card\);/);
+    expect(line).toMatch(/opacity: 0;/);
+    expect(rule(`.header[data-scrolled="true"]::after`)).toMatch(/opacity: 1;/);
+    expect(rule(".header")).not.toMatch(/border/);
+    const markup = html(createElement(MarketingNav, { current: undefined, signedIn: false }));
+    expect(markup).toMatch(/<header[^>]*data-scrolled="false"/);
+  });
+
+  it("keeps the Product dropdown white with a hairline border", () => {
+    const menu = rule(".productMenu");
+    expect(menu).toMatch(/background: var\(--color-surface-container-lowest\);/);
+    expect(menu).toMatch(/border: var\(--border-width\) solid var\(--color-border-card\);/);
+  });
+});
+
 describe("marketing layout", () => {
   it("never lets a phone pan sideways, and keeps the sticky nav (clip, not hidden)", () => {
     const css = readFileSync("components/marketing/marketing.module.css", "utf8").replace(
