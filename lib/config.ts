@@ -54,3 +54,12 @@ export const MARKETING_REVEAL_STAGGER_MS = 80;
 
 /** Typing text (G1 notes, "Typing text rule"): about 30ms a character. */
 export const MARKETING_TYPING_MS_PER_CHARACTER = 30;
+
+/**
+ * G1 demo timings in ms (G1 notes, "Demo", proposed, adjust in the build review): how long beats
+ * 1 to 5 last (beat 6 stays), when Fix this line is pressed in beat 4, and how long the score
+ * counts in beats 2 and 6. The rewrite types at the typing speed above.
+ */
+export const HOME_DEMO_BEAT_MS = [2000, 2500, 2500, 2000, 3000] as const;
+export const HOME_DEMO_FIX_PRESS_MS = 1000;
+export const HOME_DEMO_COUNT_MS = 800;

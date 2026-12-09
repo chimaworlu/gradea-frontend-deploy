@@ -36,5 +36,218 @@
     },
     "reassurance": "Free to start. We don't keep your original file.",
     "privacyLink": "How we handle your data"
+  },
+  "demo": {
+    "title": "Watch a CV get graded, then fixed",
+    "tabsLabel": "Demo type",
+    "tabs": {
+      "general": "General",
+      "jobSpecific": "Job-specific"
+    },
+    "stepsLabel": "What is happening",
+    "stepDone": "done",
+    "outOf": "{label}: {score} out of 100",
+    "fix": "Fix this line",
+    "draft": "Draft. We only use facts from your CV.",
+    "keep": "Keep",
+    "tryIt": "Try it with your CV",
+    "replay": "Replay",
+    "matched": "matched",
+    "missing": "missing",
+    "cv": {
+      "label": "Sample CV",
+      "name": "Amara Okafor",
+      "contact": "Lagos, Nigeria | amara@example.com | +234 800 000 0000",
+      "summaryHeading": "Summary",
+      "summary": "Marketing associate with three years of experience in social media and events.",
+      "experienceHeading": "Experience",
+      "role": "Marketing Associate | BrightPath Media | Lagos | 2023 to Present",
+      "lines": [
+        "Responsible for managing social media accounts.",
+        "Grew Instagram followers by 38% in six months through a weekly short video series.",
+        "Helped the team with events and other tasks."
+      ],
+      "educationHeading": "Education",
+      "education": "BSc Mass Communication | University of Lagos | 2022"
+    },
+    "job": {
+      "label": "Sample job description",
+      "title": "Social Media Manager",
+      "meta": "Lumen Retail | Lagos, Nigeria | Full time",
+      "sections": [
+        {
+          "heading": "About the role",
+          "list": false,
+          "items": [
+            {
+              "before": "Own our social channels and turn followers into customers.",
+              "keyword": "",
+              "after": ""
+            }
+          ]
+        },
+        {
+          "heading": "Requirements",
+          "list": true,
+          "items": [
+            {
+              "before": "Experience in ",
+              "keyword": "social media management",
+              "after": " for a consumer brand"
+            },
+            {
+              "before": "Skill in ",
+              "keyword": "short-form video",
+              "after": " for Instagram and TikTok"
+            },
+            {
+              "before": "Strong ",
+              "keyword": "community engagement",
+              "after": " with followers and customers"
+            },
+            {
+              "before": "Content planning across weekly and monthly calendars",
+              "keyword": "",
+              "after": ""
+            },
+            {
+              "before": "Reporting on ",
+              "keyword": "analytics",
+              "after": " to guide what we post next"
+            }
+          ]
+        },
+        {
+          "heading": "Nice to have",
+          "list": true,
+          "items": [
+            {
+              "before": "Experience with ",
+              "keyword": "events",
+              "after": " or brand partnerships"
+            }
+          ]
+        }
+      ]
+    },
+    "general": {
+      "description": "A sample CV is read and scored 54 out of 100. Its weakest line is rewritten using only facts from the CV, and the score rises to 71.",
+      "scoreLabel": "Overall score",
+      "steps": ["1. Reading your CV", "2. Scoring each category", "3. Finding the lines to fix"],
+      "reading": {
+        "status": "Reading your CV...",
+        "detail": "Scoring comes next"
+      },
+      "before": {
+        "score": 54,
+        "tone": "flagged",
+        "status": "Needs work",
+        "detail": "4 lines to fix first"
+      },
+      "after": {
+        "score": 71,
+        "tone": "strong",
+        "status": "Good start",
+        "detail": "1 line left to fix"
+      },
+      "bars": [
+        {
+          "name": "Impact & Achievements",
+          "before": 41,
+          "after": 63,
+          "flagged": true
+        },
+        {
+          "name": "Brevity & Style",
+          "before": 72,
+          "after": 72,
+          "flagged": false
+        },
+        {
+          "name": "Leadership & Growth Signals",
+          "before": 58,
+          "after": 58,
+          "flagged": false
+        },
+        {
+          "name": "ATS & Formatting",
+          "before": 80,
+          "after": 80,
+          "flagged": false
+        }
+      ],
+      "flaggedLines": [0, 2],
+      "selectedLine": 0,
+      "flag": {
+        "label": "Impact & Achievements, line 3",
+        "reason": "Starts with a duty, not a result. Say what changed."
+      },
+      "rewrite": "Managed all social media accounts and posted a weekly short video series on Instagram.",
+      "approved": {
+        "label": "Fix approved, Impact & Achievements, line 3",
+        "result": "Score {from} to {to}. We only used facts from your CV."
+      }
+    },
+    "jobSpecific": {
+      "description": "A sample job description is read and its key requirements picked out. A sample CV matches it at 48. One line is reworded in the job's own words, with no new facts, and the match rises to 63.",
+      "scoreLabel": "Match score",
+      "steps": ["1. Reading the job", "2. Reading your CV", "3. Matching them"],
+      "reading": {
+        "status": "Reading the job...",
+        "detail": "Your CV comes next"
+      },
+      "before": {
+        "score": 48,
+        "tone": "flagged",
+        "status": "Partial match",
+        "detail": "2 matched, 3 to work on"
+      },
+      "after": {
+        "score": 63,
+        "tone": "flagged",
+        "status": "Getting closer",
+        "detail": "3 matched, 2 to work on"
+      },
+      "requirementsFound": "Key requirements we found",
+      "requirementsMatched": "How your CV matches the job",
+      "requirements": [
+        {
+          "name": "Social media management",
+          "matched": true,
+          "fixed": false
+        },
+        {
+          "name": "Events",
+          "matched": true,
+          "fixed": false
+        },
+        {
+          "name": "Short-form video",
+          "matched": false,
+          "fixed": true
+        },
+        {
+          "name": "Community engagement",
+          "matched": false,
+          "fixed": false
+        },
+        {
+          "name": "Analytics",
+          "matched": false,
+          "fixed": false
+        }
+      ],
+      "flaggedLines": [0, 1],
+      "selectedLine": 1,
+      "flag": {
+        "label": "Missing: Short-form video",
+        "reason": "The job says \"short-form video\". Your CV says \"short video series\". Use the job's wording."
+      },
+      "rewrite": "Grew Instagram followers by 38% in six months through a weekly short-form video series.",
+      "approved": {
+        "label": "Fix approved, Short-form video",
+        "result": "Match {from} to {to}. We only used facts from your CV."
+      }
+    }
   }
 }

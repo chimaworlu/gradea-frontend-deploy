@@ -4,13 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, type DragEvent, type KeyboardEvent } from "react";
 import { getContent } from "../../../lib/content";
+import type { DemoKind } from "../../../lib/marketing/demo";
 import { MARKETING_PATHS, getStartedPath } from "../../../lib/marketing/links";
 import { FieldIcon } from "../../icons/FieldIcon";
 import { useTypingPlaceholder } from "../Typing";
 import styles from "./HomeHero.module.css";
 
-/** The hero's two modes (G1 "Hero"). The demo below follows it. */
-export type HeroMode = "general" | "jobSpecific";
+/** The hero's two modes (G1 "Hero"), the same two as the demo below, which follows it. */
+export type HeroMode = DemoKind;
 export type JobSource = "paste" | "link";
 
 export const HERO_MODES: readonly HeroMode[] = ["general", "jobSpecific"];
@@ -18,11 +19,6 @@ const JOB_SOURCES: readonly JobSource[] = ["paste", "link"];
 
 /** The control "Try it with your CV" focuses in the hero's composer, whichever mode it is in. */
 export const HERO_FOCUS_ATTRIBUTE = "data-hero-focus";
-
-/** Moves focus to the hero's upload box (the first control of the composer showing). */
-export function focusHeroUpload(): void {
-  document.querySelector<HTMLElement>(`[${HERO_FOCUS_ATTRIBUTE}]`)?.focus();
-}
 
 /**
  * Left and right arrows move between the tabs of a switch and pick the one reached, as in every

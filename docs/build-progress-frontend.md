@@ -92,10 +92,13 @@ Noted 9 December 2026 on branch `feat/phase-9-foundation` (local, not yet on `or
 
 ---
 
-## Phase 9: Marketing Site (homepage part 1, hero)
+## Phase 9: Marketing Site (homepage part 1, hero and demo)
 
 Noted 9 December 2026 on branch `feat/phase-9-home-hero-demo` (local, not yet on `origin/staging`).
 
 - ✅ **G1 at `/home` for now.** `HOMEPAGE_AT_ROOT = false` in `lib/marketing/links.ts`: G12 stays at `/` and G1 is a noindex preview at `/home`. Switching it to true draws G1 at `/` (with the nav and footer) and sends `/home` there.
 - ✅ **G1 Hero.** Title, line, General and Job-specific switch (arrow keys, the composer fades in on a switch, no fade with reduced motion). General: the dashed drop zone, highlighted while a file is dragged over it. Job-specific: Paste text and From a link, each placeholder typed once with the shared helper, the link helper line, Add your CV, Match my CV. The reassurance line and "How we handle your data" to Privacy. Choosing, dropping, Add your CV and Match my CV all go to Contact until the app is linked; nothing typed or dropped is read.
-- ⬜ **G1 Demo** (both demos, twelve beats, GSAP 3.15.1): waiting on "on dark" colour roles in `gradea-design-tokens.json` (founder decision, 9 Dec). The hero already holds the mode the demo will follow, and marks the control "Try it with your CV" will focus.
+- ✅ **On-dark colour roles.** The `--color-on-dark-*` text, blue, green, amber, chip, panel, tab and track roles in `gradea-design-tokens.json` and `tokens.css`. The font section stays as committed in 2e181ef (founder decision, 9 Dec).
+- ✅ **G1 Demo.** General and Job-specific, six beats each, as in the frames: the scan line, the counting score with the ring, the bars filling one by one (General), the requirement chips (Job-specific), the flagged lines, Fix this line pressing itself, the struck line and the typed rewrite, Keep, the green line and the count to 71 or 63. A cursor drawn into the picture in beats 4 and 5. Plays once when about half visible and stays on beat 6. Replay and a demo tab restart from beat 1. The hero mode drives the demo; the demo tabs never change the hero. "Try it with your CV" sets the hero to the demo's mode, scrolls up (a jump with reduced motion) and focuses the upload box. Reduced motion: beat 6, no cursor, no Replay, tabs still switch. Screen readers get one sentence per demo; the picture is hidden from them.
+- ✅ **GSAP 3.15.1** (SRS, "Animation library"): installed at the exact version, loaded through `lib/marketing/gsap.ts` only when the demo starts, so `/` and every app screen never download it. Beat timings in `lib/config.ts`.
+- ⚠️ **Ring colour at 71.** The frames draw General's 71 green ("Good start"); the app's `scoreTone` turns green only from 75. The demo follows the frames, with the tone set per beat in `content/marketing/home.json`.
