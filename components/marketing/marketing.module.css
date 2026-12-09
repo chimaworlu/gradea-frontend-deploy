@@ -4,15 +4,6 @@
    Nothing may make the page wider than the screen: anything that pokes out at the sides is
    clipped, so a phone can never pan sideways. "clip", not "hidden", keeps the sticky nav working. */
 .site {
-  /* The 1120 content column (narrower screens: the screen less the gutters). The frame lines,
-     the nav hairline and the section dividers all use it, so they meet. */
-  --marketing-column-width: min(
-    var(--layout-max-width-marketing),
-    100% - var(--space-page-gutter) * 2
-  );
-
-  position: relative;
-  isolation: isolate;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -24,32 +15,6 @@
 
 .main {
   flex: 1;
-}
-
-/* The faint frame (desktop only): a hairline at each edge of the content column, the full
-   height of the page. It sits behind everything (z-index -1 inside the isolated site), so cards,
-   the demo, the nav and the footer cover it and it never crosses text. */
-@media (width >= 1024px) {
-  .site::before {
-    position: absolute;
-    inset-block: 0;
-    left: 50%;
-    z-index: -1;
-    width: var(--marketing-column-width);
-    border-inline: var(--border-width) solid var(--color-border-card);
-    content: "";
-    pointer-events: none;
-    transform: translateX(-50%);
-  }
-}
-
-/* A hairline between two sections, the width of the content column, meeting the frame. */
-.divider {
-  width: var(--marketing-column-width);
-  height: 0;
-  margin: 0 auto;
-  border: 0;
-  border-top: var(--border-width) solid var(--color-border-card);
 }
 
 /* 48 above and below each section, so 96 between two (32 and 64 on phones). */

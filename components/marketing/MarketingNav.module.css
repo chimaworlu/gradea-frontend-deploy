@@ -10,23 +10,17 @@
   background: var(--color-surface);
 }
 
-/* The hairline under the bar, always on, the width of the content column so it meets the frame
-   lines. Drawn inside the bar's bottom edge, so nothing moves. */
+/* The hairline under the bar: always on, the full width of the screen, edge to edge, also under
+   the open phone menu. Drawn inside the bar's bottom edge, so nothing moves. */
 .header::after {
   position: absolute;
+  right: 0;
   bottom: 0;
-  left: 50%;
-  width: var(--marketing-column-width, 100%);
+  left: 0;
   height: var(--border-width);
   background: var(--color-border-card);
   content: "";
   pointer-events: none;
-  transform: translateX(-50%);
-}
-
-/* The open phone menu draws its own hairline right under the bar. */
-.header[data-menu-open="true"]::after {
-  opacity: 0;
 }
 
 /* "Skip to content": off screen until it has keyboard focus. */
@@ -369,8 +363,8 @@
     display: inline-flex;
   }
 
-  /* The menu: full width and height under the bar, a hairline between, Warm Paper, no radius and
-     no overlay. Closed, it fades out (150) and stays invisible and inert; open, it fades in and
+  /* The menu: full width and height right under the bar (the bar's own hairline sits between),
+     Warm Paper, no radius and no overlay. Closed, it fades out (150) and stays invisible and inert; open, it fades in and
      slides down 8 (200, ease-out). It scrolls inside only if Product open does not fit. */
   .phoneMenu {
     position: fixed;
@@ -378,7 +372,6 @@
     display: block;
     overflow-y: auto;
     overscroll-behavior: contain;
-    border-top: var(--border-width) solid var(--color-border-card);
     background: var(--color-surface);
     visibility: hidden;
     opacity: 0;
