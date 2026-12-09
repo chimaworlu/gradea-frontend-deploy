@@ -754,3 +754,11 @@
     gap: var(--space-16);
   }
 }
+
+/* Phones, below 768 (48rem): 24 above the demo, so with the hero's 16 the gap is half the 80 it
+   was and the top of the card shows in the first screen. */
+@media (width < 48rem) {
+  .section {
+    padding-top: var(--space-24);
+  }
+}

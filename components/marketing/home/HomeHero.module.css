@@ -385,3 +385,33 @@
     flex-basis: 100%;
   }
 }
+
+/* Phones, below 768 (48rem); desktop keeps the 32rem natural wrap and the line as one row.
+   The lead breaks into even lines with no word left alone; the reassurance sentence and the
+   link each get their own centred line, so the link never splits; and the hero ends 16 above
+   the demo (with the demo's 24, half the 80 it was), so the demo card shows in the first screen. */
+@media (width < 48rem) {
+  .hero {
+    padding-bottom: var(--space-16);
+  }
+
+  .line {
+    text-wrap: balance;
+  }
+
+  .reassurance {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* The sentence breaks evenly too where it needs two lines (320). */
+  .reassurance > span {
+    text-wrap: balance;
+  }
+
+  .privacy {
+    margin-left: 0;
+    white-space: nowrap;
+  }
+}

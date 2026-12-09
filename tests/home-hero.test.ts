@@ -110,3 +110,44 @@ describe("hero field focus", () => {
     expect(rule(".linkInput:focus,\n.linkInput:focus-visible")).toMatch(/outline: none;/);
   });
 });
+
+describe("hero on phones (below 768)", () => {
+  const strip = (file: string) => readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const hero = strip("components/marketing/home/HomeHero.module.css");
+  const demo = strip("components/marketing/home/HomeDemo.module.css");
+  const phones = (css: string) => {
+    const start = css.indexOf("@media (width < 48rem) {");
+    return start < 0 ? "" : css.slice(start, css.indexOf("\n}", start) + 2);
+  };
+  const ruleIn = (css: string, selector: string) => {
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(`\\n\\s*${escaped}\\s*\\{([^}]*)\\}`).exec(css)?.[1] ?? "";
+  };
+
+  it("balances the lead on phones; desktop keeps the natural 32rem wrap", () => {
+    expect(ruleIn(phones(hero), ".line")).toMatch(/text-wrap: balance;/);
+    const desktop = ruleIn(hero.replace(phones(hero), ""), ".line");
+    expect(desktop).toMatch(/max-width: var\(--layout-max-width-hero-lead\);/);
+    expect(desktop).toMatch(/text-wrap: wrap;/);
+  });
+
+  it("puts the sentence and the link on their own centred lines; the link never splits", () => {
+    expect(ruleIn(phones(hero), ".reassurance")).toMatch(/flex-direction: column;/);
+    expect(ruleIn(phones(hero), ".reassurance")).toMatch(/align-items: center;/);
+    expect(ruleIn(phones(hero), ".privacy")).toMatch(/white-space: nowrap;/);
+    expect(ruleIn(phones(hero), ".privacy")).toMatch(/margin-left: 0;/);
+  });
+
+  it("halves the space down to the demo: 16 under the hero, 24 above the demo (was 32 and 48)", () => {
+    expect(ruleIn(hero, ".hero")).toMatch(/padding: var\(--space-32\) var\(--space-page-gutter\);/);
+    expect(ruleIn(demo, ".section")).toMatch(
+      /padding: var\(--space-48\) var\(--space-page-gutter\);/,
+    );
+    expect(ruleIn(phones(hero), ".hero")).toMatch(/padding-bottom: var\(--space-16\);/);
+    expect(ruleIn(phones(demo), ".section")).toMatch(/padding-top: var\(--space-24\);/);
+  });
+
+  it("uses tokens only", () => {
+    expect(phones(hero) + phones(demo)).not.toMatch(/\d+px|#[0-9a-f]{3,6}\b/i);
+  });
+});
