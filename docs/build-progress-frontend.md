@@ -89,3 +89,13 @@ Noted 9 December 2026 on branch `feat/phase-9-foundation` (local, not yet on `or
 - ✅ **FAQ accordion.** All rows closed on load, several open at once, a press toggles only that row, plus and minus, a hairline under each row, real buttons (Enter and Space), answers in the HTML while closed, no height animation with reduced motion.
 - ✅ **Temporary links.** `MARKETING_APP_LINKED = false` in `lib/marketing/links.ts`: Get started and Log in go to Contact and the nav makes no session request. Page paths are in `MARKETING_PATHS` (none of the pages exist yet).
 - ⬜ **Affiliate navs** (S1): Phase 9B.
+
+---
+
+## Phase 9: Marketing Site (homepage part 1, hero)
+
+Noted 9 December 2026 on branch `feat/phase-9-home-hero-demo` (local, not yet on `origin/staging`).
+
+- ✅ **G1 at `/home` for now.** `HOMEPAGE_AT_ROOT = false` in `lib/marketing/links.ts`: G12 stays at `/` and G1 is a noindex preview at `/home`. Switching it to true draws G1 at `/` (with the nav and footer) and sends `/home` there.
+- ✅ **G1 Hero.** Title, line, General and Job-specific switch (arrow keys, the composer fades in on a switch, no fade with reduced motion). General: the dashed drop zone, highlighted while a file is dragged over it. Job-specific: Paste text and From a link, each placeholder typed once with the shared helper, the link helper line, Add your CV, Match my CV. The reassurance line and "How we handle your data" to Privacy. Choosing, dropping, Add your CV and Match my CV all go to Contact until the app is linked; nothing typed or dropped is read.
+- ⬜ **G1 Demo** (both demos, twelve beats, GSAP 3.15.1): waiting on "on dark" colour roles in `gradea-design-tokens.json` (founder decision, 9 Dec). The hero already holds the mode the demo will follow, and marks the control "Try it with your CV" will focus.

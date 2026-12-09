@@ -1,0 +1,353 @@
+/* G1 Hero. Token variables only. Centred in the 1120 column on Warm Paper. */
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: calc(var(--layout-max-width-marketing) + var(--space-page-gutter) * 2);
+  margin: 0 auto;
+  padding: var(--space-64) var(--space-page-gutter) calc(var(--space-section-marketing) / 2);
+  text-align: center;
+}
+
+/* Lora Bold, display large. */
+.title {
+  max-width: calc(var(--layout-max-width-marketing) - var(--space-96) * 2);
+  margin: 0;
+  color: var(--color-on-surface);
+  font: var(--font-display-large);
+  letter-spacing: var(--font-display-large-letter-spacing);
+  text-wrap: balance;
+}
+
+.line {
+  max-width: var(--layout-max-width-form);
+  margin: var(--space-16) 0 0;
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-large);
+  letter-spacing: var(--font-body-large-letter-spacing);
+  text-wrap: pretty;
+}
+
+/* ---- General / Job-specific: the selected tab filled, the other outlined ---- */
+
+.modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(100%, calc(var(--space-96) * 3 + var(--space-32)));
+  margin-top: var(--space-32);
+  overflow: hidden;
+  border: var(--border-width) solid var(--color-border-input);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container-lowest);
+}
+
+.mode {
+  min-height: var(--size-touch-target);
+  padding: 0 var(--space-16);
+  border: 0;
+  background: none;
+  color: var(--color-on-surface-variant);
+  font: var(--font-title-small);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-title-small-letter-spacing);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--easing-standard),
+    color var(--duration-fast) var(--easing-standard);
+}
+
+.mode:hover {
+  color: var(--color-primary);
+}
+
+.mode[aria-selected="true"] {
+  background: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* ---- The composer: 760 wide, fading in on a mode switch ---- */
+
+.composer {
+  width: 100%;
+  max-width: calc(var(--layout-max-width-form) + var(--space-96) + var(--space-24));
+  margin-top: var(--space-16);
+  text-align: left;
+  animation: fade-in var(--duration-medium) var(--easing-standard);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* General: the dashed drop zone, highlighted while a file is dragged over it. */
+.dropZone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-32) var(--space-24);
+  border: var(--border-width-selected) dashed var(--color-border-input);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-container-lowest);
+  text-align: center;
+  transition:
+    background-color var(--duration-fast) var(--easing-standard),
+    border-color var(--duration-fast) var(--easing-standard);
+}
+
+.dragging {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.dropIcon {
+  width: var(--size-icon);
+  height: var(--size-icon);
+  color: var(--color-primary);
+}
+
+.dropTitle {
+  margin: 0;
+  color: var(--color-on-surface);
+  font: var(--font-title-small);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--font-title-small-letter-spacing);
+}
+
+.rules {
+  margin: 0;
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+/* Job-specific: a white card, 24 inside. */
+.jobCard {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-24);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-container-lowest);
+}
+
+/* Paste text / From a link: the selected one navy and underlined. */
+.sources {
+  display: flex;
+  gap: var(--space-24);
+}
+
+.source {
+  min-height: var(--size-touch-target);
+  padding: 0;
+  border: 0;
+  border-bottom: var(--border-width-selected) solid transparent;
+  background: none;
+  color: var(--color-on-surface-variant);
+  font: var(--font-title-small);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-title-small-letter-spacing);
+  cursor: pointer;
+}
+
+.source:hover {
+  color: var(--color-primary);
+}
+
+.source[aria-selected="true"] {
+  border-bottom-color: var(--color-primary);
+  color: var(--color-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.sourcePanel {
+  padding: var(--space-16) 0 var(--space-24);
+  border-bottom: var(--border-width) solid var(--color-border-card);
+}
+
+/* The paste box: no outline inside the card, as drawn. Inputs on phones stay at 16 or more. */
+.paste {
+  display: block;
+  width: 100%;
+  min-height: var(--space-96);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-on-surface);
+  font: var(--font-body-large);
+  letter-spacing: var(--font-body-large-letter-spacing);
+  resize: vertical;
+}
+
+.paste::placeholder,
+.linkInput::placeholder {
+  color: var(--color-on-surface-variant);
+}
+
+.linkBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+/* From a link: one 48 field with the link icon, outlined. */
+.linkField {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-height: var(--size-input-marketing);
+  padding: 0 var(--space-16);
+  border: var(--border-width) solid var(--color-border-input);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container-lowest);
+}
+
+.linkField:focus-within {
+  outline: var(--border-width-selected) solid var(--color-focus-ring);
+  outline-offset: var(--border-width-selected);
+}
+
+.linkIcon {
+  flex-shrink: 0;
+  width: var(--size-icon);
+  height: var(--size-icon);
+  color: var(--color-on-surface-variant);
+}
+
+.linkInput {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--size-touch-target);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-on-surface);
+  font: var(--font-title-small);
+  font-weight: var(--font-weight-regular);
+  letter-spacing: var(--font-title-small-letter-spacing);
+}
+
+.linkInput:focus {
+  outline: none;
+}
+
+.helper {
+  margin: 0;
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+/* Add your CV and its rules on the left, Match my CV on the right. */
+.jobActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  padding-top: var(--space-24);
+}
+
+.addCvRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12) var(--space-16);
+}
+
+/* ---- Buttons: 48 tall on marketing pages ---- */
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  min-height: var(--size-button-marketing);
+  padding: 0 var(--space-24);
+  border-radius: var(--radius-md);
+  font: var(--font-title-small);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--font-title-small-letter-spacing);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--duration-fast) var(--easing-standard);
+}
+
+.primary {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.primary:hover {
+  background: var(--color-primary-hover);
+}
+
+.primary:active {
+  background: var(--color-primary-pressed);
+}
+
+/* Secondary: white with the input outline and navy text. */
+.secondary {
+  border: var(--border-width) solid var(--color-border-input);
+  background: var(--color-surface-container-lowest);
+  color: var(--color-primary);
+}
+
+.secondary:hover {
+  background: var(--color-primary-soft);
+}
+
+.buttonIcon {
+  width: var(--size-icon);
+  height: var(--size-icon);
+}
+
+/* "Free to start. We don't keep your original file."  "How we handle your data" */
+.reassurance {
+  margin: var(--space-24) 0 0;
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+.privacy {
+  margin-left: var(--space-8);
+  color: var(--color-primary);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+}
+
+.privacy:hover {
+  text-decoration: underline;
+  text-decoration-thickness: var(--border-width);
+}
+
+/* Phones: 32 above the title; the composer's buttons across the width. */
+@media (width < 640px) {
+  .hero {
+    padding-top: var(--space-32);
+  }
+
+  .jobCard {
+    padding: var(--space-16);
+  }
+
+  .jobActions,
+  .addCvRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .addCvRow {
+    align-items: flex-start;
+  }
+
+  .addCvRow .secondary,
+  .jobActions .primary {
+    width: 100%;
+  }
+}

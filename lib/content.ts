@@ -22,6 +22,7 @@ import sessionExpired from "../content/app/session-expired.json";
 import signupWall from "../content/app/signup-wall.json";
 import upload from "../content/app/upload.json";
 import comingSoon from "../content/marketing/coming-soon.json";
+import home from "../content/marketing/home.json";
 import marketingSite from "../content/marketing/site.json";
 import accountMenu from "../content/shared/account-menu.json";
 import contact from "../content/shared/contact.json";
@@ -71,6 +72,7 @@ const contentFiles = {
   "app/signup-wall": signupWall,
   "app/upload": upload,
   "marketing/coming-soon": comingSoon,
+  "marketing/home": home,
   "marketing/site": marketingSite,
   "shared/account-menu": accountMenu,
   "shared/contact": contact,

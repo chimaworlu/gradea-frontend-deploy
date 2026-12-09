@@ -50,3 +50,10 @@ export function navCurrent(pathname: string): NavCurrent {
   if (pathname === MARKETING_PATHS.pricing) return "pricing";
   return undefined;
 }
+
+/**
+ * Where the new homepage (G1) lives until launch. G12 (coming soon) stays at / while
+ * HOMEPAGE_AT_ROOT is false; switching it to true draws G1 at / and sends /home there.
+ */
+export const HOMEPAGE_PREVIEW_PATH = "/home";
+export const HOMEPAGE_AT_ROOT = false;
