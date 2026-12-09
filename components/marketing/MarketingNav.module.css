@@ -260,16 +260,32 @@
     display: inline-flex;
   }
 
-  /* Covers the page behind the open sheet, see-through (no colour of its own): a press on it
-     closes the menu. The bar is positioned, so it stays above. */
-  .backdrop {
-    position: fixed;
-    inset: 0;
-    display: block;
+  /* While the menu is open the bar holds the top of the screen, even if the page was scrolled. */
+  .header[data-menu-open="true"] {
+    position: sticky;
+    top: 0;
   }
 
-  /* The sheet drops from the bar across the full width and fades in. The rows scroll inside it
-     only if they cannot fit; Log in and Get started stay pinned at its bottom. */
+  /* The page under the bar, dimmed: Ink at 40%, as behind the app's popups (F7/F8 dev notes).
+     It starts under the bar, so the bar is never covered. A press on it closes the menu. */
+  .backdrop {
+    position: fixed;
+    inset: var(--layout-nav-height) 0 0;
+    display: block;
+    animation: sheetIn var(--duration-medium) var(--easing-standard);
+  }
+
+  .backdrop::before {
+    position: absolute;
+    inset: 0;
+    background: var(--color-on-surface);
+    content: "";
+    opacity: calc(1 - var(--opacity-disabled));
+  }
+
+  /* The sheet drops from the bar across the full width, a hairline under the bar, and fades in.
+     Square at the top, the card radius (8) at the bottom corners. The rows scroll inside it only
+     if they cannot fit; Log in and Get started stay pinned at its bottom. */
   .phoneMenu:not([hidden]) {
     position: absolute;
     top: 100%;
@@ -279,6 +295,7 @@
     flex-direction: column;
     max-height: calc(100dvh - var(--layout-nav-height));
     border-top: var(--border-width) solid var(--color-border-card);
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
     background: var(--color-surface-container-lowest);
     box-shadow: var(--shadow-floating);
     animation: sheetIn var(--duration-medium) var(--easing-standard);
@@ -401,7 +418,8 @@
 
 /* Reduced motion: the sheet appears at once (the duration tokens are also 0 then). */
 @media (prefers-reduced-motion: reduce) {
-  .phoneMenu:not([hidden]) {
+  .phoneMenu:not([hidden]),
+  .backdrop {
     animation: none;
   }
 }

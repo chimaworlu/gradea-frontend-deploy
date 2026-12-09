@@ -125,7 +125,7 @@ export function MarketingNav({ current, signedIn }: { current: NavCurrent; signe
   );
 
   return (
-    <header className={styles.header} onKeyDown={onMenuKey}>
+    <header className={styles.header} data-menu-open={menuOpen} onKeyDown={onMenuKey}>
       <a className={styles.skip} href="#main">
         {text.skipToContent}
       </a>
@@ -210,8 +210,8 @@ export function MarketingNav({ current, signedIn }: { current: NavCurrent; signe
         </button>
       </nav>
 
-      {/* Phones and tablets: a sheet under the bar. A press outside it (on the see-through
-          backdrop) closes it. */}
+      {/* Phones and tablets: a sheet under the bar, the page dimmed behind it. A press on the
+          dimmed page closes it. */}
       {menuOpen && <div className={styles.backdrop} aria-hidden="true" onClick={closeMenu} />}
       <div id={phoneMenuId} className={styles.phoneMenu} hidden={!menuOpen}>
         <ul className={styles.phoneList}>
