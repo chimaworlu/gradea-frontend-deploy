@@ -584,6 +584,26 @@
   --duration-medium: 250ms; /* menus, popups, banners */
   --duration-score:  800ms; /* score count-up */
   --easing-standard: ease-out;
+
+  /* ----------------------------------------------------------------------
+   * MARKETING PHONE MENU
+   * Source: "marketing site > phone menu". The folded nav under 1024: the bar
+   * Get started, the full-screen panel rows and their CSS-only motion.
+   * Reduced motion: the menu uses --duration-menu-reduced (a plain fade).
+   * ---------------------------------------------------------------------- */
+  --size-button-phone-nav:   2.125rem; /* 34px: Get started in the folded bar */
+  --size-phone-menu-row:     3.5rem; /* 56px: Product, How it works, Pricing, Log in */
+  --size-phone-menu-item:    3rem; /* 48px: General Analysis, Smart Target */
+  --space-phone-menu-inset:  1.25rem; /* 20px: row side padding */
+  --motion-phone-menu-slide: 0.5rem; /* 8px: the panel slides down on open */
+  --motion-phone-menu-rise:  0.375rem; /* 6px: each row rises on open */
+  --duration-menu-open:      200ms; /* panel fade and slide in */
+  --duration-menu-close:     150ms; /* panel fade out */
+  --duration-menu-stagger:   40ms; /* between rows on open */
+  --duration-menu-icon:      180ms; /* menu lines to X */
+  --duration-menu-press:     100ms; /* row press tint */
+  --duration-menu-expand:    220ms; /* Product items open and close */
+  --duration-menu-reduced:   100ms; /* the only motion with reduced motion */
 }
 
 @media (width < 640px) {

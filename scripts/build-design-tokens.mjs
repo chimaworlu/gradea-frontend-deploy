@@ -887,6 +887,35 @@ function buildMotion(tokens, css, reducedScope) {
 }
 
 // -----------------------------------------------------------------------------
+// Marketing phone menu
+// -----------------------------------------------------------------------------
+
+function buildPhoneMenu(tokens, css) {
+  const m = get(tokens, 'marketing site', 'phone menu');
+  const section = css.section(':root', 'MARKETING PHONE MENU', [
+    'Source: "marketing site > phone menu". The folded nav under 1024: the bar',
+    'Get started, the full-screen panel rows and their CSS-only motion.',
+    'Reduced motion: the menu uses --duration-menu-reduced (a plain fade).',
+  ]);
+  const size = (name, key, note) => section.add(name, rem(get(m, key)), `${get(m, key)}px: ${note}`);
+  size('--size-button-phone-nav', 'bar Get started height', 'Get started in the folded bar');
+  size('--size-phone-menu-row', 'row height', 'Product, How it works, Pricing, Log in');
+  size('--size-phone-menu-item', 'product item height', 'General Analysis, Smart Target');
+  size('--space-phone-menu-inset', 'side padding', 'row side padding');
+  size('--motion-phone-menu-slide', 'open slide', 'the panel slides down on open');
+  size('--motion-phone-menu-rise', 'row rise', 'each row rises on open');
+  const d = get(m, 'durations');
+  const ms = (name, key, note) => section.add(name, `${get(d, key)}ms`, note);
+  ms('--duration-menu-open', 'open', 'panel fade and slide in');
+  ms('--duration-menu-close', 'close', 'panel fade out');
+  ms('--duration-menu-stagger', 'row stagger', 'between rows on open');
+  ms('--duration-menu-icon', 'menu icon', 'menu lines to X');
+  ms('--duration-menu-press', 'press', 'row press tint');
+  ms('--duration-menu-expand', 'product', 'Product items open and close');
+  ms('--duration-menu-reduced', 'reduced motion fade', 'the only motion with reduced motion');
+}
+
+// -----------------------------------------------------------------------------
 // Assemble
 // -----------------------------------------------------------------------------
 
@@ -914,6 +943,7 @@ function generate(tokens, inputPath, outputPath) {
   buildLayout(tokens, css);
   buildComponents(tokens, css);
   buildMotion(tokens, css, REDUCED);
+  buildPhoneMenu(tokens, css);
 
   const rel = (p) => relative(dirname(outputPath), p).replace(/\\/g, '/');
   const header = [

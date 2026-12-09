@@ -81,7 +81,9 @@ describe("S1 nav", () => {
   it("folds into a menu button that starts closed", () => {
     expect(loggedOut).toContain(`aria-label="${site.nav.openMenu}"`);
     expect(loggedOut).toMatch(/aria-controls="[^"]*-menu"/);
-    expect(loggedOut).toMatch(/id="[^"]*-menu"[^>]*hidden=""/);
+    // Closed, the panel stays in the page (so it can fade out) but is inert: nothing in it can
+    // be reached or focused.
+    expect(loggedOut).toMatch(/id="[^"]*-menu"[^>]*data-open="false"[^>]*inert=""/);
   });
 });
 
@@ -118,7 +120,7 @@ describe("S1 phone menu", () => {
     expect(phoneMenuReducer(open, { type: "key", key: "Enter" })).toBe(open);
   });
 
-  it("Product is a real button, collapsed, that names the hidden list it controls", () => {
+  it("Product is a real button, collapsed, that names the inert list it controls", () => {
     const button =
       /<button[^>]*aria-expanded="false"[^>]*aria-controls="([^"]*-phone-product)"[^>]*>Product/.exec(
         loggedOut,
@@ -126,7 +128,7 @@ describe("S1 phone menu", () => {
     expect(button).not.toBeNull();
     expect(button?.[0]).toContain(`type="button"`);
     const listId = button?.[1] ?? "";
-    expect(loggedOut).toMatch(new RegExp(`<ul id="${listId}"[^>]*hidden=""`));
+    expect(loggedOut).toMatch(new RegExp(`id="${listId}"[^>]*data-open="false"[^>]*inert=""`));
     const list = loggedOut.split(`id="${listId}"`)[1]?.split("</ul>")[0] ?? "";
     for (const item of site.nav.productItems) {
       expect(list).toContain(item.label);
@@ -134,10 +136,29 @@ describe("S1 phone menu", () => {
     }
   });
 
-  it("keeps Log in and Get started in the menu, after the rows", () => {
+  it("rows run Product, How it works, Pricing, then Log in as a plain link; no buttons below", () => {
     const menu = loggedOut.split(/id="[^"]*-menu"/)[1] ?? "";
-    expect(menu.indexOf(site.nav.pricing)).toBeLessThan(menu.indexOf(site.nav.logIn));
-    expect(menu.indexOf(site.nav.logIn)).toBeLessThan(menu.indexOf(site.nav.getStarted));
+    const order = [site.nav.product, site.nav.howItWorks, site.nav.pricing, site.nav.logIn];
+    const at = order.map((label) => menu.indexOf(label));
+    expect(at.every((index) => index >= 0)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+    expect(menu).toMatch(new RegExp(`<a[^>]*href="${logInPath()}"[^>]*>${site.nav.logIn}</a>`));
+    expect(menu).not.toContain(site.nav.getStarted);
+  });
+
+  it("the folded bar has Get started just before the menu button", () => {
+    const bar = loggedOut.split("</nav>")[0] ?? "";
+    const getStarted = bar.lastIndexOf(`>${site.nav.getStarted}</a>`);
+    expect(getStarted).toBeGreaterThan(-1);
+    expect(getStarted).toBeLessThan(bar.indexOf(`aria-label="${site.nav.openMenu}"`));
+  });
+
+  it("signed in: Go to dashboard is the last row and the bar has no Get started", () => {
+    const signedIn = html(createElement(MarketingNav, { current: undefined, signedIn: true }));
+    const menu = signedIn.split(/id="[^"]*-menu"/)[1] ?? "";
+    expect(menu).toContain(site.nav.goToDashboard);
+    expect(menu).not.toContain(`>${site.nav.logIn}<`);
+    expect(signedIn).not.toContain(site.nav.getStarted);
   });
 });
 

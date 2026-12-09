@@ -663,7 +663,7 @@
       "CV highlight when a category opens",
       "green check when a fix is approved"
     ],
-    "reduced motion": "When the user's device asks for reduced motion, all animation switches off and final values show immediately.",
+    "reduced motion": "When the user's device asks for reduced motion, all animation switches off and final values show immediately. One exception: the marketing phone menu keeps a plain 100ms fade with no movement (marketing site > phone menu).",
     "honest waiting": "The processing screen shows real stages (e.g., 'Reading your CV...', 'Scoring...'), never a fake percentage bar. After about 15 seconds a 'taking longer than usual' message appears."
   },
   "locked content": {
@@ -717,7 +717,25 @@
     "how it works": "One section: video poster on top (click to play, never autoplay), then equal-width step cards with centered text. No second separate video section.",
     "legal pages": "Two columns: sticky \"On this page\" list 280 wide and a 720 text column, 120 apart. Section headings Inter Bold 22, body Inter 17 or 16 muted.",
     "forms": "Label Inter Semi Bold 14 above the field. Error text red 13 below the field and a red outline on the field. A sent or joined state replaces the form with a green check and a short message.",
-    "coming soon": "G12 has no form: logo, one line and the social icons. G13 has four vote cards, no counts shown."
+    "coming soon": "G12 has no form: logo, one line and the social icons. G13 has four vote cards, no counts shown.",
+    "phone menu": {
+      "note": "Under 1024 the nav folds: logo, Get started and the menu button in the bar. The menu is a full-screen Warm Paper panel under the bar with a hairline, no radius and no overlay. Rows Inter Medium 16 with a hairline under each; the Product items Inter Medium 15 with a muted Inter 13 line. Motion is CSS only, transform and opacity, plus the Product height. Reduced motion: a plain 100ms fade, no movement.",
+      "bar Get started height": 34,
+      "row height": 56,
+      "product item height": 48,
+      "side padding": 20,
+      "open slide": 8,
+      "row rise": 6,
+      "durations": {
+        "open": 200,
+        "close": 150,
+        "row stagger": 40,
+        "menu icon": 180,
+        "press": 100,
+        "product": 220,
+        "reduced motion fade": 100
+      }
+    }
   },
   "logo": {
     "lockup": "Component \"Logo / Lockup\": navy mark 28px, lowercase \"gradea\" Inter Bold 21 navy, gap 10.",
