@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -169,6 +170,32 @@ describe("S1 phone menu", () => {
     expect(menu).toContain(site.nav.goToDashboard);
     expect(menu).not.toContain(`>${site.nav.logIn}<`);
     expect(signedIn).not.toContain(site.nav.tryForFree);
+  });
+});
+
+describe("S1 menu button", () => {
+  // CSS Modules are not applied in these tests, so read the rules from the stylesheet itself.
+  const css = readFileSync("components/marketing/MarketingNav.module.css", "utf8").replace(
+    /\/\*[\s\S]*?\*\//g,
+    "",
+  );
+  const rules = [...css.matchAll(/([^{}]*\.menuButton[^{}]*)\{([^}]*)\}/g)].map((match) => ({
+    selector: (match[1] ?? "").trim(),
+    body: match[2] ?? "",
+  }));
+
+  it("is see-through at rest and open, and only a press tints it", () => {
+    const base = rules.find((rule) => rule.selector === ".menuButton");
+    expect(base?.body).toMatch(/background: transparent;/);
+    expect(base?.body).toMatch(/border: 0;/);
+    expect(base?.body).toMatch(/transition: background-color var\(--duration-menu-press\)/);
+    const filled = rules.filter((rule) => /background:/.test(rule.body) && rule !== base);
+    expect(filled.map((rule) => rule.selector)).toEqual([".menuButton:active"]);
+  });
+
+  it("never fills on hover or focus, so a tap leaves no box behind", () => {
+    const fills = rules.filter((rule) => /:hover|:focus/.test(rule.selector));
+    for (const rule of fills) expect(rule.body).not.toMatch(/background/);
   });
 });
 

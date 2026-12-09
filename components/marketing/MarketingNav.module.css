@@ -255,6 +255,9 @@
   background: var(--color-primary-pressed);
 }
 
+/* The menu button is see-through at rest and while the menu is open. Only a press tints it,
+   and the tint fades out over 100 when released. No hover or focus fill, so a tap on a touch
+   screen never leaves a box behind; keyboard focus shows the global focus ring only. */
 .menuButton {
   align-items: center;
   justify-content: center;
@@ -264,16 +267,18 @@
   padding: 0;
   border: 0;
   border-radius: var(--radius-md);
-  background: none;
+  background: transparent;
   color: var(--color-primary);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--duration-menu-press) var(--easing-standard);
 }
 
 .barCta + .menuButton {
   margin-left: 0;
 }
 
-.menuButton:hover {
+.menuButton:active {
   background: var(--color-primary-soft);
 }
 
