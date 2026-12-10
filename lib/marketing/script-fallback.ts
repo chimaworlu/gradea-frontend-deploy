@@ -2,7 +2,7 @@ import { HOW_SCRIPT_WAIT_MS } from "../config";
 
 /** Without JavaScript nothing waits to be revealed or typed: every block is drawn finished. */
 export const FINISHED_STYLE =
-  "[data-reveal],[data-reveal-item]{opacity:1!important;transform:none!important}[data-typing-ghost]{visibility:visible!important}";
+  "[data-reveal],[data-reveal-item]{opacity:1!important;transform:none!important}[data-reveal-item]::before{transform:none!important}[data-typing-ghost]{visibility:visible!important}";
 
 /**
  * The same when JavaScript is on but the page's own script failed to load. It only looks once every

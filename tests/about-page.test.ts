@@ -4,20 +4,26 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { metadata } from "../app/(marketing)/about/page";
 import sitemap from "../app/sitemap";
+import { FounderPhoto } from "../components/marketing/about/AboutFounder";
 import { AboutPage } from "../components/marketing/about/AboutPage";
+import { ABOUT_FOUNDER_PHOTO } from "../lib/config";
 import { getContent } from "../lib/content";
 import {
   ABOUT_HERO_MS,
   CV_LINES,
+  SCORE_MS,
   STACK_MS,
   aboutHeroFrame,
+  scoreFrame,
   stackFrame,
 } from "../lib/marketing/about";
 import { navCurrent } from "../lib/marketing/links";
+import { FINISHED_STYLE } from "../lib/marketing/script-fallback";
 import { FINISHED } from "../lib/marketing/sequence";
 
-// G8 About page, batch 1 (Build Plan Phase 9, G8 notes): the exact copy and its rules, the links,
-// and the CV stack's order. Every panel waits at its start, so nothing finished shows first.
+// G8 About page (Build Plan Phase 9, G8 notes): the exact copy and its rules, the links, the CV
+// stack's and the score panel's order, and the founder photo setting. Every panel waits at its
+// start, so nothing finished shows first.
 
 const text = getContent("marketing/about");
 const { sample } = getContent("marketing/general-analysis");
@@ -54,7 +60,31 @@ describe("G8 page basics", () => {
 });
 
 describe("G8 copy", () => {
-  const shown = [text.hero, text.why, text.does, text.audiences];
+  const shown = [
+    text.hero,
+    text.why,
+    text.does,
+    text.audiences,
+    text.score,
+    text.ai,
+    text.believe,
+    text.promise,
+    text.founder,
+    text.community,
+    text.finalCta,
+  ];
+  /** Keys, icons, tones, addresses and screen-reader templates: not page copy. */
+  const notCopy = new Set([
+    ...text.does.steps.flatMap((step) => [step.icon, step.page]),
+    ...text.audiences.items.map((item) => item.icon),
+    ...text.ai.items.map((item) => item.icon),
+    ...[...text.score.rows, text.score.job].map((row) => row.tone),
+    ...text.founder.links.flatMap((link) => [link.network, link.url]),
+    text.why.score,
+    text.score.outOf,
+    text.founder.linkLabel,
+  ]);
+  const copy = shown.flatMap(strings).filter((words) => !notCopy.has(words));
 
   it("is the notes' exact copy, all of it on the page", () => {
     expect(text.hero).toMatchObject({
@@ -73,15 +103,20 @@ describe("G8 copy", () => {
       "Events Manager",
       "Operations Associate",
     ]);
-    const ignored = new Set([
-      ...text.does.steps.flatMap((step) => [step.icon, step.page]),
-      ...text.audiences.items.map((item) => item.icon),
-      text.why.score,
-    ]);
-    for (const words of shown.flatMap(strings).filter((words) => !ignored.has(words))) {
-      expect(page).toContain(words);
-    }
+    for (const words of copy) expect(page).toContain(words);
     expect(page).toContain("Score 78");
+    expect(text.finalCta).toEqual({
+      title: "Check your CV for free.",
+      line: "Free to start. Your original file is never kept.",
+      button: "Get started free",
+    });
+    expect(text.community.title).toBe("Follow the Gradea WhatsApp channel");
+    expect([text.founder.name, text.founder.role, text.founder.title, text.founder.place]).toEqual([
+      "Chima Worlu",
+      "Founder",
+      "Product Designer & Design Engineer",
+      "Lagos, Nigeria",
+    ]);
   });
 
   it("the hero card is the General page's sample, with the notes' numbers", () => {
@@ -101,7 +136,7 @@ describe("G8 copy", () => {
   });
 
   it("uses full sentences: no colons, semicolons or dashes in the page's copy", () => {
-    for (const words of shown.flatMap(strings)) expect(words).not.toMatch(/[:;\u2013\u2014]/);
+    for (const words of copy) expect(words).not.toMatch(/[:;\u2013\u2014]/);
   });
 
   it("What Gradea does covers fixing, Smart Target and re-scoring, not only problems", () => {
@@ -120,14 +155,49 @@ describe("G8 copy", () => {
 });
 
 describe("G8 links", () => {
-  it("the steps lead to General Analysis, How it works, Smart Target and How it works", () => {
+  it("lead only to the pages in the notes, in order", () => {
     const links = [...page.matchAll(/<a[^>]*href="(\/[^"]*)"[^>]*>([^<]*)</g)];
     expect(links.map((match) => [match[2], match[1]])).toEqual([
       ["General Analysis", "/general-analysis"],
       ["How it works", "/how-it-works"],
       ["Smart Target", "/smart-target"],
       ["How it works", "/how-it-works"],
+      ["Read our Privacy page", "/privacy"],
+      ["Get started free", "/contact"],
     ]);
+  });
+
+  it("the founder's LinkedIn and X and the WhatsApp channel open in a new tab, each named", () => {
+    const outside = [...page.matchAll(/<a([^>]*)href="(https:[^"]*)"([^>]*)>/g)].map(
+      (match) => `${match[1]} ${match[3]}`,
+    );
+    const hrefs = [...page.matchAll(/<a[^>]*href="(https:[^"]*)"/g)].map((match) => match[1]);
+    expect(hrefs).toEqual([
+      "https://www.linkedin.com/in/chima-worlu",
+      "https://x.com/chimaworlu_",
+      "https://whatsapp.com/channel/0029Vb9l1w90VycF1ZX3wA1h",
+    ]);
+    for (const attributes of outside) {
+      expect(attributes).toContain('target="_blank"');
+      expect(attributes).toContain('rel="noopener noreferrer"');
+    }
+    expect(outside[0]).toContain('aria-label="Chima Worlu on LinkedIn"');
+    expect(outside[1]).toContain('aria-label="Chima Worlu on X"');
+    expect(page).toContain(">Join the channel</a>");
+  });
+});
+
+describe("G8 founder photo", () => {
+  it("is a neutral icon until one setting points at an image, then that image", () => {
+    expect(ABOUT_FOUNDER_PHOTO).toBeNull();
+    const placeholder = renderToStaticMarkup(createElement(FounderPhoto, { src: null }));
+    expect(placeholder).toContain("<svg");
+    expect(placeholder).not.toContain("<img");
+    const photo = renderToStaticMarkup(
+      createElement(FounderPhoto, { src: "/marketing/founder.jpg" }),
+    );
+    expect(photo).toMatch(/<img[^>]*alt="Chima Worlu"/);
+    expect(photo).toContain("founder.jpg");
   });
 });
 
@@ -188,9 +258,40 @@ describe("G8 CV stack", () => {
   });
 });
 
+describe("G8 How we score", () => {
+  it("uses the General page's category names, and the job sample as drawn", () => {
+    expect(text.score.rows.map((row) => row.name)).toEqual(
+      sample.categories.map((category) => category.name),
+    );
+    expect(text.score.rows.map((row) => row.score)).toEqual([41, 72, 58, 80]);
+    expect(text.score.job).toMatchObject({ name: "Job relevancy", score: 64 });
+    expect(text.score.jobLabel).toBe("For a specific job, with Smart Target");
+  });
+
+  it("starts empty, then the rows top to bottom, each counting, then the label and the job", () => {
+    const start = scoreFrame(0);
+    expect(start.rows.some((row) => row.shown || row.value > 0)).toBe(false);
+    expect(start).toMatchObject({ jobLabelShown: false, job: { shown: false, value: 0 } });
+    const frames = play(scoreFrame, SCORE_MS);
+    const rows = text.score.rows.map((_, row) =>
+      frames.findIndex((frame) => frame.rows[row]?.shown === true),
+    );
+    const order = [
+      ...rows,
+      frames.findIndex((frame) => frame.jobLabelShown),
+      frames.findIndex((frame) => frame.job.shown),
+    ];
+    expect(order[0]).toBeGreaterThan(0);
+    expect(order).toEqual([...new Set(order)].sort((a, b) => a - b));
+    const end = scoreFrame(FINISHED);
+    expect(end.rows.map((row) => row.value)).toEqual(text.score.rows.map((row) => row.score));
+    expect(end.job.value).toBe(64);
+  });
+});
+
 describe("G8 panels never flash their finished state", () => {
   it("wait in the page itself, hidden only when motion is allowed, with the script fallback", () => {
-    expect(page.match(/data-reveal="waiting"/g)?.length).toBeGreaterThanOrEqual(2);
+    expect(page.match(/data-reveal="waiting"/g)?.length).toBeGreaterThanOrEqual(3);
     expect(page).toContain('data-page-script="waiting"');
     const css = readFileSync("components/marketing/about/About.module.css", "utf8").replace(
       /\r\n/g,
@@ -198,12 +299,17 @@ describe("G8 panels never flash their finished state", () => {
     );
     const hidden = css.slice(css.indexOf("@media (prefers-reduced-motion: no-preference)"));
     expect(hidden).toMatch(
-      /\.cardIn\[data-reveal="waiting"\],\n\s*\.stack\[data-reveal="waiting"\] \{\n\s*opacity: 0;/,
+      /\.cardIn\[data-reveal="waiting"\],\n\s*\.stack\[data-reveal="waiting"\],\n\s*\.scoreBody\[data-reveal="waiting"\] \{\n\s*opacity: 0;/,
     );
+    // The belief rules wait undrawn only while motion is allowed, and are drawn without JavaScript.
+    expect(hidden).toMatch(
+      /\[data-reveal-group="waiting"\] \.belief::before \{\n\s*transform: scaleX\(0\);/,
+    );
+    expect(FINISHED_STYLE).toContain("[data-reveal-item]::before{transform:none!important}");
   });
 
   it("the timed panels use the panel clock, which swaps to their start as new elements", () => {
-    for (const name of ["AboutHero", "AboutWhy"]) {
+    for (const name of ["AboutHero", "AboutWhy", "AboutScore"]) {
       const code = readFileSync(`components/marketing/about/${name}.tsx`, "utf8");
       expect([name, code.includes("usePanelSequence("), code.includes("key={stage}")]).toEqual([
         name,

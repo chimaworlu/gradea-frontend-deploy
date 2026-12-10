@@ -2,6 +2,7 @@ import {
   ABOUT_CARD_STAGGER_MS,
   ABOUT_HERO_STAGGER_MS,
   ABOUT_LINE_STAGGER_MS,
+  ABOUT_SCORE_ROW_STAGGER_MS,
   ABOUT_TEXT_STAGGER_MS,
   GENERAL_COUNT_MS,
   GENERAL_FADE_MS,
@@ -15,7 +16,7 @@ import { counted } from "./sequence";
  * notes. Pure: the components draw a frame, the tests read one.
  */
 
-const { hero, why } = getContent("marketing/about");
+const { hero, why, score } = getContent("marketing/about");
 
 /** The grey lines on each CV card, as shares of its width: the same on every card. */
 export const CV_LINES = [1, 0.9, 1, 0.65, 0.85, 0.55] as const;
@@ -58,5 +59,21 @@ export function stackFrame(ms: number) {
     })),
     pillShown: ms >= PILL_AT,
     score: counted(why.sampleScore, ms, COUNT_AT),
+  };
+}
+
+/* ---- How we score: the rows top to bottom, each bar growing as its number counts, the job last ---- */
+
+const rowAt = (row: number) => GENERAL_FADE_MS + row * ABOUT_SCORE_ROW_STAGGER_MS;
+const JOB_LABEL_AT = rowAt(score.rows.length);
+const JOB_AT = JOB_LABEL_AT + GENERAL_FADE_MS;
+export const SCORE_MS = JOB_AT + GENERAL_COUNT_MS;
+
+export function scoreFrame(ms: number) {
+  const row = (at: number, value: number) => ({ shown: ms >= at, value: counted(value, ms, at) });
+  return {
+    rows: score.rows.map((item, index) => row(rowAt(index), item.score)),
+    jobLabelShown: ms >= JOB_LABEL_AT,
+    job: row(JOB_AT, score.job.score),
   };
 }

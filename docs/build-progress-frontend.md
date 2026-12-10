@@ -257,18 +257,25 @@ Noted 10 December 2026 on branch `feat/phase-9-how-it-works` (local, not yet on 
 - ⚠️ **The title has no "resume"**, as on G3 and G4: the notes give an exact title.
 - ⚠️ **Two G11 notes files.** `marketing-how-it-works-dev-notes.md` has no exact copy; `G11-How it works-dev-notes.md` has it and was used.
 
-## Phase 9: Marketing Site (About page, G8, batch 1 of 2)
+## Phase 9: Marketing Site (About page, G8)
 
 Noted 10 December 2026 on branch `feat/phase-9-about` (local, not yet on `origin/staging`).
 
-- ✅ **G8 at `/about`, batch 1:** the Hero (eyebrow, heading, line, four step pills and the General page's sample score card), Why I built it with the CV stack, What Gradea does (dark band, four icon steps and their links) and Who Gradea is for (four icon cards). Built at the current type scale, not the PNG's. Content in `content/marketing/about.json`; the card's numbers and words are the General page's, from one place.
+- ✅ **G8 at `/about`**, complete, in two batches. **Batch 1:** the Hero (eyebrow, heading, line, four step pills and the General page's sample score card), Why I built it with the CV stack, What Gradea does (dark band, four icon steps and their links) and Who Gradea is for (four icon cards). Built at the current type scale, not the PNG's. Content in `content/marketing/about.json`; the card's numbers and words are the General page's, from one place.
 - ✅ **The CV stack** (G8 notes, "cvStack"): the story fades and rises, then the three cards land in order from the left, each over the lower right of the one before, later cards in front. Each card's lines fill top to bottom as it lands, then "Score 78" fades in and counts up. Sequences are plain functions of time in `lib/marketing/about.ts`, on the same GSAP clock as the other pages. On phones the stack narrows with the screen and keeps its order; its text keeps its size.
 - ✅ **No flash of the finished state:** both timed panels wait at their start in the page itself (`usePanelSequence`, as on How it works), with the same fallback if the page's script fails to load. Reduced motion and no JavaScript show the finished page.
 - ✅ **Links:** General Analysis, How it works, Smart Target and How it works. Underlined as drawn, more strongly on hover. About is in the footer only, so no nav link is active.
 - ✅ **Search basics:** the notes' title and description, canonical address, the shared share image, and the page is in the sitemap.
 - ✅ **Checked** in Edge at 320, 375, 390, 768, 1024 and 1440: no sideways scroll, nothing clipped, one H1. No part of a panel goes back while it plays, and reloads from the middle and the bottom start at the top.
-- ⏳ **Batch 2, same branch:** How we score, How we use AI, What we believe, What we promise, Who is behind it, Community band and the final CTA.
-- ⚠️ **Build Plan items to tick:** none yet. "Pages per PRD Section 24" stays open until Privacy, Terms, Contact and 404 are built too. "Search and AI-search basics" stays open (robots.txt, llms.txt, Organization and SoftwareApplication data).
+- ✅ **Batch 2:** How we score (the text, then the dark panel: the four rows top to bottom, each bar growing as its number counts, then "For a specific job, with Smart Target" and Job relevancy at 64), How we use AI (four icon cards, the same layout as Who Gradea is for), What we believe (Lora Medium lines, each rule drawing from the left in turn), What we promise (ticks, lines, then Read our Privacy page), Who is behind it, the Community band and the shared final CTA.
+- ✅ **Founder photo:** a neutral photo icon on Warm Paper for now. To show the real one, add the image to `public/marketing/` and set `ABOUT_FOUNDER_PHOTO` in `lib/config.ts` to its path; nothing else changes. The LinkedIn and X buttons open in a new tab, named "Chima Worlu on LinkedIn" and "Chima Worlu on X", and drop under the text on phones.
+- ✅ **Temporary destinations:** Get started free goes to Contact; Read our Privacy page goes to `/privacy`. Neither page exists yet. Join the channel uses the footer's WhatsApp link, from one place.
+- ✅ **Without JavaScript** the belief rules are drawn too: the shared finished-page style now also draws a revealed item's line.
+- ⚠️ **Build Plan items to tick:** none. Phase 9 has no About-only item: "Pages per PRD Section 24" stays open until Privacy, Terms, Contact and 404 are built, and "Search and AI-search basics" stays open (robots.txt, llms.txt, Organization and SoftwareApplication data).
+- ⚠️ **"Get started free" goes to Contact without an "opening soon" note.** No such note exists yet; it belongs on the Contact page when that is built, as for the other pages' buttons.
+- ⚠️ **"Your CV is never used to train AI models" (How we use AI) and "never used to train models" (What we promise) say more than the PRD.** Gradea never trains on CVs, but PRD Section 11 makes no guarantee about the AI providers. Same flag as How it works; keep these the same as the Privacy page.
+- ⚠️ **Score bar colours are as drawn**: amber for 41 and 58, green for 72 and 80, blue for the job. The hero card, from the General page, shows only the lowest in amber, so the two panels differ.
+- ⚠️ **Join the channel is navy, not ink**, and the founder buttons are rounded squares as drawn, not circles (round is for avatars and the score ring only).
 - ⚠️ **"What Gradea does" does not mention how an ATS reads the file.** The notes ask for it, but their exact copy for the four steps does not say it. The exact copy is used; add a few words to a step if wanted.
 - ⚠️ **The audience icon tiles are navy on pale navy, not peach.** Amber means flagged and is never a decoration (design-system-rules section 2).
 - ⚠️ **The audience cards have no outline**, like every marketing card (design-system-rules section 5). The CV cards keep their outline and shadow, as the notes ask: they are paper over paper.

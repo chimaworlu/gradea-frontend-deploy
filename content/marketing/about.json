@@ -12,10 +12,22 @@
     "line": "A CV optimization system, built by someone who was job hunting too.",
     "stepsLabel": "The four steps",
     "steps": [
-      { "number": "01", "label": "Grade" },
-      { "number": "02", "label": "Fix" },
-      { "number": "03", "label": "Tailor" },
-      { "number": "04", "label": "Track" }
+      {
+        "number": "01",
+        "label": "Grade"
+      },
+      {
+        "number": "02",
+        "label": "Fix"
+      },
+      {
+        "number": "03",
+        "label": "Tailor"
+      },
+      {
+        "number": "04",
+        "label": "Track"
+      }
     ]
   },
   "why": {
@@ -92,5 +104,131 @@
         "text": "Match your experience to the language of a new field."
       }
     ]
+  },
+  "score": {
+    "title": "How we score",
+    "line": "Four categories, each out of 100. Every score comes with a reason.",
+    "level": "Impact and Leadership are scored for your career level.",
+    "smartTarget": "Applying for a specific job? Smart Target adds a relevancy score and a keyword match for that job, so you see what the role asks for and what your CV is missing.",
+    "rows": [
+      {
+        "name": "Impact & Achievements",
+        "score": 41,
+        "tone": "flagged",
+        "question": "Do your lines show results and not only tasks?"
+      },
+      {
+        "name": "Brevity & Style",
+        "score": 72,
+        "tone": "strong",
+        "question": "Are they short, clear and easy to scan?"
+      },
+      {
+        "name": "Leadership & Growth Signals",
+        "score": 58,
+        "tone": "flagged",
+        "question": "Do they show your role, ownership and growth?"
+      },
+      {
+        "name": "ATS & Formatting",
+        "score": 80,
+        "tone": "strong",
+        "question": "Can an ATS read your file and its sections?"
+      }
+    ],
+    "jobLabel": "For a specific job, with Smart Target",
+    "job": {
+      "name": "Job relevancy",
+      "score": 64,
+      "tone": "job",
+      "question": "How closely does your CV match the keywords and titles in this job?"
+    },
+    "outOf": "{score} out of 100"
+  },
+  "ai": {
+    "title": "How we use AI",
+    "line": "AI does the reading and the drafting. You stay in charge.",
+    "items": [
+      {
+        "icon": "file",
+        "name": "AI reads and drafts",
+        "text": "It reads your CV and drafts the changes."
+      },
+      {
+        "icon": "circleCheck",
+        "name": "You decide",
+        "text": "You approve or reject every rewrite."
+      },
+      {
+        "icon": "shield",
+        "name": "No invented facts",
+        "text": "It never adds experience you did not give us."
+      },
+      {
+        "icon": "lock",
+        "name": "No training",
+        "text": "Your CV is never used to train AI models."
+      }
+    ]
+  },
+  "believe": {
+    "title": "What we believe",
+    "items": [
+      {
+        "statement": "Be specific.",
+        "text": "Every score points to a line you can fix."
+      },
+      {
+        "statement": "Be honest.",
+        "text": "AutoFix never invents experience."
+      },
+      {
+        "statement": "Respect your data.",
+        "text": "We do not keep your original file."
+      }
+    ]
+  },
+  "promise": {
+    "title": "What we promise",
+    "items": [
+      "No templates at launch. Your CV stays your own content, cleanly formatted.",
+      "No made-up experience, ever.",
+      "Honest scoring, with a reason for every flag.",
+      "Your original file is never kept, and your CV is never used to train models."
+    ],
+    "privacy": "Read our Privacy page"
+  },
+  "founder": {
+    "label": "Who is behind it",
+    "name": "Chima Worlu",
+    "role": "Founder",
+    "title": "Product Designer & Design Engineer",
+    "place": "Lagos, Nigeria",
+    "linkLabel": "{person} on {network}",
+    "links": [
+      {
+        "network": "linkedin",
+        "name": "LinkedIn",
+        "url": "https://www.linkedin.com/in/chima-worlu",
+        "visible": true
+      },
+      {
+        "network": "x",
+        "name": "X",
+        "url": "https://x.com/chimaworlu_",
+        "visible": true
+      }
+    ]
+  },
+  "community": {
+    "label": "Community",
+    "title": "Follow the Gradea WhatsApp channel",
+    "line": "Get updates on Gradea in one place.",
+    "button": "Join the channel"
+  },
+  "finalCta": {
+    "title": "Check your CV for free.",
+    "line": "Free to start. Your original file is never kept.",
+    "button": "Get started free"
   }
 }
