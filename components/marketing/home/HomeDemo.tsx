@@ -23,6 +23,7 @@ import { loadGsap } from "../../../lib/marketing/gsap";
 import { onceHalfVisible } from "../../../lib/marketing/motion";
 import { useReducedMotion } from "../../../lib/marketing/use-reduced-motion";
 import { FieldIcon } from "../../icons/FieldIcon";
+import { DemoPointer } from "../DemoPointer";
 import motion from "../motion.module.css";
 import { nextTab } from "./hero-tabs";
 import styles from "./HomeDemo.module.css";
@@ -335,7 +336,9 @@ function StatusCard({
           <span className={styles.fakeButton} data-pressed={live.pressed === "keep"}>
             {text.keep}
           </span>
-          {cursor && frame.cursor === "keep" && <Cursor className={styles.cursorToKeep} />}
+          {cursor && frame.cursor === "keep" && (
+            <DemoPointer className={`${styles.cursor} ${styles.cursorToKeep}`} />
+          )}
         </span>
       </div>
     );
@@ -370,19 +373,10 @@ function StatusCard({
           <span className={styles.fakeButton} data-pressed={live.pressed === "fix"}>
             {text.fix}
           </span>
-          {cursor && <Cursor className={styles.cursorToFix} />}
+          {cursor && <DemoPointer className={`${styles.cursor} ${styles.cursorToFix}`} />}
         </span>
       )}
     </div>
-  );
-}
-
-/** The picture's pointer (not a real cursor), Lucide mouse-pointer-2. */
-function Cursor({ className }: { className: string | undefined }) {
-  return (
-    <svg className={`${styles.cursor} ${className ?? ""}`} viewBox="0 0 24 24">
-      <path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z" />
-    </svg>
   );
 }
 
