@@ -1,6 +1,6 @@
 /* G1 Free and PRO. Token variables only; everything on the navy PRO card uses the on-dark roles. */
 
-/* ---- NGN / USD: the same toggle as the hero's modes, the picked one filled ---- */
+/* ---- NGN / USD: a white box with a hairline, 4 inside; the picked segment Ink ---- */
 
 .switch {
   display: inline-grid;
@@ -33,9 +33,10 @@
   color: var(--color-primary);
 }
 
+/* The picked currency: Ink with white text, as drawn. The colours fade over 150; nothing moves. */
 .currency[aria-pressed="true"] {
-  background: var(--color-primary-container);
-  color: var(--color-on-primary-container);
+  background: var(--color-on-surface);
+  color: var(--color-on-dark-text);
 }
 
 /* ---- The two cards: 448 each, 24 apart (920 in all), the same height ---- */

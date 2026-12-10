@@ -173,6 +173,29 @@ describe("Free and PRO styles", () => {
     expect(ruleIn(css, ".cards")).not.toMatch(/align-items/);
   });
 
+  it("NGN / USD: white box, hairline, 8 radius, 4 inside; the picked segment Ink with white text", () => {
+    const box = ruleIn(css, ".switch");
+    expect(box).toMatch(/background: var\(--color-surface-container-lowest\);/);
+    expect(box).toMatch(/border: var\(--border-width\) solid var\(--color-border-card\);/);
+    expect(box).toMatch(/border-radius: var\(--radius-md\);/);
+    expect(box).toMatch(/padding: var\(--space-4\);/);
+    const segment = ruleIn(css, ".currency");
+    expect(segment).toMatch(/background: none;/);
+    expect(segment).toMatch(/color: var\(--color-on-surface-variant\);/);
+    expect(segment).toMatch(/border-radius: var\(--radius-sm\);/);
+    expect(segment).toMatch(/min-height: var\(--size-button-small\);/);
+    expect(segment).toMatch(/font: var\(--font-label-large\);/);
+    expect(segment).toMatch(/font-weight: var\(--font-weight-medium\);/);
+    // A short colour fade, nothing that moves.
+    expect(segment).toMatch(
+      /transition:\s*background-color var\(--duration-fast\) var\(--easing-standard\),\s*color var\(--duration-fast\)/,
+    );
+    expect(segment).not.toMatch(/transform/);
+    const picked = ruleIn(css, '.currency[aria-pressed="true"]');
+    expect(picked).toMatch(/background: var\(--color-on-surface\);/);
+    expect(picked).toMatch(/color: var\(--color-on-dark-text\);/);
+  });
+
   it("prices are Inter with even figures, 40 at most", () => {
     const price = ruleIn(css, ".price");
     expect(price).toMatch(/font-family: var\(--font-family-inter\);/);
