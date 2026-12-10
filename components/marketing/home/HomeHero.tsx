@@ -2,7 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useState, type DragEvent, type KeyboardEvent } from "react";
+import {
+  Fragment,
+  useId,
+  useState,
+  type CSSProperties,
+  type DragEvent,
+  type KeyboardEvent,
+} from "react";
 import { getContent } from "../../../lib/content";
 import type { DemoKind } from "../../../lib/marketing/demo";
 import { MARKETING_PATHS, getStartedPath } from "../../../lib/marketing/links";
@@ -33,10 +40,37 @@ export function nextTab<T>(tabs: readonly T[], current: T, key: string): T | und
   return undefined;
 }
 
+/** The heading's words, split into those before the underlined phrase and the phrase's own. */
+export function heroTitleWords(title: string, underlined: string) {
+  const words = (part: string) => part.split(" ").filter((word) => word !== "");
+  const at = title.lastIndexOf(underlined);
+  if (at < 0) return { before: words(title), phrase: [] };
+  return { before: words(title.slice(0, at)), phrase: words(title.slice(at)) };
+}
+
+/** A place in the hero's entrance; the CSS turns it into a delay. */
+function entranceOrder(order: number): CSSProperties & Record<"--order", number> {
+  return { "--order": order };
+}
+
+/** Words that rise one after another, with ordinary spaces between, so lines break as before. */
+function HeroWords({ words, from }: { words: readonly string[]; from: number }) {
+  return words.map((word, index) => (
+    <Fragment key={from + index}>
+      {index > 0 ? " " : null}
+      <span className={styles.word} style={entranceOrder(from + index)}>
+        {word}
+      </span>
+    </Fragment>
+  ));
+}
+
 /**
  * G1 Hero: the title and line, the General and Job-specific switch, the composer for the mode
  * (it fades in on a switch, with no fade under reduced motion), then the reassurance line and
- * the Privacy link. Until the app is linked every way in (choosing or dropping a file, Add your
+ * the Privacy link. On load the heading's words fade up in turn, the rest follows, and an amber
+ * line draws under the last phrase: CSS only, so nothing waits for a script, and finished from
+ * the start under reduced motion. Until the app is linked every way in (choosing or dropping a file, Add your
  * CV, Match my CV) goes to Contact (Marketing dev notes, "Temporary destinations"); nothing typed
  * or dropped is read or sent.
  */
@@ -51,6 +85,8 @@ export function HomeHero({
   const ids = useId();
   const tabId = (value: HeroMode) => `${ids}-mode-${value}`;
   const panelId = `${ids}-composer`;
+  const { before, phrase } = heroTitleWords(text.title, text.titleUnderlined);
+  const wordCount = before.length + phrase.length;
 
   function onModeKey(event: KeyboardEvent<HTMLDivElement>) {
     const next = nextTab(HERO_MODES, mode, event.key);
@@ -63,12 +99,18 @@ export function HomeHero({
   return (
     <section className={styles.hero} aria-labelledby={`${ids}-title`}>
       <h1 id={`${ids}-title`} className={styles.title}>
-        {text.title}
+        <HeroWords words={before} from={0} />{" "}
+        <span className={styles.underlined} style={entranceOrder(wordCount - 1)}>
+          <HeroWords words={phrase} from={before.length} />
+        </span>
       </h1>
-      <p className={styles.line}>{text.line}</p>
+      <p className={`${styles.line} ${styles.follow}`} style={entranceOrder(wordCount)}>
+        {text.line}
+      </p>
 
       <div
-        className={styles.modes}
+        className={`${styles.modes} ${styles.follow}`}
+        style={entranceOrder(wordCount + 1)}
         role="tablist"
         aria-label={text.modeLabel}
         onKeyDown={onModeKey}
@@ -90,24 +132,27 @@ export function HomeHero({
         ))}
       </div>
 
-      {/* Keyed by mode, so a switch draws the new composer fading in (about 250ms). */}
-      <div
-        key={mode}
-        id={panelId}
-        role="tabpanel"
-        aria-labelledby={tabId(mode)}
-        className={styles.composer}
-        data-hero-mode={mode}
-      >
-        {mode === "general" ? <GeneralComposer /> : <JobComposer />}
-      </div>
+      {/* The upload box and the line under it arrive together, on load only. */}
+      <div className={`${styles.upload} ${styles.follow}`} style={entranceOrder(wordCount + 2)}>
+        {/* Keyed by mode, so a switch draws the new composer fading in (about 250ms). */}
+        <div
+          key={mode}
+          id={panelId}
+          role="tabpanel"
+          aria-labelledby={tabId(mode)}
+          className={styles.composer}
+          data-hero-mode={mode}
+        >
+          {mode === "general" ? <GeneralComposer /> : <JobComposer />}
+        </div>
 
-      <p className={styles.reassurance}>
-        <span>{text.reassurance}</span>{" "}
-        <Link className={styles.privacy} href={MARKETING_PATHS.privacy}>
-          {text.privacyLink}
-        </Link>
-      </p>
+        <p className={styles.reassurance}>
+          <span>{text.reassurance}</span>{" "}
+          <Link className={styles.privacy} href={MARKETING_PATHS.privacy}>
+            {text.privacyLink}
+          </Link>
+        </p>
+      </div>
     </section>
   );
 }

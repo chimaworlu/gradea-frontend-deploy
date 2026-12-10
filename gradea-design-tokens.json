@@ -742,6 +742,12 @@
       "item padding block": 10,
       "item padding inline": 14,
       "title to line": 2
+    },
+    "hero heading": {
+      "note": "Homepage hero, once on load, CSS only. The heading's words fade up one after another, then the lead, the toggle and the upload box fade in. Once the heading settles a 2px Flagged Amber line draws left to right under the last phrase. Reduced motion: finished, the line already drawn.",
+      "word rise": 6,
+      "word stagger": 60,
+      "underline draw": 600
     }
   },
   "logo": {

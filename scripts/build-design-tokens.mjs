@@ -932,6 +932,21 @@ function buildProductMenu(tokens, css) {
 }
 
 // -----------------------------------------------------------------------------
+// Marketing hero heading
+// -----------------------------------------------------------------------------
+
+function buildHeroHeading(tokens, css) {
+  const m = get(tokens, 'marketing site', 'hero heading');
+  const section = css.section(':root', 'MARKETING HERO HEADING', [
+    'Source: "marketing site > hero heading". The homepage heading, once on load.',
+    'Use only inside prefers-reduced-motion: no-preference.',
+  ]);
+  section.add('--motion-hero-rise', rem(get(m, 'word rise')), `${get(m, 'word rise')}px: each word rises`);
+  section.add('--duration-hero-stagger', `${get(m, 'word stagger')}ms`, 'between words');
+  section.add('--duration-hero-underline', `${get(m, 'underline draw')}ms`, 'the amber line draws');
+}
+
+// -----------------------------------------------------------------------------
 // Assemble
 // -----------------------------------------------------------------------------
 
@@ -961,6 +976,7 @@ function generate(tokens, inputPath, outputPath) {
   buildMotion(tokens, css, REDUCED);
   buildPhoneMenu(tokens, css);
   buildProductMenu(tokens, css);
+  buildHeroHeading(tokens, css);
 
   const rel = (p) => relative(dirname(outputPath), p).replace(/\\/g, '/');
   const header = [

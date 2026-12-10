@@ -2,7 +2,12 @@ import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { HomeHero, nextTab, type HeroMode } from "../components/marketing/home/HomeHero";
+import {
+  HomeHero,
+  heroTitleWords,
+  nextTab,
+  type HeroMode,
+} from "../components/marketing/home/HomeHero";
 import { homeMetadata } from "../components/marketing/home/HomePage";
 import { getContent } from "../lib/content";
 import {
@@ -31,7 +36,8 @@ describe("G1 hero", () => {
   it("has one H1, the line, and General selected by default with the drop zone", () => {
     const general = html("general");
     expect(general.match(/<h1/g)).toHaveLength(1);
-    expect(general).toContain(`>${text.title}<`);
+    const heading = /<h1[^>]*>(.*?)<\/h1>/.exec(general)?.[1] ?? "";
+    expect(heading.replace(/<[^>]*>/g, "")).toBe(text.title);
     expect(general).toContain(`>${text.line}<`);
     expect(general).toMatch(new RegExp(`aria-selected="true"[^>]*>${text.modes.general}<`));
     expect(general).toMatch(new RegExp(`aria-selected="false"[^>]*>${text.modes.jobSpecific}<`));
@@ -108,6 +114,55 @@ describe("hero field focus", () => {
     expect(rule(".linkField")).toMatch(/border-radius: var\(--radius-md\);/);
     expect(rule(".linkField:focus-within")).toMatch(ring);
     expect(rule(".linkInput:focus,\n.linkInput:focus-visible")).toMatch(/outline: none;/);
+  });
+});
+
+describe("hero heading on load", () => {
+  const css = readFileSync("components/marketing/home/HomeHero.module.css", "utf8")
+    .replace(/\r\n/g, "\n")
+    .replace(/\/\*[\s\S]*?\*\//g, "");
+  const start = css.indexOf("@media (prefers-reduced-motion: no-preference) {");
+  const motion = css.slice(start, css.indexOf("\n}", start) + 2);
+  const still = css.replace(motion, "");
+  const body = (source: string, selector: string) =>
+    new RegExp(`\\n\\s*\\${selector} \\{([^}]*)\\}`).exec(source)?.[1] ?? "";
+
+  it("splits the title into words, with the underlined phrase last", () => {
+    expect(text.titleUnderlined).toBe("holding your CV back.");
+    expect(heroTitleWords(text.title, text.titleUnderlined)).toEqual({
+      before: ["Find", "out", "exactly", "what's"],
+      phrase: ["holding", "your", "CV", "back."],
+    });
+  });
+
+  it("the words go in order, then the lead, the toggle and the upload box", () => {
+    const markup = html("general");
+    const words = [...markup.matchAll(/class="[^"]*word[^"]*" style="--order:(\d+)"/g)];
+    expect(words.map((match) => Number(match[1]))).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+    const rest = [...markup.matchAll(/class="[^"]*follow[^"]*" style="--order:(\d+)"/g)];
+    expect(rest.map((match) => Number(match[1]))).toEqual([8, 9, 10]);
+  });
+
+  it("is finished without motion: the text shown and the amber line drawn", () => {
+    expect(start).toBeGreaterThan(0);
+    expect(body(still, ".underlined")).toMatch(
+      /var\(--color-tertiary\)[^;]*100%\s+var\(--border-width-selected\)/,
+    );
+    for (const selector of [".word", ".underlined", ".follow"]) {
+      expect(body(still, selector)).not.toMatch(/opacity|transform|animation/);
+      expect(body(motion, selector)).toMatch(/animation: [^;]* backwards;/);
+      expect(body(motion, selector)).not.toMatch(/infinite/);
+    }
+  });
+
+  it("the line waits for the last word, and takes its timings from the tokens", () => {
+    expect(body(motion, ".underlined")).toMatch(
+      /animation-delay: calc\(var\(--order\) \* var\(--duration-hero-stagger\) \+ var\(--duration-medium\)\);/,
+    );
+    const tokens = readFileSync("styles/tokens.css", "utf8");
+    expect(tokens).toMatch(/--motion-hero-rise: +0\.375rem;/);
+    expect(tokens).toMatch(/--duration-hero-stagger: +60ms;/);
+    expect(tokens).toMatch(/--duration-hero-underline: +600ms;/);
   });
 });
 

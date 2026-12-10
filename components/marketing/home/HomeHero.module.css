@@ -29,6 +29,61 @@
   text-wrap: balance;
 }
 
+/* A block per word, so it can rise; the spaces between stay plain text. */
+.word {
+  display: inline-block;
+}
+
+/* The Flagged Amber line under the last phrase. It is a background, so it takes no space, and
+   "slice" carries it on from one line to the next when the phrase wraps. Drawn by default. */
+.underlined {
+  background: linear-gradient(var(--color-tertiary), var(--color-tertiary)) left bottom / 100%
+    var(--border-width-selected) no-repeat;
+  -webkit-box-decoration-break: slice;
+  box-decoration-break: slice;
+}
+
+/* The upload box and the reassurance line, stacked and centred like the hero itself. */
+.upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+/* ---- On load, once: the words rise in turn, the rest fades in, then the line draws ---- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .word {
+    animation: word-in var(--duration-medium) var(--easing-standard) backwards;
+    animation-delay: calc(var(--order) * var(--duration-hero-stagger));
+  }
+
+  .follow {
+    animation: fade-in var(--duration-medium) var(--easing-standard) backwards;
+    animation-delay: calc(var(--order) * var(--duration-hero-stagger));
+  }
+
+  /* Starts when the last word has settled. */
+  .underlined {
+    animation: underline-draw var(--duration-hero-underline) var(--easing-standard) backwards;
+    animation-delay: calc(var(--order) * var(--duration-hero-stagger) + var(--duration-medium));
+  }
+}
+
+@keyframes word-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-hero-rise));
+  }
+}
+
+@keyframes underline-draw {
+  from {
+    background-size: 0 var(--border-width-selected);
+  }
+}
+
 /* The lead: Inter 16, 32rem wide and centred, so it wraps naturally: two lines on desktop,
    a fuller first line and a shorter second. */
 .line {

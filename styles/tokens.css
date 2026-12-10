@@ -613,6 +613,15 @@
   --space-product-menu-item-block:  0.625rem; /* 10px: item padding top and bottom */
   --space-product-menu-item-inline: 0.875rem; /* 14px: item padding at the sides */
   --space-product-menu-item-gap:    0.125rem; /* 2px: between the title and its line */
+
+  /* ----------------------------------------------------------------------
+   * MARKETING HERO HEADING
+   * Source: "marketing site > hero heading". The homepage heading, once on load.
+   * Use only inside prefers-reduced-motion: no-preference.
+   * ---------------------------------------------------------------------- */
+  --motion-hero-rise:        0.375rem; /* 6px: each word rises */
+  --duration-hero-stagger:   60ms; /* between words */
+  --duration-hero-underline: 600ms; /* the amber line draws */
 }
 
 @media (width < 640px) {
