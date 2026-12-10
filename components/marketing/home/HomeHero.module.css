@@ -292,6 +292,20 @@
   letter-spacing: var(--font-label-large-letter-spacing);
 }
 
+/* A sample file shown as added (G11): its name and a tick on the same line, so nothing moves. */
+.addedFile {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  animation: fade-in var(--duration-medium) var(--easing-standard);
+}
+
+.addedIcon {
+  width: var(--space-16);
+  height: var(--space-16);
+  color: var(--color-success);
+}
+
 .rules {
   margin: 0;
   color: var(--color-on-surface-variant);

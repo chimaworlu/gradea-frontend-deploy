@@ -6,8 +6,8 @@ import { SHOWS_MS, showsFrame } from "../../../lib/marketing/smart-target";
 import { useSequence } from "../../../lib/marketing/use-sequence";
 import report from "../general/GeneralReport.module.css";
 import { SampleRing } from "../general/SampleScore";
+import { FlagLine } from "../FlagLine";
 import { MarketingSection } from "../MarketingShell";
-import { TypedText } from "../Typing";
 import { MatchKeywords } from "./MatchKeywords";
 import styles from "./SmartShows.module.css";
 
@@ -62,15 +62,7 @@ export function SmartShows() {
           "lines",
           <ul className={report.flags}>
             {text.lines.map((line, index) => (
-              <li key={line.tag} className={report.flag}>
-                <p className={report.tag}>{line.tag}</p>
-                <p className={report.flagLine}>
-                  <TypedText text={line.text} typedMs={frame.lines[index]?.typedMs ?? 0} />
-                </p>
-                <p className={report.reason} data-shown={frame.lines[index]?.reasonShown}>
-                  {line.reason}
-                </p>
-              </li>
+              <FlagLine key={line.tag} {...line} frame={frame.lines[index]} />
             ))}
           </ul>,
         )}

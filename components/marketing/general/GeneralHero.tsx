@@ -6,10 +6,10 @@ import { HERO_MS, heroFrame } from "../../../lib/marketing/general";
 import { useSequence } from "../../../lib/marketing/use-sequence";
 import { HeroUpload } from "../HeroUpload";
 import { MarketingSection } from "../MarketingShell";
-import { SampleBars, SampleRing } from "./SampleScore";
+import { ScoreCard } from "./ScoreCard";
 import styles from "./GeneralHero.module.css";
 
-const { hero: text, sample } = getContent("marketing/general-analysis");
+const { hero: text } = getContent("marketing/general-analysis");
 
 /**
  * G2 Hero: the title and the shared upload box on the left, the sample score card on the right
@@ -19,7 +19,6 @@ const { hero: text, sample } = getContent("marketing/general-analysis");
 export function GeneralHero() {
   const card = useRef<HTMLDivElement>(null);
   const { ms, waiting } = useSequence(card, HERO_MS, { onLoad: true });
-  const frame = heroFrame(ms);
 
   return (
     <MarketingSection label={text.title}>
@@ -34,22 +33,7 @@ export function GeneralHero() {
           <p className={styles.reassurance}>{text.reassurance}</p>
         </div>
 
-        <div ref={card} className={styles.card}>
-          <div className={styles.cardHead}>
-            <p className={styles.cardLabel}>{sample.label}</p>
-            <p className={styles.cardNote}>{sample.note}</p>
-          </div>
-          <div className={styles.cardBody} data-reveal={waiting ? "waiting" : "shown"}>
-            <div className={styles.grade}>
-              <SampleRing score={frame.score} track={frame.track} />
-              <div className={styles.status} data-shown={frame.statusShown}>
-                <p className={styles.statusTitle}>{sample.status}</p>
-                <p className={styles.statusLine}>{sample.detail}</p>
-              </div>
-            </div>
-            <SampleBars values={frame.bars} />
-          </div>
-        </div>
+        <ScoreCard ref={card} frame={heroFrame(ms)} waiting={waiting} />
       </div>
     </MarketingSection>
   );

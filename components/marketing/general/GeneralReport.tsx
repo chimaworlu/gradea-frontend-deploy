@@ -9,8 +9,8 @@ import {
   type ReportRegion,
 } from "../../../lib/marketing/general";
 import { useSequence } from "../../../lib/marketing/use-sequence";
+import { FlagLine } from "../FlagLine";
 import { MarketingSection } from "../MarketingShell";
-import { TypedText } from "../Typing";
 import { SampleBars, SampleRing } from "./SampleScore";
 import styles from "./GeneralReport.module.css";
 
@@ -73,20 +73,15 @@ export function GeneralReport() {
         {region(
           "lines",
           <ul className={styles.flags}>
-            {fixed.examples.map((example, index) => {
-              const line = frame.lines[index];
-              return (
-                <li key={example.category} className={styles.flag}>
-                  <p className={styles.tag}>{example.category}</p>
-                  <p className={styles.flagLine}>
-                    <TypedText text={example.before} typedMs={line?.typedMs ?? 0} />
-                  </p>
-                  <p className={styles.reason} data-shown={line?.reasonShown}>
-                    {example.reason}
-                  </p>
-                </li>
-              );
-            })}
+            {fixed.examples.map((example, index) => (
+              <FlagLine
+                key={example.category}
+                tag={example.category}
+                text={example.before}
+                reason={example.reason}
+                frame={frame.lines[index]}
+              />
+            ))}
           </ul>,
         )}
       </div>

@@ -520,8 +520,14 @@
 }
 
 .chip[data-tone="flagged"] {
+  outline: var(--border-width) solid transparent;
   background: var(--color-on-dark-amber-chip-fill);
   color: var(--color-on-dark-amber-text);
+  transition: outline-color var(--duration-medium) var(--easing-standard);
+}
+
+.chip[data-highlight="true"] {
+  outline-color: var(--color-on-dark-amber-text);
 }
 
 /* ---- Replay, once it rests on state 4 ---- */
