@@ -70,7 +70,7 @@ function HeroWords({ words, from }: { words: readonly string[]; from: number }) 
  * G1 Hero: the title and line, the General and Job-specific switch, the composer for the mode
  * (it fades in on a switch, with no fade under reduced motion), then the reassurance line and
  * the Privacy link. On load the heading's words fade up in turn, the rest follows, and a
- * dashed amber line draws under the last phrase: CSS only, so nothing waits for a script, and
+ * dashed amber underline fades in under the last phrase: CSS only, so nothing waits for a script, and
  * finished from the start under reduced motion. Until the app is linked every way in (choosing or
  * dropping a file, Add your CV, Match my CV) goes to Contact (Marketing dev notes, "Temporary
  * destinations"); nothing typed or dropped is read or sent.
@@ -100,10 +100,15 @@ export function HomeHero({
   return (
     <section className={styles.hero} aria-labelledby={`${ids}-title`}>
       <h1 id={`${ids}-title`} className={styles.title}>
-        <HeroWords words={before} from={0} />{" "}
-        <span className={styles.underlined} style={entranceOrder(wordCount - 1)}>
-          <HeroWords words={phrase} from={before.length} />
-        </span>
+        <HeroWords words={before} from={0} /> <HeroWords words={phrase} from={before.length} />
+        {/* The underline only: CSS lays the same line over the words, transparent. */}
+        <span
+          aria-hidden="true"
+          className={styles.underline}
+          style={entranceOrder(wordCount - 1)}
+          data-before={`${before.join(" ")} `}
+          data-phrase={phrase.join(" ")}
+        />
       </h1>
       <p className={`${styles.line} ${styles.follow}`} style={entranceOrder(wordCount)}>
         {text.line}

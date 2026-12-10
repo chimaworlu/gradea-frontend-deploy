@@ -542,6 +542,7 @@
       "text pages (About, Privacy, Terms)": 720,
       "coming-soon page column (G12)": 640,
       "auth form column (A4, A5, A6)": 480,
+      "homepage hero (G1)": 880,
       "homepage hero lead (G1)": 512,
       "reading text": "about 70 characters per line"
     },
@@ -744,13 +745,16 @@
       "title to line": 2
     },
     "hero heading": {
-      "note": "Homepage hero, once on load, CSS only. One line from 768 up, two on phones. The words fade up one after another, then the lead, the toggle and the upload box fade in. Once the heading settles a thin dashed Flagged Amber line with rounded dash ends draws left to right under the last phrase, clear of the descenders. Reduced motion: finished, the line already drawn.",
+      "note": "Homepage hero, once on load, CSS only. Display large, stopped at the max size so that the one line (from 768 up) is never wider than the 640 upload box; two lines on phones. The words fade up one after another, then the lead, the toggle and the upload box fade in. Once the heading settles a native dashed Flagged Amber underline fades in under the last phrase, breaking around the descenders. Reduced motion: finished, the underline shown at once.",
+      "max size": 33,
       "word rise": 6,
       "word stagger": 60,
-      "underline draw": 600,
       "underline thickness": 1.5,
-      "underline dash": 6,
-      "underline gap": 4
+      "underline offset": "0.2em"
+    },
+    "hero upload box": {
+      "note": "Homepage hero, both modes: one white box, 640 wide at most (the form column), with a dashed slate border, card radius 8 and no shadow. At least this tall from 768 up.",
+      "min height": 200
     }
   },
   "logo": {

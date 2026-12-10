@@ -807,6 +807,8 @@ function buildLayout(tokens, css) {
   section.add('--layout-max-width-form', rem(form), `${form}px: form and waitlist column`);
   const auth = get(widths, 'auth form column (A4, A5, A6)');
   section.add('--layout-max-width-auth', rem(auth), `${auth}px: sign up, log in, reset, Google link`);
+  const hero = get(widths, 'homepage hero (G1)');
+  section.add('--layout-max-width-hero', rem(hero), `${hero}px: the homepage hero block`);
   const heroLead = get(widths, 'homepage hero lead (G1)');
   section.add('--layout-max-width-hero-lead', rem(heroLead), `${heroLead}px: the homepage hero lead, two lines on desktop`);
   section.add('--layout-max-width-reading', '70ch', 'about 70 characters per line');
@@ -932,22 +934,24 @@ function buildProductMenu(tokens, css) {
 }
 
 // -----------------------------------------------------------------------------
-// Marketing hero heading
+// Marketing hero: the heading and the upload box
 // -----------------------------------------------------------------------------
 
-function buildHeroHeading(tokens, css) {
+function buildHero(tokens, css) {
   const m = get(tokens, 'marketing site', 'hero heading');
-  const section = css.section(':root', 'MARKETING HERO HEADING', [
-    'Source: "marketing site > hero heading". The homepage heading, once on load.',
+  const section = css.section(':root', 'MARKETING HERO', [
+    'Source: "marketing site > hero heading" and "hero upload box".',
     'The motion values: only inside prefers-reduced-motion: no-preference.',
   ]);
-  const size = (name, key, note) => section.add(name, rem(get(m, key)), `${get(m, key)}px: ${note}`);
-  size('--motion-hero-rise', 'word rise', 'each word rises');
+  const max = get(m, 'max size');
+  section.add('--font-hero-title-size', `min(var(--font-display-large-size), ${rem(max)})`, `display large, ${max}px at most: one line no wider than the upload box`);
+  section.add('--motion-hero-rise', rem(get(m, 'word rise')), `${get(m, 'word rise')}px: each word rises`);
   section.add('--duration-hero-stagger', `${get(m, 'word stagger')}ms`, 'between words');
-  section.add('--duration-hero-underline', `${get(m, 'underline draw')}ms`, 'the dashed line draws');
-  size('--size-hero-underline', 'underline thickness', 'the dashed line');
-  size('--size-hero-dash', 'underline dash', 'one dash, round ends included');
-  size('--space-hero-dash', 'underline gap', 'between dashes');
+  const line = get(m, 'underline thickness');
+  section.add('--size-hero-underline', rem(line), `${line}px: the dashed underline`);
+  section.add('--space-hero-underline', get(m, 'underline offset'), 'below the baseline');
+  const box = get(tokens, 'marketing site', 'hero upload box', 'min height');
+  section.add('--size-hero-upload', rem(box), `${box}px: the upload box, at least, from 768 up`);
 }
 
 // -----------------------------------------------------------------------------
@@ -980,7 +984,7 @@ function generate(tokens, inputPath, outputPath) {
   buildMotion(tokens, css, REDUCED);
   buildPhoneMenu(tokens, css);
   buildProductMenu(tokens, css);
-  buildHeroHeading(tokens, css);
+  buildHero(tokens, css);
 
   const rel = (p) => relative(dirname(outputPath), p).replace(/\\/g, '/');
   const header = [

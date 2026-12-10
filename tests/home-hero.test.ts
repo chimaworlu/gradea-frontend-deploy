@@ -142,26 +142,29 @@ describe("hero heading on load", () => {
     expect(rest.map((match) => Number(match[1]))).toEqual([8, 9, 10]);
   });
 
-  it("draws a dashed Flagged Amber line with round ends under the phrase; no italic or highlight", () => {
-    const line = body(still, ".underlined");
-    expect(line.match(/radial-gradient\(/g)).toHaveLength(2);
-    expect(line).toMatch(/var\(--color-tertiary\)/);
-    expect(line).toMatch(/background-repeat: no-repeat, repeat-x, repeat-x, repeat-x;/);
-    expect(line).toMatch(/padding-bottom: var\(--space-4\);/);
-    expect(css).not.toMatch(/italic|highlight|--color-tertiary-container/);
-    // Drawn at rest (the cover has no width); it starts fully covered, once the words settle.
-    expect(line).toMatch(/background-size:\s*0 var\(--space-4\),/);
-    expect(css).toMatch(
-      /@keyframes underline-draw \{\s*from \{\s*background-size:\s*100% var\(--space-4\),/,
+  it("underlines the phrase with a native dashed Flagged Amber line that fades in", () => {
+    const line = body(still, ".underline::after");
+    expect(line).toMatch(/text-decoration: underline dashed var\(--color-tertiary\);/);
+    expect(line).toMatch(/text-decoration-thickness: var\(--size-hero-underline\);/);
+    expect(line).toMatch(/text-decoration-skip-ink: auto;/);
+    expect(line).toMatch(/text-underline-offset: var\(--space-hero-underline\);/);
+    // On a transparent copy of the line, hidden from screen readers and not in the H1's text.
+    expect(body(still, ".underline")).toMatch(/inset: 0;\s*color: transparent;/);
+    const heading = /<h1[^>]*>(.*?)<\/h1>/.exec(html("general"))?.[1] ?? "";
+    expect(heading).toMatch(
+      /<span aria-hidden="true"[^>]*data-before="Find out exactly what's " data-phrase="holding your CV back\."><\/span>$/,
     );
-    expect(body(motion, ".underlined")).toMatch(
+    expect(css).not.toMatch(/italic|highlight|gradient|--color-tertiary-container/);
+    // It fades in, once the last word has settled.
+    expect(body(motion, ".underline")).toMatch(/animation: fade-in /);
+    expect(body(motion, ".underline")).toMatch(
       /animation-delay: calc\(var\(--order\) \* var\(--duration-hero-stagger\) \+ var\(--duration-medium\)\);/,
     );
   });
 
   it("is finished without motion, and takes its values from the tokens", () => {
     expect(start).toBeGreaterThan(0);
-    for (const selector of [".word", ".underlined", ".follow"]) {
+    for (const selector of [".word", ".underline", ".follow"]) {
       expect(body(still, selector)).not.toMatch(/opacity|transform:|animation/);
       expect(body(motion, selector)).toMatch(/animation: [^;]* backwards;/);
       expect(body(motion, selector)).not.toMatch(/infinite/);
@@ -169,14 +172,35 @@ describe("hero heading on load", () => {
     const tokens = readFileSync("styles/tokens.css", "utf8");
     expect(tokens).toMatch(/--motion-hero-rise: +0\.375rem;/);
     expect(tokens).toMatch(/--duration-hero-stagger: +60ms;/);
-    expect(tokens).toMatch(/--duration-hero-underline: +600ms;/);
     expect(tokens).toMatch(/--size-hero-underline: +0\.09375rem;/);
+    expect(tokens).toMatch(/--space-hero-underline: +0\.2em;/);
   });
 
-  it("keeps the heading on one line from 768 up; the fluid size makes it fit", () => {
+  it("keeps the heading on one line from 768 up, sized to be no wider than the box", () => {
     expect(css).toMatch(/@media \(width >= 48rem\) \{\s*\.title \{\s*white-space: nowrap;/);
     expect(body(still, ".title")).toMatch(/font: var\(--font-display-large\);/);
+    expect(body(still, ".title")).toMatch(/font-size: var\(--font-hero-title-size\);/);
     expect(body(still, ".title")).not.toMatch(/max-width|nowrap/);
+    expect(readFileSync("styles/tokens.css", "utf8")).toMatch(
+      /--font-hero-title-size: +min\(var\(--font-display-large-size\), 2\.0625rem\);/,
+    );
+  });
+
+  it("is an 880 block with a 40 tall toggle and a 640 box, about 200 tall from 768 up", () => {
+    const tokens = readFileSync("styles/tokens.css", "utf8");
+    expect(body("\n" + css, ".hero")).toMatch(
+      /max-width: calc\(var\(--layout-max-width-hero\) \+ var\(--space-page-gutter\) \* 2\);/,
+    );
+    expect(tokens).toMatch(/--layout-max-width-hero: +55rem;/);
+    expect(body(still, ".mode")).toMatch(
+      /min-height: calc\(var\(--size-button-marketing\) - var\(--border-width\) \* 2\);/,
+    );
+    expect(body(still, ".composer")).toMatch(/max-width: var\(--layout-max-width-form\);/);
+    expect(tokens).toMatch(/--layout-max-width-form: +40rem;/);
+    expect(css).toMatch(
+      /@media \(width >= 48rem\) \{\s*\.card \{\s*min-height: var\(--size-hero-upload\);/,
+    );
+    expect(tokens).toMatch(/--size-hero-upload: +12\.5rem;/);
   });
 
   it("both composers are one white box with a dashed slate border and no shadow", () => {

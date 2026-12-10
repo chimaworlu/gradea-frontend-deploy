@@ -1,10 +1,10 @@
-/* G1 Hero. Token variables only. Centred in the 1120 column on Warm Paper. */
+/* G1 Hero. Token variables only. One centred block, 880 wide at most, on Warm Paper. */
 
 .hero {
   display: flex;
   flex-direction: column;
   align-items: center;
-  max-width: calc(var(--layout-max-width-marketing) + var(--space-page-gutter) * 2);
+  max-width: calc(var(--layout-max-width-hero) + var(--space-page-gutter) * 2);
   margin: 0 auto;
   padding: var(--space-32) var(--space-page-gutter);
   text-align: center;
@@ -19,12 +19,14 @@
   }
 }
 
-/* Lora Medium, display large: fluid up to 44, which fits the column on one line from 768. Two
-   lines on phones. */
+/* Lora Medium, display large stopped at 33: on one line (from 768) it is never wider than the
+   640 upload box. Two lines on phones. */
 .title {
+  position: relative;
   margin: 0;
   color: var(--color-on-surface);
   font: var(--font-display-large);
+  font-size: var(--font-hero-title-size);
   letter-spacing: var(--font-display-large-letter-spacing);
   text-wrap: balance;
 }
@@ -41,40 +43,26 @@
   display: inline-block;
 }
 
-/* The dashed Flagged Amber line under the last phrase, drawn by default. It is a background, so
-   it takes no space and carries on from one line to the next when the phrase wraps; the padding
-   only lowers it clear of the descenders (on inline text it moves nothing). Layers: the cover,
-   in the page's colour, then the straight part of a dash and its two round ends, repeated. */
-.underlined {
-  --half: calc(var(--size-hero-underline) / 2);
-  --tile: calc(var(--size-hero-dash) + var(--space-hero-dash)) var(--size-hero-underline);
+/* The native dashed underline, Flagged Amber. It breaks around g and y. Browsers restart the
+   dashes at each element, so on the separate words they would clump at every space. It sits on
+   a transparent copy of the heading instead, laid exactly over it, with the phrase in one piece. */
+.underline {
+  position: absolute;
+  inset: 0;
+  color: transparent;
+  pointer-events: none;
+}
 
-  padding-bottom: var(--space-4);
-  background-image:
-    linear-gradient(var(--color-surface), var(--color-surface)),
-    linear-gradient(
-      90deg,
-      transparent var(--half),
-      var(--color-tertiary) var(--half) calc(var(--size-hero-dash) - var(--half)),
-      transparent 0
-    ),
-    radial-gradient(circle at var(--half) 50%, var(--color-tertiary) var(--half), transparent 0),
-    radial-gradient(
-      circle at calc(var(--size-hero-dash) - var(--half)) 50%,
-      var(--color-tertiary) var(--half),
-      transparent 0
-    );
-  background-position:
-    right bottom,
-    left bottom,
-    left bottom,
-    left bottom;
-  background-repeat: no-repeat, repeat-x, repeat-x, repeat-x;
-  background-size:
-    0 var(--space-4),
-    var(--tile),
-    var(--tile),
-    var(--tile);
+.underline::before {
+  content: attr(data-before);
+}
+
+.underline::after {
+  content: attr(data-phrase);
+  text-decoration: underline dashed var(--color-tertiary);
+  text-decoration-thickness: var(--size-hero-underline);
+  text-decoration-skip-ink: auto;
+  text-underline-offset: var(--space-hero-underline);
 }
 
 /* The upload box and the reassurance line, stacked and centred like the hero itself. */
@@ -85,7 +73,7 @@
   width: 100%;
 }
 
-/* ---- On load, once: the words rise in turn, the rest fades in, then the line draws ---- */
+/* ---- On load, once: the words rise in turn, the rest fades in, then the underline ---- */
 
 @media (prefers-reduced-motion: no-preference) {
   .word {
@@ -99,8 +87,8 @@
   }
 
   /* Starts when the last word has settled. */
-  .underlined {
-    animation: underline-draw var(--duration-hero-underline) var(--easing-standard) backwards;
+  .underline {
+    animation: fade-in var(--duration-medium) var(--easing-standard) backwards;
     animation-delay: calc(var(--order) * var(--duration-hero-stagger) + var(--duration-medium));
   }
 }
@@ -109,17 +97,6 @@
   from {
     opacity: 0;
     transform: translateY(var(--motion-hero-rise));
-  }
-}
-
-/* The line is uncovered from the left: the cover over the dashes shrinks to the right. */
-@keyframes underline-draw {
-  from {
-    background-size:
-      100% var(--space-4),
-      var(--tile),
-      var(--tile),
-      var(--tile);
   }
 }
 
@@ -147,9 +124,9 @@
   background: var(--color-surface-container-lowest);
 }
 
-/* The mode toggle is 36 tall (44 on phones). */
+/* The toggle is 320 wide and 40 tall with its border (the tabs are 44 on phones). */
 .mode {
-  min-height: var(--size-button-small);
+  min-height: calc(var(--size-button-marketing) - var(--border-width) * 2);
   padding: 0 var(--space-16);
   border: 0;
   background: none;
@@ -172,11 +149,11 @@
   color: var(--color-on-primary-container);
 }
 
-/* ---- The composer: 760 wide, fading in on a mode switch ---- */
+/* ---- The composer: 640 wide at most, fading in on a mode switch ---- */
 
 .composer {
   width: 100%;
-  max-width: calc(var(--layout-max-width-form) + var(--space-96) + var(--space-24));
+  max-width: var(--layout-max-width-form);
   margin-top: var(--space-24);
   text-align: left;
   animation: fade-in var(--duration-medium) var(--easing-standard);
@@ -443,6 +420,31 @@
 .privacy:hover {
   text-decoration: underline;
   text-decoration-thickness: var(--border-width);
+}
+
+/* From 768 both boxes are about 200 tall: General at least that, Job-specific with less space
+   between its rows, so the paste box keeps its three lines. */
+@media (width >= 48rem) {
+  .card {
+    min-height: var(--size-hero-upload);
+  }
+
+  .dropZone {
+    justify-content: center;
+    padding-block: var(--space-24);
+  }
+
+  .jobCard {
+    padding-block: var(--space-8) var(--space-12);
+  }
+
+  .sourcePanel {
+    padding-bottom: var(--space-12);
+  }
+
+  .jobActions {
+    padding-top: var(--space-12);
+  }
 }
 
 /* Phones: 24 above the title; tabs and buttons at least 44 tall; Add your CV and Match my CV
