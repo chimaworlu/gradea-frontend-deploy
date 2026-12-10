@@ -10,11 +10,22 @@ export function ScoreForReaders({ score }: { score: number }) {
   return <span className={motion.visuallyHidden}>{fillPlaceholders(sample.outOf, { score })}</span>;
 }
 
-/** The sample grade's ring on navy: `track` is how much of the track is drawn, 0 to 1. */
-export function SampleRing({ score, track = 1 }: { score: number; track?: number }) {
+/**
+ * The sample grade's ring on navy: `track` is how much of the track is drawn, 0 to 1, and `final`
+ * the score it counts to.
+ */
+export function SampleRing({
+  score,
+  track = 1,
+  final = sample.score,
+}: {
+  score: number;
+  track?: number;
+  final?: number;
+}) {
   return (
     <div className={styles.ring}>
-      <ScoreForReaders score={sample.score} />
+      <ScoreForReaders score={final} />
       <svg viewBox="0 0 100 100" className={styles.ringSvg} aria-hidden="true">
         <circle
           className={styles.ringTrack}

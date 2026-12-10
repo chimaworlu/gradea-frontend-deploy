@@ -181,3 +181,28 @@ Noted 10 December 2026 on branch `feat/phase-9-general-analysis` (local, not yet
 - ⚠️ **The share image has no design.** It is the logo and the homepage heading on Warm Paper, made from the site's own fonts and colours, so it suits every page.
 - ⚠️ **No shadow on the level card.** The notes ask for a soft shadow, but cards are flat (design-system-rules section 5) and there is no token for it. Only the locked card and the Unlock chip float, with `--shadow-floating`.
 - ⚠️ **Two G2 notes files.** `marketing-general-dev-notes.md` stops before the exact answers, the Smart Target band and the final CTA; `General Analysis page-dev-notes.md` has them and was used.
+
+---
+
+## Phase 9: Marketing Site (Smart Target page, G3)
+
+Noted 10 December 2026 on branch `feat/phase-9-smart-target` (local, not yet on `origin/staging`).
+
+- ✅ **G3 at `/smart-target`**, every section in the notes' order: Hero, Paste a link, What your match shows, From generic to tailored, What Free shows, Questions, the General Analysis band and the final CTA. Built at the current type scale, not the PNG's. Content in `content/marketing/smart-target.json`.
+- ✅ **Shared, not copied:** the Job-specific composer (`JobComposer`), the platforms row, the Before and After rows, the What Free shows panel, and the band to the other product now serve the homepage, G2 and G3. The homepage and G2 measure the same as before.
+- ✅ **Animations** (G3 notes): plain functions of time in `lib/marketing/smart-target.ts`, tested there, on the same GSAP clock as G2. Each plays once at about half visible. Using the hero's composer stops its demo and finishes the card; any click in What Free shows stops that one. Reduced motion and no JavaScript show everything finished.
+- ✅ **Free never gets a missing keyword's name** (PRD Section 12.2, FR-36): What Free shows holds only a number, and draws that many identical "Locked" chips. A test checks its HTML and its content. The same made-up names do appear in the hero card and What your match shows, as designed: those picture a full match.
+- ✅ **The hero's match card is never empty** (10 Dec, updated notes): it plays on load beside the composer's typing, not after it, in about 2 seconds. Its text and headings are there from the first paint; the ring and the keyword rows wait unseen, so no bare 0 or stray tick shows.
+- ✅ **The hero's typed job and link are placeholders**, so the real fields are always empty, and they go back to their own wording as soon as the visitor uses them.
+- ✅ **Temporary destinations:** Match my CV, Add your CV, a dropped file and Contact us go to Contact; Get PRO and the unlock pill go to `/pricing`; See General Analysis goes to `/general-analysis`. Contact (with its "opening soon" note) and Pricing do not exist yet.
+- ✅ **Search basics:** the notes' title and description, canonical address, FAQ data from the same items, the shared share image, and the page is in the sitemap.
+- ✅ **Checked** at 320, 375, 390, 768, 1024 and 1440: no sideways scroll, and no section changes height while it plays (1440 and 320).
+- ⚠️ **Build Plan items to tick**, in the backend master, Phase 9:
+  - "Pages per PRD Section 24": the General Analysis page (G2) and the Smart Target page (G3) are built. Pricing, Privacy, Terms, Contact, About and 404 are not.
+  - "Page titles, descriptions and one share image for G2 and G3": done, can be ticked.
+  - "One shared upload component across Homepage, G2, G3 and the in-app Upload screen": done for the three marketing pages; the app's Upload screen still has its own.
+  - "Search and AI-search basics": the sitemap has `/`, G2 and G3; robots.txt, llms.txt, Organization and SoftwareApplication data are still to do.
+- ⚠️ **Locked chips are neutral, not amber.** The design draws them amber, but locked items are never amber or green (design-system-rules section 2). "Missing 2" beside them stays amber.
+- ⚠️ **The title has no "resume".** The copy rules ask for it in marketing titles; the notes give an exact title without it, which is used.
+- ⚠️ **The hero's sample job text is not in the design.** It types three short lines taken from the Job loaded card: "Lead event planning. Own budgeting and vendors. Find sponsorship."
+- ⚠️ **The G3 designs are not in `docs/design/`.** They were read from the founder's Desktop folder "smart target".

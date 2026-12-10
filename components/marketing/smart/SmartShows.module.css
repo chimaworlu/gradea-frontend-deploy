@@ -1,0 +1,25 @@
+/* G3 What your match shows: how its regions come in. The panel itself is the General page's
+   report panel. Token variables only. */
+
+/* A region fades in, and its badge and name slide up into place. */
+.region {
+  transition: opacity var(--duration-medium) var(--easing-standard);
+}
+
+.region[data-shown="false"] {
+  opacity: 0;
+}
+
+.callout {
+  transition: transform var(--duration-medium) var(--easing-standard);
+}
+
+.region[data-shown="false"] .callout {
+  transform: translateY(var(--space-8));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .region[data-reveal="waiting"] {
+    opacity: 0;
+  }
+}

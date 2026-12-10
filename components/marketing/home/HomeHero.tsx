@@ -1,19 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useId, useState, type KeyboardEvent } from "react";
+import { Fragment, useId } from "react";
 import { getContent } from "../../../lib/content";
-import { MARKETING_PATHS, getStartedPath } from "../../../lib/marketing/links";
-import { FieldIcon } from "../../icons/FieldIcon";
-import { DropCard, HeroUpload } from "../HeroUpload";
-import { useTypingPlaceholder } from "../Typing";
+import { MARKETING_PATHS } from "../../../lib/marketing/links";
+import { HeroUpload } from "../HeroUpload";
+import { JobComposer } from "../JobComposer";
 import { HeroModeToggle } from "./HeroModeToggle";
-import { entranceOrder, nextTab, type HeroMode } from "./hero-tabs";
+import { entranceOrder, type HeroMode } from "./hero-tabs";
 import styles from "./HomeHero.module.css";
-
-export type JobSource = "paste" | "link";
-
-const JOB_SOURCES: readonly JobSource[] = ["paste", "link"];
 
 /** The control "Try it with your CV" focuses in the hero's composer, whichever mode it is in. */
 export const HERO_FOCUS_ATTRIBUTE = "data-hero-focus";
@@ -103,113 +98,5 @@ export function HomeHero({
         </p>
       </div>
     </section>
-  );
-}
-
-/** Job-specific: Paste text or From a link, then Add your CV and Match my CV. */
-function JobComposer() {
-  const text = getContent("marketing/home").hero.job;
-  const [source, setSource] = useState<JobSource>("paste");
-  const ids = useId();
-  const tabId = (value: JobSource) => `${ids}-source-${value}`;
-  const panelId = `${ids}-source`;
-
-  function onSourceKey(event: KeyboardEvent<HTMLDivElement>) {
-    const next = nextTab(JOB_SOURCES, source, event.key);
-    if (next === undefined) return;
-    event.preventDefault();
-    setSource(next);
-    document.getElementById(tabId(next))?.focus();
-  }
-
-  return (
-    <DropCard className={styles.jobCard}>
-      <div
-        className={styles.sources}
-        role="tablist"
-        aria-label={text.sourceLabel}
-        onKeyDown={onSourceKey}
-      >
-        {JOB_SOURCES.map((value) => (
-          <button
-            key={value}
-            id={tabId(value)}
-            type="button"
-            role="tab"
-            className={styles.source}
-            aria-selected={source === value}
-            aria-controls={panelId}
-            tabIndex={source === value ? 0 : -1}
-            onClick={() => setSource(value)}
-          >
-            {text.tabs[value]}
-          </button>
-        ))}
-      </div>
-      <div
-        id={panelId}
-        role="tabpanel"
-        aria-labelledby={tabId(source)}
-        className={styles.sourcePanel}
-      >
-        {source === "paste" ? <PasteField /> : <LinkField />}
-      </div>
-      <div className={styles.jobActions}>
-        <div className={styles.addCvRow}>
-          <Link className={styles.secondary} href={getStartedPath()}>
-            <FieldIcon name="paperclip" className={styles.buttonIcon} />
-            {text.addCv}
-          </Link>
-          <span className={styles.rules}>{text.rules}</span>
-        </div>
-        <Link className={styles.primary} href={getStartedPath()}>
-          {text.match}
-          <FieldIcon name="arrowRight" className={styles.buttonIcon} />
-        </Link>
-      </div>
-    </DropCard>
-  );
-}
-
-/** "Paste the job description here" types itself once, and stops when the box is focused. */
-function PasteField() {
-  const text = getContent("marketing/home").hero.job;
-  const { ref, placeholder } = useTypingPlaceholder<HTMLTextAreaElement>(text.pastePlaceholder);
-  return (
-    <textarea
-      ref={ref}
-      className={styles.paste}
-      aria-label={text.pasteLabel}
-      placeholder={placeholder}
-      rows={3}
-      data-hero-focus
-    />
-  );
-}
-
-/** "Paste the link to the job here" types itself once, with the helper line under the field. */
-function LinkField() {
-  const text = getContent("marketing/home").hero.job;
-  const { ref, placeholder } = useTypingPlaceholder<HTMLInputElement>(text.linkPlaceholder);
-  const helperId = useId();
-  return (
-    <div className={styles.linkBlock}>
-      <div className={styles.linkField}>
-        <FieldIcon name="link" className={styles.linkIcon} />
-        <input
-          ref={ref}
-          type="url"
-          inputMode="url"
-          className={styles.linkInput}
-          aria-label={text.linkLabel}
-          aria-describedby={helperId}
-          placeholder={placeholder}
-          data-hero-focus
-        />
-      </div>
-      <p id={helperId} className={styles.helper}>
-        {text.linkHelper}
-      </p>
-    </div>
   );
 }

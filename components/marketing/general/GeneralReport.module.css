@@ -63,10 +63,12 @@
   gap: var(--space-12);
 }
 
-/* The numbered white badge, 32, with a 44 tap area. */
+/* The numbered white badge, 32. On G2 it is a button, with a 44 tap area. */
 .badge {
   position: relative;
+  display: grid;
   flex-shrink: 0;
+  place-items: center;
   width: var(--space-32);
   height: var(--space-32);
   padding: 0;
@@ -76,17 +78,20 @@
   color: var(--color-primary);
   font: var(--font-label-large);
   letter-spacing: var(--font-label-large-letter-spacing);
-  cursor: pointer;
   transition: background-color var(--duration-fast) var(--easing-standard);
 }
 
-.badge::after {
+button.badge {
+  cursor: pointer;
+}
+
+button.badge::after {
   position: absolute;
   inset: calc((var(--space-32) - var(--size-touch-target)) / 2);
   content: "";
 }
 
-.badge:hover,
+button.badge:hover,
 .badge[aria-pressed="true"] {
   background: var(--color-primary-container);
 }

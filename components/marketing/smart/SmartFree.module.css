@@ -1,0 +1,90 @@
+/* G3 What Free shows: the open group's keywords. The panel itself is shared with the General page
+   (FreeDemo). Token variables only. Green is found, amber is missing; locked is neutral with a
+   lock, never amber or green. */
+
+.open {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.open .label {
+  margin-top: var(--space-16);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-extra-small);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-body-extra-small-letter-spacing);
+}
+
+/* The lines sit close under their own label. */
+.open .label + ul {
+  margin-top: var(--space-8);
+}
+
+.keywords {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  margin-top: var(--space-8);
+}
+
+.kind {
+  color: var(--color-on-secondary-container);
+  font: var(--font-body-extra-small);
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--font-body-extra-small-letter-spacing);
+}
+
+.kind[data-kind="missing"] {
+  color: var(--color-on-tertiary-container);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-sm);
+  font: var(--font-body-extra-small);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-body-extra-small-letter-spacing);
+}
+
+.chip[data-kind="found"] {
+  background: var(--color-secondary-container);
+  color: var(--color-on-secondary-container);
+}
+
+.chip[data-kind="locked"] {
+  background: var(--color-surface-container);
+  color: var(--color-on-surface-variant);
+}
+
+.chipIcon {
+  width: var(--space-16);
+  height: var(--space-16);
+}
+
+.note {
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-extra-small);
+  letter-spacing: var(--font-body-extra-small-letter-spacing);
+}
+
+.open,
+.part {
+  transition: opacity var(--duration-medium) var(--easing-standard);
+}
+
+.open[data-shown="false"],
+.part[data-shown="false"] {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .open[data-reveal="waiting"] {
+    opacity: 0;
+  }
+}

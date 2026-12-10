@@ -1,0 +1,75 @@
+/* G3: the sample match's Found and Missing keywords on navy. Token variables only. Small text:
+   this is a picture of a report. Green is found, amber is missing. */
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-16);
+}
+
+.heading {
+  margin: 0;
+  padding-bottom: var(--space-8);
+  color: var(--color-on-dark-green-text);
+  font: var(--font-body-extra-small);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-body-extra-small-letter-spacing);
+}
+
+.count {
+  font-variant-numeric: tabular-nums;
+}
+
+.column[data-kind="missing"] .heading {
+  color: var(--color-on-dark-amber-text);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.word {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-8) 0;
+  border-top: var(--border-width) solid var(--color-on-dark-track);
+  color: var(--color-on-dark-text);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+.icon {
+  flex-shrink: 0;
+  width: var(--space-16);
+  height: var(--space-16);
+  color: var(--color-on-dark-green-text);
+}
+
+.column[data-kind="missing"] .icon {
+  color: var(--color-on-dark-amber-text);
+}
+
+.heading,
+.word {
+  transition:
+    opacity var(--duration-medium) var(--easing-standard),
+    background-color var(--duration-medium) var(--easing-standard);
+}
+
+.columns [data-shown="false"] {
+  opacity: 0;
+}
+
+/* The one soft amber highlight on the missing rows. */
+.column[data-highlight="true"] .word {
+  background: var(--color-on-dark-amber-chip-fill);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .list[data-reveal="waiting"] {
+    opacity: 0;
+  }
+}

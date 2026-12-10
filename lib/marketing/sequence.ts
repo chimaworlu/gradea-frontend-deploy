@@ -1,4 +1,8 @@
-import { GENERAL_COUNT_MS, MARKETING_TYPING_MS_PER_CHARACTER } from "../config";
+import {
+  GENERAL_COUNT_MS,
+  GENERAL_LINE_GAP_MS,
+  MARKETING_TYPING_MS_PER_CHARACTER,
+} from "../config";
 
 /**
  * Sequences as plain functions of time: a section works out what it shows from the ms since it
@@ -21,4 +25,23 @@ export function counted(score: number, ms: number, at: number): number {
 /** How long a text takes to type. */
 export function typingMs(text: string): number {
   return Array.from(text).length * MARKETING_TYPING_MS_PER_CHARACTER;
+}
+
+/** Lines that type one after another: when each starts, when its reason follows, and the end. */
+export function linesSchedule(lines: readonly string[], from: number) {
+  let at = from;
+  const times = lines.map((line) => {
+    const typeAt = at;
+    const reasonAt = typeAt + typingMs(line);
+    at = reasonAt + GENERAL_LINE_GAP_MS;
+    return { typeAt, reasonAt };
+  });
+  return { times, end: at };
+}
+
+export function linesFrame(ms: number, { times }: ReturnType<typeof linesSchedule>) {
+  return times.map(({ typeAt, reasonAt }) => ({
+    typedMs: ms - typeAt,
+    reasonShown: ms >= reasonAt,
+  }));
 }

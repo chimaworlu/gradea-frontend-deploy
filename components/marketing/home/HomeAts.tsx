@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useReducer, useRef, type CSSProperties } from "react";
 import { HOME_ATS_CHIP_STAGGER_MS, HOME_ATS_ROW_STAGGER_MS } from "../../../lib/config";
 import { fillPlaceholders, getContent } from "../../../lib/content";
@@ -18,18 +17,13 @@ import { loadGsap } from "../../../lib/marketing/gsap";
 import { onceHalfVisible } from "../../../lib/marketing/motion";
 import { useReducedMotion } from "../../../lib/marketing/use-reduced-motion";
 import { FieldIcon } from "../../icons/FieldIcon";
+import { JobPlatforms } from "../JobPlatforms";
 import { MarketingSection } from "../MarketingShell";
 import motion from "../motion.module.css";
 import styles from "./HomeAts.module.css";
 import { useFitScale } from "./useFitScale";
 
 const text = getContent("marketing/home").ats;
-
-/** The logo files' own sizes (public/marketing/ats-logos), so each keeps its shape. */
-const LOGO_SIZE: Record<string, { width: number; height: number }> = {
-  workable: { width: 492, height: 81 },
-};
-const DEFAULT_LOGO_SIZE = { width: 216, height: 60 };
 
 type Delay = CSSProperties & Record<"--delay", string>;
 const delay = (ms: number, reduced: boolean): Delay => ({ "--delay": reduced ? "0ms" : `${ms}ms` });
@@ -82,26 +76,7 @@ export function HomeAts({ initial = ATS_INITIAL }: { initial?: AtsState }) {
 
   return (
     <MarketingSection title={text.title} line={text.line} centred>
-      <div className={styles.platforms}>
-        <p className={styles.platformsLabel}>{text.platformsLabel}</p>
-        <ul className={styles.logos}>
-          {text.platforms.map((platform) => {
-            const size = LOGO_SIZE[platform.key] ?? DEFAULT_LOGO_SIZE;
-            return (
-              <li key={platform.key}>
-                <Image
-                  className={styles.logo}
-                  data-platform={platform.key}
-                  src={`/marketing/ats-logos/${platform.key}.svg`}
-                  alt={platform.name}
-                  width={size.width}
-                  height={size.height}
-                />
-              </li>
-            );
-          })}
-        </ul>
-      </div>
+      <JobPlatforms />
 
       <div ref={panel} className={styles.panel} data-stage={frame.stage}>
         <p className={motion.visuallyHidden}>{text.description}</p>
