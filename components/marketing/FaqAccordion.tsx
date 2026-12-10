@@ -7,18 +7,19 @@ import styles from "./FaqAccordion.module.css";
 
 export type FaqItem = { question: string; answer: string };
 
-/** The rows open after a press on one row: only that row changes (Marketing dev notes). */
-export function toggleRow(open: ReadonlySet<number>, row: number): Set<number> {
-  const next = new Set(open);
-  if (next.has(row)) next.delete(row);
-  else next.add(row);
-  return next;
+/**
+ * The open row after a press on one row (Marketing FAQ rule, 10 Dec): one row open at a time. A
+ * press on a closed row opens it and closes the one that was open; a press on the open row
+ * closes it. null means every row is closed.
+ */
+export function toggleRow(open: number | null, row: number): number | null {
+  return open === row ? null : row;
 }
 
 /**
- * The marketing FAQ (Marketing dev notes, "FAQ lists are accordions"): every row closed on load,
- * several can be open at once, and a press toggles only that row. A plus when closed, a minus
- * when open, and a hairline under each row. Each question is a real button, so Enter and Space
+ * The marketing FAQ (Marketing dev notes, "FAQ lists are accordions"): every row closed on load
+ * and one row open at a time: opening a row closes the open one, which slides shut as the new
+ * one slides open. A plus when closed, a minus when open, and a hairline under each row. Each question is a real button, so Enter and Space
  * work. The answers are in the page's HTML even while closed, for search and for the FAQ
  * structured data, which is built from the same items. The answer opens with a short height
  * animation, with none under reduced motion. Inside a RevealGroup, `revealFrom` makes each row
@@ -33,13 +34,13 @@ export function FaqAccordion({
   headingLevel?: 2 | 3 | 4;
   revealFrom?: number;
 }) {
-  const [open, setOpen] = useState<ReadonlySet<number>>(() => new Set());
+  const [open, setOpen] = useState<number | null>(null);
   const id = useId();
   const Heading = headingLevel === 2 ? "h2" : headingLevel === 4 ? "h4" : "h3";
   return (
     <div className={styles.list}>
       {items.map((item, row) => {
-        const isOpen = open.has(row);
+        const isOpen = open === row;
         const buttonId = `${id}-question-${row}`;
         const panelId = `${id}-answer-${row}`;
         const reveal = revealFrom === undefined ? undefined : revealItemProps(revealFrom + row);

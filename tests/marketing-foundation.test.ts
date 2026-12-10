@@ -364,13 +364,19 @@ describe("FAQ accordion", () => {
     for (const item of items) expect(markup).toContain(`>${item.answer}<`);
   });
 
-  it("a press toggles only that row, and several can be open", () => {
-    let open = toggleRow(new Set(), 1);
-    expect([...open]).toEqual([1]);
+  it("one row open at a time: opening another closes the first, pressing the open row closes it", () => {
+    // Open one row.
+    let open = toggleRow(null, 1);
+    expect(open).toBe(1);
+    // Open another: the first is closed, only the new one is open.
     open = toggleRow(open, 2);
-    expect([...open].sort()).toEqual([1, 2]);
-    open = toggleRow(open, 1);
-    expect([...open]).toEqual([2]);
+    expect(open).toBe(2);
+    expect(open === 1).toBe(false);
+    // Press the open row: every row is closed again.
+    open = toggleRow(open, 2);
+    expect(open).toBeNull();
+    // And from all closed, any row opens.
+    expect(toggleRow(open, 0)).toBe(0);
   });
 });
 

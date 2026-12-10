@@ -10,8 +10,8 @@ import styles from "./HomeQuestions.module.css";
 const text = getContent("marketing/home").questions;
 
 /**
- * G1 Questions: a centred title, six rows (all closed on load, several can be open, a press
- * toggles only its row), then "Still have a question?" and Contact us. The title and the rows
+ * G1 Questions: a centred title, six rows (all closed on load, one open at a time: opening a
+ * row closes the open one), then "Still have a question?" and Contact us. The title and the rows
  * fade and rise 0.08s apart once about half visible; reduced motion shows them at once (G1
  * notes, "Questions"). The FAQ structured data is built from the same items as the rows (PRD
  * Section 27).
