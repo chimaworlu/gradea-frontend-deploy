@@ -542,6 +542,7 @@
       "text pages (About, Privacy, Terms)": 720,
       "coming-soon page column (G12)": 640,
       "auth form column (A4, A5, A6)": 480,
+      "homepage hero (G1)": 880,
       "homepage hero lead (G1)": 512,
       "reading text": "about 70 characters per line"
     },
@@ -742,6 +743,31 @@
       "item padding block": 10,
       "item padding inline": 14,
       "title to line": 2
+    },
+    "hero heading": {
+      "note": "Homepage hero, once on load, CSS only. Display large, stopped at the max size so that the one line (from 768 up), marker included, is never wider than the 640 upload box; two lines on phones. The words fade up one after another, then the lead, the toggle and the upload box fade in. Once the heading settles a marker stroke in the peach tint (the tertiary container) paints left to right behind the last phrase: the lower 40% of the text height, round corners, a little past the text at each end. Reduced motion: finished, already painted.",
+      "max size": 32,
+      "word rise": 6,
+      "word stagger": 60,
+      "marker paint": 700,
+      "marker height": "0.51em",
+      "marker overhang": "0.15em",
+      "marker radius": 4
+    },
+    "hero toggle": {
+      "note": "Homepage hero, General / Job-specific: white with a 1px hairline border, the picked tab a pale blue block with navy text. Sizes are from 768 up, then phones. The inset is from the outer edge to a tab, border included. Still on load; a pick slides the block across. Hover on the other tab: Ink text on the soft navy tint. Reduced motion: no slide.",
+      "width": 256,
+      "height": 36,
+      "phone width": 320,
+      "phone height": 40,
+      "inset": 3,
+      "slide": 200
+    },
+    "hero upload box": {
+      "note": "Homepage hero, 640 wide at most (the form column), white, card radius 8, no shadow. General: a light 1px dashed slate outline with these dashes, at least this tall from 768 up. Job-specific: a solid 1px hairline, no dashes. A file dragged over either turns its outline navy with a light tint.",
+      "min height": 200,
+      "dash": 4,
+      "dash gap": 5
     }
   },
   "logo": {

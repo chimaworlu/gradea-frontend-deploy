@@ -2,43 +2,57 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useState, type DragEvent, type KeyboardEvent } from "react";
+import {
+  Fragment,
+  useId,
+  useState,
+  type DragEvent,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import { getContent } from "../../../lib/content";
-import type { DemoKind } from "../../../lib/marketing/demo";
 import { MARKETING_PATHS, getStartedPath } from "../../../lib/marketing/links";
 import { FieldIcon } from "../../icons/FieldIcon";
 import { useTypingPlaceholder } from "../Typing";
+import { HeroModeToggle } from "./HeroModeToggle";
+import { entranceOrder, nextTab, type HeroMode } from "./hero-tabs";
 import styles from "./HomeHero.module.css";
 
-/** The hero's two modes (G1 "Hero"), the same two as the demo below, which follows it. */
-export type HeroMode = DemoKind;
 export type JobSource = "paste" | "link";
 
-export const HERO_MODES: readonly HeroMode[] = ["general", "jobSpecific"];
 const JOB_SOURCES: readonly JobSource[] = ["paste", "link"];
 
 /** The control "Try it with your CV" focuses in the hero's composer, whichever mode it is in. */
 export const HERO_FOCUS_ATTRIBUTE = "data-hero-focus";
 
-/**
- * Left and right arrows move between the tabs of a switch and pick the one reached, as in every
- * tab list; Home and End go to the first and last.
- */
-export function nextTab<T>(tabs: readonly T[], current: T, key: string): T | undefined {
-  const at = tabs.indexOf(current);
-  if (key === "ArrowRight") return tabs[(at + 1) % tabs.length];
-  if (key === "ArrowLeft") return tabs[(at - 1 + tabs.length) % tabs.length];
-  if (key === "Home") return tabs[0];
-  if (key === "End") return tabs[tabs.length - 1];
-  return undefined;
+/** The heading's words, split into those before the marked phrase and the phrase's own. */
+export function heroTitleWords(title: string, marked: string) {
+  const words = (part: string) => part.split(" ").filter((word) => word !== "");
+  const at = title.lastIndexOf(marked);
+  if (at < 0) return { before: words(title), phrase: [] };
+  return { before: words(title.slice(0, at)), phrase: words(title.slice(at)) };
+}
+
+/** Words that rise one after another, with ordinary spaces between, so lines break as before. */
+function HeroWords({ words, from }: { words: readonly string[]; from: number }) {
+  return words.map((word, index) => (
+    <Fragment key={from + index}>
+      {index > 0 ? " " : null}
+      <span className={styles.word} style={entranceOrder(from + index)}>
+        {word}
+      </span>
+    </Fragment>
+  ));
 }
 
 /**
  * G1 Hero: the title and line, the General and Job-specific switch, the composer for the mode
  * (it fades in on a switch, with no fade under reduced motion), then the reassurance line and
- * the Privacy link. Until the app is linked every way in (choosing or dropping a file, Add your
- * CV, Match my CV) goes to Contact (Marketing dev notes, "Temporary destinations"); nothing typed
- * or dropped is read or sent.
+ * the Privacy link. On load the heading's words fade up in turn, the rest follows, and a
+ * peach marker stroke paints on behind the last phrase: CSS only, so nothing waits for a script, and
+ * finished from the start under reduced motion. Until the app is linked every way in (choosing or
+ * dropping a file, Add your CV, Match my CV) goes to Contact (Marketing dev notes, "Temporary
+ * destinations"); nothing typed or dropped is read or sent.
  */
 export function HomeHero({
   mode,
@@ -51,79 +65,86 @@ export function HomeHero({
   const ids = useId();
   const tabId = (value: HeroMode) => `${ids}-mode-${value}`;
   const panelId = `${ids}-composer`;
-
-  function onModeKey(event: KeyboardEvent<HTMLDivElement>) {
-    const next = nextTab(HERO_MODES, mode, event.key);
-    if (next === undefined) return;
-    event.preventDefault();
-    onModeChange(next);
-    document.getElementById(tabId(next))?.focus();
-  }
+  const { before, phrase } = heroTitleWords(text.title, text.titleMarked);
+  const wordCount = before.length + phrase.length;
 
   return (
     <section className={styles.hero} aria-labelledby={`${ids}-title`}>
       <h1 id={`${ids}-title`} className={styles.title}>
-        {text.title}
+        <HeroWords words={before} from={0} />{" "}
+        <span className={styles.marked} style={entranceOrder(wordCount - 1)}>
+          <HeroWords words={phrase} from={before.length} />
+        </span>
       </h1>
-      <p className={styles.line}>{text.line}</p>
-
-      <div
-        className={styles.modes}
-        role="tablist"
-        aria-label={text.modeLabel}
-        onKeyDown={onModeKey}
-      >
-        {HERO_MODES.map((value) => (
-          <button
-            key={value}
-            id={tabId(value)}
-            type="button"
-            role="tab"
-            className={styles.mode}
-            aria-selected={mode === value}
-            aria-controls={panelId}
-            tabIndex={mode === value ? 0 : -1}
-            onClick={() => onModeChange(value)}
-          >
-            {text.modes[value]}
-          </button>
-        ))}
-      </div>
-
-      {/* Keyed by mode, so a switch draws the new composer fading in (about 250ms). */}
-      <div
-        key={mode}
-        id={panelId}
-        role="tabpanel"
-        aria-labelledby={tabId(mode)}
-        className={styles.composer}
-        data-hero-mode={mode}
-      >
-        {mode === "general" ? <GeneralComposer /> : <JobComposer />}
-      </div>
-
-      <p className={styles.reassurance}>
-        <span>{text.reassurance}</span>{" "}
-        <Link className={styles.privacy} href={MARKETING_PATHS.privacy}>
-          {text.privacyLink}
-        </Link>
+      <p className={`${styles.line} ${styles.follow}`} style={entranceOrder(wordCount)}>
+        {text.line}
       </p>
+
+      <HeroModeToggle
+        mode={mode}
+        onModeChange={onModeChange}
+        tabId={tabId}
+        panelId={panelId}
+        order={wordCount + 1}
+      />
+
+      {/* The upload box and the line under it arrive together, on load only. */}
+      <div className={`${styles.upload} ${styles.follow}`} style={entranceOrder(wordCount + 2)}>
+        {/* Keyed by mode, so a switch draws the new composer fading in (about 250ms). */}
+        <div
+          key={mode}
+          id={panelId}
+          role="tabpanel"
+          aria-labelledby={tabId(mode)}
+          className={styles.composer}
+          data-hero-mode={mode}
+        >
+          {mode === "general" ? <GeneralComposer /> : <JobComposer />}
+        </div>
+
+        <p className={styles.reassurance}>
+          <span>{text.reassurance}</span>{" "}
+          <Link className={styles.privacy} href={MARKETING_PATHS.privacy}>
+            {text.privacyLink}
+          </Link>
+        </p>
+      </div>
     </section>
   );
 }
 
-/** General: the drop zone. Dragging a file over it highlights it; a drop goes to Contact. */
-function GeneralComposer() {
-  const text = getContent("marketing/home").hero.general;
+/**
+ * The one white box both composers sit in. While a file is dragged over it the outline turns
+ * navy with a light tint; a dropped file goes to Contact. Dragged text is left alone, so
+ * it can still be dropped into the job description.
+ */
+function DropCard({
+  className,
+  label,
+  children,
+}: {
+  className?: string;
+  label?: string;
+  children: ReactNode;
+}) {
   const router = useRouter();
   const [dragging, setDragging] = useState(false);
 
   function onDragOver(event: DragEvent<HTMLDivElement>) {
+    if (!event.dataTransfer.types.includes("Files")) return;
     event.preventDefault();
     setDragging(true);
   }
 
+  function onDragLeave(event: DragEvent<HTMLDivElement>) {
+    // Moving between the things inside the box is not leaving it.
+    const to = event.relatedTarget;
+    if (to instanceof Node && event.currentTarget.contains(to)) return;
+    setDragging(false);
+  }
+
   function onDrop(event: DragEvent<HTMLDivElement>) {
+    if (!event.dataTransfer.types.includes("Files")) return;
     // The file is never read: until the app is linked, a drop only leads to Contact.
     event.preventDefault();
     setDragging(false);
@@ -132,20 +153,35 @@ function GeneralComposer() {
 
   return (
     <div
-      className={`${styles.dropZone} ${dragging ? styles.dragging : ""}`}
-      role="group"
-      aria-label={text.label}
+      className={`${styles.card} ${className ?? ""}`}
+      data-dragging={dragging}
+      role={label === undefined ? undefined : "group"}
+      aria-label={label}
       onDragOver={onDragOver}
-      onDragLeave={() => setDragging(false)}
+      onDragLeave={onDragLeave}
       onDrop={onDrop}
     >
+      {children}
+    </div>
+  );
+}
+
+/** General: drag a CV onto the box, or choose a file. */
+function GeneralComposer() {
+  const text = getContent("marketing/home").hero.general;
+  return (
+    <DropCard className={styles.dropZone} label={text.label}>
+      {/* The outline: CSS borders cannot set the length of a dash or its gap. */}
+      <svg aria-hidden="true" className={styles.dashes}>
+        <rect />
+      </svg>
       <FieldIcon name="upload" className={styles.dropIcon} />
       <p className={styles.dropTitle}>{text.drop}</p>
       <Link className={styles.secondary} href={getStartedPath()} data-hero-focus>
         {text.choose}
       </Link>
       <p className={styles.rules}>{text.rules}</p>
-    </div>
+    </DropCard>
   );
 }
 
@@ -166,7 +202,7 @@ function JobComposer() {
   }
 
   return (
-    <div className={styles.jobCard}>
+    <DropCard className={styles.jobCard}>
       <div
         className={styles.sources}
         role="tablist"
@@ -210,7 +246,7 @@ function JobComposer() {
           <FieldIcon name="arrowRight" className={styles.buttonIcon} />
         </Link>
       </div>
-    </div>
+    </DropCard>
   );
 }
 

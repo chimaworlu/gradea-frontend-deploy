@@ -7,6 +7,7 @@
   },
   "hero": {
     "title": "Find out exactly what's holding your CV back.",
+    "titleMarked": "holding your CV back.",
     "line": "Upload your CV and get a score out of 100 in about a minute, with the exact lines to fix.",
     "modeLabel": "Scan type",
     "modes": {

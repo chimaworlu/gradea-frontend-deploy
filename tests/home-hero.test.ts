@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { HomeHero, nextTab, type HeroMode } from "../components/marketing/home/HomeHero";
+import { nextTab, type HeroMode } from "../components/marketing/home/hero-tabs";
+import { HomeHero, heroTitleWords } from "../components/marketing/home/HomeHero";
 import { homeMetadata } from "../components/marketing/home/HomePage";
 import { getContent } from "../lib/content";
 import {
@@ -31,7 +32,8 @@ describe("G1 hero", () => {
   it("has one H1, the line, and General selected by default with the drop zone", () => {
     const general = html("general");
     expect(general.match(/<h1/g)).toHaveLength(1);
-    expect(general).toContain(`>${text.title}<`);
+    const heading = /<h1[^>]*>(.*?)<\/h1>/.exec(general)?.[1] ?? "";
+    expect(heading.replace(/<[^>]*>/g, "")).toBe(text.title);
     expect(general).toContain(`>${text.line}<`);
     expect(general).toMatch(new RegExp(`aria-selected="true"[^>]*>${text.modes.general}<`));
     expect(general).toMatch(new RegExp(`aria-selected="false"[^>]*>${text.modes.jobSpecific}<`));
@@ -88,10 +90,9 @@ describe("where G1 lives", () => {
 });
 
 describe("hero field focus", () => {
-  const css = readFileSync("components/marketing/home/HomeHero.module.css", "utf8").replace(
-    /\/\*[\s\S]*?\*\//g,
-    "",
-  );
+  const css = readFileSync("components/marketing/home/HomeHero.module.css", "utf8")
+    .replace(/\r\n/g, "\n")
+    .replace(/\/\*[\s\S]*?\*\//g, "");
   const rule = (selector: string) => {
     const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     return new RegExp(`(^|\\n)${escaped}\\s*\\{([^}]*)\\}`).exec(css)?.[2] ?? "";
@@ -111,8 +112,180 @@ describe("hero field focus", () => {
   });
 });
 
+describe("hero heading on load", () => {
+  const css = readFileSync("components/marketing/home/HomeHero.module.css", "utf8")
+    .replace(/\r\n/g, "\n")
+    .replace(/\/\*[\s\S]*?\*\//g, "");
+  const start = css.indexOf("@media (prefers-reduced-motion: no-preference) {");
+  const motion = css.slice(start, css.indexOf("\n}", start) + 2);
+  const still = css.replace(motion, "");
+  const body = (source: string, selector: string) =>
+    new RegExp(`\\n\\s*\\${selector} \\{([^}]*)\\}`).exec(source)?.[1] ?? "";
+
+  it("splits the title into words, with the marked phrase last", () => {
+    expect(text.titleMarked).toBe("holding your CV back.");
+    expect(heroTitleWords(text.title, text.titleMarked)).toEqual({
+      before: ["Find", "out", "exactly", "what's"],
+      phrase: ["holding", "your", "CV", "back."],
+    });
+  });
+
+  it("the words go in order, then the lead, the toggle and the upload box", () => {
+    const markup = html("general");
+    const words = [...markup.matchAll(/class="[^"]*word[^"]*" style="--order:(\d+)"/g)];
+    expect(words.map((match) => Number(match[1]))).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+    const rest = [...markup.matchAll(/class="[^"]*follow[^"]*" style="--order:(\d+)"/g)];
+    expect(rest.map((match) => Number(match[1]))).toEqual([8, 9, 10]);
+  });
+
+  it("paints a peach marker stroke behind the phrase, whole on each line if it wraps", () => {
+    const stroke = body(still, ".marked");
+    expect(stroke).toMatch(/--ink: var\(--color-tertiary-container\);/);
+    expect(stroke).toMatch(/\n\s*box-decoration-break: clone;/);
+    // Past the text at each end without moving it.
+    expect(stroke).toMatch(/margin-inline: calc\(var\(--space-hero-marker\) \* -1\);/);
+    expect(stroke).toMatch(/padding-inline: var\(--space-hero-marker\);/);
+    expect(css).not.toMatch(/italic|dashed|underline dashed|--color-tertiary\)/);
+    // Painted at rest (the cover has no width); it starts covered, once the last word settles.
+    expect(stroke).toMatch(/background-size:\s*0 var\(--size-hero-marker\),/);
+    expect(css).toMatch(
+      /@keyframes marker-paint \{\s*from \{\s*background-size:\s*100% var\(--size-hero-marker\),/,
+    );
+    expect(body(motion, ".marked")).toMatch(
+      /animation-delay: calc\(var\(--order\) \* var\(--duration-hero-stagger\) \+ var\(--duration-medium\)\);/,
+    );
+  });
+
+  it("is finished without motion, and takes its values from the tokens", () => {
+    expect(start).toBeGreaterThan(0);
+    for (const selector of [".word", ".marked", ".follow"]) {
+      expect(body(still, selector)).not.toMatch(/opacity|transform:|animation/);
+      expect(body(motion, selector)).toMatch(/animation: [^;]* backwards;/);
+      expect(body(motion, selector)).not.toMatch(/infinite/);
+    }
+    const tokens = readFileSync("styles/tokens.css", "utf8");
+    expect(tokens).toMatch(/--motion-hero-rise: +0\.375rem;/);
+    expect(tokens).toMatch(/--duration-hero-stagger: +60ms;/);
+    expect(tokens).toMatch(/--duration-hero-marker: +700ms;/);
+    expect(tokens).toMatch(/--size-hero-marker: +0\.51em;/);
+    expect(tokens).toMatch(/--space-hero-marker: +0\.15em;/);
+    expect(tokens).toMatch(/--radius-hero-marker: +0\.25rem;/);
+  });
+
+  it("keeps the heading on one line from 768 up, sized to be no wider than the box", () => {
+    expect(css).toMatch(/@media \(width >= 48rem\) \{\s*\.title \{\s*white-space: nowrap;/);
+    expect(body(still, ".title")).toMatch(/font: var\(--font-display-large\);/);
+    expect(body(still, ".title")).toMatch(/font-size: var\(--font-hero-title-size\);/);
+    expect(body(still, ".title")).not.toMatch(/max-width|nowrap/);
+    expect(readFileSync("styles/tokens.css", "utf8")).toMatch(
+      /--font-hero-title-size: +min\(var\(--font-display-large-size\), 2rem\);/,
+    );
+  });
+
+  it("is an 880 block with a 640 box, about 200 tall from 768 up", () => {
+    const tokens = readFileSync("styles/tokens.css", "utf8");
+    expect(body("\n" + css, ".hero")).toMatch(
+      /max-width: calc\(var\(--layout-max-width-hero\) \+ var\(--space-page-gutter\) \* 2\);/,
+    );
+    expect(tokens).toMatch(/--layout-max-width-hero: +55rem;/);
+    expect(body(still, ".composer")).toMatch(/max-width: var\(--layout-max-width-form\);/);
+    expect(tokens).toMatch(/--layout-max-width-form: +40rem;/);
+    expect(css).toMatch(
+      /@media \(width >= 48rem\) \{\s*\.dropZone \{\s*min-height: var\(--size-hero-upload\);/,
+    );
+    expect(tokens).toMatch(/--size-hero-upload: +12\.5rem;/);
+  });
+
+  it("both composers are one white box: General lightly dashed, Job-specific a solid hairline", () => {
+    const card = body(still, ".card");
+    expect(card).toMatch(/border-radius: var\(--radius-md\);/);
+    expect(card).toMatch(/background: var\(--color-surface-container-lowest\);/);
+    expect(css).not.toMatch(/box-shadow/);
+    const dashes = body(still, ".dashes");
+    expect(dashes).toMatch(/stroke: var\(--color-border-input\);/);
+    expect(dashes).toMatch(/stroke-width: var\(--border-width\);/);
+    expect(dashes).toMatch(
+      /stroke-dasharray: var\(--size-hero-upload-dash\) var\(--space-hero-upload-dash\);/,
+    );
+    expect(body(still, ".jobCard")).toMatch(
+      /border: var\(--border-width\) solid var\(--color-border-card\);/,
+    );
+    expect(html("general")).toMatch(/<svg aria-hidden="true" class="[^"]*dashes/);
+    expect(html("jobSpecific")).not.toMatch(/dashes/);
+    expect(html("general")).toMatch(/class="[^"]*card[^"]*dropZone[^"]*" data-dragging="false"/);
+    expect(html("jobSpecific")).toMatch(/class="[^"]*card[^"]*jobCard[^"]*" data-dragging="false"/);
+  });
+
+  it("a file dragged over either box turns its outline navy with a light tint", () => {
+    const dragging = /\.card\[data-dragging="true"\] \{([^}]*)\}/.exec(still)?.[1] ?? "";
+    expect(dragging).toMatch(/border-color: var\(--color-primary\);/);
+    expect(dragging).toMatch(/background: var\(--color-primary-soft\);/);
+    expect(still).toMatch(
+      /\.card\[data-dragging="true"\] \.dashes \{\s*stroke: var\(--color-primary\);/,
+    );
+    // The hairline's own rule must not win over the navy one.
+    expect(still).not.toMatch(/\.card\.jobCard/);
+  });
+});
+
+describe("hero General / Job-specific switch", () => {
+  const css = readFileSync("components/marketing/home/HomeHero.module.css", "utf8")
+    .replace(/\r\n/g, "\n")
+    .replace(/\/\*[\s\S]*?\*\//g, "");
+  const tokens = readFileSync("styles/tokens.css", "utf8");
+  const rule = (selector: string) => {
+    const at = css.indexOf(`\n${selector} {`);
+    return at < 0 ? "" : css.slice(at, css.indexOf("\n}", at));
+  };
+
+  it("stays a tab list, and tells the CSS which mode is picked", () => {
+    expect(html("general")).toMatch(/role="tablist" aria-label="[^"]+" data-mode="general"/);
+    expect(html("jobSpecific")).toMatch(/data-mode="jobSpecific"/);
+    expect(html("general")).toMatch(/role="tab"[^>]*aria-selected="true"[^>]*tabindex="0"/);
+    expect(html("general")).toMatch(/role="tab"[^>]*aria-selected="false"[^>]*tabindex="-1"/);
+  });
+
+  it("is 256 by 36 from 768 up, and 320 by 40 on phones with a 44 tap area", () => {
+    expect(tokens).toMatch(/--size-hero-toggle-width: +16rem;/);
+    expect(tokens).toMatch(/--size-hero-toggle: +2\.25rem;/);
+    expect(tokens).toMatch(/--size-hero-toggle-width-phone: +20rem;/);
+    expect(tokens).toMatch(/--size-hero-toggle-phone: +2\.5rem;/);
+    expect(css).toMatch(
+      /@media \(width >= 48rem\) \{\s*\.modes \{\s*--height: var\(--size-hero-toggle\);\s*width: var\(--size-hero-toggle-width\);/,
+    );
+    expect(css).toMatch(/\.mode::after \{[^}]*var\(--size-touch-target\)/);
+  });
+
+  it("has a hairline border and a pale block that only a pick moves, in 200ms", () => {
+    expect(rule(".modes")).toMatch(
+      /border: var\(--border-width\) solid var\(--color-border-card\);/,
+    );
+    expect(rule(".modes::before")).toMatch(/background: var\(--color-primary-container\);/);
+    expect(rule(".modes::before")).toMatch(/transition: transform var\(--duration-hero-slide\)/);
+    expect(rule('.mode[aria-selected="true"]')).toMatch(/var\(--color-on-primary-container\);/);
+    expect(tokens).toMatch(/--duration-hero-slide: +200ms;/);
+    // Still on load: the block has no animation, and its one other place is Job-specific.
+    expect(rule(".modes::before")).not.toMatch(/animation/);
+    expect(css.match(/\.modes\[[^\]]*\]::before/g)).toEqual([
+      '.modes[data-mode="jobSpecific"]::before',
+    ]);
+    expect(css + tokens + html("general")).not.toMatch(/peek/);
+  });
+
+  it("draws keyboard focus round the tab, with nothing to cut it down to a line", () => {
+    expect(rule(".modes")).not.toMatch(/overflow/);
+    expect(rule(".mode")).toMatch(/border-radius: var\(--radius-sm\);/);
+    expect(rule(".mode:focus-visible")).toMatch(
+      /outline-offset: calc\(var\(--focus-ring-width\) \* -1\);/,
+    );
+  });
+});
+
 describe("hero on phones (below 768)", () => {
-  const strip = (file: string) => readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const strip = (file: string) =>
+    readFileSync(file, "utf8")
+      .replace(/\r\n/g, "\n")
+      .replace(/\/\*[\s\S]*?\*\//g, "");
   const hero = strip("components/marketing/home/HomeHero.module.css");
   const demo = strip("components/marketing/home/HomeDemo.module.css");
   const phones = (css: string) => {

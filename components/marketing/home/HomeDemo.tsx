@@ -24,7 +24,7 @@ import { onceHalfVisible } from "../../../lib/marketing/motion";
 import { useReducedMotion } from "../../../lib/marketing/use-reduced-motion";
 import { FieldIcon } from "../../icons/FieldIcon";
 import motion from "../motion.module.css";
-import { nextTab } from "./HomeHero";
+import { nextTab } from "./hero-tabs";
 import styles from "./HomeDemo.module.css";
 import { useFitScale } from "./useFitScale";
 

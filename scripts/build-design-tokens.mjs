@@ -807,6 +807,8 @@ function buildLayout(tokens, css) {
   section.add('--layout-max-width-form', rem(form), `${form}px: form and waitlist column`);
   const auth = get(widths, 'auth form column (A4, A5, A6)');
   section.add('--layout-max-width-auth', rem(auth), `${auth}px: sign up, log in, reset, Google link`);
+  const hero = get(widths, 'homepage hero (G1)');
+  section.add('--layout-max-width-hero', rem(hero), `${hero}px: the homepage hero block`);
   const heroLead = get(widths, 'homepage hero lead (G1)');
   section.add('--layout-max-width-hero-lead', rem(heroLead), `${heroLead}px: the homepage hero lead, two lines on desktop`);
   section.add('--layout-max-width-reading', '70ch', 'about 70 characters per line');
@@ -932,6 +934,40 @@ function buildProductMenu(tokens, css) {
 }
 
 // -----------------------------------------------------------------------------
+// Marketing hero: the heading and the upload box
+// -----------------------------------------------------------------------------
+
+function buildHero(tokens, css) {
+  const m = get(tokens, 'marketing site', 'hero heading');
+  const section = css.section(':root', 'MARKETING HERO', [
+    'Source: "marketing site > hero heading", "hero toggle" and "hero upload box".',
+    'The motion values: only inside prefers-reduced-motion: no-preference.',
+  ]);
+  const max = get(m, 'max size');
+  section.add('--font-hero-title-size', `min(var(--font-display-large-size), ${rem(max)})`, `display large, ${max}px at most: one line no wider than the upload box`);
+  section.add('--motion-hero-rise', rem(get(m, 'word rise')), `${get(m, 'word rise')}px: each word rises`);
+  section.add('--duration-hero-stagger', `${get(m, 'word stagger')}ms`, 'between words');
+  section.add('--duration-hero-marker', `${get(m, 'marker paint')}ms`, 'the marker paints on');
+  section.add('--size-hero-marker', get(m, 'marker height'), 'the lower 40% of the text height (Lora: 1.28em)');
+  section.add('--space-hero-marker', get(m, 'marker overhang'), 'past the text at each end');
+  section.add('--radius-hero-marker', rem(get(m, 'marker radius')), `${get(m, 'marker radius')}px`);
+  const size = (group, name, key, note) => {
+    const value = get(tokens, 'marketing site', group, key);
+    section.add(name, rem(value), `${value}px: ${note}`);
+  };
+  size('hero toggle', '--size-hero-toggle-width', 'width', 'the General / Job-specific switch, from 768 up');
+  size('hero toggle', '--size-hero-toggle', 'height', 'its height, from 768 up');
+  size('hero toggle', '--size-hero-toggle-width-phone', 'phone width', 'at most, on phones');
+  size('hero toggle', '--size-hero-toggle-phone', 'phone height', 'its height on phones');
+  size('hero toggle', '--space-hero-toggle', 'inset', 'from its outer edge to a tab');
+  const toggle = get(tokens, 'marketing site', 'hero toggle');
+  section.add('--duration-hero-slide', `${get(toggle, 'slide')}ms`, 'the block slides to the picked tab');
+  size('hero upload box', '--size-hero-upload', 'min height', 'the upload box, at least, from 768 up');
+  size('hero upload box', '--size-hero-upload-dash', 'dash', 'one dash of its outline');
+  size('hero upload box', '--space-hero-upload-dash', 'dash gap', 'between dashes');
+}
+
+// -----------------------------------------------------------------------------
 // Assemble
 // -----------------------------------------------------------------------------
 
@@ -961,6 +997,7 @@ function generate(tokens, inputPath, outputPath) {
   buildMotion(tokens, css, REDUCED);
   buildPhoneMenu(tokens, css);
   buildProductMenu(tokens, css);
+  buildHero(tokens, css);
 
   const rel = (p) => relative(dirname(outputPath), p).replace(/\\/g, '/');
   const header = [

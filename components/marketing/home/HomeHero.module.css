@@ -1,10 +1,10 @@
-/* G1 Hero. Token variables only. Centred in the 1120 column on Warm Paper. */
+/* G1 Hero. Token variables only. One centred block, 880 wide at most, on Warm Paper. */
 
 .hero {
   display: flex;
   flex-direction: column;
   align-items: center;
-  max-width: calc(var(--layout-max-width-marketing) + var(--space-page-gutter) * 2);
+  max-width: calc(var(--layout-max-width-hero) + var(--space-page-gutter) * 2);
   margin: 0 auto;
   padding: var(--space-32) var(--space-page-gutter);
   text-align: center;
@@ -19,14 +19,106 @@
   }
 }
 
-/* Lora Medium, display large (44 at most), two lines from tablet up. */
+/* Lora Medium, display large stopped at 32: on one line (from 768), marker included, it is never
+   wider than the 640 upload box. Two lines on phones. */
 .title {
-  max-width: calc(var(--layout-max-width-marketing) - var(--space-96) * 2);
   margin: 0;
   color: var(--color-on-surface);
   font: var(--font-display-large);
+  font-size: var(--font-hero-title-size);
   letter-spacing: var(--font-display-large-letter-spacing);
   text-wrap: balance;
+}
+
+/* In rem, so with a larger browser text size the heading wraps rather than runs off the page. */
+@media (width >= 48rem) {
+  .title {
+    white-space: nowrap;
+  }
+}
+
+/* A block per word, so it can rise; the spaces between stay plain text. */
+.word {
+  display: inline-block;
+}
+
+/* The marker stroke behind the phrase, in the peach tint, painted by default. It is a background
+   on the lower part of the text, so it takes no space; the padding is taken back by the margin.
+   "clone" gives each line its own whole stroke when the phrase wraps. Layers: the cover, in the
+   page's colour, then the stroke: its full-width part, its full-height part and its two top
+   corners (the bottom two come from the radius). */
+.marked {
+  --ink: var(--color-tertiary-container);
+  --corner: calc(var(--radius-hero-marker) * 2);
+  --shape:
+    100% calc(var(--size-hero-marker) - var(--radius-hero-marker)),
+    calc(100% - var(--corner)) var(--size-hero-marker), var(--corner) var(--corner),
+    var(--corner) var(--corner);
+
+  margin-inline: calc(var(--space-hero-marker) * -1);
+  padding-inline: var(--space-hero-marker);
+  border-radius: var(--radius-hero-marker);
+  background-image:
+    linear-gradient(var(--color-surface), var(--color-surface)),
+    linear-gradient(var(--ink), var(--ink)), linear-gradient(var(--ink), var(--ink)),
+    radial-gradient(closest-side, var(--ink) 95%, transparent),
+    radial-gradient(closest-side, var(--ink) 95%, transparent);
+  background-position:
+    right bottom,
+    left bottom,
+    center bottom,
+    left bottom calc(var(--size-hero-marker) - var(--corner)),
+    right bottom calc(var(--size-hero-marker) - var(--corner));
+  background-repeat: no-repeat;
+  background-size:
+    0 var(--size-hero-marker),
+    var(--shape);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* The upload box and the reassurance line, stacked and centred like the hero itself. */
+.upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+/* ---- On load, once: the words rise in turn, the rest fades in, then the marker ---- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .word {
+    animation: word-in var(--duration-medium) var(--easing-standard) backwards;
+    animation-delay: calc(var(--order) * var(--duration-hero-stagger));
+  }
+
+  .follow {
+    animation: fade-in var(--duration-medium) var(--easing-standard) backwards;
+    animation-delay: calc(var(--order) * var(--duration-hero-stagger));
+  }
+
+  /* Starts when the last word has settled. */
+  .marked {
+    animation: marker-paint var(--duration-hero-marker) var(--easing-standard) backwards;
+    animation-delay: calc(var(--order) * var(--duration-hero-stagger) + var(--duration-medium));
+  }
+}
+
+@keyframes word-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-hero-rise));
+  }
+}
+
+/* The stroke is uncovered from the left: the cover over it shrinks to the right. */
+@keyframes marker-paint {
+  from {
+    background-size:
+      100% var(--size-hero-marker),
+      var(--shape);
+  }
 }
 
 /* The lead: Inter 16, 32rem wide and centred, so it wraps naturally: two lines on desktop,
@@ -40,24 +132,46 @@
   text-wrap: wrap;
 }
 
-/* ---- General / Job-specific: the selected tab filled, the other outlined ---- */
+/* ---- General / Job-specific: a pale block behind the selected tab, which slides ---- */
 
+/* On phones 40 tall and 320 wide at most; from 768 up 36 and 256. */
 .modes {
+  --height: var(--size-hero-toggle-phone);
+  --pad: calc(var(--space-hero-toggle) - var(--border-width));
+
+  position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  width: min(100%, calc(var(--space-96) * 3 + var(--space-32)));
-  margin-top: var(--space-24);
-  overflow: hidden;
-  border: var(--border-width) solid var(--color-border-input);
+  width: min(100%, var(--size-hero-toggle-width-phone));
+  height: var(--height);
+  margin-top: var(--space-32);
+  padding: var(--pad);
+  border: var(--border-width) solid var(--color-border-card);
   border-radius: var(--radius-md);
   background: var(--color-surface-container-lowest);
 }
 
-/* The mode toggle is 36 tall (44 on phones). */
+/* The block. One element for both tabs, so a pick slides it across. */
+.modes::before {
+  content: "";
+  position: absolute;
+  inset-block: var(--pad);
+  left: var(--pad);
+  width: calc(50% - var(--pad));
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-container);
+  transition: transform var(--duration-hero-slide) var(--easing-standard);
+}
+
+.modes[data-mode="jobSpecific"]::before {
+  transform: translateX(100%);
+}
+
 .mode {
-  min-height: var(--size-button-small);
-  padding: 0 var(--space-16);
+  position: relative;
+  padding: 0 var(--space-8);
   border: 0;
+  border-radius: var(--radius-sm);
   background: none;
   color: var(--color-on-surface-variant);
   font: var(--font-label-large);
@@ -65,25 +179,41 @@
   letter-spacing: var(--font-label-large-letter-spacing);
   cursor: pointer;
   transition:
-    background-color var(--duration-fast) var(--easing-standard),
-    color var(--duration-fast) var(--easing-standard);
-}
-
-.mode:hover {
-  color: var(--color-primary);
+    background-color var(--duration-hero-slide) var(--easing-standard),
+    color var(--duration-hero-slide) var(--easing-standard);
 }
 
 .mode[aria-selected="true"] {
-  background: var(--color-primary-container);
   color: var(--color-on-primary-container);
 }
 
-/* ---- The composer: 760 wide, fading in on a mode switch ---- */
+/* Only where there is a real pointer: a tap on a phone would leave the tint behind. */
+@media (hover: hover) {
+  .mode[aria-selected="false"]:hover {
+    background: var(--color-primary-soft);
+    color: var(--color-on-surface);
+  }
+}
+
+/* Keyboard focus: the ring follows the tab's own rounded edge, inside the switch. */
+.mode:focus-visible {
+  outline-offset: calc(var(--focus-ring-width) * -1);
+}
+
+@media (width >= 48rem) {
+  .modes {
+    --height: var(--size-hero-toggle);
+
+    width: var(--size-hero-toggle-width);
+  }
+}
+
+/* ---- The composer: 640 wide at most, fading in on a mode switch ---- */
 
 .composer {
   width: 100%;
-  max-width: calc(var(--layout-max-width-form) + var(--space-96) + var(--space-24));
-  margin-top: var(--space-16);
+  max-width: var(--layout-max-width-form);
+  margin-top: var(--space-24);
   text-align: left;
   animation: fade-in var(--duration-medium) var(--easing-standard);
 }
@@ -94,25 +224,58 @@
   }
 }
 
-/* General: the dashed drop zone, highlighted while a file is dragged over it. */
-.dropZone {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-8);
-  padding: var(--space-24);
-  border: var(--border-width-selected) dashed var(--color-border-input);
-  border-radius: var(--radius-lg);
+/* Both modes: one white box, no shadow. Each has its own outline. */
+.card {
+  border-radius: var(--radius-md);
   background: var(--color-surface-container-lowest);
-  text-align: center;
   transition:
     background-color var(--duration-fast) var(--easing-standard),
     border-color var(--duration-fast) var(--easing-standard);
 }
 
-.dragging {
+/* While a file is dragged over: a navy outline and a light tint. */
+.card[data-dragging="true"] {
   border-color: var(--color-primary);
   background: var(--color-primary-soft);
+}
+
+/* General: the icon, the line, Choose a file and the rules, centred, 32 inside. */
+.dropZone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+  position: relative;
+  padding: var(--space-32);
+  text-align: center;
+}
+
+/* Its outline: 1px slate in short dashes. */
+.dashes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--color-border-input);
+  stroke-dasharray: var(--size-hero-upload-dash) var(--space-hero-upload-dash);
+  stroke-width: var(--border-width);
+  transition: stroke var(--duration-fast) var(--easing-standard);
+}
+
+/* In by half the line's width, here and not on the svg: browsers round an element's own position
+   to whole pixels, which would blur the line over two. */
+.dashes rect {
+  x: calc(var(--border-width) / 2);
+  y: calc(var(--border-width) / 2);
+  width: calc(100% - var(--border-width));
+  height: calc(100% - var(--border-width));
+  rx: var(--radius-md);
+}
+
+.card[data-dragging="true"] .dashes {
+  stroke: var(--color-primary);
 }
 
 .dropIcon {
@@ -136,13 +299,12 @@
   letter-spacing: var(--font-body-small-letter-spacing);
 }
 
-/* Job-specific: a white card, 24 inside. */
+/* Job-specific: a solid hairline, 24 at the sides. */
 .jobCard {
   display: flex;
   flex-direction: column;
+  border: var(--border-width) solid var(--color-border-card);
   padding: var(--space-16) var(--space-24);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-container-lowest);
 }
 
 /* Paste text / From a link: the selected one navy and underlined. */
@@ -348,6 +510,28 @@
   text-decoration-thickness: var(--border-width);
 }
 
+/* From 768 both boxes are about 200 tall: General at least that, Job-specific with less space
+   between its rows, so the paste box keeps its three lines. */
+@media (width >= 48rem) {
+  .dropZone {
+    min-height: var(--size-hero-upload);
+    justify-content: center;
+    padding-block: var(--space-24);
+  }
+
+  .jobCard {
+    padding-block: var(--space-8) var(--space-12);
+  }
+
+  .sourcePanel {
+    padding-bottom: var(--space-12);
+  }
+
+  .jobActions {
+    padding-top: var(--space-12);
+  }
+}
+
 /* Phones: 24 above the title; tabs and buttons at least 44 tall; Add your CV and Match my CV
    share one row (they wrap only where the row is too narrow), the file rules under them. */
 @media (width < 640px) {
@@ -355,7 +539,6 @@
     padding-top: var(--space-24);
   }
 
-  .mode,
   .source,
   .primary,
   .secondary {
@@ -393,6 +576,13 @@
 @media (width < 48rem) {
   .hero {
     padding-bottom: var(--space-16);
+  }
+
+  /* The switch is 40 tall, but a tap counts over the full 44. */
+  .mode::after {
+    content: "";
+    position: absolute;
+    inset: calc((var(--height) - var(--space-hero-toggle) * 2 - var(--size-touch-target)) / 2) 0;
   }
 
   .line {

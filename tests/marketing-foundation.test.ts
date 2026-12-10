@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
 import { FaqAccordion, toggleRow } from "../components/marketing/FaqAccordion";
 import { MarketingFooter } from "../components/marketing/MarketingFooter";
@@ -21,6 +22,12 @@ import {
   navCurrent,
 } from "../lib/marketing/links";
 import { halfVisible, revealDelay, typedText } from "../lib/marketing/motion";
+import {
+  SCROLL_END_SCRIPT,
+  SCROLL_START_SCRIPT,
+  SCROLL_STATE_KEY,
+  watchLeaving,
+} from "../lib/marketing/reload-scroll";
 
 // Phase 9 foundation: the S1 nav and footer, the FAQ accordion and the motion helpers.
 
@@ -298,6 +305,91 @@ describe("marketing layout", () => {
     const site = /\.site\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
     expect(site).toMatch(/overflow-x: clip;/);
     expect(site).not.toMatch(/overflow(-x)?: hidden/);
+  });
+});
+
+describe("scroll position on a reload, back and forward", () => {
+  /** Runs both inline scripts as a page would, after a page left at 2500 with this setting. */
+  function load(type: string, { hash = "", left = "manual" } = {}) {
+    const history = { scrollRestoration: left, state: { [SCROLL_STATE_KEY]: 2500 } };
+    const went: unknown[] = [];
+    const onLoad: (() => void)[] = [];
+    const page = {
+      performance: { getEntriesByType: () => [{ type }] },
+      history,
+      location: { hash },
+      document: {
+        getElementById: (id: string) =>
+          id === "pricing" ? { scrollIntoView: () => went.push(id) } : null,
+      },
+      setTimeout: (run: () => void) => run(),
+      window: {
+        scrollTo: (_x: number, y: number) => went.push(y),
+        addEventListener: (_name: string, run: () => void) => onLoad.push(run),
+      },
+    };
+    runInNewContext(SCROLL_START_SCRIPT, page);
+    runInNewContext(SCROLL_END_SCRIPT, page);
+    onLoad.forEach((run) => run());
+    return { went, after: history.scrollRestoration };
+  }
+
+  it("a reload starts at the top, or at the section in the address", () => {
+    expect(load("reload")).toEqual({ went: [0], after: "auto" });
+    expect(load("reload", { left: "auto" })).toEqual({ went: [0], after: "auto" });
+    expect(load("reload", { hash: "#pricing" })).toEqual({ went: ["pricing"], after: "auto" });
+    expect(load("reload", { hash: "#gone" })).toEqual({ went: [0], after: "auto" });
+  });
+
+  it("back and forward return to the same place, even with a #hash", () => {
+    expect(load("back_forward")).toEqual({ went: [2500], after: "auto" });
+    expect(load("back_forward", { hash: "#pricing" })).toEqual({ went: [2500], after: "auto" });
+  });
+
+  it("leaves the browser alone on a first visit, and when it restores the place itself", () => {
+    expect(load("navigate", { left: "auto" })).toEqual({ went: [], after: "auto" });
+    expect(load("back_forward", { left: "auto" })).toEqual({ went: [], after: "auto" });
+  });
+
+  it("keeps the place only while leaving, and the router's own state with it", () => {
+    class FakeHistory {
+      scrollRestoration: ScrollRestoration = "auto";
+      state: unknown = { router: 1 };
+      replaceState(state: unknown) {
+        this.state = state;
+      }
+    }
+    const history = new FakeHistory();
+    const page = Object.assign(new EventTarget(), { scrollY: 1800, history });
+    const stop = watchLeaving(page);
+    expect(history.scrollRestoration).toBe("auto");
+
+    page.dispatchEvent(new Event("beforeunload"));
+    page.scrollY = 0;
+    page.dispatchEvent(new Event("pagehide"));
+    expect(history.scrollRestoration).toBe("manual");
+    expect(history.state).toEqual({ router: 1, [SCROLL_STATE_KEY]: 1800 });
+
+    // Still here after all: back to normal. An ordinary page show changes nothing.
+    page.dispatchEvent(new Event("pageshow"));
+    expect(history.scrollRestoration).toBe("manual");
+    page.dispatchEvent(new Event("pointerdown"));
+    expect(history.scrollRestoration).toBe("auto");
+    page.dispatchEvent(new Event("pagehide"));
+    page.dispatchEvent(Object.assign(new Event("pageshow"), { persisted: true }));
+    expect(history.scrollRestoration).toBe("auto");
+
+    stop();
+    page.dispatchEvent(new Event("beforeunload"));
+    expect(history.scrollRestoration).toBe("auto");
+  });
+
+  it("the first script is first in the page and the second is last", () => {
+    const shell = readFileSync("components/marketing/MarketingShell.tsx", "utf8");
+    const order = ["<ReloadScrollStart />", "<SiteNav />", "<MarketingFooter />"];
+    const places = [...order, "<ReloadScrollEnd />"].map((part) => shell.indexOf(part));
+    expect(places[0]).toBeGreaterThan(0);
+    expect(places).toEqual([...places].sort((x, y) => x - y));
   });
 });
 
