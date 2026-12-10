@@ -11,7 +11,7 @@ import {
  * A script in the page's HTML, run as the page is read. Only a full load needs it: when React draws
  * the page itself (a link inside the site) it is plain text, which React expects there.
  */
-function InlineScript({ code }: { code: string }) {
+export function InlineScript({ code }: { code: string }) {
   return (
     <script
       type={typeof window === "undefined" ? undefined : "text/plain"}

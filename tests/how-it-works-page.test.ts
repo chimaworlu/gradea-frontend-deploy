@@ -30,6 +30,8 @@ import {
 import { navCurrent } from "../lib/marketing/links";
 import { SHARE_IMAGE } from "../lib/marketing/metadata";
 import { FINISHED } from "../lib/marketing/sequence";
+import { SCRIPT_FALLBACK } from "../lib/marketing/script-fallback";
+import { panelStage } from "../lib/marketing/use-panel-sequence";
 
 // G11 How it works page (Build Plan Phase 9, G11 notes): the pills and their sections, the plan tags
 // against the Pricing table, the locked line, each panel's order, the exact answers and the links.
@@ -333,6 +335,78 @@ describe("G11 panels 06 to 10", () => {
   it("the Magic Write bullet uses only the facts given", () => {
     const given = text.magicWrite.facts.map((fact) => fact.answer).join(" ");
     expect(text.magicWrite.bullet.text.match(/\d+/g)).toEqual(given.match(/\d+/g));
+  });
+});
+
+describe("G11 panels never flash their finished state", () => {
+  it("wait at their start once the script runs, as new elements, so nothing drains in view", () => {
+    const waiting = { ms: FINISHED, waiting: true };
+    const before = panelStage(waiting, false);
+    const ready = panelStage(waiting, true);
+    const playing = panelStage({ ms: 0, waiting: false }, true);
+    expect(before).toMatchObject({ ms: FINISHED, waiting: true });
+    expect(ready).toEqual(playing);
+    expect(ready).toMatchObject({ ms: 0, waiting: false });
+    expect(ready.stage).not.toBe(before.stage);
+    // Playing and finishing keep the same elements: the build-up is never interrupted.
+    expect(panelStage({ ms: FINISHED, waiting: false }, true).stage).toBe(ready.stage);
+  });
+
+  it("start empty: no score, no bar, no typed line, no row", () => {
+    expect(uploadFrame(0)).toEqual({ slide: undefined, added: false, highlight: false });
+    expect(scoresFrame(0)).toMatchObject({
+      started: false,
+      card: { score: 0, statusShown: false },
+    });
+    expect(atsViewFrame(0)).toMatchObject({ read: 0, frame: { rows: "none", result: false } });
+    expect(flaggedFrame(0)).toMatchObject({ lockedShown: false, noteShown: false });
+    expect(flaggedFrame(0).lines.every((line) => line.typedMs <= 0 && !line.reasonShown)).toBe(
+      true,
+    );
+    expect(matchFrame(0)).toMatchObject({
+      started: false,
+      card: { score: 0, found: 0, missing: 0 },
+    });
+    expect(autofixFrame(0)).toMatchObject({ arrowShown: false, afterShown: false });
+    expect(autofixFrame(0).beforeTypedMs).toBeLessThanOrEqual(0);
+    expect(magicWriteFrame(0)).toMatchObject({ arrowShown: false, bulletShown: false });
+    expect(magicWriteFrame(0).factsTypedMs.every((typed) => typed <= 0)).toBe(true);
+    expect(historyFrame(0).some((session) => session.shown)).toBe(false);
+  });
+
+  it("are shown finished if the page's script never starts, and only then", () => {
+    expect(page).toContain('data-page-script="waiting"');
+    const run = (started: boolean) => {
+      const styles: unknown[] = [];
+      const window = { addEventListener: (_: string, loaded: () => void) => loaded() };
+      const document = {
+        querySelector: () => (started ? null : {}),
+        createElement: () => ({ textContent: "" }),
+        head: { appendChild: (style: unknown) => styles.push(style) },
+      };
+      new Function("window", "document", "setTimeout", SCRIPT_FALLBACK)(
+        window,
+        document,
+        (later: () => void) => later(),
+      );
+      return styles;
+    };
+    expect(run(true)).toEqual([]);
+    expect(run(false)).toEqual([{ textContent: expect.stringContaining("[data-reveal]") }]);
+  });
+
+  it("every timed panel uses that clock and gives what plays its key", () => {
+    const folder = "components/marketing/how";
+    const timed = readdirSync(folder)
+      .map((name) => ({ name, code: readFileSync(`${folder}/${name}`, "utf8") }))
+      .filter(({ code }) => /use(Panel)?Sequence\(/.test(code));
+    expect(timed).toHaveLength(8);
+    for (const { name, code } of timed) {
+      expect([name, /\buseSequence\(/.test(code)]).toEqual([name, false]);
+      // Upload starts as the normal empty box in the server's HTML too, so nothing is swapped.
+      if (name !== "HowUpload.tsx")
+        expect([name, code.includes("key={stage}")]).toEqual([name, true]);
+    }
   });
 });
 

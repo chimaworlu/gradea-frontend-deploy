@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { getContent } from "../../../lib/content";
 import { LINES_MS, flaggedFrame } from "../../../lib/marketing/how-it-works";
-import { useSequence } from "../../../lib/marketing/use-sequence";
+import { usePanelSequence } from "../../../lib/marketing/use-panel-sequence";
 import { FieldIcon } from "../../icons/FieldIcon";
 import { FlagLine } from "../FlagLine";
 import report from "../general/GeneralReport.module.css";
@@ -18,12 +18,13 @@ const text = getContent("marketing/how-it-works").lines;
  */
 export function HowLines() {
   const panel = useRef<HTMLDivElement>(null);
-  const { ms, waiting } = useSequence(panel, LINES_MS);
+  const { ms, waiting, stage } = usePanelSequence(panel, LINES_MS);
   const frame = flaggedFrame(ms);
   return (
     <HowSection text={text} panelSide="left" wide>
       <div ref={panel} className={styles.navy}>
         <ul
+          key={stage}
           className={`${report.flags} ${styles.live}`}
           data-reveal={waiting ? "waiting" : "shown"}
         >

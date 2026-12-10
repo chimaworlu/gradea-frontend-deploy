@@ -3,7 +3,7 @@
 import { useRef, useState, type CSSProperties } from "react";
 import { getContent } from "../../../lib/content";
 import { UPLOAD_MS, uploadFrame } from "../../../lib/marketing/how-it-works";
-import { useSequence } from "../../../lib/marketing/use-sequence";
+import { usePanelSequence } from "../../../lib/marketing/use-panel-sequence";
 import { FieldIcon } from "../../icons/FieldIcon";
 import { HeroUpload } from "../HeroUpload";
 import { LevelSwitch } from "../LevelSwitch";
@@ -19,7 +19,7 @@ const text = getContent("marketing/how-it-works").upload;
  */
 export function HowUpload() {
   const panel = useRef<HTMLDivElement>(null);
-  const { ms, waiting, finish } = useSequence(panel, UPLOAD_MS);
+  const { ms, waiting, finish } = usePanelSequence(panel, UPLOAD_MS);
   const [level, setLevel] = useState(0);
   const frame = uploadFrame(waiting ? 0 : ms);
   const slide: CSSProperties & Record<"--slide", number> = { "--slide": frame.slide ?? 0 };

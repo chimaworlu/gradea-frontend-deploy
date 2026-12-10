@@ -17,6 +17,7 @@ import {
   planPrice,
 } from "../lib/marketing/pricing";
 import { faqStructuredData } from "../lib/marketing/structured-data";
+import { FINISHED_STYLE } from "../lib/marketing/script-fallback";
 
 // G1 Free and PRO, Questions and Final CTA (Build Plan Phase 9, G1 notes): the wording, the
 // prices and the switch, the launch offer kept off until it is real, the FAQ rows and their
@@ -315,8 +316,11 @@ describe("Questions", () => {
     expect(allowed).toMatch(/\.group\[data-reveal-group="waiting"\] \.groupItem \{/);
     expect(ruleIn(motion, ".groupItem")).not.toMatch(/opacity: 0/);
     // Without JavaScript nothing waits.
-    expect(readFileSync("components/marketing/MarketingShell.tsx", "utf8")).toContain(
+    expect(FINISHED_STYLE).toContain(
       "[data-reveal],[data-reveal-item]{opacity:1!important;transform:none!important}",
+    );
+    expect(readFileSync("components/marketing/MarketingShell.tsx", "utf8")).toMatch(
+      /<noscript>\s*<style>\{FINISHED_STYLE\}<\/style>\s*<\/noscript>/,
     );
     tokensOnly(cssOf("components/marketing/home/HomeQuestions.module.css"));
   });

@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { getContent } from "../../../lib/content";
 import { MAGIC_WRITE_MS, magicWriteFrame } from "../../../lib/marketing/how-it-works";
 import { FINISHED } from "../../../lib/marketing/sequence";
-import { useSequence } from "../../../lib/marketing/use-sequence";
+import { usePanelSequence } from "../../../lib/marketing/use-panel-sequence";
 import { ChangeArrow, ChangeBlock } from "../BeforeAfter";
 import { TypedText } from "../Typing";
 import { HowSection } from "./HowSection";
@@ -15,7 +15,7 @@ const text = getContent("marketing/how-it-works").magicWrite;
 /** G11 07: three facts and the bullet made from them, and from nothing else. */
 export function HowMagicWrite() {
   const panel = useRef<HTMLDivElement>(null);
-  const { ms, waiting } = useSequence(panel, MAGIC_WRITE_MS);
+  const { ms, waiting, stage } = usePanelSequence(panel, MAGIC_WRITE_MS);
   const frame = magicWriteFrame(ms);
   return (
     <HowSection text={text} wide>
@@ -25,6 +25,7 @@ export function HowMagicWrite() {
           <p className={styles.panelNote}>{text.note}</p>
         </div>
         <div
+          key={stage}
           className={`${styles.change} ${styles.live}`}
           data-reveal={waiting ? "waiting" : "shown"}
         >

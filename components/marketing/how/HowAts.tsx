@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { getContent } from "../../../lib/content";
 import { ATS_VIEW_MS, atsViewFrame } from "../../../lib/marketing/how-it-works";
 import { FINISHED } from "../../../lib/marketing/sequence";
-import { useSequence } from "../../../lib/marketing/use-sequence";
+import { usePanelSequence } from "../../../lib/marketing/use-panel-sequence";
 import { AtsReadout } from "../AtsReadout";
 import motion from "../motion.module.css";
 import { HowSection } from "./HowSection";
@@ -20,7 +20,7 @@ const { description } = getContent("marketing/home").ats;
  */
 export function HowAts() {
   const panel = useRef<HTMLDivElement>(null);
-  const { ms, waiting } = useSequence(panel, ATS_VIEW_MS);
+  const { ms, waiting, stage } = usePanelSequence(panel, ATS_VIEW_MS);
   return (
     <HowSection text={text} wide>
       <div ref={panel} className={styles.navy}>
@@ -29,7 +29,7 @@ export function HowAts() {
           <div className={styles.size}>
             <AtsReadout {...atsViewFrame(FINISHED)} reduced />
           </div>
-          <div className={styles.live} data-reveal={waiting ? "waiting" : "shown"}>
+          <div key={stage} className={styles.live} data-reveal={waiting ? "waiting" : "shown"}>
             <AtsReadout {...atsViewFrame(ms)} reduced={false} />
           </div>
         </div>

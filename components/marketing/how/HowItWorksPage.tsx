@@ -1,6 +1,7 @@
 import { getContent } from "../../../lib/content";
 import { FinalCta } from "../FinalCta";
 import { QuestionsSection } from "../QuestionsSection";
+import { ScriptFallback } from "../ScriptFallback";
 import { HowAts } from "./HowAts";
 import { HowAutoFix } from "./HowAutoFix";
 import { HowDownload } from "./HowDownload";
@@ -20,6 +21,7 @@ const text = getContent("marketing/how-it-works");
 export function HowItWorksPage() {
   return (
     <>
+      <ScriptFallback />
       <HowHero />
       <HowUpload />
       <HowScores />
