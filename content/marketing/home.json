@@ -467,5 +467,98 @@
         ]
       }
     ]
+  },
+  "pricing": {
+    "title": "Free and PRO",
+    "line": "Start free. Upgrade when you need more.",
+    "currencyLabel": "Currency",
+    "currencies": {
+      "NGN": {
+        "label": "NGN",
+        "symbol": "₦"
+      },
+      "USD": {
+        "label": "USD",
+        "symbol": "$"
+      }
+    },
+    "price": "{symbol}{amount}",
+    "free": {
+      "name": "Free",
+      "unit": "forever",
+      "lines": [
+        "5 General scans a month",
+        "1 Smart Target scan a month",
+        "Your score and a summary",
+        "One AutoFix to try"
+      ],
+      "button": "Start free"
+    },
+    "pro": {
+      "name": "PRO",
+      "plansLabel": "PRO plan",
+      "plans": {
+        "day_pass": {
+          "name": "Day Pass",
+          "unit": "a day"
+        },
+        "weekly": {
+          "name": "Weekly",
+          "unit": "a week"
+        },
+        "monthly": {
+          "name": "Monthly",
+          "unit": "a month"
+        },
+        "three_month": {
+          "name": "3-Month",
+          "unit": "for 3 months"
+        }
+      },
+      "offer": "Launch offer: 50% off your first cycle",
+      "lines": [
+        "Unlimited scans",
+        "Every line, line by line",
+        "AutoFix and Magic Write",
+        "12 months of history"
+      ],
+      "button": "Get PRO"
+    }
+  },
+  "questions": {
+    "title": "Questions",
+    "items": [
+      {
+        "question": "Is Gradea free?",
+        "answer": "Yes, to start. Free gives you 5 General scans and 1 Smart Target scan a month. PRO adds unlimited scans, AutoFix and Magic Write."
+      },
+      {
+        "question": "Do you keep my CV?",
+        "answer": "We don't keep your original file. Free keeps your score and date. PRO also keeps your results for 12 months."
+      },
+      {
+        "question": "Will it add things I haven't done?",
+        "answer": "No. AutoFix only rewrites what is in your CV, and asks you for any missing facts. It never invents experience."
+      },
+      {
+        "question": "Which files and languages work?",
+        "answer": "PDF or DOCX, in English."
+      },
+      {
+        "question": "What is Job-specific?",
+        "answer": "General grades your CV on its own. Job-specific also checks it against a job description you paste or link."
+      },
+      {
+        "question": "Can I cancel or get a refund?",
+        "answer": "In naira every plan is a single payment and never renews. In dollars, Monthly and 3-Month renew by card and you can cancel any time. Day Pass and Weekly never renew. Purchases are non-refundable, so try Free first."
+      }
+    ],
+    "more": "Still have a question?",
+    "contact": "Contact us"
+  },
+  "finalCta": {
+    "title": "Find out what your CV is missing.",
+    "line": "Free to start. Takes about a minute.",
+    "button": "Upload your CV"
   }
 }

@@ -1,0 +1,287 @@
+/* G1 Free and PRO. Token variables only; everything on the navy PRO card uses the on-dark roles. */
+
+/* ---- NGN / USD: the same toggle as the hero's modes, the picked one filled ---- */
+
+.switch {
+  display: inline-grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border-card);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container-lowest);
+}
+
+.currency {
+  min-width: var(--space-64);
+  min-height: var(--size-button-small);
+  padding: 0 var(--space-16);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-on-surface-variant);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-large-letter-spacing);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--easing-standard),
+    color var(--duration-fast) var(--easing-standard);
+}
+
+.currency:hover {
+  color: var(--color-primary);
+}
+
+.currency[aria-pressed="true"] {
+  background: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+}
+
+/* ---- The two cards: 448 each, 24 apart (920 in all), the same height ---- */
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-24);
+  max-width: calc(var(--space-96) * 9 + var(--space-32) + var(--space-24));
+  margin: var(--space-32) auto 0;
+  text-align: left;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--space-32);
+  border-radius: var(--radius-lg);
+}
+
+.free {
+  border: var(--border-width) solid var(--color-border-card);
+  background: var(--color-surface-container-lowest);
+  color: var(--color-on-surface);
+}
+
+.pro {
+  background: var(--gradient-hero);
+  color: var(--color-on-dark-text);
+}
+
+/* "Free" and "PRO": Inter Semi Bold 15, muted. */
+.name {
+  margin: 0;
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-medium);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}
+
+.pro .name {
+  color: var(--color-on-dark-muted-text);
+}
+
+/* ---- PRO plan chips: Day Pass, Weekly, Monthly, 3-Month; the picked one white ---- */
+
+.plans {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin-top: var(--space-16);
+}
+
+.plan {
+  min-height: var(--size-button-small);
+  padding: 0 var(--space-12);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-on-dark-tab-fill);
+  color: var(--color-on-dark-muted-text);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-large-letter-spacing);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--easing-standard),
+    color var(--duration-fast) var(--easing-standard);
+}
+
+.plan:hover {
+  color: var(--color-on-dark-text);
+}
+
+.plan[aria-pressed="true"] {
+  background: var(--color-surface-container-lowest);
+  color: var(--color-primary);
+}
+
+/* ---- The price: Inter Semi Bold (prices are never Lora), 40 at most, with its unit ---- */
+
+.priceRow,
+.swapped {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-4) var(--space-8);
+}
+
+.priceRow {
+  margin: var(--space-24) 0 0;
+}
+
+.price {
+  font-family: var(--font-family-inter);
+  font-size: var(--font-display-medium-size);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--font-display-medium-line-height);
+  letter-spacing: var(--font-display-medium-letter-spacing);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* "forever", "a month": Inter 15, muted. */
+.unit {
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}
+
+.pro .unit {
+  color: var(--color-on-dark-muted-text);
+}
+
+/* Built for Monthly and 3-Month; shown only while the offer is real (off until Phase 7). */
+.offer {
+  align-self: flex-start;
+  margin: var(--space-16) 0 0;
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-sm);
+  background: var(--color-on-dark-tab-fill);
+  color: var(--color-on-dark-text);
+  font: var(--font-body-extra-small);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--font-body-extra-small-letter-spacing);
+}
+
+/* A switch fades the new price, unit and pill in. No movement, no bounce; 0ms with reduced
+   motion (tokens.css). */
+.price[data-swap="true"],
+.swapped[data-swap="true"],
+.offer[data-swap="true"] {
+  animation: swapIn var(--duration-medium) var(--easing-standard);
+}
+
+@keyframes swapIn {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---- The four lines under a hairline, each with a check ---- */
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  margin: var(--space-24) 0 var(--space-32);
+  padding: var(--space-24) 0 0;
+  border-top: var(--border-width) solid var(--color-border-card);
+  list-style: none;
+}
+
+.pro .lines {
+  border-top-color: var(--color-on-dark-track);
+}
+
+/* Inter 15. */
+.line {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}
+
+/* A plain tick: on the PRO card it is the light on-dark tone, not green, which means strong
+   or passed only (design-system-rules section 2). */
+.check {
+  flex-shrink: 0;
+  width: var(--size-icon);
+  height: var(--size-icon);
+  margin-top: calc((var(--font-body-medium-line-height) - var(--size-icon)) / 2);
+  color: var(--color-on-surface);
+}
+
+.pro .check {
+  color: var(--color-on-dark-muted-text);
+}
+
+/* ---- Start free (outlined) and Get PRO (white): 40 tall, Inter Medium 14, at the bottom ---- */
+
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-button-marketing);
+  margin-top: auto;
+  padding: 0 var(--space-24);
+  border-radius: var(--radius-md);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-large-letter-spacing);
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--easing-standard);
+}
+
+.button:hover {
+  text-decoration: none;
+}
+
+.outlined {
+  border: var(--border-width) solid var(--color-border-input);
+  background: var(--color-surface-container-lowest);
+  color: var(--color-primary);
+}
+
+.outlined:hover {
+  background: var(--color-primary-soft);
+}
+
+.light {
+  background: var(--color-surface-container-lowest);
+  color: var(--color-primary);
+}
+
+.light:hover {
+  background: var(--color-primary-soft);
+}
+
+/* On navy the focus ring is white. */
+.plan:focus-visible,
+.light:focus-visible {
+  outline-color: var(--color-focus-ring-on-dark);
+}
+
+/* ---- Phones: the cards stack, 24 inside, and every button is at least 44 tall ---- */
+
+@media (width < 640px) {
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card {
+    padding: var(--space-24);
+  }
+
+  .plans {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .currency,
+  .plan,
+  .button {
+    min-height: var(--size-touch-target);
+  }
+}

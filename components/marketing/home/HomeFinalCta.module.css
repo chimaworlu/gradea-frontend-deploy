@@ -1,0 +1,68 @@
+/* G1 Final CTA. Token variables only; everything on the band uses the on-dark roles. */
+
+/* The demo panel's navy gradient, radius 10, everything centred. */
+.band {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-64) var(--space-32);
+  border-radius: var(--radius-lg);
+  background: var(--gradient-hero);
+  color: var(--color-on-dark-text);
+  text-align: center;
+}
+
+/* Lora Medium, headline large (30 at most), white. */
+.title {
+  margin: 0;
+  color: var(--color-on-dark-text);
+  font: var(--font-headline-large);
+  letter-spacing: var(--font-headline-large-letter-spacing);
+  text-wrap: balance;
+}
+
+/* Inter 16, the light on-dark tone, 8 under the title. */
+.line {
+  margin: var(--space-8) 0 0;
+  color: var(--color-on-dark-muted-text);
+  font: var(--font-body-lead);
+  letter-spacing: var(--font-body-lead-letter-spacing);
+}
+
+/* The white button: 40 tall, Inter Medium 14, navy text, 32 under the line. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-button-marketing);
+  margin-top: var(--space-32);
+  padding: 0 var(--space-32);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container-lowest);
+  color: var(--color-primary);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-large-letter-spacing);
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--easing-standard);
+}
+
+.button:hover {
+  background: var(--color-primary-soft);
+  text-decoration: none;
+}
+
+.button:focus-visible {
+  outline-color: var(--color-focus-ring-on-dark);
+}
+
+/* Phones: 48 above and below, 24 at the sides, the button 44 tall. */
+@media (width < 640px) {
+  .band {
+    padding: var(--space-48) var(--space-24);
+  }
+
+  .button {
+    min-height: var(--size-touch-target);
+  }
+}

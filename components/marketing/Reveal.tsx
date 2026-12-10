@@ -46,3 +46,62 @@ export function Reveal({
     </div>
   );
 }
+
+/**
+ * A group that reveals together: once the group is about half visible, each item marked with
+ * `revealItemProps` fades and rises in, 0.08s apart in its own order (G1 notes, "Questions"). With
+ * reduced motion, or without JavaScript, every item is drawn finished.
+ */
+export function RevealGroup({ children, className }: { children: ReactNode; className?: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+  const [revealed, setRevealed] = useState(false);
+  const shown = reduced || revealed;
+
+  useEffect(() => {
+    const element = box.current;
+    if (element === null || reduced) return;
+    return onceHalfVisible(element, () => setRevealed(true));
+  }, [reduced]);
+
+  return (
+    <div
+      ref={box}
+      className={`${styles.group} ${className ?? ""}`}
+      data-reveal-group={shown ? "shown" : "waiting"}
+    >
+      {children}
+    </div>
+  );
+}
+
+/** What an item inside a RevealGroup carries: its place in the group sets its delay. */
+export function revealItemProps(index: number): {
+  className: string;
+  "data-reveal-item": true;
+  style: CSSProperties;
+} {
+  return {
+    className: styles.groupItem ?? "",
+    "data-reveal-item": true,
+    style: { transitionDelay: `${revealDelay(index)}ms` },
+  };
+}
+
+/** One item of a RevealGroup, for blocks that are not rows of a list. */
+export function RevealItem({
+  index,
+  children,
+  className,
+}: {
+  index: number;
+  children: ReactNode;
+  className?: string;
+}) {
+  const props = revealItemProps(index);
+  return (
+    <div {...props} className={`${props.className} ${className ?? ""}`}>
+      {children}
+    </div>
+  );
+}
