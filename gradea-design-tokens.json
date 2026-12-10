@@ -242,7 +242,7 @@
       "currency": "Prices and currency are always Inter. Lora has no Naira sign. Load Inter's latin-ext subset so the Naira sign renders.",
       "minimum size": "12px. One exception: 11px (label extra small) for the section labels on the homepage demo's sample CV (founder, 9 Dec).",
       "numbers": "Use tabular (aligned) digits in Inter for prices, usage counts and tables.",
-      "loading": "Self-host fonts (e.g., next/font). Load only: Lora 500; Inter 400, 500, 600 and 700. The homepage also loads Lora 500 italic, for the end of its heading."
+      "loading": "Self-host fonts (e.g., next/font). Load only: Lora 500; Inter 400, 500, 600 and 700."
     }
   },
   "primitive colors": {
@@ -744,14 +744,13 @@
       "title to line": 2
     },
     "hero heading": {
-      "note": "Homepage hero, once on load, CSS only. The heading's words fade up one after another, then the lead, the toggle and the upload box fade in. The last phrase is Lora Medium Italic, the same Ink and size, and rises with the rest. The italic file loads on the homepage only. Two balanced lines on desktop. Reduced motion: finished.",
-      "max width": "22ch",
+      "note": "Homepage hero, once on load, CSS only. One line from 768 up, two on phones. The words fade up one after another, then the lead, the toggle and the upload box fade in. Once the heading settles a thin dashed Flagged Amber line with rounded dash ends draws left to right under the last phrase, clear of the descenders. Reduced motion: finished, the line already drawn.",
       "word rise": 6,
-      "word stagger": 60
-    },
-    "hero upload card": {
-      "note": "The homepage hero's upload and Job-specific boxes: white, hairline, card radius 8 and this very soft shadow (Ink at 5%). The only marketing cards with a shadow. One container, nothing nested and no dashes at rest; while a file is dragged over, the border turns dashed navy with a light tint inside.",
-      "shadow": "0 0.125rem 0.75rem rgba(15, 23, 42, 0.05)"
+      "word stagger": 60,
+      "underline draw": 600,
+      "underline thickness": 1.5,
+      "underline dash": 6,
+      "underline gap": 4
     }
   },
   "logo": {

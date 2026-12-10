@@ -615,14 +615,16 @@
   --space-product-menu-item-gap:    0.125rem; /* 2px: between the title and its line */
 
   /* ----------------------------------------------------------------------
-   * MARKETING HERO
-   * Source: "marketing site > hero heading" and "hero upload card".
+   * MARKETING HERO HEADING
+   * Source: "marketing site > hero heading". The homepage heading, once on load.
    * The motion values: only inside prefers-reduced-motion: no-preference.
    * ---------------------------------------------------------------------- */
-  --layout-max-width-hero-title: 22ch; /* two balanced lines on desktop */
-  --motion-hero-rise:            0.375rem; /* 6px: each word rises */
-  --duration-hero-stagger:       60ms; /* between words */
-  --shadow-hero-card:            0 0.125rem 0.75rem rgba(15, 23, 42, 0.05); /* the hero upload card only */
+  --motion-hero-rise:        0.375rem; /* 6px: each word rises */
+  --duration-hero-stagger:   60ms; /* between words */
+  --duration-hero-underline: 600ms; /* the dashed line draws */
+  --size-hero-underline:     0.09375rem; /* 1.5px: the dashed line */
+  --size-hero-dash:          0.375rem; /* 6px: one dash, round ends included */
+  --space-hero-dash:         0.25rem; /* 4px: between dashes */
 }
 
 @media (width < 640px) {

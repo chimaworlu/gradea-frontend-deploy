@@ -16,7 +16,6 @@ import type { DemoKind } from "../../../lib/marketing/demo";
 import { MARKETING_PATHS, getStartedPath } from "../../../lib/marketing/links";
 import { FieldIcon } from "../../icons/FieldIcon";
 import { useTypingPlaceholder } from "../Typing";
-import { loraItalic } from "./hero-font";
 import styles from "./HomeHero.module.css";
 
 /** The hero's two modes (G1 "Hero"), the same two as the demo below, which follows it. */
@@ -42,10 +41,10 @@ export function nextTab<T>(tabs: readonly T[], current: T, key: string): T | und
   return undefined;
 }
 
-/** The heading's words, split into those before the italic phrase and the phrase's own. */
-export function heroTitleWords(title: string, italic: string) {
+/** The heading's words, split into those before the underlined phrase and the phrase's own. */
+export function heroTitleWords(title: string, underlined: string) {
   const words = (part: string) => part.split(" ").filter((word) => word !== "");
-  const at = title.lastIndexOf(italic);
+  const at = title.lastIndexOf(underlined);
   if (at < 0) return { before: words(title), phrase: [] };
   return { before: words(title.slice(0, at)), phrase: words(title.slice(at)) };
 }
@@ -70,9 +69,9 @@ function HeroWords({ words, from }: { words: readonly string[]; from: number }) 
 /**
  * G1 Hero: the title and line, the General and Job-specific switch, the composer for the mode
  * (it fades in on a switch, with no fade under reduced motion), then the reassurance line and
- * the Privacy link. On load the heading's words fade up in turn, then the rest follows: CSS
- * only, so nothing waits for a script, and finished from the start under reduced motion. The
- * heading's last phrase is in italics. Until the app is linked every way in (choosing or
+ * the Privacy link. On load the heading's words fade up in turn, the rest follows, and a
+ * dashed amber line draws under the last phrase: CSS only, so nothing waits for a script, and
+ * finished from the start under reduced motion. Until the app is linked every way in (choosing or
  * dropping a file, Add your CV, Match my CV) goes to Contact (Marketing dev notes, "Temporary
  * destinations"); nothing typed or dropped is read or sent.
  */
@@ -87,7 +86,7 @@ export function HomeHero({
   const ids = useId();
   const tabId = (value: HeroMode) => `${ids}-mode-${value}`;
   const panelId = `${ids}-composer`;
-  const { before, phrase } = heroTitleWords(text.title, text.titleItalic);
+  const { before, phrase } = heroTitleWords(text.title, text.titleUnderlined);
   const wordCount = before.length + phrase.length;
 
   function onModeKey(event: KeyboardEvent<HTMLDivElement>) {
@@ -102,7 +101,7 @@ export function HomeHero({
     <section className={styles.hero} aria-labelledby={`${ids}-title`}>
       <h1 id={`${ids}-title`} className={styles.title}>
         <HeroWords words={before} from={0} />{" "}
-        <span className={`${loraItalic.className} ${styles.italic}`}>
+        <span className={styles.underlined} style={entranceOrder(wordCount - 1)}>
           <HeroWords words={phrase} from={before.length} />
         </span>
       </h1>
@@ -160,8 +159,8 @@ export function HomeHero({
 }
 
 /**
- * The one white box both composers sit in. While a file is dragged over it the border turns
- * dashed navy with a light tint; a dropped file goes to Contact. Dragged text is left alone, so
+ * The one white box both composers sit in. While a file is dragged over it the dashed border
+ * turns navy with a light tint; a dropped file goes to Contact. Dragged text is left alone, so
  * it can still be dropped into the job description.
  */
 function DropCard({

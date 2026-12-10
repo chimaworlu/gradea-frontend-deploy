@@ -8,10 +8,6 @@ afterEach(() => {
 });
 
 // PRD FR-55: G12 has no form, collects no emails and makes no API call.
-vi.mock("../components/marketing/home/hero-font", () => ({
-  loraItalic: { className: "lora-italic" },
-}));
-
 describe("G12 coming-soon page", () => {
   it("renders without a form and without any network call", () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch");

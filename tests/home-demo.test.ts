@@ -34,10 +34,6 @@ const html = (state: DemoState) =>
     .replaceAll("&quot;", '"')
     .replaceAll("&amp;", "&");
 
-vi.mock("../components/marketing/home/hero-font", () => ({
-  loraItalic: { className: "lora-italic" },
-}));
-
 describe("demo order", () => {
   it("plays beats 1 to 6 once, in order, at the configured lengths", () => {
     const schedule = demoSchedule();

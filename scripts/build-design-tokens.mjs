@@ -932,19 +932,22 @@ function buildProductMenu(tokens, css) {
 }
 
 // -----------------------------------------------------------------------------
-// Marketing hero: the heading and the upload card
+// Marketing hero heading
 // -----------------------------------------------------------------------------
 
-function buildHero(tokens, css) {
+function buildHeroHeading(tokens, css) {
   const m = get(tokens, 'marketing site', 'hero heading');
-  const section = css.section(':root', 'MARKETING HERO', [
-    'Source: "marketing site > hero heading" and "hero upload card".',
+  const section = css.section(':root', 'MARKETING HERO HEADING', [
+    'Source: "marketing site > hero heading". The homepage heading, once on load.',
     'The motion values: only inside prefers-reduced-motion: no-preference.',
   ]);
-  section.add('--layout-max-width-hero-title', get(m, 'max width'), 'two balanced lines on desktop');
-  section.add('--motion-hero-rise', rem(get(m, 'word rise')), `${get(m, 'word rise')}px: each word rises`);
+  const size = (name, key, note) => section.add(name, rem(get(m, key)), `${get(m, key)}px: ${note}`);
+  size('--motion-hero-rise', 'word rise', 'each word rises');
   section.add('--duration-hero-stagger', `${get(m, 'word stagger')}ms`, 'between words');
-  section.add('--shadow-hero-card', get(tokens, 'marketing site', 'hero upload card', 'shadow'), 'the hero upload card only');
+  section.add('--duration-hero-underline', `${get(m, 'underline draw')}ms`, 'the dashed line draws');
+  size('--size-hero-underline', 'underline thickness', 'the dashed line');
+  size('--size-hero-dash', 'underline dash', 'one dash, round ends included');
+  size('--space-hero-dash', 'underline gap', 'between dashes');
 }
 
 // -----------------------------------------------------------------------------
@@ -977,7 +980,7 @@ function generate(tokens, inputPath, outputPath) {
   buildMotion(tokens, css, REDUCED);
   buildPhoneMenu(tokens, css);
   buildProductMenu(tokens, css);
-  buildHero(tokens, css);
+  buildHeroHeading(tokens, css);
 
   const rel = (p) => relative(dirname(outputPath), p).replace(/\\/g, '/');
   const header = [

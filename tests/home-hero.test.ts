@@ -18,9 +18,6 @@ import {
 
 // G1 Hero (Build Plan Phase 9): the mode switch, the composers and the temporary links.
 
-vi.mock("../components/marketing/home/hero-font", () => ({
-  loraItalic: { className: "lora-italic" },
-}));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => undefined }) }));
 
 const text = getContent("marketing/home").hero;
@@ -129,9 +126,9 @@ describe("hero heading on load", () => {
   const body = (source: string, selector: string) =>
     new RegExp(`\\n\\s*\\${selector} \\{([^}]*)\\}`).exec(source)?.[1] ?? "";
 
-  it("splits the title into words, with the italic phrase last", () => {
-    expect(text.titleItalic).toBe("holding your CV back.");
-    expect(heroTitleWords(text.title, text.titleItalic)).toEqual({
+  it("splits the title into words, with the underlined phrase last", () => {
+    expect(text.titleUnderlined).toBe("holding your CV back.");
+    expect(heroTitleWords(text.title, text.titleUnderlined)).toEqual({
       before: ["Find", "out", "exactly", "what's"],
       phrase: ["holding", "your", "CV", "back."],
     });
@@ -145,61 +142,62 @@ describe("hero heading on load", () => {
     expect(rest.map((match) => Number(match[1]))).toEqual([8, 9, 10]);
   });
 
-  it("sets the phrase in Lora Medium Italic, with no highlight or underline left", () => {
-    const heading = /<h1[^>]*>(.*?)<\/h1>/.exec(html("general"))?.[1] ?? "";
-    const phrase = /<span class="lora-italic[^"]*">(.*)<\/span>$/.exec(heading)?.[1] ?? "";
-    expect(phrase.replace(/<[^>]*>/g, "")).toBe(text.titleItalic);
-    // Only the slant changes: the colour and size are the heading's.
-    expect(body(still, ".italic").trim()).toBe("font-style: italic;");
-    expect(css).not.toMatch(/highlight|underlined|--color-tertiary/);
-    const font = readFileSync("components/marketing/home/hero-font.ts", "utf8");
-    expect(font).toMatch(/weight: "500",\s+style: "italic",\s+subsets: \["latin"\],/);
-    // The app's pages do not load it.
-    expect(readFileSync("app/fonts.ts", "utf8")).not.toMatch(/italic/);
+  it("draws a dashed Flagged Amber line with round ends under the phrase; no italic or highlight", () => {
+    const line = body(still, ".underlined");
+    expect(line.match(/radial-gradient\(/g)).toHaveLength(2);
+    expect(line).toMatch(/var\(--color-tertiary\)/);
+    expect(line).toMatch(/background-repeat: no-repeat, repeat-x, repeat-x, repeat-x;/);
+    expect(line).toMatch(/padding-bottom: var\(--space-4\);/);
+    expect(css).not.toMatch(/italic|highlight|--color-tertiary-container/);
+    // Drawn at rest (the cover has no width); it starts fully covered, once the words settle.
+    expect(line).toMatch(/background-size:\s*0 var\(--space-4\),/);
+    expect(css).toMatch(
+      /@keyframes underline-draw \{\s*from \{\s*background-size:\s*100% var\(--space-4\),/,
+    );
+    expect(body(motion, ".underlined")).toMatch(
+      /animation-delay: calc\(var\(--order\) \* var\(--duration-hero-stagger\) \+ var\(--duration-medium\)\);/,
+    );
   });
 
-  it("is finished without motion, and takes its timings from the tokens", () => {
+  it("is finished without motion, and takes its values from the tokens", () => {
     expect(start).toBeGreaterThan(0);
-    for (const selector of [".word", ".follow"]) {
-      expect(body(still, selector)).not.toMatch(/opacity|transform|animation/);
+    for (const selector of [".word", ".underlined", ".follow"]) {
+      expect(body(still, selector)).not.toMatch(/opacity|transform:|animation/);
       expect(body(motion, selector)).toMatch(/animation: [^;]* backwards;/);
       expect(body(motion, selector)).not.toMatch(/infinite/);
     }
     const tokens = readFileSync("styles/tokens.css", "utf8");
     expect(tokens).toMatch(/--motion-hero-rise: +0\.375rem;/);
     expect(tokens).toMatch(/--duration-hero-stagger: +60ms;/);
+    expect(tokens).toMatch(/--duration-hero-underline: +600ms;/);
+    expect(tokens).toMatch(/--size-hero-underline: +0\.09375rem;/);
   });
 
-  it("both composers are one box: hairline, card radius, soft shadow, no dashes at rest", () => {
+  it("keeps the heading on one line from 768 up; the fluid size makes it fit", () => {
+    expect(css).toMatch(/@media \(width >= 48rem\) \{\s*\.title \{\s*white-space: nowrap;/);
+    expect(body(still, ".title")).toMatch(/font: var\(--font-display-large\);/);
+    expect(body(still, ".title")).not.toMatch(/max-width|nowrap/);
+  });
+
+  it("both composers are one white box with a dashed slate border and no shadow", () => {
     const card = body(still, ".card");
-    expect(card).toMatch(/border: var\(--border-width\) solid var\(--color-border-card\);/);
+    expect(card).toMatch(
+      /border: var\(--border-width-selected\) dashed var\(--color-border-input\);/,
+    );
     expect(card).toMatch(/border-radius: var\(--radius-md\);/);
     expect(card).toMatch(/background: var\(--color-surface-container-lowest\);/);
-    expect(card).toMatch(/box-shadow: var\(--shadow-hero-card\);/);
+    expect(css).not.toMatch(/box-shadow/);
     for (const inner of [".dropZone", ".jobCard"]) {
-      expect(body(still, inner)).not.toMatch(/border|background|shadow/);
+      expect(body(still, inner)).not.toMatch(/border|background/);
     }
-    expect(css.match(/dashed/g)).toHaveLength(1);
     expect(html("general")).toMatch(/class="[^"]*card[^"]*dropZone[^"]*" data-dragging="false"/);
     expect(html("jobSpecific")).toMatch(/class="[^"]*card[^"]*jobCard[^"]*" data-dragging="false"/);
   });
 
-  it("a file dragged over either box makes the border dashed navy with a light tint", () => {
+  it("a file dragged over either box turns the border navy with a light tint", () => {
     const dragging = /\.card\[data-dragging="true"\] \{([^}]*)\}/.exec(still)?.[1] ?? "";
     expect(dragging).toMatch(/border-color: var\(--color-primary\);/);
-    expect(dragging).toMatch(/border-style: dashed;/);
     expect(dragging).toMatch(/background: var\(--color-primary-soft\);/);
-  });
-
-  it("the heading is about 22 characters wide and balanced; the lead is balanced at 32rem", () => {
-    expect(body(still, ".title")).toMatch(/max-width: var\(--layout-max-width-hero-title\);/);
-    expect(body(still, ".title")).toMatch(/text-wrap: balance;/);
-    expect(readFileSync("styles/tokens.css", "utf8")).toMatch(
-      /--layout-max-width-hero-title: +22ch;/,
-    );
-    expect(body(still, ".line")).toMatch(/max-width: var\(--layout-max-width-hero-lead\);/);
-    expect(body(still, ".line")).toMatch(/text-wrap: balance;/);
-    expect(css).not.toMatch(/text-wrap: wrap;/);
   });
 });
 
@@ -218,6 +216,13 @@ describe("hero on phones (below 768)", () => {
     const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     return new RegExp(`\\n\\s*${escaped}\\s*\\{([^}]*)\\}`).exec(css)?.[1] ?? "";
   };
+
+  it("balances the lead on phones; desktop keeps the natural 32rem wrap", () => {
+    expect(ruleIn(phones(hero), ".line")).toMatch(/text-wrap: balance;/);
+    const desktop = ruleIn(hero.replace(phones(hero), ""), ".line");
+    expect(desktop).toMatch(/max-width: var\(--layout-max-width-hero-lead\);/);
+    expect(desktop).toMatch(/text-wrap: wrap;/);
+  });
 
   it("puts the sentence and the link on their own centred lines; the link never splits", () => {
     expect(ruleIn(phones(hero), ".reassurance")).toMatch(/flex-direction: column;/);
