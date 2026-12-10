@@ -119,7 +119,7 @@ export const MARKETING_LAUNCH_OFFER_SHOWN = false;
 export const SITE_URL = "https://usegradea.com";
 
 /**
- * G2 General Analysis timings in ms (G2 notes, adjust in the build review). Scores count for
+ * G2 General Analysis and G3 Smart Target timings in ms (their notes, adjust in the build review). Scores count for
  * COUNT and bars start BAR_STAGGER apart on the whole page; typing uses the speed above.
  */
 export const GENERAL_COUNT_MS = 800;
@@ -140,3 +140,5 @@ export const GENERAL_HIGHLIGHT_MS = 900;
 export const GENERAL_POINTER_MS = 800;
 export const GENERAL_PRESS_MS = 200;
 export const GENERAL_LOCKED_MS = 2600;
+/** G3: the short pause between two steps of a sequence. */
+export const SMART_PAUSE_MS = 400;

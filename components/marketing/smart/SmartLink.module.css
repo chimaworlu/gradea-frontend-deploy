@@ -1,0 +1,187 @@
+/* G3 Paste a link, skip the copying. Token variables only. Stacked on phones with the arrow
+   pointing down; from 768 (48rem) the link, the arrow and the job side by side. */
+
+.flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-12);
+  align-items: center;
+}
+
+.flow p {
+  margin: 0;
+}
+
+.card {
+  padding: var(--space-card-padding);
+  border: var(--border-width) solid var(--color-border-card);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container-lowest);
+}
+
+.fieldLabel,
+.loaded {
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-extra-small);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-body-extra-small-letter-spacing);
+}
+
+/* A picture of the link field, on Warm Paper. */
+.flow .field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-height: var(--size-input-marketing);
+  margin-top: var(--space-12);
+  padding: var(--space-8) var(--space-12);
+  border: var(--border-width) solid var(--color-border-card);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+.fieldIcon {
+  flex-shrink: 0;
+  width: var(--size-icon);
+  height: var(--size-icon);
+  color: var(--color-border-input);
+}
+
+/* The link may break anywhere, so a long one never widens a phone. */
+.fieldText {
+  position: relative;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.placeholder {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--color-on-surface-variant);
+  white-space: nowrap;
+}
+
+.flow .helper {
+  margin-top: var(--space-12);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+.arrow {
+  display: grid;
+  place-items: center;
+  color: var(--color-border-input);
+}
+
+.arrowIcon {
+  width: var(--space-24);
+  height: var(--space-24);
+  transform: rotate(0.25turn);
+}
+
+@media (width >= 48rem) {
+  .flow {
+    grid-template-columns: minmax(0, 12fr) auto minmax(0, 13fr);
+    gap: var(--space-24);
+  }
+
+  .arrowIcon {
+    transform: none;
+  }
+}
+
+/* ---- The job it loads ---- */
+
+.job .loaded {
+  color: var(--color-on-success-container);
+}
+
+.jobTitle {
+  margin: var(--space-8) 0 0;
+  color: var(--color-on-surface);
+  font: var(--font-title-medium);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-title-medium-letter-spacing);
+}
+
+.company,
+.line {
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+.lines {
+  display: grid;
+  gap: var(--space-8);
+  margin: var(--space-12) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The padding is there before the tint, so nothing moves when it comes in. Half of it is taken
+   back, so the spaces round a keyword look like the others. */
+.keyword {
+  position: relative;
+  margin-inline: calc(var(--border-width-selected) * -1);
+  padding: var(--border-width-selected) var(--space-4);
+  border-radius: var(--radius-sm);
+  font-weight: var(--font-weight-medium);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition:
+    background-color var(--duration-medium) var(--easing-standard),
+    color var(--duration-medium) var(--easing-standard);
+}
+
+.keyword[data-kind="found"][data-tinted="true"] {
+  background: var(--color-secondary-container);
+  color: var(--color-on-secondary-container);
+}
+
+.keyword[data-kind="missing"][data-tinted="true"] {
+  background: var(--color-tertiary-container);
+  color: var(--color-on-tertiary-container);
+}
+
+.flow .caption {
+  margin-top: var(--space-12);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-extra-small);
+  letter-spacing: var(--font-body-extra-small-letter-spacing);
+}
+
+.platforms {
+  margin-top: var(--space-32);
+}
+
+/* Each part fades in; the job card also slides in from the right. */
+.helper,
+.arrow,
+.job,
+.line,
+.caption,
+.platforms {
+  transition:
+    opacity var(--duration-medium) var(--easing-standard),
+    transform var(--duration-medium) var(--easing-standard);
+}
+
+.box [data-shown="false"] {
+  opacity: 0;
+}
+
+.job[data-shown="false"] {
+  transform: translateX(var(--space-24));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .box[data-reveal="waiting"] {
+    opacity: 0;
+  }
+}

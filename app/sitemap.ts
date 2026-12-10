@@ -4,7 +4,9 @@ import { MARKETING_PATHS } from "../lib/marketing/links";
 
 /** The public pages that exist (PRD Section 27). Add each marketing page here as it is built. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [MARKETING_PATHS.home, MARKETING_PATHS.generalAnalysis].map((path) => ({
-    url: new URL(path, SITE_URL).href,
-  }));
+  return [MARKETING_PATHS.home, MARKETING_PATHS.generalAnalysis, MARKETING_PATHS.smartTarget].map(
+    (path) => ({
+      url: new URL(path, SITE_URL).href,
+    }),
+  );
 }

@@ -1,0 +1,202 @@
+{
+  "id": "G3",
+  "title": "Smart Target page",
+  "meta": {
+    "title": "Smart Target: match your CV to a job | Gradea",
+    "description": "Add a job description or link and see which keywords your CV hits and misses, with the lines to tailor.",
+    "shareImageAlt": "Gradea. Find out exactly what's holding your CV back."
+  },
+  "match": {
+    "label": "Matched to",
+    "note": "Illustrative match",
+    "job": "Events Coordinator",
+    "score": 71,
+    "status": "Good match, a few gaps",
+    "detail": "Add the missing keywords where they are true.",
+    "foundLabel": "Found in your CV",
+    "found": ["Event planning", "Budgeting", "Vendor management", "Scheduling"],
+    "missingLabel": "Missing",
+    "missing": ["Sponsorship", "CRM tools", "Post-event analysis"]
+  },
+  "hero": {
+    "eyebrow": "Smart Target",
+    "title": "Match your CV to a job",
+    "line": "Add a job description or a job link and see which keywords you hit and miss.",
+    "reassurance": "We don't keep your original file.",
+    "sampleJob": "Lead event planning for corporate clients.",
+    "sampleLink": "careers.brightside.com/events-coordinator"
+  },
+  "link": {
+    "title": "Paste a link, skip the copying",
+    "line": "Drop in a job link and Gradea reads the job description from the page for you.",
+    "fieldLabel": "Job link",
+    "placeholder": "Paste a job link",
+    "url": "careers.brightside.com/events-coordinator",
+    "helper": "We read the job description from the page.",
+    "loaded": "Job loaded",
+    "job": "Events Coordinator",
+    "company": "Brightside Events",
+    "lines": [
+      [
+        { "text": "Lead ", "keyword": "" },
+        { "text": "event planning", "keyword": "found" },
+        { "text": " for corporate clients.", "keyword": "" }
+      ],
+      [
+        { "text": "Own ", "keyword": "" },
+        { "text": "budgeting", "keyword": "found" },
+        { "text": " and ", "keyword": "" },
+        { "text": "vendor management", "keyword": "found" },
+        { "text": " for each event.", "keyword": "" }
+      ],
+      [
+        { "text": "Find ", "keyword": "" },
+        { "text": "sponsorship", "keyword": "missing" },
+        { "text": " to support larger events.", "keyword": "" }
+      ]
+    ],
+    "caption": "Keywords picked up for matching",
+    "keywords": { "found": "(found in your CV)", "missing": "(missing)" }
+  },
+  "shows": {
+    "title": "What your match shows",
+    "line": "A match score, the keywords you hit and miss, and the lines to change.",
+    "regions": {
+      "score": { "name": "Match score", "line": "How well your CV fits this job." },
+      "keywords": { "name": "Keywords", "line": "What the job asks for." },
+      "lines": { "name": "Lines to change", "line": "Each tied to the job." }
+    },
+    "lines": [
+      {
+        "tag": "Sponsorship",
+        "text": "Organised fundraising events for local charities.",
+        "reason": "The job asks for sponsorship. Add it only if it is true."
+      },
+      {
+        "tag": "CRM tools",
+        "text": "Tracked guest lists and follow-ups.",
+        "reason": "The job names CRM tools. Name the one you used."
+      },
+      {
+        "tag": "Post-event analysis",
+        "text": "Sent feedback surveys after events.",
+        "reason": "The job wants post-event analysis. Say what you did with the results."
+      }
+    ]
+  },
+  "tailored": {
+    "title": "From generic to tailored",
+    "line": "Same experience, reworded to match the job. Nothing added that you did not do.",
+    "before": "Before",
+    "after": "After",
+    "examples": [
+      {
+        "name": "Vendor management",
+        "before": "Handled event bookings and suppliers.",
+        "reason": "Does not use the job's words.",
+        "after": "Managed vendors for corporate events.",
+        "note": "Uses the job's word. Same facts."
+      },
+      {
+        "name": "Budgeting",
+        "before": "Looked after money for events.",
+        "reason": "Too vague for a keyword match.",
+        "after": "Managed event budgets.",
+        "note": "Uses the job's word. Same facts."
+      },
+      {
+        "name": "Scheduling",
+        "before": "Made sure events ran smoothly.",
+        "reason": "Says nothing the job can match.",
+        "after": "Coordinated schedules across event teams.",
+        "note": "Uses the job's word. Same facts."
+      }
+    ]
+  },
+  "free": {
+    "title": "What Free shows",
+    "line": "Your match score is free. Your lowest group opens in full.",
+    "head": { "label": "Sample match", "note": "Illustrative match" },
+    "listLabel": "Sample keyword groups",
+    "groups": [
+      { "key": "hard", "name": "Hard skills", "found": 1, "total": 3, "lowest": true },
+      { "key": "soft", "name": "Soft skills", "found": 1, "total": 1, "lowest": false },
+      { "key": "tools", "name": "Job titles and tools", "found": 1, "total": 1, "lowest": false },
+      { "key": "industry", "name": "Industry language", "found": 1, "total": 2, "lowest": false }
+    ],
+    "count": "{found} of {total}",
+    "missingCount": "{count} missing",
+    "allFound": "All found",
+    "locked": "Locked on Free",
+    "openDetail": "{found} of {total} keywords found. Your lowest group is open in full.",
+    "lockedDetail": "{found} of {total} keywords found. Unlock to see its lines.",
+    "keywordsLabel": "Keywords",
+    "foundLabel": "Found",
+    "foundKeywords": ["Budgeting"],
+    "missingLabel": "Missing",
+    "lockedChip": "Locked",
+    "missingNote": "PRO shows which ones",
+    "linesLabel": "Lines to tailor",
+    "lines": [
+      {
+        "text": "Handled event bookings and suppliers.",
+        "reason": "Does not use the job's words."
+      },
+      { "text": "Looked after money for events.", "reason": "Too vague for a keyword match." }
+    ],
+    "autofix": { "button": "Try AutoFix", "note": "Free, once" },
+    "unlock": "Unlock every group with PRO",
+    "lockedTitle": "This group is locked on Free",
+    "lockedLine": "See every line to tailor in this group with PRO.",
+    "getPro": "Get PRO",
+    "blurred": [
+      {
+        "text": "Led and coordinated a team during events.",
+        "reason": "Add the job's word for this skill."
+      },
+      { "text": "Worked with the events team on the day.", "reason": "Name what you owned." }
+    ]
+  },
+  "questions": {
+    "title": "Questions about Smart Target",
+    "items": [
+      {
+        "question": "What does Smart Target do?",
+        "answer": "It compares your CV with one job and shows the keywords you hit and miss, plus the lines to tailor."
+      },
+      {
+        "question": "Can I paste a job link?",
+        "answer": "Yes, from Greenhouse, Lever, BambooHR, Workable or Ashby. From any other site, paste the description."
+      },
+      {
+        "question": "How many Smart Target scans does Free include?",
+        "answer": "One a month. PRO has no limit."
+      },
+      {
+        "question": "What does Free show?",
+        "answer": "Your match score, the keywords you hit and how many are missing. PRO shows which ones are missing."
+      },
+      {
+        "question": "Do you keep the job description?",
+        "answer": "It is kept with your scan so AutoFix can use it, and deleted when you delete the scan or your account. It is never used to train models."
+      },
+      {
+        "question": "Will it add keywords I do not have?",
+        "answer": "No. AutoFix only rewrites what is in your CV. Add a missing keyword only if it is true."
+      }
+    ],
+    "more": "Still have a question?",
+    "contact": "Contact us"
+  },
+  "generalBand": {
+    "eyebrow": "General Analysis",
+    "title": "Not applying to a specific job?",
+    "line": "Score your CV on its own and get four scores, with the exact lines to fix.",
+    "button": "See General Analysis"
+  },
+  "finalCta": {
+    "title": "See how your CV matches.",
+    "line": "Free to start. Takes about a minute.",
+    "button": "Match my CV"
+  }
+}

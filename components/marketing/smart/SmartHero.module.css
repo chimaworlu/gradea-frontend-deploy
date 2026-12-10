@@ -1,0 +1,16 @@
+/* G3 Hero: what differs from the General page's hero. Token variables only. */
+
+/* The job the sample CV is matched to. */
+.job {
+  padding-top: var(--space-8);
+  font: var(--font-title-medium);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-title-medium-letter-spacing);
+}
+
+/* Until the demo starts, the field's own placeholder waits, so it does not flash first. */
+@media (prefers-reduced-motion: no-preference) {
+  .composer[data-reveal="waiting"] textarea::placeholder {
+    color: transparent;
+  }
+}
