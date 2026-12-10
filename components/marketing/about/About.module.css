@@ -1,0 +1,405 @@
+/* G8 About, batch 1. Token variables only. Stacked on phones; side by side from 1024 (64rem). */
+
+.icon {
+  flex-shrink: 0;
+  width: var(--size-icon);
+  height: var(--size-icon);
+}
+
+/* ---- Hero: the four step pills under the line, and the card's way in ---- */
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin: var(--space-24) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pill {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: var(--space-32);
+  padding: 0 var(--space-12);
+  border: var(--border-width) solid var(--color-border-card);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container-lowest);
+  color: var(--color-on-surface);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-large-letter-spacing);
+  white-space: nowrap;
+}
+
+.pillNumber {
+  color: var(--color-border-input);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The first step, where the sample card is: ink, as drawn. */
+.pill[data-first="true"] {
+  border-color: var(--color-on-surface);
+  background: var(--color-on-surface);
+  color: var(--color-on-dark-text);
+}
+
+.pill[data-first="true"] .pillNumber {
+  color: var(--color-on-dark-muted-text);
+}
+
+.cardIn {
+  transition:
+    opacity var(--duration-medium) var(--easing-standard),
+    transform var(--duration-medium) var(--easing-standard);
+}
+
+.cardIn[data-shown="false"] {
+  opacity: 0;
+  transform: translateY(var(--space-24));
+}
+
+/* ---- Why I built it: the story, and the CV cards beside it ---- */
+
+.why {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-48);
+  align-items: start;
+}
+
+@media (width >= 64rem) {
+  .why {
+    grid-template-columns: minmax(0, 35fr) minmax(0, 31fr);
+    gap: var(--space-64);
+  }
+}
+
+.story p,
+.story h2 {
+  margin: 0;
+}
+
+.label {
+  color: var(--color-on-surface-variant);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-large-letter-spacing);
+}
+
+.story .storyTitle {
+  margin-top: var(--space-12);
+  color: var(--color-on-surface);
+  font: var(--font-headline-large);
+  letter-spacing: var(--font-headline-large-letter-spacing);
+  text-wrap: balance;
+}
+
+.story .paragraph {
+  margin-top: var(--space-16);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-lead);
+  letter-spacing: var(--font-body-lead-letter-spacing);
+  text-wrap: pretty;
+}
+
+.story .storyTitle + .paragraph {
+  margin-top: var(--space-24);
+}
+
+/* The stack is 24rem wide at most and shrinks with the screen. Each card is a fixed share of it,
+   and steps right by half of what is left, so three cards always span the box in the same order. */
+.stackBox {
+  justify-self: center;
+  width: min(24rem, 100%);
+}
+
+.stack {
+  --cv-width: min(16rem, 100% - var(--space-32) * 2);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.cv {
+  position: relative;
+  z-index: var(--card);
+  grid-area: 1 / 1;
+  align-self: start;
+  width: var(--cv-width);
+  margin-top: calc(var(--card) * var(--space-32));
+  margin-left: calc(var(--card) * (100% - var(--cv-width)) / 2);
+  padding: var(--space-16);
+  border: var(--border-width) solid var(--color-border-card);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container-lowest);
+  box-shadow: var(--shadow-floating);
+  transition:
+    opacity var(--duration-medium) var(--easing-standard),
+    transform var(--duration-medium) var(--easing-standard);
+}
+
+@media (width >= 40rem) {
+  .cv {
+    margin-top: calc(var(--card) * var(--space-48));
+    padding: var(--space-24);
+  }
+}
+
+/* Each card slides in from the left and settles; it does not move again. */
+.cv[data-shown="false"] {
+  opacity: 0;
+  transform: translateX(calc(var(--space-24) * -1));
+}
+
+.cv p {
+  margin: 0;
+}
+
+.cvName {
+  color: var(--color-on-surface);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--font-label-large-letter-spacing);
+}
+
+.cv .cvCaption {
+  margin-top: var(--space-8);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-extra-small);
+  letter-spacing: var(--font-body-extra-small-letter-spacing);
+}
+
+.cvLines {
+  display: grid;
+  gap: var(--space-12);
+  margin-top: var(--space-16);
+}
+
+/* A line fills in from the left, as if the CV were being written for the job. */
+.cvLine {
+  width: calc(var(--line) * 100%);
+  height: calc(var(--border-width-selected) * 3);
+  border-radius: var(--radius-sm);
+  background: var(--color-border-card);
+  transform-origin: left;
+  transition: transform var(--duration-medium) var(--easing-standard);
+}
+
+.cvLine[data-shown="false"] {
+  transform: scaleX(0);
+}
+
+.cv .cvScore {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-16);
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-sm);
+  background: var(--color-secondary-container);
+  color: var(--color-on-secondary-container);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--font-label-large-letter-spacing);
+  transition: opacity var(--duration-medium) var(--easing-standard);
+}
+
+.cvScore[data-shown="false"] {
+  opacity: 0;
+}
+
+.cvCheck {
+  width: var(--space-16);
+  height: var(--space-16);
+}
+
+/* ---- What Gradea does: the dark band and its four steps ---- */
+
+.band {
+  padding: var(--space-32) var(--space-16);
+  border-radius: var(--radius-lg);
+  background: var(--gradient-hero);
+  color: var(--color-on-dark-text);
+}
+
+@media (width >= 40rem) {
+  .band {
+    padding: var(--space-48);
+  }
+}
+
+.band h2,
+.band h3,
+.band p {
+  margin: 0;
+}
+
+.bandTitle {
+  color: var(--color-on-dark-text);
+  font: var(--font-headline-large);
+  letter-spacing: var(--font-headline-large-letter-spacing);
+}
+
+.band .bandLine {
+  margin-top: var(--space-8);
+  color: var(--color-on-dark-muted-text);
+  font: var(--font-body-lead);
+  letter-spacing: var(--font-body-lead-letter-spacing);
+}
+
+.steps,
+.audiences {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps {
+  gap: var(--space-32);
+  margin-top: var(--space-32);
+}
+
+@media (width >= 40rem) {
+  .steps,
+  .audiences {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .steps {
+    margin-top: var(--space-48);
+  }
+}
+
+@media (width >= 64rem) {
+  .steps,
+  .audiences {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.stepHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.stepIcon,
+.audienceIcon {
+  display: grid;
+  place-items: center;
+  width: calc(var(--space-32) + var(--space-8));
+  height: calc(var(--space-32) + var(--space-8));
+  border-radius: var(--radius-full);
+}
+
+.stepIcon {
+  background: var(--color-surface-container-lowest);
+  color: var(--color-on-surface);
+}
+
+.stepNumber {
+  color: var(--color-on-dark-muted-text);
+  font: var(--font-label-large);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--font-label-large-letter-spacing);
+}
+
+.band .stepName {
+  margin-top: var(--space-16);
+  font: var(--font-title-large);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--font-title-large-letter-spacing);
+}
+
+.band .stepText {
+  margin-top: var(--space-8);
+  color: var(--color-on-dark-muted-text);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+  text-wrap: pretty;
+}
+
+/* Underlined as drawn, and more strongly on hover (G8 notes). The padding makes a 44 tap area
+   without taking more room than the words. */
+.stepLink {
+  display: inline-block;
+  margin-top: var(--space-4);
+  padding-block: var(--space-12);
+  color: var(--color-on-dark-text);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-large-letter-spacing);
+  text-decoration: underline;
+  text-decoration-color: var(--color-on-dark-muted-text);
+  text-underline-offset: var(--space-4);
+  transition: text-decoration-color var(--duration-fast) var(--easing-standard);
+}
+
+.stepLink:hover {
+  text-decoration-color: var(--color-on-dark-text);
+  text-decoration-thickness: var(--border-width-selected);
+}
+
+.stepLink:focus-visible {
+  border-radius: var(--radius-sm);
+  outline: var(--border-width-selected) solid var(--color-focus-ring-on-dark);
+  outline-offset: var(--border-width-selected);
+}
+
+/* ---- Who Gradea is for: four flat white cards ---- */
+
+.audiences {
+  gap: var(--space-24);
+}
+
+.audience {
+  padding: var(--space-24);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container-lowest);
+}
+
+.audience h3,
+.audience p {
+  margin: 0;
+}
+
+/* Navy, the one accent: amber means flagged, so it is never a decoration (design rules 2). */
+.audienceIcon {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.audience .audienceName {
+  margin-top: var(--space-24);
+  color: var(--color-on-surface);
+  font: var(--font-title-medium);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--font-title-medium-letter-spacing);
+}
+
+.audience .audienceText {
+  margin-top: var(--space-8);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+  text-wrap: pretty;
+}
+
+/* Until a panel starts. Only when motion is allowed: otherwise it is drawn finished. */
+@media (prefers-reduced-motion: no-preference) {
+  .cardIn[data-reveal="waiting"],
+  .stack[data-reveal="waiting"] {
+    opacity: 0;
+  }
+}

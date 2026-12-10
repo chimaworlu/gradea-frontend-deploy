@@ -1,0 +1,96 @@
+{
+  "id": "G8",
+  "title": "About page",
+  "meta": {
+    "title": "About Gradea | Gradea",
+    "description": "Gradea is a CV optimization system built by a job seeker: grade your CV, fix weak lines, tailor it to a job and track your progress.",
+    "shareImageAlt": "Gradea. Find out exactly what's holding your CV back."
+  },
+  "hero": {
+    "eyebrow": "About",
+    "title": "About Gradea",
+    "line": "A CV optimization system, built by someone who was job hunting too.",
+    "stepsLabel": "The four steps",
+    "steps": [
+      { "number": "01", "label": "Grade" },
+      { "number": "02", "label": "Fix" },
+      { "number": "03", "label": "Tailor" },
+      { "number": "04", "label": "Track" }
+    ]
+  },
+  "why": {
+    "label": "Why I built it",
+    "title": "Every job asked for something a little different.",
+    "paragraphs": [
+      "The tech professionals I watched online all said the same thing. Match your CV to the job and make it ATS friendly. So I kept rewriting my CV for each application, and I never knew if I was getting it right.",
+      "Nobody told me which lines were weak, why they were weak, or how an ATS would read the file. A paid tool could have helped, but it was too expensive for me. So I built the one I needed."
+    ],
+    "cards": ["Marketing Coordinator", "Events Manager", "Operations Associate"],
+    "caption": "Tailored for this job",
+    "score": "Score {score}",
+    "sampleScore": 78
+  },
+  "does": {
+    "label": "What Gradea does",
+    "line": "One system with four steps, from first score to final CV.",
+    "steps": [
+      {
+        "number": "01",
+        "icon": "chartColumn",
+        "name": "Grade",
+        "text": "Your CV gets a grade and four scores, so you can see where the points are.",
+        "link": "General Analysis",
+        "page": "generalAnalysis"
+      },
+      {
+        "number": "02",
+        "icon": "penLine",
+        "name": "Fix",
+        "text": "Weak lines are flagged with a reason. AutoFix and Magic Write help you rewrite them from your own content.",
+        "link": "How it works",
+        "page": "howItWorks"
+      },
+      {
+        "number": "03",
+        "icon": "target",
+        "name": "Tailor",
+        "text": "Smart Target matches your CV to one job and shows what to change for it.",
+        "link": "Smart Target",
+        "page": "smartTarget"
+      },
+      {
+        "number": "04",
+        "icon": "trendingUp",
+        "name": "Track",
+        "text": "Re-score after every change and watch your progress over time.",
+        "link": "How it works",
+        "page": "howItWorks"
+      }
+    ]
+  },
+  "audiences": {
+    "title": "Who Gradea is for",
+    "items": [
+      {
+        "icon": "graduationCap",
+        "name": "Entry-level job seekers",
+        "text": "Find out why the replies are not coming and what to change."
+      },
+      {
+        "icon": "briefcase",
+        "name": "Mid-level professionals",
+        "text": "Show the results behind the work you have done."
+      },
+      {
+        "icon": "users",
+        "name": "Senior leaders",
+        "text": "Make ownership and leadership clear on the page."
+      },
+      {
+        "icon": "refreshCw",
+        "name": "Career changers",
+        "text": "Match your experience to the language of a new field."
+      }
+    ]
+  }
+}
