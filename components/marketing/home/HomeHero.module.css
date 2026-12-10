@@ -19,9 +19,9 @@
   }
 }
 
-/* Lora Medium, display large (44 at most), two lines from tablet up. */
+/* Lora Medium, display large (44 at most), about 22 characters wide: two balanced lines. */
 .title {
-  max-width: calc(var(--layout-max-width-marketing) - var(--space-96) * 2);
+  max-width: var(--layout-max-width-hero-title);
   margin: 0;
   color: var(--color-on-surface);
   font: var(--font-display-large);
@@ -34,11 +34,16 @@
   display: inline-block;
 }
 
-/* The Flagged Amber line under the last phrase. It is a background, so it takes no space, and
-   "slice" carries it on from one line to the next when the phrase wraps. Drawn by default. */
-.underlined {
-  background: linear-gradient(var(--color-tertiary), var(--color-tertiary)) left bottom / 100%
-    var(--border-width-selected) no-repeat;
+/* The soft peach highlight behind the last phrase, in place by default. It is a background, so
+   it takes no space, and "slice" carries it on from one line to the next when the phrase wraps.
+   4 past the text at each end, taken back by the margin, so no line breaks differently. It stops
+   short of the top (85%), clear of the letters that hang down from the line above. */
+.highlighted {
+  margin-inline: calc(var(--space-4) * -1);
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-sm);
+  background: linear-gradient(var(--color-tertiary-container), var(--color-tertiary-container)) left
+    bottom / 100% 85% no-repeat;
   -webkit-box-decoration-break: slice;
   box-decoration-break: slice;
 }
@@ -51,7 +56,7 @@
   width: 100%;
 }
 
-/* ---- On load, once: the words rise in turn, the rest fades in, then the line draws ---- */
+/* ---- On load, once: the words rise in turn, the rest fades in, then the highlight sweeps ---- */
 
 @media (prefers-reduced-motion: no-preference) {
   .word {
@@ -65,8 +70,8 @@
   }
 
   /* Starts when the last word has settled. */
-  .underlined {
-    animation: underline-draw var(--duration-hero-underline) var(--easing-standard) backwards;
+  .highlighted {
+    animation: highlight-sweep var(--duration-hero-highlight) var(--easing-standard) backwards;
     animation-delay: calc(var(--order) * var(--duration-hero-stagger) + var(--duration-medium));
   }
 }
@@ -78,21 +83,20 @@
   }
 }
 
-@keyframes underline-draw {
+@keyframes highlight-sweep {
   from {
-    background-size: 0 var(--border-width-selected);
+    background-size: 0 85%;
   }
 }
 
-/* The lead: Inter 16, 32rem wide and centred, so it wraps naturally: two lines on desktop,
-   a fuller first line and a shorter second. */
+/* The lead: Inter 16, 32rem wide at most, centred, in even lines (two on desktop). */
 .line {
   max-width: var(--layout-max-width-hero-lead);
   margin: var(--space-12) auto 0;
   color: var(--color-on-surface-variant);
   font: var(--font-body-lead);
   letter-spacing: var(--font-body-lead-letter-spacing);
-  text-wrap: wrap;
+  text-wrap: balance;
 }
 
 /* ---- General / Job-specific: the selected tab filled, the other outlined ---- */
@@ -101,7 +105,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   width: min(100%, calc(var(--space-96) * 3 + var(--space-32)));
-  margin-top: var(--space-24);
+  margin-top: var(--space-32);
   overflow: hidden;
   border: var(--border-width) solid var(--color-border-input);
   border-radius: var(--radius-md);
@@ -138,7 +142,7 @@
 .composer {
   width: 100%;
   max-width: calc(var(--layout-max-width-form) + var(--space-96) + var(--space-24));
-  margin-top: var(--space-16);
+  margin-top: var(--space-24);
   text-align: left;
   animation: fade-in var(--duration-medium) var(--easing-standard);
 }
@@ -149,16 +153,28 @@
   }
 }
 
-/* General: the dashed drop zone, highlighted while a file is dragged over it. */
+/* Both modes: a white card with a hairline, the card radius and a very soft shadow. */
+.card {
+  border: var(--border-width) solid var(--color-border-card);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container-lowest);
+  box-shadow: var(--shadow-hero-card);
+}
+
+.dropCard {
+  padding: var(--space-12);
+}
+
+/* General: a faint dashed drop area in the card; navy with a light tint while a file is dragged
+   over. */
 .dropZone {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--space-8);
   padding: var(--space-24);
-  border: var(--border-width-selected) dashed var(--color-border-input);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-container-lowest);
+  border: var(--border-width) dashed var(--color-border-card);
+  border-radius: var(--radius-sm);
   text-align: center;
   transition:
     background-color var(--duration-fast) var(--easing-standard),
@@ -191,13 +207,11 @@
   letter-spacing: var(--font-body-small-letter-spacing);
 }
 
-/* Job-specific: a white card, 24 inside. */
+/* Job-specific: the same card, 24 at the sides. */
 .jobCard {
   display: flex;
   flex-direction: column;
   padding: var(--space-16) var(--space-24);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-container-lowest);
 }
 
 /* Paste text / From a link: the selected one navy and underlined. */
@@ -441,17 +455,12 @@
   }
 }
 
-/* Phones, below 768 (48rem); desktop keeps the 32rem natural wrap and the line as one row.
-   The lead breaks into even lines with no word left alone; the reassurance sentence and the
-   link each get their own centred line, so the link never splits; and the hero ends 16 above
+/* Phones, below 768 (48rem); desktop keeps the reassurance line as one row.
+   The reassurance sentence and the link each get their own centred line, so the link never splits; and the hero ends 16 above
    the demo (with the demo's 24, half the 80 it was), so the demo card shows in the first screen. */
 @media (width < 48rem) {
   .hero {
     padding-bottom: var(--space-16);
-  }
-
-  .line {
-    text-wrap: balance;
   }
 
   .reassurance {

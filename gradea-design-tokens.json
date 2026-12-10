@@ -744,10 +744,15 @@
       "title to line": 2
     },
     "hero heading": {
-      "note": "Homepage hero, once on load, CSS only. The heading's words fade up one after another, then the lead, the toggle and the upload box fade in. Once the heading settles a 2px Flagged Amber line draws left to right under the last phrase. Reduced motion: finished, the line already drawn.",
+      "note": "Homepage hero, once on load, CSS only. The heading's words fade up one after another, then the lead, the toggle and the upload box fade in. Once the heading settles a soft peach highlight (the tertiary container) sweeps left to right behind the last phrase. Two balanced lines on desktop. Reduced motion: finished, the highlight already in place.",
+      "max width": "22ch",
       "word rise": 6,
       "word stagger": 60,
-      "underline draw": 600
+      "highlight sweep": 600
+    },
+    "hero upload card": {
+      "note": "The homepage hero's upload and Job-specific boxes: white, hairline, card radius 8 and this very soft shadow (Ink at 5%). The only marketing cards with a shadow. The drop area inside is a faint dashed hairline that turns navy with a light tint while a file is dragged over.",
+      "shadow": "0 0.125rem 0.75rem rgba(15, 23, 42, 0.05)"
     }
   },
   "logo": {

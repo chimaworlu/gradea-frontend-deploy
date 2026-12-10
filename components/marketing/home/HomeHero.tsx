@@ -40,10 +40,10 @@ export function nextTab<T>(tabs: readonly T[], current: T, key: string): T | und
   return undefined;
 }
 
-/** The heading's words, split into those before the underlined phrase and the phrase's own. */
-export function heroTitleWords(title: string, underlined: string) {
+/** The heading's words, split into those before the highlighted phrase and the phrase's own. */
+export function heroTitleWords(title: string, highlighted: string) {
   const words = (part: string) => part.split(" ").filter((word) => word !== "");
-  const at = title.lastIndexOf(underlined);
+  const at = title.lastIndexOf(highlighted);
   if (at < 0) return { before: words(title), phrase: [] };
   return { before: words(title.slice(0, at)), phrase: words(title.slice(at)) };
 }
@@ -68,8 +68,8 @@ function HeroWords({ words, from }: { words: readonly string[]; from: number }) 
 /**
  * G1 Hero: the title and line, the General and Job-specific switch, the composer for the mode
  * (it fades in on a switch, with no fade under reduced motion), then the reassurance line and
- * the Privacy link. On load the heading's words fade up in turn, the rest follows, and an amber
- * line draws under the last phrase: CSS only, so nothing waits for a script, and finished from
+ * the Privacy link. On load the heading's words fade up in turn, the rest follows, and a soft
+ * highlight sweeps behind the last phrase: CSS only, so nothing waits for a script, and finished from
  * the start under reduced motion. Until the app is linked every way in (choosing or dropping a file, Add your
  * CV, Match my CV) goes to Contact (Marketing dev notes, "Temporary destinations"); nothing typed
  * or dropped is read or sent.
@@ -85,7 +85,7 @@ export function HomeHero({
   const ids = useId();
   const tabId = (value: HeroMode) => `${ids}-mode-${value}`;
   const panelId = `${ids}-composer`;
-  const { before, phrase } = heroTitleWords(text.title, text.titleUnderlined);
+  const { before, phrase } = heroTitleWords(text.title, text.titleHighlighted);
   const wordCount = before.length + phrase.length;
 
   function onModeKey(event: KeyboardEvent<HTMLDivElement>) {
@@ -100,7 +100,7 @@ export function HomeHero({
     <section className={styles.hero} aria-labelledby={`${ids}-title`}>
       <h1 id={`${ids}-title`} className={styles.title}>
         <HeroWords words={before} from={0} />{" "}
-        <span className={styles.underlined} style={entranceOrder(wordCount - 1)}>
+        <span className={styles.highlighted} style={entranceOrder(wordCount - 1)}>
           <HeroWords words={phrase} from={before.length} />
         </span>
       </h1>
@@ -157,7 +157,10 @@ export function HomeHero({
   );
 }
 
-/** General: the drop zone. Dragging a file over it highlights it; a drop goes to Contact. */
+/**
+ * General: the card with the drop area. A file dragged anywhere over the card highlights the
+ * area, and a drop anywhere on the card goes to Contact.
+ */
 function GeneralComposer() {
   const text = getContent("marketing/home").hero.general;
   const router = useRouter();
@@ -177,19 +180,21 @@ function GeneralComposer() {
 
   return (
     <div
-      className={`${styles.dropZone} ${dragging ? styles.dragging : ""}`}
+      className={`${styles.card} ${styles.dropCard}`}
       role="group"
       aria-label={text.label}
       onDragOver={onDragOver}
       onDragLeave={() => setDragging(false)}
       onDrop={onDrop}
     >
-      <FieldIcon name="upload" className={styles.dropIcon} />
-      <p className={styles.dropTitle}>{text.drop}</p>
-      <Link className={styles.secondary} href={getStartedPath()} data-hero-focus>
-        {text.choose}
-      </Link>
-      <p className={styles.rules}>{text.rules}</p>
+      <div className={`${styles.dropZone} ${dragging ? styles.dragging : ""}`}>
+        <FieldIcon name="upload" className={styles.dropIcon} />
+        <p className={styles.dropTitle}>{text.drop}</p>
+        <Link className={styles.secondary} href={getStartedPath()} data-hero-focus>
+          {text.choose}
+        </Link>
+        <p className={styles.rules}>{text.rules}</p>
+      </div>
     </div>
   );
 }
@@ -211,7 +216,7 @@ function JobComposer() {
   }
 
   return (
-    <div className={styles.jobCard}>
+    <div className={`${styles.card} ${styles.jobCard}`}>
       <div
         className={styles.sources}
         role="tablist"

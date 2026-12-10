@@ -94,10 +94,9 @@ describe("where G1 lives", () => {
 });
 
 describe("hero field focus", () => {
-  const css = readFileSync("components/marketing/home/HomeHero.module.css", "utf8").replace(
-    /\/\*[\s\S]*?\*\//g,
-    "",
-  );
+  const css = readFileSync("components/marketing/home/HomeHero.module.css", "utf8")
+    .replace(/\r\n/g, "\n")
+    .replace(/\/\*[\s\S]*?\*\//g, "");
   const rule = (selector: string) => {
     const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     return new RegExp(`(^|\\n)${escaped}\\s*\\{([^}]*)\\}`).exec(css)?.[2] ?? "";
@@ -127,9 +126,9 @@ describe("hero heading on load", () => {
   const body = (source: string, selector: string) =>
     new RegExp(`\\n\\s*\\${selector} \\{([^}]*)\\}`).exec(source)?.[1] ?? "";
 
-  it("splits the title into words, with the underlined phrase last", () => {
-    expect(text.titleUnderlined).toBe("holding your CV back.");
-    expect(heroTitleWords(text.title, text.titleUnderlined)).toEqual({
+  it("splits the title into words, with the highlighted phrase last", () => {
+    expect(text.titleHighlighted).toBe("holding your CV back.");
+    expect(heroTitleWords(text.title, text.titleHighlighted)).toEqual({
       before: ["Find", "out", "exactly", "what's"],
       phrase: ["holding", "your", "CV", "back."],
     });
@@ -143,31 +142,64 @@ describe("hero heading on load", () => {
     expect(rest.map((match) => Number(match[1]))).toEqual([8, 9, 10]);
   });
 
-  it("is finished without motion: the text shown and the amber line drawn", () => {
+  it("is finished without motion: the text shown and the peach highlight in place", () => {
     expect(start).toBeGreaterThan(0);
-    expect(body(still, ".underlined")).toMatch(
-      /var\(--color-tertiary\)[^;]*100%\s+var\(--border-width-selected\)/,
+    expect(body(still, ".highlighted")).toMatch(
+      /var\(--color-tertiary-container\)[^;]*\/ 100% 85% no-repeat;/,
     );
-    for (const selector of [".word", ".underlined", ".follow"]) {
+    // The underline it replaced is gone.
+    expect(css).not.toMatch(/underlined|var\(--color-tertiary\)/);
+    for (const selector of [".word", ".highlighted", ".follow"]) {
       expect(body(still, selector)).not.toMatch(/opacity|transform|animation/);
       expect(body(motion, selector)).toMatch(/animation: [^;]* backwards;/);
       expect(body(motion, selector)).not.toMatch(/infinite/);
     }
   });
 
-  it("the line waits for the last word, and takes its timings from the tokens", () => {
-    expect(body(motion, ".underlined")).toMatch(
+  it("the highlight waits for the last word, and takes its timings from the tokens", () => {
+    expect(body(motion, ".highlighted")).toMatch(
       /animation-delay: calc\(var\(--order\) \* var\(--duration-hero-stagger\) \+ var\(--duration-medium\)\);/,
     );
     const tokens = readFileSync("styles/tokens.css", "utf8");
     expect(tokens).toMatch(/--motion-hero-rise: +0\.375rem;/);
     expect(tokens).toMatch(/--duration-hero-stagger: +60ms;/);
-    expect(tokens).toMatch(/--duration-hero-underline: +600ms;/);
+    expect(tokens).toMatch(/--duration-hero-highlight: +600ms;/);
+  });
+
+  it("the heading is about 22 characters wide and balanced; the lead is balanced at 32rem", () => {
+    expect(body(still, ".title")).toMatch(/max-width: var\(--layout-max-width-hero-title\);/);
+    expect(body(still, ".title")).toMatch(/text-wrap: balance;/);
+    expect(readFileSync("styles/tokens.css", "utf8")).toMatch(
+      /--layout-max-width-hero-title: +22ch;/,
+    );
+    expect(body(still, ".line")).toMatch(/max-width: var\(--layout-max-width-hero-lead\);/);
+    expect(body(still, ".line")).toMatch(/text-wrap: balance;/);
+    expect(css).not.toMatch(/text-wrap: wrap;/);
+  });
+
+  it("both composers sit on the same card: hairline, card radius, the very soft shadow", () => {
+    const card = body(still, ".card");
+    expect(card).toMatch(/border: var\(--border-width\) solid var\(--color-border-card\);/);
+    expect(card).toMatch(/border-radius: var\(--radius-md\);/);
+    expect(card).toMatch(/box-shadow: var\(--shadow-hero-card\);/);
+    expect(html("general")).toMatch(/class="[^"]*card[^"]*dropCard[^"]*" role="group"/);
+    expect(html("jobSpecific")).toMatch(/class="[^"]*card[^"]*jobCard/);
+  });
+
+  it("the drop area is a faint dashed hairline, navy with a tint while a file is over it", () => {
+    expect(body(still, ".dropZone")).toMatch(
+      /border: var\(--border-width\) dashed var\(--color-border-card\);/,
+    );
+    expect(body(still, ".dragging")).toMatch(/border-color: var\(--color-primary\);/);
+    expect(body(still, ".dragging")).toMatch(/background: var\(--color-primary-soft\);/);
   });
 });
 
 describe("hero on phones (below 768)", () => {
-  const strip = (file: string) => readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const strip = (file: string) =>
+    readFileSync(file, "utf8")
+      .replace(/\r\n/g, "\n")
+      .replace(/\/\*[\s\S]*?\*\//g, "");
   const hero = strip("components/marketing/home/HomeHero.module.css");
   const demo = strip("components/marketing/home/HomeDemo.module.css");
   const phones = (css: string) => {
@@ -178,13 +210,6 @@ describe("hero on phones (below 768)", () => {
     const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     return new RegExp(`\\n\\s*${escaped}\\s*\\{([^}]*)\\}`).exec(css)?.[1] ?? "";
   };
-
-  it("balances the lead on phones; desktop keeps the natural 32rem wrap", () => {
-    expect(ruleIn(phones(hero), ".line")).toMatch(/text-wrap: balance;/);
-    const desktop = ruleIn(hero.replace(phones(hero), ""), ".line");
-    expect(desktop).toMatch(/max-width: var\(--layout-max-width-hero-lead\);/);
-    expect(desktop).toMatch(/text-wrap: wrap;/);
-  });
 
   it("puts the sentence and the link on their own centred lines; the link never splits", () => {
     expect(ruleIn(phones(hero), ".reassurance")).toMatch(/flex-direction: column;/);

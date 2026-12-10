@@ -932,18 +932,20 @@ function buildProductMenu(tokens, css) {
 }
 
 // -----------------------------------------------------------------------------
-// Marketing hero heading
+// Marketing hero: the heading and the upload card
 // -----------------------------------------------------------------------------
 
-function buildHeroHeading(tokens, css) {
+function buildHero(tokens, css) {
   const m = get(tokens, 'marketing site', 'hero heading');
-  const section = css.section(':root', 'MARKETING HERO HEADING', [
-    'Source: "marketing site > hero heading". The homepage heading, once on load.',
-    'Use only inside prefers-reduced-motion: no-preference.',
+  const section = css.section(':root', 'MARKETING HERO', [
+    'Source: "marketing site > hero heading" and "hero upload card".',
+    'The motion values: only inside prefers-reduced-motion: no-preference.',
   ]);
+  section.add('--layout-max-width-hero-title', get(m, 'max width'), 'two balanced lines on desktop');
   section.add('--motion-hero-rise', rem(get(m, 'word rise')), `${get(m, 'word rise')}px: each word rises`);
   section.add('--duration-hero-stagger', `${get(m, 'word stagger')}ms`, 'between words');
-  section.add('--duration-hero-underline', `${get(m, 'underline draw')}ms`, 'the amber line draws');
+  section.add('--duration-hero-highlight', `${get(m, 'highlight sweep')}ms`, 'the highlight sweeps');
+  section.add('--shadow-hero-card', get(tokens, 'marketing site', 'hero upload card', 'shadow'), 'the hero upload card only');
 }
 
 // -----------------------------------------------------------------------------
@@ -976,7 +978,7 @@ function generate(tokens, inputPath, outputPath) {
   buildMotion(tokens, css, REDUCED);
   buildPhoneMenu(tokens, css);
   buildProductMenu(tokens, css);
-  buildHeroHeading(tokens, css);
+  buildHero(tokens, css);
 
   const rel = (p) => relative(dirname(outputPath), p).replace(/\\/g, '/');
   const header = [
