@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -33,6 +34,31 @@ const html = (state: DemoState) =>
     .replaceAll("&#x27;", "'")
     .replaceAll("&quot;", '"')
     .replaceAll("&amp;", "&");
+
+describe("demo tabs", () => {
+  const css = readFileSync("components/marketing/home/HomeDemo.module.css", "utf8")
+    .replace(/\r\n/g, "\n")
+    .replace(/\/\*[\s\S]*?\*\//g, "");
+  const rule = (selector: string) => {
+    const at = css.indexOf(`\n${selector} {`);
+    return at < 0 ? "" : css.slice(at, css.indexOf("}", at));
+  };
+
+  it("draws keyboard focus as a rounded ring inside the tab, never a line at the join", () => {
+    // The strip clips its corners, so an outline outside a tab would show at the join only.
+    expect(rule(".tabs")).toMatch(/overflow: hidden;/);
+    expect(rule(".tab:focus-visible")).toMatch(/outline: none;/);
+    const ring = rule(".tab:focus-visible::after");
+    expect(ring).toMatch(/inset: var\(--border-width-selected\);/);
+    expect(ring).toMatch(/border-radius: var\(--radius-sm\);/);
+    expect(ring).toMatch(/solid var\(--color-focus-ring-on-dark\);/);
+    // Navy on the selected tab, which is white.
+    expect(rule('.tab[aria-selected="true"]:focus-visible::after')).toMatch(
+      /border-color: var\(--color-focus-ring\);/,
+    );
+    expect(css).not.toMatch(/\.tab:(focus|active)[ ,]/);
+  });
+});
 
 describe("demo order", () => {
   it("plays beats 1 to 6 once, in order, at the configured lengths", () => {

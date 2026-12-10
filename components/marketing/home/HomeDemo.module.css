@@ -44,6 +44,7 @@
 }
 
 .tab {
+  position: relative;
   min-height: var(--size-button-marketing);
   padding: 0 var(--space-16);
   border: 0;
@@ -67,7 +68,25 @@
   color: var(--color-primary);
 }
 
-.tab:focus-visible,
+/* Keyboard focus: a rounded ring inside the tab. The strip clips its corners, so a ring outside
+   the tab would be cut down to a line at the join. White, or navy on the selected white tab. */
+.tab:focus-visible {
+  outline: none;
+}
+
+.tab:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: var(--border-width-selected);
+  border: var(--border-width-selected) solid var(--color-focus-ring-on-dark);
+  border-radius: var(--radius-sm);
+  pointer-events: none;
+}
+
+.tab[aria-selected="true"]:focus-visible::after {
+  border-color: var(--color-focus-ring);
+}
+
 .tryIt:focus-visible,
 .replay:focus-visible {
   outline: var(--border-width-selected) solid var(--color-focus-ring-on-dark);
