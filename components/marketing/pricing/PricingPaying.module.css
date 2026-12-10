@@ -1,0 +1,62 @@
+/* G4 How paying works. Token variables only. Two columns from 768 (48rem), each under a heavy
+   rule; stacked on phones, naira first. */
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-32);
+  margin-top: var(--space-32);
+  text-align: left;
+}
+
+@media (width >= 48rem) {
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-48);
+  }
+}
+
+.column {
+  padding-top: var(--space-24);
+  border-top: var(--border-width-selected) solid var(--color-on-surface);
+}
+
+.title {
+  margin: 0;
+  color: var(--color-on-surface);
+  font: var(--font-title-medium);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-title-medium-letter-spacing);
+}
+
+.who {
+  margin: var(--space-4) 0 0;
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+.lines {
+  display: grid;
+  gap: var(--space-12);
+  margin: var(--space-16) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}
+
+.check {
+  flex-shrink: 0;
+  width: var(--size-icon);
+  height: var(--size-icon);
+  margin-top: calc((var(--font-body-medium-line-height) - var(--size-icon)) / 2);
+  color: var(--color-success);
+}

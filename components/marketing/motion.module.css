@@ -39,6 +39,14 @@
     opacity: 0;
     transform: translateY(var(--space-24));
   }
+
+  .group[data-reveal-group="waiting"] .groupItem[data-reveal-effect="lift"] {
+    transform: translateY(var(--space-8));
+  }
+
+  .group[data-reveal-group="waiting"] .groupItem[data-reveal-effect="fade"] {
+    transform: none;
+  }
 }
 
 /* ---- Typing text ---- */

@@ -940,7 +940,7 @@ function buildProductMenu(tokens, css) {
 function buildHero(tokens, css) {
   const m = get(tokens, 'marketing site', 'hero heading');
   const section = css.section(':root', 'MARKETING HERO', [
-    'Source: "marketing site > hero heading", "hero toggle" and "hero upload box".',
+    'Source: "marketing site > hero heading", "hero toggle", "pricing hero" and "hero upload box".',
     'The motion values: only inside prefers-reduced-motion: no-preference.',
   ]);
   const max = get(m, 'max size');
@@ -962,6 +962,8 @@ function buildHero(tokens, css) {
   size('hero toggle', '--space-hero-toggle', 'inset', 'from its outer edge to a tab');
   const toggle = get(tokens, 'marketing site', 'hero toggle');
   section.add('--duration-hero-slide', `${get(toggle, 'slide')}ms`, 'the block slides to the picked tab');
+  const pricing = get(tokens, 'marketing site', 'pricing hero', 'stagger');
+  section.add('--duration-pricing-stagger', `${pricing}ms`, 'the pricing page: between the heading, the cards and the Free bar');
   size('hero upload box', '--size-hero-upload', 'min height', 'the upload box, at least, from 768 up');
   size('hero upload box', '--size-hero-upload-dash', 'dash', 'one dash of its outline');
   size('hero upload box', '--space-hero-upload-dash', 'dash gap', 'between dashes');

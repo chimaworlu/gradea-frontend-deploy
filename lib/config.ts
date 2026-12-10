@@ -108,8 +108,23 @@ export const MARKETING_PLAN_PRICES = {
   USD: { day_pass: 299, weekly: 499, monthly: 999, three_month: 2_499 },
 } as const;
 
+/** How long each plan lasts, in days (money-and-billing section 3). Day Pass is 24 hours. */
+export const MARKETING_PLAN_DAYS = {
+  day_pass: 1,
+  weekly: 7,
+  monthly: 30,
+  three_month: 90,
+} as const;
+
+/** PRO's fair-use limit a day (PRD FR-29), for the pricing page's footnote. The server enforces it. */
+export const PRO_FAIR_USE = { scans: 20, actions: 40 } as const;
+
+/** The launch offer's discount on the first cycle (PRD Section 16). The server works out the charge. */
+export const LAUNCH_OFFER_PERCENT = 50;
+
 /**
- * The "Launch offer" pill on Monthly and 3-Month. It may show only while the offer is real (the
+ * The launch offer: the pill on Monthly and 3-Month (G1 and G4), and G4's offer section and
+ * question. It may show only while the offer is real (the
  * first 20, read live from the server, PRD and G1 notes), so it stays off until the plans
  * endpoint exists in Phase 7. Never switch it on by hand.
  */
@@ -142,3 +157,7 @@ export const GENERAL_PRESS_MS = 200;
 export const GENERAL_LOCKED_MS = 2600;
 /** G3: the short pause between two steps of a sequence. */
 export const SMART_PAUSE_MS = 400;
+
+/** G4 Pricing: the compare table's rows start this far apart; columns and price boxes this far. */
+export const PRICING_ROW_STAGGER_MS = 60;
+export const PRICING_CARD_STAGGER_MS = 100;

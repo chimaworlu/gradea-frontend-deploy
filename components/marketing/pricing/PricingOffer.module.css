@@ -1,0 +1,115 @@
+/* G4 Launch offer. Token variables only. The words, then the two price boxes: side by side from
+   1024 (64rem), the boxes under the words below that and stacked on phones. */
+
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-24);
+  align-items: center;
+  padding: var(--space-24) var(--space-16);
+  border: var(--border-width) solid var(--color-border-card);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-container-lowest);
+}
+
+.card p {
+  margin: 0;
+}
+
+.words {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.pill {
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-sm);
+  background: var(--color-secondary-container);
+  color: var(--color-on-secondary-container);
+  font: var(--font-body-extra-small);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-body-extra-small-letter-spacing);
+}
+
+.title {
+  margin: var(--space-12) 0 0;
+  color: var(--color-on-surface);
+  font: var(--font-headline-large);
+  letter-spacing: var(--font-headline-large-letter-spacing);
+  text-wrap: balance;
+}
+
+.card .line {
+  margin-top: var(--space-8);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-lead);
+  letter-spacing: var(--font-body-lead-letter-spacing);
+}
+
+.boxes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-16);
+}
+
+.box {
+  padding: var(--space-16);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.plan {
+  margin: 0;
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+/* Prices are Inter with even figures. */
+.was,
+.now {
+  position: relative;
+  font-variant-numeric: tabular-nums;
+}
+
+.card .was {
+  margin-top: var(--space-4);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+.card .now {
+  margin-top: var(--space-4);
+  color: var(--color-on-surface);
+  font-family: var(--font-family-inter);
+  font-size: var(--font-headline-medium-size);
+  font-weight: var(--font-weight-semibold);
+}
+
+.card .cycle {
+  margin-top: var(--space-4);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-extra-small);
+  letter-spacing: var(--font-body-extra-small-letter-spacing);
+}
+
+@media (width >= 40rem) {
+  .card {
+    padding: var(--space-32);
+  }
+
+  .boxes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 64rem) {
+  .card {
+    grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+    gap: var(--space-48);
+    padding: var(--space-48);
+  }
+}
