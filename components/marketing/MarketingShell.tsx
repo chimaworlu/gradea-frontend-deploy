@@ -5,7 +5,7 @@ import styles from "./marketing.module.css";
 
 // Without JavaScript nothing waits to be revealed or typed: every block is drawn finished.
 const NO_SCRIPT_STYLE =
-  "[data-reveal]{opacity:1!important;transform:none!important}[data-typing-ghost]{visibility:visible!important}";
+  "[data-reveal],[data-reveal-item]{opacity:1!important;transform:none!important}[data-typing-ghost]{visibility:visible!important}";
 
 /**
  * Every marketing page (S1): the nav, the page on Warm Paper, then the footer. Pages put their
@@ -29,27 +29,26 @@ export function MarketingShell({ children }: { children: ReactNode }) {
 /**
  * One marketing section: 48 above and below (96 between sections; 32 and 64 on phones), the
  * 1120 column centred, then an optional title (Lora Medium), the line under it 8 below, and the
- * content 32 below that (design tokens "marketing site > section rhythm").
+ * content 32 below that (design tokens "marketing site > section rhythm"). A section that draws
+ * its own title (to animate it) passes `label` instead, so it keeps its name.
  */
 export function MarketingSection({
   id,
   title,
+  label,
   line,
   centred = false,
   children,
 }: {
   id?: string;
   title?: string;
+  label?: string;
   line?: string;
   centred?: boolean;
   children?: ReactNode;
 }) {
   return (
-    <section
-      id={id}
-      className={styles.section}
-      aria-label={title === undefined ? undefined : title}
-    >
+    <section id={id} className={styles.section} aria-label={title ?? label}>
       <div className={`${styles.column} ${centred ? styles.centred : ""}`}>
         {title === undefined ? null : <SectionTitle title={title} line={line} />}
         {children === undefined ? null : <div className={styles.content}>{children}</div>}

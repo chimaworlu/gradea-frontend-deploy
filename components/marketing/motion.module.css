@@ -25,6 +25,22 @@
   }
 }
 
+/* ---- A group that reveals together (RevealGroup) ---- */
+
+.groupItem {
+  transition:
+    opacity var(--duration-medium) var(--easing-standard),
+    transform var(--duration-medium) var(--easing-standard);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Each item fades and rises 24 into place, in its order, once the group shows. */
+  .group[data-reveal-group="waiting"] .groupItem {
+    opacity: 0;
+    transform: translateY(var(--space-24));
+  }
+}
+
 /* ---- Typing text ---- */
 
 .typing {

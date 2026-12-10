@@ -38,7 +38,10 @@ import { checksSwitchSchedule } from "../lib/marketing/checks-timeline";
 // and the click, the preview switch order, reduced motion, colour meaning and the phone layouts.
 
 const home = getContent("marketing/home");
-const cssOf = (file: string) => readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+const cssOf = (file: string) =>
+  readFileSync(file, "utf8")
+    .replace(/\r\n/g, "\n")
+    .replace(/\/\*[\s\S]*?\*\//g, "");
 const ruleIn = (css: string, selector: string) => {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   return new RegExp(`(^|\\n)\\s*${escaped}\\s*\\{([^}]*)\\}`).exec(css)?.[2] ?? "";

@@ -176,10 +176,9 @@ describe("S1 phone menu", () => {
 
 describe("S1 menu button", () => {
   // CSS Modules are not applied in these tests, so read the rules from the stylesheet itself.
-  const css = readFileSync("components/marketing/MarketingNav.module.css", "utf8").replace(
-    /\/\*[\s\S]*?\*\//g,
-    "",
-  );
+  const css = readFileSync("components/marketing/MarketingNav.module.css", "utf8")
+    .replace(/\r\n/g, "\n")
+    .replace(/\/\*[\s\S]*?\*\//g, "");
   const rules = [...css.matchAll(/([^{}]*\.menuButton[^{}]*)\{([^}]*)\}/g)].map((match) => ({
     selector: (match[1] ?? "").trim(),
     body: match[2] ?? "",
@@ -201,10 +200,9 @@ describe("S1 menu button", () => {
 });
 
 describe("S1 nav bar background", () => {
-  const css = readFileSync("components/marketing/MarketingNav.module.css", "utf8").replace(
-    /\/\*[\s\S]*?\*\//g,
-    "",
-  );
+  const css = readFileSync("components/marketing/MarketingNav.module.css", "utf8")
+    .replace(/\r\n/g, "\n")
+    .replace(/\/\*[\s\S]*?\*\//g, "");
   const rule = (selector: string) => {
     const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     return new RegExp(`(^|\\n)${escaped}\\s*\\{([^}]*)\\}`).exec(css)?.[2] ?? "";
@@ -294,10 +292,9 @@ describe("S1 Product dropdown keys", () => {
 
 describe("marketing layout", () => {
   it("never lets a phone pan sideways, and keeps the sticky nav (clip, not hidden)", () => {
-    const css = readFileSync("components/marketing/marketing.module.css", "utf8").replace(
-      /\/\*[\s\S]*?\*\//g,
-      "",
-    );
+    const css = readFileSync("components/marketing/marketing.module.css", "utf8")
+      .replace(/\r\n/g, "\n")
+      .replace(/\/\*[\s\S]*?\*\//g, "");
     const site = /\.site\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
     expect(site).toMatch(/overflow-x: clip;/);
     expect(site).not.toMatch(/overflow(-x)?: hidden/);
@@ -364,13 +361,19 @@ describe("FAQ accordion", () => {
     for (const item of items) expect(markup).toContain(`>${item.answer}<`);
   });
 
-  it("a press toggles only that row, and several can be open", () => {
-    let open = toggleRow(new Set(), 1);
-    expect([...open]).toEqual([1]);
+  it("one row open at a time: opening another closes the first, pressing the open row closes it", () => {
+    // Open one row.
+    let open = toggleRow(null, 1);
+    expect(open).toBe(1);
+    // Open another: the first is closed, only the new one is open.
     open = toggleRow(open, 2);
-    expect([...open].sort()).toEqual([1, 2]);
-    open = toggleRow(open, 1);
-    expect([...open]).toEqual([2]);
+    expect(open).toBe(2);
+    expect(open === 1).toBe(false);
+    // Press the open row: every row is closed again.
+    open = toggleRow(open, 2);
+    expect(open).toBeNull();
+    // And from all closed, any row opens.
+    expect(toggleRow(open, 0)).toBe(0);
   });
 });
 

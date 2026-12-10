@@ -1,8 +1,10 @@
 /* Marketing FAQ (Marketing dev notes and G1 "Questions"). Token variables only. */
 
+/* A hairline above the first row too, as drawn. */
 .list {
   display: flex;
   flex-direction: column;
+  border-top: var(--border-width) solid var(--color-border-card);
 }
 
 /* The hairline under each row. */
@@ -14,7 +16,7 @@
   margin: 0;
 }
 
-/* The question: Inter Semi Bold 16, the whole row pressable, at least 44 tall. */
+/* The question: Inter Medium 16, the whole row pressable, at least 44 tall. */
 .question {
   display: flex;
   align-items: center;
@@ -27,7 +29,7 @@
   background: none;
   color: var(--color-on-surface);
   font: var(--font-title-small);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
   letter-spacing: var(--font-title-small-letter-spacing);
   text-align: left;
   cursor: pointer;
@@ -35,6 +37,7 @@
 
 .question:hover {
   color: var(--color-primary);
+  text-decoration: none;
 }
 
 /* Plus or minus, navy, Lucide 1.5. */

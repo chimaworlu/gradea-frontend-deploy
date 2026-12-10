@@ -1,0 +1,32 @@
+/* G1 Questions. Token variables only. The rows are the shared FAQ accordion. */
+
+/* One column about 760 wide, 32 under the title, the text left-aligned. */
+.list {
+  max-width: calc(var(--space-96) * 7 + var(--space-64) + var(--space-24));
+  margin: var(--space-32) auto 0;
+  text-align: left;
+}
+
+/* "Still have a question? Contact us", centred, 32 under the rows. */
+.more {
+  margin-top: var(--space-32);
+}
+
+.moreText {
+  margin: 0;
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}
+
+/* The link stays underlined as drawn; hover only turns it navy. */
+.contact {
+  color: var(--color-on-surface);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: var(--space-4);
+}
+
+.contact:hover {
+  color: var(--color-primary);
+}

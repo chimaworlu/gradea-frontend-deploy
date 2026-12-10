@@ -96,3 +96,21 @@ export const HOME_CHECKS_CARD_MS = 6000;
 export const HOME_CHECKS_LEAVE_MS = 150;
 export const HOME_CHECKS_COUNT_MS = 800;
 export const HOME_CHECKS_LINE_STAGGER_MS = 150;
+
+/**
+ * G1 "Free and PRO" plan prices, in kobo and cents (the smallest unit), in one place until the
+ * plans endpoint gives them live (Build Plan Phase 7). Keys follow SubscriptionPlan in the
+ * shared API file. NGN: 900 a day, 1,500 a week, 4,000 a month, 9,000 for 3 months. USD: 2.99,
+ * 4.99, 9.99, 24.99 (G1 notes, "Free and PRO").
+ */
+export const MARKETING_PLAN_PRICES = {
+  NGN: { day_pass: 90_000, weekly: 150_000, monthly: 400_000, three_month: 900_000 },
+  USD: { day_pass: 299, weekly: 499, monthly: 999, three_month: 2_499 },
+} as const;
+
+/**
+ * The "Launch offer" pill on Monthly and 3-Month. It may show only while the offer is real (the
+ * first 20, read live from the server, PRD and G1 notes), so it stays off until the plans
+ * endpoint exists in Phase 7. Never switch it on by hand.
+ */
+export const MARKETING_LAUNCH_OFFER_SHOWN = false;
