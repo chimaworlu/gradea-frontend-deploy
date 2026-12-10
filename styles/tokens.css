@@ -604,6 +604,15 @@
   --duration-menu-press:     100ms; /* row press tint */
   --duration-menu-expand:    220ms; /* Product items open and close */
   --duration-menu-reduced:   100ms; /* the only motion with reduced motion */
+
+  /* ----------------------------------------------------------------------
+   * MARKETING PRODUCT MENU
+   * Source: "marketing site > product menu". The desktop Product dropdown in the nav.
+   * ---------------------------------------------------------------------- */
+  --size-product-menu-width:        16.5rem; /* 264px: the dropdown card */
+  --space-product-menu-item-block:  0.625rem; /* 10px: item padding top and bottom */
+  --space-product-menu-item-inline: 0.875rem; /* 14px: item padding at the sides */
+  --space-product-menu-item-gap:    0.125rem; /* 2px: between the title and its line */
 }
 
 @media (width < 640px) {

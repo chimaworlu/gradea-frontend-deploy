@@ -35,6 +35,26 @@ function rowOrder(index: number): CSSProperties & Record<"--order", number> {
   return { "--order": index };
 }
 
+/**
+ * The Product menu's arrow keys: which item gets focus next, or null for a key it ignores.
+ * `current` is -1 when focus is on the Product button. Down and Up wrap round; Home and End jump.
+ */
+export function productMenuFocus(key: string, current: number, count: number): number | null {
+  if (count < 1) return null;
+  switch (key) {
+    case "ArrowDown":
+      return current < 0 ? 0 : (current + 1) % count;
+    case "ArrowUp":
+      return current < 0 ? count - 1 : (current - 1 + count) % count;
+    case "Home":
+      return 0;
+    case "End":
+      return count - 1;
+    default:
+      return null;
+  }
+}
+
 /** The folded menu (under 1024): open or closed, and Product expanded or not. */
 export type PhoneMenuState = { open: boolean; productOpen: boolean };
 export type PhoneMenuAction =
@@ -68,6 +88,7 @@ export function MarketingNav({ current, signedIn }: { current: NavCurrent; signe
   const menuOpen = phone.open;
   const productButton = useRef<HTMLButtonElement>(null);
   const productBox = useRef<HTMLDivElement>(null);
+  const pendingFocus = useRef<number | null>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const ids = useId();
   const productMenuId = `${ids}-product`;
@@ -103,11 +124,41 @@ export function MarketingNav({ current, signedIn }: { current: NavCurrent; signe
     return () => document.removeEventListener("pointerdown", onPress);
   }, [productOpen]);
 
+  // An arrow key on the closed button opens the menu first; focus moves once the items show.
+  useEffect(() => {
+    if (!productOpen || pendingFocus.current === null) return;
+    productItems()[pendingFocus.current]?.focus();
+    pendingFocus.current = null;
+  }, [productOpen]);
+
+  function productItems(): HTMLAnchorElement[] {
+    const menu = productBox.current?.querySelector("ul");
+    return menu ? [...menu.querySelectorAll("a")] : [];
+  }
+
   function onProductKey(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key !== "Escape" || !productOpen) return;
+    if (event.key === "Escape") {
+      if (!productOpen) return;
+      event.preventDefault();
+      setProductOpen(false);
+      productButton.current?.focus();
+      return;
+    }
+    const items = productItems();
+    const onButton = event.target === productButton.current;
+    // Home and End move only inside the open menu; on the button they keep their usual job.
+    if (onButton && (event.key === "Home" || event.key === "End")) return;
+    if (!onButton && !productOpen) return;
+    const current = event.target instanceof HTMLAnchorElement ? items.indexOf(event.target) : -1;
+    const next = productMenuFocus(event.key, current, items.length);
+    if (next === null) return;
     event.preventDefault();
-    setProductOpen(false);
-    productButton.current?.focus();
+    if (productOpen) {
+      items[next]?.focus();
+    } else {
+      pendingFocus.current = next;
+      setProductOpen(true);
+    }
   }
 
   function onMenuKey(event: KeyboardEvent<HTMLElement>) {
