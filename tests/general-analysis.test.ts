@@ -9,9 +9,7 @@ import { GENERAL_LEVEL_MS } from "../lib/config";
 import { getContent } from "../lib/content";
 import {
   FIXED_MS,
-  FREE_LOCKED,
   FREE_MS,
-  FREE_OPEN,
   FREE_TIMES,
   HERO_MS,
   LEVEL_INITIAL,
@@ -23,6 +21,7 @@ import {
   levelScores,
   reportFrame,
 } from "../lib/marketing/general";
+import { FREE_LOCKED, FREE_OPEN } from "../lib/marketing/free-demo";
 import { SHARE_IMAGE } from "../lib/marketing/metadata";
 import { FINISHED, counted, progress } from "../lib/marketing/sequence";
 
@@ -116,12 +115,12 @@ describe("G2 sequences", () => {
     expect(runs(frames.map((frame) => frame.open))).toEqual([FREE_OPEN, FREE_LOCKED, FREE_OPEN]);
     expect(runs(frames.map((frame) => frame.highlight))).toEqual([false, true, false]);
     expect(runs(frames.map((frame) => frame.pointer.shown))).toEqual([false, true, false]);
-    const typedBy = freeFrame(FREE_TIMES.HIGHLIGHT_AT);
+    const typedBy = freeFrame(FREE_TIMES.highlightAt);
     expect(typedBy.scores).toEqual(SCORES);
     expect(typedBy.lines.every((line) => line.reasonShown)).toBe(true);
     // The pointer is on the row before it clicks it.
-    expect(freeFrame(FREE_TIMES.LOCKED_CLICK_AT).pointer).toMatchObject({ row: 1, pressed: true });
-    expect(freeFrame(FREE_TIMES.OPEN_CLICK_AT).pointer).toMatchObject({ row: 0, pressed: true });
+    expect(freeFrame(FREE_TIMES.lockedClick).pointer).toMatchObject({ row: 1, pressed: true });
+    expect(freeFrame(FREE_TIMES.openClick).pointer).toMatchObject({ row: 0, pressed: true });
     expect(freeFrame(FINISHED)).toMatchObject({
       open: FREE_OPEN,
       highlight: false,

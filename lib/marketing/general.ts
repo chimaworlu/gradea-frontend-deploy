@@ -2,17 +2,13 @@ import {
   GENERAL_BAR_STAGGER_MS,
   GENERAL_COUNT_MS,
   GENERAL_FADE_MS,
-  GENERAL_HIGHLIGHT_MS,
-  GENERAL_LINE_GAP_MS,
-  GENERAL_LOCKED_MS,
-  GENERAL_POINTER_MS,
-  GENERAL_PRESS_MS,
   GENERAL_REGION_HOLD_MS,
   GENERAL_ROW_STAGGER_MS,
   GENERAL_TRACK_MS,
 } from "../config";
 import { getContent } from "../content";
-import { counted, progress, typingMs } from "./sequence";
+import { lockedClickFrame, lockedClickSchedule } from "./free-demo";
+import { counted, linesFrame, linesSchedule, progress, typingMs } from "./sequence";
 
 /**
  * What each section of the General Analysis page (G2) shows at a point in its sequence, from the
@@ -21,8 +17,6 @@ import { counted, progress, typingMs } from "./sequence";
 
 const text = getContent("marketing/general-analysis");
 const { sample, fixed, free, level } = text;
-
-export type SampleCategory = (typeof sample.categories)[number];
 
 /** The four bars, one after another, from this moment. */
 function barsAt(ms: number, at: number): number[] {
@@ -55,18 +49,6 @@ export type ReportRegion = (typeof REPORT_REGIONS)[number];
 const SCORES_AT = GENERAL_COUNT_MS + GENERAL_REGION_HOLD_MS;
 const LINES_AT = SCORES_AT + BARS_MS + GENERAL_REGION_HOLD_MS;
 
-/** When each line starts typing, when its reason follows, and when the last one is done. */
-function linesSchedule(lines: readonly string[], from: number) {
-  let at = from;
-  const times = lines.map((line) => {
-    const typeAt = at;
-    const reasonAt = typeAt + typingMs(line);
-    at = reasonAt + GENERAL_LINE_GAP_MS;
-    return { typeAt, reasonAt };
-  });
-  return { times, end: at };
-}
-
 /** The flagged lines are the Before lines of the next section: one sample CV, one wording. */
 const reportLines = linesSchedule(
   fixed.examples.map((example) => example.before),
@@ -83,10 +65,7 @@ export function reportFrame(ms: number) {
     lit,
     score: counted(sample.score, ms, 0),
     bars: barsAt(ms, SCORES_AT),
-    lines: reportLines.times.map(({ typeAt, reasonAt }) => ({
-      typedMs: ms - typeAt,
-      reasonShown: ms >= reasonAt,
-    })),
+    lines: linesFrame(ms, reportLines),
   };
 }
 
@@ -167,44 +146,18 @@ export function levelReducer(state: LevelState, action: LevelAction): LevelState
 
 /* ---- What Free shows: scores, the open lines, AutoFix, then the pointer tries a locked one ---- */
 
-/** The open category (the lowest) and the locked one the pointer clicks, by place in the list. */
-export const FREE_OPEN = 0;
-export const FREE_LOCKED = 1;
-/** Where the pointer comes in from. */
-const POINTER_FROM = 3;
-
 const freeLines = linesSchedule(
   free.lines.map((line) => line.text),
   BARS_MS,
 );
-const HIGHLIGHT_AT = freeLines.end;
-const POINTER_AT = HIGHLIGHT_AT + GENERAL_HIGHLIGHT_MS + GENERAL_FADE_MS;
-const LOCKED_CLICK_AT = POINTER_AT + GENERAL_POINTER_MS;
-const BACK_AT = LOCKED_CLICK_AT + GENERAL_LOCKED_MS;
-const OPEN_CLICK_AT = BACK_AT + GENERAL_POINTER_MS;
-export const FREE_MS = OPEN_CLICK_AT + GENERAL_PRESS_MS * 2;
-
-/** When things happen, for the tests. */
-export const FREE_TIMES = { HIGHLIGHT_AT, POINTER_AT, LOCKED_CLICK_AT, BACK_AT, OPEN_CLICK_AT };
+/** When things happen, also for the tests. */
+export const FREE_TIMES = lockedClickSchedule(freeLines.end);
+export const FREE_MS = FREE_TIMES.end;
 
 export function freeFrame(ms: number) {
-  const locked = ms >= LOCKED_CLICK_AT && ms < OPEN_CLICK_AT;
-  const pressing = (at: number) => ms >= at && ms < at + GENERAL_PRESS_MS;
-  let pointerRow = POINTER_FROM;
-  if (ms >= POINTER_AT) pointerRow = FREE_LOCKED;
-  if (ms >= BACK_AT) pointerRow = FREE_OPEN;
   return {
     scores: barsAt(ms, 0),
-    lines: freeLines.times.map(({ typeAt, reasonAt }) => ({
-      typedMs: ms - typeAt,
-      reasonShown: ms >= reasonAt,
-    })),
-    highlight: ms >= HIGHLIGHT_AT && ms < HIGHLIGHT_AT + GENERAL_HIGHLIGHT_MS,
-    open: locked ? FREE_LOCKED : FREE_OPEN,
-    pointer: {
-      shown: ms >= POINTER_AT && ms < FREE_MS,
-      row: pointerRow,
-      pressed: pressing(LOCKED_CLICK_AT) || pressing(OPEN_CLICK_AT),
-    },
+    lines: linesFrame(ms, freeLines),
+    ...lockedClickFrame(ms, FREE_TIMES),
   };
 }

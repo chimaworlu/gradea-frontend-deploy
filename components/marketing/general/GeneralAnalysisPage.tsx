@@ -1,12 +1,13 @@
 import { getContent } from "../../../lib/content";
+import { MARKETING_PATHS } from "../../../lib/marketing/links";
 import { FinalCta } from "../FinalCta";
+import { ProductBand } from "../ProductBand";
 import { QuestionsSection } from "../QuestionsSection";
 import { GeneralFixed } from "./GeneralFixed";
 import { GeneralFree } from "./GeneralFree";
 import { GeneralHero } from "./GeneralHero";
 import { GeneralLevel } from "./GeneralLevel";
 import { GeneralReport } from "./GeneralReport";
-import { SmartTargetBand } from "./SmartTargetBand";
 
 const text = getContent("marketing/general-analysis");
 
@@ -20,7 +21,7 @@ export function GeneralAnalysisPage() {
       <GeneralLevel />
       <GeneralFree />
       <QuestionsSection text={text.questions} />
-      <SmartTargetBand />
+      <ProductBand text={text.smartTarget} href={MARKETING_PATHS.smartTarget} />
       <FinalCta text={text.finalCta} />
     </>
   );
