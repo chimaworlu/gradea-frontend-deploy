@@ -24,7 +24,7 @@ Flows are SRS Sections 7 and 9 and PRD Sections 16 and 25. Provider: Flutterwave
 ## 3. Plans and renewal
 - Day Pass is 24 hours. Weekly, Monthly and 3-Month are 7, 30 and 90 days.
 - Every plan can be paid by card, bank transfer or USSD in naira, or by card in dollars.
-- Only Monthly and 3-Month, and only when paid by card, auto-renew. Day Pass, Weekly and any transfer or USSD payment never auto-renew and get the reminder email and a Renew button.
+- Only Monthly and 3-Month, and only when paid in dollars by card, auto-renew. Day Pass, Weekly (in any currency) and any naira payment (card, bank transfer or USSD) never auto-renew and get the reminder email and a Renew button.
 - Failed renewal: retry twice over 3 days with an email each time. If it still fails, let the plan expire. A failed renewal never changes access before `subscription_expires_at`.
 - When a plan ends: `grace` for 24 hours (view and download only, no AI actions, no Re-score), then `free`. Saved PRO sessions are kept 12 months, locked while free, restored on repurchase.
 - There is no refund flow and no refund-triggered access removal. Purchases are non-refundable.
@@ -36,7 +36,7 @@ Flows are SRS Sections 7 and 9 and PRD Sections 16 and 25. Provider: Flutterwave
 ## 5. Limits
 - Free: 5 General and 1 Smart Target scan a calendar month. Check before any AI call, and reject before any AI cost is incurred.
 - A counter changes only on success. A failed AI call never uses a scan, an AutoFix trial or a fair-use action.
-- PRO fair use (20 scans and 40 AutoFix or Magic Write actions a day, rolling 24 hours) is read from config. At 80 percent, log a quiet alert. Never show it to the user.
+- PRO fair use (20 scans and 40 AutoFix or Magic Write actions a day, rolling 24 hours) is read from config. The numbers are public: the Pricing page shows them in a footnote under the compare table, so a change to them changes that page in the same release. The pause banner shows no numbers. At 80 percent, log a quiet alert, never shown to the user.
 - The AutoFix trial is spent only when a validated draft is shown.
 
 ## 6. Launch offer

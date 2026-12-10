@@ -26,7 +26,7 @@ Voice and word rules come from `gradea-design-tokens.json` ("voice and copy").
 
 ## 3. Trust
 - Errors say what happened, why, and what to do next. Never "Oops!" and never blame the user.
-- Money is plain and matches the real rules: "Renews on 1 Dec at ₦4,000. Cancel anytime." Dates look like 22 Oct 2026. Prices look like ₦4,000 and $9.99.
+- Money is plain and matches the real rules: "Renews on 1 Dec at $9.99. Cancel anytime." Dates look like 22 Oct 2026. Prices look like ₦4,000 and $9.99.
 - No fake urgency or scarcity. A counter, an offer or "spots left" appears only when it is true and read from the server.
 - No big promises ("Get hired fast"). Say what the product does. Never write "guaranteed".
 - AI output is a draft. Say: "We only use facts from your CV or what you tell us."
