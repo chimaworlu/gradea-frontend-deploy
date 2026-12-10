@@ -622,7 +622,6 @@
   --layout-max-width-hero-title: 22ch; /* two balanced lines on desktop */
   --motion-hero-rise:            0.375rem; /* 6px: each word rises */
   --duration-hero-stagger:       60ms; /* between words */
-  --duration-hero-highlight:     600ms; /* the highlight sweeps */
   --shadow-hero-card:            0 0.125rem 0.75rem rgba(15, 23, 42, 0.05); /* the hero upload card only */
 }
 

@@ -34,18 +34,9 @@
   display: inline-block;
 }
 
-/* The soft peach highlight behind the last phrase, in place by default. It is a background, so
-   it takes no space, and "slice" carries it on from one line to the next when the phrase wraps.
-   4 past the text at each end, taken back by the margin, so no line breaks differently. It stops
-   short of the top (85%), clear of the letters that hang down from the line above. */
-.highlighted {
-  margin-inline: calc(var(--space-4) * -1);
-  padding-inline: var(--space-4);
-  border-radius: var(--radius-sm);
-  background: linear-gradient(var(--color-tertiary-container), var(--color-tertiary-container)) left
-    bottom / 100% 85% no-repeat;
-  -webkit-box-decoration-break: slice;
-  box-decoration-break: slice;
+/* The last phrase: Lora Medium Italic (hero-font.ts), the heading's own colour and size. */
+.italic {
+  font-style: italic;
 }
 
 /* The upload box and the reassurance line, stacked and centred like the hero itself. */
@@ -56,7 +47,7 @@
   width: 100%;
 }
 
-/* ---- On load, once: the words rise in turn, the rest fades in, then the highlight sweeps ---- */
+/* ---- On load, once: the words rise in turn, then the rest fades in ---- */
 
 @media (prefers-reduced-motion: no-preference) {
   .word {
@@ -68,24 +59,12 @@
     animation: fade-in var(--duration-medium) var(--easing-standard) backwards;
     animation-delay: calc(var(--order) * var(--duration-hero-stagger));
   }
-
-  /* Starts when the last word has settled. */
-  .highlighted {
-    animation: highlight-sweep var(--duration-hero-highlight) var(--easing-standard) backwards;
-    animation-delay: calc(var(--order) * var(--duration-hero-stagger) + var(--duration-medium));
-  }
 }
 
 @keyframes word-in {
   from {
     opacity: 0;
     transform: translateY(var(--motion-hero-rise));
-  }
-}
-
-@keyframes highlight-sweep {
-  from {
-    background-size: 0 85%;
   }
 }
 
@@ -153,37 +132,32 @@
   }
 }
 
-/* Both modes: a white card with a hairline, the card radius and a very soft shadow. */
+/* Both modes: one white box with a hairline, the card radius and a very soft shadow. */
 .card {
   border: var(--border-width) solid var(--color-border-card);
   border-radius: var(--radius-md);
   background: var(--color-surface-container-lowest);
   box-shadow: var(--shadow-hero-card);
-}
-
-.dropCard {
-  padding: var(--space-12);
-}
-
-/* General: a faint dashed drop area in the card; navy with a light tint while a file is dragged
-   over. */
-.dropZone {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-8);
-  padding: var(--space-24);
-  border: var(--border-width) dashed var(--color-border-card);
-  border-radius: var(--radius-sm);
-  text-align: center;
   transition:
     background-color var(--duration-fast) var(--easing-standard),
     border-color var(--duration-fast) var(--easing-standard);
 }
 
-.dragging {
+/* While a file is dragged over: dashed navy, the same width so nothing moves, a light tint. */
+.card[data-dragging="true"] {
   border-color: var(--color-primary);
+  border-style: dashed;
   background: var(--color-primary-soft);
+}
+
+/* General: the icon, the line, Choose a file and the rules, centred, 32 inside. */
+.dropZone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-32);
+  text-align: center;
 }
 
 .dropIcon {

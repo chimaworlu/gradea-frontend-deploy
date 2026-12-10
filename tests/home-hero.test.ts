@@ -18,6 +18,9 @@ import {
 
 // G1 Hero (Build Plan Phase 9): the mode switch, the composers and the temporary links.
 
+vi.mock("../components/marketing/home/hero-font", () => ({
+  loraItalic: { className: "lora-italic" },
+}));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => undefined }) }));
 
 const text = getContent("marketing/home").hero;
@@ -126,9 +129,9 @@ describe("hero heading on load", () => {
   const body = (source: string, selector: string) =>
     new RegExp(`\\n\\s*\\${selector} \\{([^}]*)\\}`).exec(source)?.[1] ?? "";
 
-  it("splits the title into words, with the highlighted phrase last", () => {
-    expect(text.titleHighlighted).toBe("holding your CV back.");
-    expect(heroTitleWords(text.title, text.titleHighlighted)).toEqual({
+  it("splits the title into words, with the italic phrase last", () => {
+    expect(text.titleItalic).toBe("holding your CV back.");
+    expect(heroTitleWords(text.title, text.titleItalic)).toEqual({
       before: ["Find", "out", "exactly", "what's"],
       phrase: ["holding", "your", "CV", "back."],
     });
@@ -142,28 +145,50 @@ describe("hero heading on load", () => {
     expect(rest.map((match) => Number(match[1]))).toEqual([8, 9, 10]);
   });
 
-  it("is finished without motion: the text shown and the peach highlight in place", () => {
+  it("sets the phrase in Lora Medium Italic, with no highlight or underline left", () => {
+    const heading = /<h1[^>]*>(.*?)<\/h1>/.exec(html("general"))?.[1] ?? "";
+    const phrase = /<span class="lora-italic[^"]*">(.*)<\/span>$/.exec(heading)?.[1] ?? "";
+    expect(phrase.replace(/<[^>]*>/g, "")).toBe(text.titleItalic);
+    // Only the slant changes: the colour and size are the heading's.
+    expect(body(still, ".italic").trim()).toBe("font-style: italic;");
+    expect(css).not.toMatch(/highlight|underlined|--color-tertiary/);
+    const font = readFileSync("components/marketing/home/hero-font.ts", "utf8");
+    expect(font).toMatch(/weight: "500",\s+style: "italic",\s+subsets: \["latin"\],/);
+    // The app's pages do not load it.
+    expect(readFileSync("app/fonts.ts", "utf8")).not.toMatch(/italic/);
+  });
+
+  it("is finished without motion, and takes its timings from the tokens", () => {
     expect(start).toBeGreaterThan(0);
-    expect(body(still, ".highlighted")).toMatch(
-      /var\(--color-tertiary-container\)[^;]*\/ 100% 85% no-repeat;/,
-    );
-    // The underline it replaced is gone.
-    expect(css).not.toMatch(/underlined|var\(--color-tertiary\)/);
-    for (const selector of [".word", ".highlighted", ".follow"]) {
+    for (const selector of [".word", ".follow"]) {
       expect(body(still, selector)).not.toMatch(/opacity|transform|animation/);
       expect(body(motion, selector)).toMatch(/animation: [^;]* backwards;/);
       expect(body(motion, selector)).not.toMatch(/infinite/);
     }
-  });
-
-  it("the highlight waits for the last word, and takes its timings from the tokens", () => {
-    expect(body(motion, ".highlighted")).toMatch(
-      /animation-delay: calc\(var\(--order\) \* var\(--duration-hero-stagger\) \+ var\(--duration-medium\)\);/,
-    );
     const tokens = readFileSync("styles/tokens.css", "utf8");
     expect(tokens).toMatch(/--motion-hero-rise: +0\.375rem;/);
     expect(tokens).toMatch(/--duration-hero-stagger: +60ms;/);
-    expect(tokens).toMatch(/--duration-hero-highlight: +600ms;/);
+  });
+
+  it("both composers are one box: hairline, card radius, soft shadow, no dashes at rest", () => {
+    const card = body(still, ".card");
+    expect(card).toMatch(/border: var\(--border-width\) solid var\(--color-border-card\);/);
+    expect(card).toMatch(/border-radius: var\(--radius-md\);/);
+    expect(card).toMatch(/background: var\(--color-surface-container-lowest\);/);
+    expect(card).toMatch(/box-shadow: var\(--shadow-hero-card\);/);
+    for (const inner of [".dropZone", ".jobCard"]) {
+      expect(body(still, inner)).not.toMatch(/border|background|shadow/);
+    }
+    expect(css.match(/dashed/g)).toHaveLength(1);
+    expect(html("general")).toMatch(/class="[^"]*card[^"]*dropZone[^"]*" data-dragging="false"/);
+    expect(html("jobSpecific")).toMatch(/class="[^"]*card[^"]*jobCard[^"]*" data-dragging="false"/);
+  });
+
+  it("a file dragged over either box makes the border dashed navy with a light tint", () => {
+    const dragging = /\.card\[data-dragging="true"\] \{([^}]*)\}/.exec(still)?.[1] ?? "";
+    expect(dragging).toMatch(/border-color: var\(--color-primary\);/);
+    expect(dragging).toMatch(/border-style: dashed;/);
+    expect(dragging).toMatch(/background: var\(--color-primary-soft\);/);
   });
 
   it("the heading is about 22 characters wide and balanced; the lead is balanced at 32rem", () => {
@@ -175,23 +200,6 @@ describe("hero heading on load", () => {
     expect(body(still, ".line")).toMatch(/max-width: var\(--layout-max-width-hero-lead\);/);
     expect(body(still, ".line")).toMatch(/text-wrap: balance;/);
     expect(css).not.toMatch(/text-wrap: wrap;/);
-  });
-
-  it("both composers sit on the same card: hairline, card radius, the very soft shadow", () => {
-    const card = body(still, ".card");
-    expect(card).toMatch(/border: var\(--border-width\) solid var\(--color-border-card\);/);
-    expect(card).toMatch(/border-radius: var\(--radius-md\);/);
-    expect(card).toMatch(/box-shadow: var\(--shadow-hero-card\);/);
-    expect(html("general")).toMatch(/class="[^"]*card[^"]*dropCard[^"]*" role="group"/);
-    expect(html("jobSpecific")).toMatch(/class="[^"]*card[^"]*jobCard/);
-  });
-
-  it("the drop area is a faint dashed hairline, navy with a tint while a file is over it", () => {
-    expect(body(still, ".dropZone")).toMatch(
-      /border: var\(--border-width\) dashed var\(--color-border-card\);/,
-    );
-    expect(body(still, ".dragging")).toMatch(/border-color: var\(--color-primary\);/);
-    expect(body(still, ".dragging")).toMatch(/background: var\(--color-primary-soft\);/);
   });
 });
 

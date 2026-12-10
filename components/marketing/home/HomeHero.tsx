@@ -9,12 +9,14 @@ import {
   type CSSProperties,
   type DragEvent,
   type KeyboardEvent,
+  type ReactNode,
 } from "react";
 import { getContent } from "../../../lib/content";
 import type { DemoKind } from "../../../lib/marketing/demo";
 import { MARKETING_PATHS, getStartedPath } from "../../../lib/marketing/links";
 import { FieldIcon } from "../../icons/FieldIcon";
 import { useTypingPlaceholder } from "../Typing";
+import { loraItalic } from "./hero-font";
 import styles from "./HomeHero.module.css";
 
 /** The hero's two modes (G1 "Hero"), the same two as the demo below, which follows it. */
@@ -40,10 +42,10 @@ export function nextTab<T>(tabs: readonly T[], current: T, key: string): T | und
   return undefined;
 }
 
-/** The heading's words, split into those before the highlighted phrase and the phrase's own. */
-export function heroTitleWords(title: string, highlighted: string) {
+/** The heading's words, split into those before the italic phrase and the phrase's own. */
+export function heroTitleWords(title: string, italic: string) {
   const words = (part: string) => part.split(" ").filter((word) => word !== "");
-  const at = title.lastIndexOf(highlighted);
+  const at = title.lastIndexOf(italic);
   if (at < 0) return { before: words(title), phrase: [] };
   return { before: words(title.slice(0, at)), phrase: words(title.slice(at)) };
 }
@@ -68,11 +70,11 @@ function HeroWords({ words, from }: { words: readonly string[]; from: number }) 
 /**
  * G1 Hero: the title and line, the General and Job-specific switch, the composer for the mode
  * (it fades in on a switch, with no fade under reduced motion), then the reassurance line and
- * the Privacy link. On load the heading's words fade up in turn, the rest follows, and a soft
- * highlight sweeps behind the last phrase: CSS only, so nothing waits for a script, and finished from
- * the start under reduced motion. Until the app is linked every way in (choosing or dropping a file, Add your
- * CV, Match my CV) goes to Contact (Marketing dev notes, "Temporary destinations"); nothing typed
- * or dropped is read or sent.
+ * the Privacy link. On load the heading's words fade up in turn, then the rest follows: CSS
+ * only, so nothing waits for a script, and finished from the start under reduced motion. The
+ * heading's last phrase is in italics. Until the app is linked every way in (choosing or
+ * dropping a file, Add your CV, Match my CV) goes to Contact (Marketing dev notes, "Temporary
+ * destinations"); nothing typed or dropped is read or sent.
  */
 export function HomeHero({
   mode,
@@ -85,7 +87,7 @@ export function HomeHero({
   const ids = useId();
   const tabId = (value: HeroMode) => `${ids}-mode-${value}`;
   const panelId = `${ids}-composer`;
-  const { before, phrase } = heroTitleWords(text.title, text.titleHighlighted);
+  const { before, phrase } = heroTitleWords(text.title, text.titleItalic);
   const wordCount = before.length + phrase.length;
 
   function onModeKey(event: KeyboardEvent<HTMLDivElement>) {
@@ -100,7 +102,7 @@ export function HomeHero({
     <section className={styles.hero} aria-labelledby={`${ids}-title`}>
       <h1 id={`${ids}-title`} className={styles.title}>
         <HeroWords words={before} from={0} />{" "}
-        <span className={styles.highlighted} style={entranceOrder(wordCount - 1)}>
+        <span className={`${loraItalic.className} ${styles.italic}`}>
           <HeroWords words={phrase} from={before.length} />
         </span>
       </h1>
@@ -158,20 +160,37 @@ export function HomeHero({
 }
 
 /**
- * General: the card with the drop area. A file dragged anywhere over the card highlights the
- * area, and a drop anywhere on the card goes to Contact.
+ * The one white box both composers sit in. While a file is dragged over it the border turns
+ * dashed navy with a light tint; a dropped file goes to Contact. Dragged text is left alone, so
+ * it can still be dropped into the job description.
  */
-function GeneralComposer() {
-  const text = getContent("marketing/home").hero.general;
+function DropCard({
+  className,
+  label,
+  children,
+}: {
+  className?: string;
+  label?: string;
+  children: ReactNode;
+}) {
   const router = useRouter();
   const [dragging, setDragging] = useState(false);
 
   function onDragOver(event: DragEvent<HTMLDivElement>) {
+    if (!event.dataTransfer.types.includes("Files")) return;
     event.preventDefault();
     setDragging(true);
   }
 
+  function onDragLeave(event: DragEvent<HTMLDivElement>) {
+    // Moving between the things inside the box is not leaving it.
+    const to = event.relatedTarget;
+    if (to instanceof Node && event.currentTarget.contains(to)) return;
+    setDragging(false);
+  }
+
   function onDrop(event: DragEvent<HTMLDivElement>) {
+    if (!event.dataTransfer.types.includes("Files")) return;
     // The file is never read: until the app is linked, a drop only leads to Contact.
     event.preventDefault();
     setDragging(false);
@@ -180,22 +199,31 @@ function GeneralComposer() {
 
   return (
     <div
-      className={`${styles.card} ${styles.dropCard}`}
-      role="group"
-      aria-label={text.label}
+      className={`${styles.card} ${className ?? ""}`}
+      data-dragging={dragging}
+      role={label === undefined ? undefined : "group"}
+      aria-label={label}
       onDragOver={onDragOver}
-      onDragLeave={() => setDragging(false)}
+      onDragLeave={onDragLeave}
       onDrop={onDrop}
     >
-      <div className={`${styles.dropZone} ${dragging ? styles.dragging : ""}`}>
-        <FieldIcon name="upload" className={styles.dropIcon} />
-        <p className={styles.dropTitle}>{text.drop}</p>
-        <Link className={styles.secondary} href={getStartedPath()} data-hero-focus>
-          {text.choose}
-        </Link>
-        <p className={styles.rules}>{text.rules}</p>
-      </div>
+      {children}
     </div>
+  );
+}
+
+/** General: drag a CV onto the box, or choose a file. */
+function GeneralComposer() {
+  const text = getContent("marketing/home").hero.general;
+  return (
+    <DropCard className={styles.dropZone} label={text.label}>
+      <FieldIcon name="upload" className={styles.dropIcon} />
+      <p className={styles.dropTitle}>{text.drop}</p>
+      <Link className={styles.secondary} href={getStartedPath()} data-hero-focus>
+        {text.choose}
+      </Link>
+      <p className={styles.rules}>{text.rules}</p>
+    </DropCard>
   );
 }
 
@@ -216,7 +244,7 @@ function JobComposer() {
   }
 
   return (
-    <div className={`${styles.card} ${styles.jobCard}`}>
+    <DropCard className={styles.jobCard}>
       <div
         className={styles.sources}
         role="tablist"
@@ -260,7 +288,7 @@ function JobComposer() {
           <FieldIcon name="arrowRight" className={styles.buttonIcon} />
         </Link>
       </div>
-    </div>
+    </DropCard>
   );
 }
 

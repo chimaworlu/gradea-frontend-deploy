@@ -944,7 +944,6 @@ function buildHero(tokens, css) {
   section.add('--layout-max-width-hero-title', get(m, 'max width'), 'two balanced lines on desktop');
   section.add('--motion-hero-rise', rem(get(m, 'word rise')), `${get(m, 'word rise')}px: each word rises`);
   section.add('--duration-hero-stagger', `${get(m, 'word stagger')}ms`, 'between words');
-  section.add('--duration-hero-highlight', `${get(m, 'highlight sweep')}ms`, 'the highlight sweeps');
   section.add('--shadow-hero-card', get(tokens, 'marketing site', 'hero upload card', 'shadow'), 'the hero upload card only');
 }
 
