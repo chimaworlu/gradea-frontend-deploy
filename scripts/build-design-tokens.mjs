@@ -947,11 +947,15 @@ function buildHero(tokens, css) {
   section.add('--font-hero-title-size', `min(var(--font-display-large-size), ${rem(max)})`, `display large, ${max}px at most: one line no wider than the upload box`);
   section.add('--motion-hero-rise', rem(get(m, 'word rise')), `${get(m, 'word rise')}px: each word rises`);
   section.add('--duration-hero-stagger', `${get(m, 'word stagger')}ms`, 'between words');
-  const line = get(m, 'underline thickness');
-  section.add('--size-hero-underline', rem(line), `${line}px: the dashed underline`);
-  section.add('--space-hero-underline', get(m, 'underline offset'), 'below the baseline');
-  const box = get(tokens, 'marketing site', 'hero upload box', 'min height');
-  section.add('--size-hero-upload', rem(box), `${box}px: the upload box, at least, from 768 up`);
+  section.add('--duration-hero-marker', `${get(m, 'marker paint')}ms`, 'the marker paints on');
+  section.add('--size-hero-marker', get(m, 'marker height'), 'the lower 40% of the text height (Lora: 1.28em)');
+  section.add('--space-hero-marker', get(m, 'marker overhang'), 'past the text at each end');
+  section.add('--radius-hero-marker', rem(get(m, 'marker radius')), `${get(m, 'marker radius')}px`);
+  const box = get(tokens, 'marketing site', 'hero upload box');
+  const size = (name, key, note) => section.add(name, rem(get(box, key)), `${get(box, key)}px: ${note}`);
+  size('--size-hero-upload', 'min height', 'the upload box, at least, from 768 up');
+  size('--size-hero-upload-dash', 'dash', 'one dash of its outline');
+  size('--space-hero-upload-dash', 'dash gap', 'between dashes');
 }
 
 // -----------------------------------------------------------------------------

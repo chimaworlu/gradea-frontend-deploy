@@ -620,12 +620,16 @@
    * Source: "marketing site > hero heading" and "hero upload box".
    * The motion values: only inside prefers-reduced-motion: no-preference.
    * ---------------------------------------------------------------------- */
-  --font-hero-title-size:  min(var(--font-display-large-size), 2.0625rem); /* display large, 33px at most: one line no wider than the upload box */
-  --motion-hero-rise:      0.375rem; /* 6px: each word rises */
-  --duration-hero-stagger: 60ms; /* between words */
-  --size-hero-underline:   0.09375rem; /* 1.5px: the dashed underline */
-  --space-hero-underline:  0.2em; /* below the baseline */
-  --size-hero-upload:      12.5rem; /* 200px: the upload box, at least, from 768 up */
+  --font-hero-title-size:   min(var(--font-display-large-size), 2rem); /* display large, 32px at most: one line no wider than the upload box */
+  --motion-hero-rise:       0.375rem; /* 6px: each word rises */
+  --duration-hero-stagger:  60ms; /* between words */
+  --duration-hero-marker:   700ms; /* the marker paints on */
+  --size-hero-marker:       0.51em; /* the lower 40% of the text height (Lora: 1.28em) */
+  --space-hero-marker:      0.15em; /* past the text at each end */
+  --radius-hero-marker:     0.25rem; /* 4px */
+  --size-hero-upload:       12.5rem; /* 200px: the upload box, at least, from 768 up */
+  --size-hero-upload-dash:  0.25rem; /* 4px: one dash of its outline */
+  --space-hero-upload-dash: 0.3125rem; /* 5px: between dashes */
 }
 
 @media (width < 640px) {

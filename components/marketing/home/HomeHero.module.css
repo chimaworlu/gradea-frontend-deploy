@@ -19,10 +19,9 @@
   }
 }
 
-/* Lora Medium, display large stopped at 33: on one line (from 768) it is never wider than the
-   640 upload box. Two lines on phones. */
+/* Lora Medium, display large stopped at 32: on one line (from 768), marker included, it is never
+   wider than the 640 upload box. Two lines on phones. */
 .title {
-  position: relative;
   margin: 0;
   color: var(--color-on-surface);
   font: var(--font-display-large);
@@ -43,26 +42,39 @@
   display: inline-block;
 }
 
-/* The native dashed underline, Flagged Amber. It breaks around g and y. Browsers restart the
-   dashes at each element, so on the separate words they would clump at every space. It sits on
-   a transparent copy of the heading instead, laid exactly over it, with the phrase in one piece. */
-.underline {
-  position: absolute;
-  inset: 0;
-  color: transparent;
-  pointer-events: none;
-}
+/* The marker stroke behind the phrase, in the peach tint, painted by default. It is a background
+   on the lower part of the text, so it takes no space; the padding is taken back by the margin.
+   "clone" gives each line its own whole stroke when the phrase wraps. Layers: the cover, in the
+   page's colour, then the stroke: its full-width part, its full-height part and its two top
+   corners (the bottom two come from the radius). */
+.marked {
+  --ink: var(--color-tertiary-container);
+  --corner: calc(var(--radius-hero-marker) * 2);
+  --shape:
+    100% calc(var(--size-hero-marker) - var(--radius-hero-marker)),
+    calc(100% - var(--corner)) var(--size-hero-marker), var(--corner) var(--corner),
+    var(--corner) var(--corner);
 
-.underline::before {
-  content: attr(data-before);
-}
-
-.underline::after {
-  content: attr(data-phrase);
-  text-decoration: underline dashed var(--color-tertiary);
-  text-decoration-thickness: var(--size-hero-underline);
-  text-decoration-skip-ink: auto;
-  text-underline-offset: var(--space-hero-underline);
+  margin-inline: calc(var(--space-hero-marker) * -1);
+  padding-inline: var(--space-hero-marker);
+  border-radius: var(--radius-hero-marker);
+  background-image:
+    linear-gradient(var(--color-surface), var(--color-surface)),
+    linear-gradient(var(--ink), var(--ink)), linear-gradient(var(--ink), var(--ink)),
+    radial-gradient(closest-side, var(--ink) 95%, transparent),
+    radial-gradient(closest-side, var(--ink) 95%, transparent);
+  background-position:
+    right bottom,
+    left bottom,
+    center bottom,
+    left bottom calc(var(--size-hero-marker) - var(--corner)),
+    right bottom calc(var(--size-hero-marker) - var(--corner));
+  background-repeat: no-repeat;
+  background-size:
+    0 var(--size-hero-marker),
+    var(--shape);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 /* The upload box and the reassurance line, stacked and centred like the hero itself. */
@@ -73,7 +85,7 @@
   width: 100%;
 }
 
-/* ---- On load, once: the words rise in turn, the rest fades in, then the underline ---- */
+/* ---- On load, once: the words rise in turn, the rest fades in, then the marker ---- */
 
 @media (prefers-reduced-motion: no-preference) {
   .word {
@@ -87,8 +99,8 @@
   }
 
   /* Starts when the last word has settled. */
-  .underline {
-    animation: fade-in var(--duration-medium) var(--easing-standard) backwards;
+  .marked {
+    animation: marker-paint var(--duration-hero-marker) var(--easing-standard) backwards;
     animation-delay: calc(var(--order) * var(--duration-hero-stagger) + var(--duration-medium));
   }
 }
@@ -97,6 +109,15 @@
   from {
     opacity: 0;
     transform: translateY(var(--motion-hero-rise));
+  }
+}
+
+/* The stroke is uncovered from the left: the cover over it shrinks to the right. */
+@keyframes marker-paint {
+  from {
+    background-size:
+      100% var(--size-hero-marker),
+      var(--shape);
   }
 }
 
@@ -165,9 +186,8 @@
   }
 }
 
-/* Both modes: one white box with a dashed slate border, as drawn. */
+/* Both modes: one white box, no shadow. Each has its own outline. */
 .card {
-  border: var(--border-width-selected) dashed var(--color-border-input);
   border-radius: var(--radius-md);
   background: var(--color-surface-container-lowest);
   transition:
@@ -175,7 +195,7 @@
     border-color var(--duration-fast) var(--easing-standard);
 }
 
-/* While a file is dragged over: navy dashes and a light tint. */
+/* While a file is dragged over: a navy outline and a light tint. */
 .card[data-dragging="true"] {
   border-color: var(--color-primary);
   background: var(--color-primary-soft);
@@ -187,8 +207,37 @@
   flex-direction: column;
   align-items: center;
   gap: var(--space-8);
+  position: relative;
   padding: var(--space-32);
   text-align: center;
+}
+
+/* Its outline: 1px slate in short dashes. */
+.dashes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--color-border-input);
+  stroke-dasharray: var(--size-hero-upload-dash) var(--space-hero-upload-dash);
+  stroke-width: var(--border-width);
+  transition: stroke var(--duration-fast) var(--easing-standard);
+}
+
+/* In by half the line's width, here and not on the svg: browsers round an element's own position
+   to whole pixels, which would blur the line over two. */
+.dashes rect {
+  x: calc(var(--border-width) / 2);
+  y: calc(var(--border-width) / 2);
+  width: calc(100% - var(--border-width));
+  height: calc(100% - var(--border-width));
+  rx: var(--radius-md);
+}
+
+.card[data-dragging="true"] .dashes {
+  stroke: var(--color-primary);
 }
 
 .dropIcon {
@@ -212,10 +261,11 @@
   letter-spacing: var(--font-body-small-letter-spacing);
 }
 
-/* Job-specific: the same card, 24 at the sides. */
+/* Job-specific: a solid hairline, 24 at the sides. */
 .jobCard {
   display: flex;
   flex-direction: column;
+  border: var(--border-width) solid var(--color-border-card);
   padding: var(--space-16) var(--space-24);
 }
 
@@ -425,11 +475,8 @@
 /* From 768 both boxes are about 200 tall: General at least that, Job-specific with less space
    between its rows, so the paste box keeps its three lines. */
 @media (width >= 48rem) {
-  .card {
-    min-height: var(--size-hero-upload);
-  }
-
   .dropZone {
+    min-height: var(--size-hero-upload);
     justify-content: center;
     padding-block: var(--space-24);
   }
@@ -461,9 +508,8 @@
     min-height: var(--size-touch-target);
   }
 
-  /* A hair less at the sides, for the thicker border: at 375 both buttons just share the row. */
   .jobCard {
-    padding: var(--space-16) calc(var(--space-16) - var(--border-width));
+    padding: var(--space-16);
   }
 
   .jobActions {

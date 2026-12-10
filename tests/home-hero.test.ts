@@ -126,9 +126,9 @@ describe("hero heading on load", () => {
   const body = (source: string, selector: string) =>
     new RegExp(`\\n\\s*\\${selector} \\{([^}]*)\\}`).exec(source)?.[1] ?? "";
 
-  it("splits the title into words, with the underlined phrase last", () => {
-    expect(text.titleUnderlined).toBe("holding your CV back.");
-    expect(heroTitleWords(text.title, text.titleUnderlined)).toEqual({
+  it("splits the title into words, with the marked phrase last", () => {
+    expect(text.titleMarked).toBe("holding your CV back.");
+    expect(heroTitleWords(text.title, text.titleMarked)).toEqual({
       before: ["Find", "out", "exactly", "what's"],
       phrase: ["holding", "your", "CV", "back."],
     });
@@ -142,29 +142,27 @@ describe("hero heading on load", () => {
     expect(rest.map((match) => Number(match[1]))).toEqual([8, 9, 10]);
   });
 
-  it("underlines the phrase with a native dashed Flagged Amber line that fades in", () => {
-    const line = body(still, ".underline::after");
-    expect(line).toMatch(/text-decoration: underline dashed var\(--color-tertiary\);/);
-    expect(line).toMatch(/text-decoration-thickness: var\(--size-hero-underline\);/);
-    expect(line).toMatch(/text-decoration-skip-ink: auto;/);
-    expect(line).toMatch(/text-underline-offset: var\(--space-hero-underline\);/);
-    // On a transparent copy of the line, hidden from screen readers and not in the H1's text.
-    expect(body(still, ".underline")).toMatch(/inset: 0;\s*color: transparent;/);
-    const heading = /<h1[^>]*>(.*?)<\/h1>/.exec(html("general"))?.[1] ?? "";
-    expect(heading).toMatch(
-      /<span aria-hidden="true"[^>]*data-before="Find out exactly what's " data-phrase="holding your CV back\."><\/span>$/,
+  it("paints a peach marker stroke behind the phrase, whole on each line if it wraps", () => {
+    const stroke = body(still, ".marked");
+    expect(stroke).toMatch(/--ink: var\(--color-tertiary-container\);/);
+    expect(stroke).toMatch(/\n\s*box-decoration-break: clone;/);
+    // Past the text at each end without moving it.
+    expect(stroke).toMatch(/margin-inline: calc\(var\(--space-hero-marker\) \* -1\);/);
+    expect(stroke).toMatch(/padding-inline: var\(--space-hero-marker\);/);
+    expect(css).not.toMatch(/italic|dashed|underline dashed|--color-tertiary\)/);
+    // Painted at rest (the cover has no width); it starts covered, once the last word settles.
+    expect(stroke).toMatch(/background-size:\s*0 var\(--size-hero-marker\),/);
+    expect(css).toMatch(
+      /@keyframes marker-paint \{\s*from \{\s*background-size:\s*100% var\(--size-hero-marker\),/,
     );
-    expect(css).not.toMatch(/italic|highlight|gradient|--color-tertiary-container/);
-    // It fades in, once the last word has settled.
-    expect(body(motion, ".underline")).toMatch(/animation: fade-in /);
-    expect(body(motion, ".underline")).toMatch(
+    expect(body(motion, ".marked")).toMatch(
       /animation-delay: calc\(var\(--order\) \* var\(--duration-hero-stagger\) \+ var\(--duration-medium\)\);/,
     );
   });
 
   it("is finished without motion, and takes its values from the tokens", () => {
     expect(start).toBeGreaterThan(0);
-    for (const selector of [".word", ".underline", ".follow"]) {
+    for (const selector of [".word", ".marked", ".follow"]) {
       expect(body(still, selector)).not.toMatch(/opacity|transform:|animation/);
       expect(body(motion, selector)).toMatch(/animation: [^;]* backwards;/);
       expect(body(motion, selector)).not.toMatch(/infinite/);
@@ -172,8 +170,10 @@ describe("hero heading on load", () => {
     const tokens = readFileSync("styles/tokens.css", "utf8");
     expect(tokens).toMatch(/--motion-hero-rise: +0\.375rem;/);
     expect(tokens).toMatch(/--duration-hero-stagger: +60ms;/);
-    expect(tokens).toMatch(/--size-hero-underline: +0\.09375rem;/);
-    expect(tokens).toMatch(/--space-hero-underline: +0\.2em;/);
+    expect(tokens).toMatch(/--duration-hero-marker: +700ms;/);
+    expect(tokens).toMatch(/--size-hero-marker: +0\.51em;/);
+    expect(tokens).toMatch(/--space-hero-marker: +0\.15em;/);
+    expect(tokens).toMatch(/--radius-hero-marker: +0\.25rem;/);
   });
 
   it("keeps the heading on one line from 768 up, sized to be no wider than the box", () => {
@@ -182,7 +182,7 @@ describe("hero heading on load", () => {
     expect(body(still, ".title")).toMatch(/font-size: var\(--font-hero-title-size\);/);
     expect(body(still, ".title")).not.toMatch(/max-width|nowrap/);
     expect(readFileSync("styles/tokens.css", "utf8")).toMatch(
-      /--font-hero-title-size: +min\(var\(--font-display-large-size\), 2\.0625rem\);/,
+      /--font-hero-title-size: +min\(var\(--font-display-large-size\), 2rem\);/,
     );
   });
 
@@ -198,30 +198,40 @@ describe("hero heading on load", () => {
     expect(body(still, ".composer")).toMatch(/max-width: var\(--layout-max-width-form\);/);
     expect(tokens).toMatch(/--layout-max-width-form: +40rem;/);
     expect(css).toMatch(
-      /@media \(width >= 48rem\) \{\s*\.card \{\s*min-height: var\(--size-hero-upload\);/,
+      /@media \(width >= 48rem\) \{\s*\.dropZone \{\s*min-height: var\(--size-hero-upload\);/,
     );
     expect(tokens).toMatch(/--size-hero-upload: +12\.5rem;/);
   });
 
-  it("both composers are one white box with a dashed slate border and no shadow", () => {
+  it("both composers are one white box: General lightly dashed, Job-specific a solid hairline", () => {
     const card = body(still, ".card");
-    expect(card).toMatch(
-      /border: var\(--border-width-selected\) dashed var\(--color-border-input\);/,
-    );
     expect(card).toMatch(/border-radius: var\(--radius-md\);/);
     expect(card).toMatch(/background: var\(--color-surface-container-lowest\);/);
     expect(css).not.toMatch(/box-shadow/);
-    for (const inner of [".dropZone", ".jobCard"]) {
-      expect(body(still, inner)).not.toMatch(/border|background/);
-    }
+    const dashes = body(still, ".dashes");
+    expect(dashes).toMatch(/stroke: var\(--color-border-input\);/);
+    expect(dashes).toMatch(/stroke-width: var\(--border-width\);/);
+    expect(dashes).toMatch(
+      /stroke-dasharray: var\(--size-hero-upload-dash\) var\(--space-hero-upload-dash\);/,
+    );
+    expect(body(still, ".jobCard")).toMatch(
+      /border: var\(--border-width\) solid var\(--color-border-card\);/,
+    );
+    expect(html("general")).toMatch(/<svg aria-hidden="true" class="[^"]*dashes/);
+    expect(html("jobSpecific")).not.toMatch(/dashes/);
     expect(html("general")).toMatch(/class="[^"]*card[^"]*dropZone[^"]*" data-dragging="false"/);
     expect(html("jobSpecific")).toMatch(/class="[^"]*card[^"]*jobCard[^"]*" data-dragging="false"/);
   });
 
-  it("a file dragged over either box turns the border navy with a light tint", () => {
+  it("a file dragged over either box turns its outline navy with a light tint", () => {
     const dragging = /\.card\[data-dragging="true"\] \{([^}]*)\}/.exec(still)?.[1] ?? "";
     expect(dragging).toMatch(/border-color: var\(--color-primary\);/);
     expect(dragging).toMatch(/background: var\(--color-primary-soft\);/);
+    expect(still).toMatch(
+      /\.card\[data-dragging="true"\] \.dashes \{\s*stroke: var\(--color-primary\);/,
+    );
+    // The hairline's own rule must not win over the navy one.
+    expect(still).not.toMatch(/\.card\.jobCard/);
   });
 });
 

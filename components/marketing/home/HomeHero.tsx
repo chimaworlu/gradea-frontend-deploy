@@ -41,10 +41,10 @@ export function nextTab<T>(tabs: readonly T[], current: T, key: string): T | und
   return undefined;
 }
 
-/** The heading's words, split into those before the underlined phrase and the phrase's own. */
-export function heroTitleWords(title: string, underlined: string) {
+/** The heading's words, split into those before the marked phrase and the phrase's own. */
+export function heroTitleWords(title: string, marked: string) {
   const words = (part: string) => part.split(" ").filter((word) => word !== "");
-  const at = title.lastIndexOf(underlined);
+  const at = title.lastIndexOf(marked);
   if (at < 0) return { before: words(title), phrase: [] };
   return { before: words(title.slice(0, at)), phrase: words(title.slice(at)) };
 }
@@ -70,7 +70,7 @@ function HeroWords({ words, from }: { words: readonly string[]; from: number }) 
  * G1 Hero: the title and line, the General and Job-specific switch, the composer for the mode
  * (it fades in on a switch, with no fade under reduced motion), then the reassurance line and
  * the Privacy link. On load the heading's words fade up in turn, the rest follows, and a
- * dashed amber underline fades in under the last phrase: CSS only, so nothing waits for a script, and
+ * peach marker stroke paints on behind the last phrase: CSS only, so nothing waits for a script, and
  * finished from the start under reduced motion. Until the app is linked every way in (choosing or
  * dropping a file, Add your CV, Match my CV) goes to Contact (Marketing dev notes, "Temporary
  * destinations"); nothing typed or dropped is read or sent.
@@ -86,7 +86,7 @@ export function HomeHero({
   const ids = useId();
   const tabId = (value: HeroMode) => `${ids}-mode-${value}`;
   const panelId = `${ids}-composer`;
-  const { before, phrase } = heroTitleWords(text.title, text.titleUnderlined);
+  const { before, phrase } = heroTitleWords(text.title, text.titleMarked);
   const wordCount = before.length + phrase.length;
 
   function onModeKey(event: KeyboardEvent<HTMLDivElement>) {
@@ -100,15 +100,10 @@ export function HomeHero({
   return (
     <section className={styles.hero} aria-labelledby={`${ids}-title`}>
       <h1 id={`${ids}-title`} className={styles.title}>
-        <HeroWords words={before} from={0} /> <HeroWords words={phrase} from={before.length} />
-        {/* The underline only: CSS lays the same line over the words, transparent. */}
-        <span
-          aria-hidden="true"
-          className={styles.underline}
-          style={entranceOrder(wordCount - 1)}
-          data-before={`${before.join(" ")} `}
-          data-phrase={phrase.join(" ")}
-        />
+        <HeroWords words={before} from={0} />{" "}
+        <span className={styles.marked} style={entranceOrder(wordCount - 1)}>
+          <HeroWords words={phrase} from={before.length} />
+        </span>
       </h1>
       <p className={`${styles.line} ${styles.follow}`} style={entranceOrder(wordCount)}>
         {text.line}
@@ -164,8 +159,8 @@ export function HomeHero({
 }
 
 /**
- * The one white box both composers sit in. While a file is dragged over it the dashed border
- * turns navy with a light tint; a dropped file goes to Contact. Dragged text is left alone, so
+ * The one white box both composers sit in. While a file is dragged over it the outline turns
+ * navy with a light tint; a dropped file goes to Contact. Dragged text is left alone, so
  * it can still be dropped into the job description.
  */
 function DropCard({
@@ -221,6 +216,10 @@ function GeneralComposer() {
   const text = getContent("marketing/home").hero.general;
   return (
     <DropCard className={styles.dropZone} label={text.label}>
+      {/* The outline: CSS borders cannot set the length of a dash or its gap. */}
+      <svg aria-hidden="true" className={styles.dashes}>
+        <rect />
+      </svg>
       <FieldIcon name="upload" className={styles.dropIcon} />
       <p className={styles.dropTitle}>{text.drop}</p>
       <Link className={styles.secondary} href={getStartedPath()} data-hero-focus>
