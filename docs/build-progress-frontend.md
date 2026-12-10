@@ -229,3 +229,30 @@ Noted 10 December 2026 on branch `feat/phase-9-pricing` (local, not yet on `orig
 - ⚠️ **Fair-use numbers are now public.** PRD FR-29 calls the limit quiet and the banner shows no numbers, so it can change freely. The footnote states 20 and 40 as asked; if the backend values change, change `PRO_FAIR_USE` too.
 - ⚠️ **"Which currency will I see?"** says naira in Nigeria and dollars elsewhere. Until the location service exists everyone starts in naira.
 - ⚠️ **The launch offer's line** says "Prices below are in naira", as drawn, but on desktop the prices are beside it.
+
+---
+
+## Phase 9: Marketing Site (How it works page, G11)
+
+Noted 10 December 2026 on branch `feat/phase-9-how-it-works` (local, not yet on `origin/staging`).
+
+- ✅ **G11 at `/how-it-works`**, complete, in two batches: the Hero with its ten pills, sections 01 to 10, Two ways to scan, Questions and the final CTA. How it works is the active nav link. Built at the current type scale, not the PNG's. Content in `content/marketing/how-it-works.json`.
+- ✅ **Pills:** plain links to each section's id. A pick scrolls smoothly (jumps with reduced motion), and the section being read has the one active pill. From 1024 they come back as a slim bar under the nav once the hero is gone; on phones they are one row that scrolls inside itself.
+- ✅ **A reload starts at the top** with pill 01 active, using the homepage's fix (`lib/marketing/reload-scroll.ts`, shared by every marketing page). Pills no longer write `#section` into the address, which made a reload jump back to it; a link with one (`/how-it-works#autofix`) still opens at that section.
+- ✅ **Shared, not copied:** the upload box, level switch, score card, ATS readout, flagged line, match card and the Before and After blocks are one component each, used by G11 and the page they came from, so they cannot drift. The questions and the final CTA are the shared ones too. The session list is new.
+- ✅ **Plan tags** are checked against the Pricing table by a test.
+- ✅ **Animations** (G11 notes): plain functions of time in `lib/marketing/how-it-works.ts`, on the same GSAP clock as G2 and G3; 09, 10 and the last sections are plain CSS fades. Each plays once at about half visible; a click in the Upload panel stops it. Reduced motion shows everything finished.
+- ✅ **No flash of the finished state.** A panel was drawn finished and hidden, then shown and set back to 0 together, so its bars and rows drained in view. Panels now wait at their start (`lib/marketing/use-panel-sequence.ts`) and only build up. The finished state shows only with reduced motion, without JavaScript, or if a script fails to load.
+- ⚠️ **The homepage, General Analysis and Smart Target pages have the same flash**, not changed yet: "What Gradea checks" on the homepage (its own code); the timed panels on the other two (the shared `useSequence`).
+- ✅ **Shown, not live:** Approve, Reject, Re-score and Download are pictures of buttons: no click, no focus, hidden from screen readers.
+- ✅ **Temporary destinations:** Choose a file, a dropped file, Upload your CV and Contact us go to Contact; Read our Privacy page goes to `/privacy`. Neither page exists yet.
+- ✅ **Search basics:** the notes' title and description, canonical address, FAQ data from the same items, the shared share image, and the page is in the sitemap.
+- ✅ **Checked** in Edge at 320, 375, 390, 768, 1024 and 1440: no sideways scroll. The pills, the active section and reloads cover all ten sections, by finger on phones too, and no section changes height while it plays.
+- ⚠️ **Build Plan items to tick**, in the backend master, Phase 9:
+  - "How it works page (G11): ten sections that explain every feature, with a visual for each": done, can be ticked.
+  - "Search and AI-search basics": the sitemap now also has G11; robots.txt, llms.txt, Organization and SoftwareApplication data are still to do.
+- ⚠️ **The locked third line is placeholder text** ("Another flagged line from your CV."). The design and the notes' exact copy show a real General page line there, but the notes' own rule and the founder say never a real one. Its wording is ours and its tag is neutral, not amber.
+- ⚠️ **"Your CV is never used to train AI models" (section 10) says more than the PRD.** Gradea never trains on CVs, but PRD Section 11 makes no guarantee about the AI providers. The notes' exact copy is used; decide before launch, and keep it the same as the Privacy page.
+- ⚠️ **The white panels and cards have no outline.** The design draws a thin line; marketing cards have none (design-system-rules section 5).
+- ⚠️ **The title has no "resume"**, as on G3 and G4: the notes give an exact title.
+- ⚠️ **Two G11 notes files.** `marketing-how-it-works-dev-notes.md` has no exact copy; `G11-How it works-dev-notes.md` has it and was used.

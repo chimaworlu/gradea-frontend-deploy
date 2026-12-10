@@ -1,0 +1,319 @@
+{
+  "id": "G11",
+  "title": "How it works page",
+  "meta": {
+    "title": "How it works | Gradea",
+    "description": "See every Gradea feature in the order you meet it: upload, scores, ATS view, flagged lines, Smart Target, AutoFix, Magic Write, re-score and download.",
+    "shareImageAlt": "Gradea. Find out exactly what's holding your CV back."
+  },
+  "hero": {
+    "eyebrow": "How it works",
+    "title": "From upload to a better CV",
+    "line": "Every feature, in the order you meet it. What it does, what Free gets and what PRO adds.",
+    "pillsLabel": "Features on this page",
+    "pills": [
+      {
+        "id": "upload",
+        "number": "01",
+        "label": "Upload"
+      },
+      {
+        "id": "scores",
+        "number": "02",
+        "label": "Scores"
+      },
+      {
+        "id": "ats-view",
+        "number": "03",
+        "label": "ATS view"
+      },
+      {
+        "id": "flagged-lines",
+        "number": "04",
+        "label": "Flagged lines"
+      },
+      {
+        "id": "smart-target",
+        "number": "05",
+        "label": "Smart Target"
+      },
+      {
+        "id": "autofix",
+        "number": "06",
+        "label": "AutoFix"
+      },
+      {
+        "id": "magic-write",
+        "number": "07",
+        "label": "Magic Write"
+      },
+      {
+        "id": "re-score",
+        "number": "08",
+        "label": "Re-score and history"
+      },
+      {
+        "id": "download",
+        "number": "09",
+        "label": "Download"
+      },
+      {
+        "id": "your-data",
+        "number": "10",
+        "label": "Your data"
+      }
+    ]
+  },
+  "upload": {
+    "id": "upload",
+    "number": "01",
+    "tags": ["Free"],
+    "title": "Upload your CV",
+    "line": "Drop in your CV and Gradea reads it. You don't need an account to upload.",
+    "points": [
+      "PDF or DOCX, up to 2MB.",
+      "Pick your career level: Entry-Level, Mid-Level, Senior or Executive.",
+      "Impact and Leadership are scored for that level, so a junior CV isn't marked down for missing senior experience."
+    ],
+    "sampleFile": "Your CV.pdf",
+    "levelLabel": "Career level"
+  },
+  "scores": {
+    "id": "scores",
+    "number": "02",
+    "tags": ["Free"],
+    "title": "Get your scores",
+    "line": "One grade out of 100, and four scores that show where the points are.",
+    "points": [
+      "Impact & Achievements: do your lines show results?",
+      "Brevity & Style: are they short and clear?",
+      "Leadership & Growth Signals: do they show your role and growth?",
+      "ATS & Formatting: can an ATS read your file?",
+      "Free shows all four scores and how many issues each has."
+    ]
+  },
+  "ats": {
+    "id": "ats-view",
+    "number": "03",
+    "tags": ["Free"],
+    "title": "See how an ATS reads your CV",
+    "line": "Many employers filter CVs with an ATS before a person sees them. Gradea shows you what it picks up.",
+    "points": [
+      "The fields it found, like your name, email and skills.",
+      "Anything it lost, such as text inside a table.",
+      "The ATS & Formatting score tells you how readable the file is."
+    ]
+  },
+  "lines": {
+    "id": "flagged-lines",
+    "number": "04",
+    "tags": ["Free", "PRO"],
+    "title": "See the exact lines to fix",
+    "line": "Each weak line is flagged with a short reason, so you know what to change and why.",
+    "points": [
+      "Every flagged line shows which category it belongs to.",
+      "Each one has a reason, like \"No result. Say what changed.\"",
+      "Free opens your lowest category in full. PRO opens every line."
+    ],
+    "examples": [
+      {
+        "tag": "Impact & Achievements",
+        "text": "Helped the team with events and other tasks.",
+        "reason": "No result. Say what changed."
+      },
+      {
+        "tag": "Brevity & Style",
+        "text": "Responsible for the coordination and management of a wide range of events.",
+        "reason": "Too long. Trim it to one idea."
+      }
+    ],
+    "locked": {
+      "tag": "Category",
+      "text": "Another flagged line from your CV.",
+      "reason": "The reason it was flagged.",
+      "note": "Locked on Free. PRO shows every line."
+    }
+  },
+  "match": {
+    "id": "smart-target",
+    "number": "05",
+    "tags": ["Free", "PRO"],
+    "title": "Match your CV to a job",
+    "line": "Paste a job description or a job link and see how well your CV fits that job.",
+    "points": [
+      "A match score for that job.",
+      "The keywords you hit and the ones you miss. Free shows the matched ones and how many are missing. PRO shows which ones.",
+      "The lines to tailor for the job, each with a reason.",
+      "Job links from Greenhouse, Lever, BambooHR, Workable or Ashby.",
+      "Free includes 1 Smart Target scan a month. PRO is unlimited."
+    ]
+  },
+  "autofix": {
+    "id": "autofix",
+    "number": "06",
+    "tags": ["Free", "PRO"],
+    "title": "Fix a weak line in one click",
+    "line": "AutoFix rewrites a flagged line using only what is already in your CV.",
+    "points": [
+      "You approve or reject every rewrite.",
+      "If a fact is missing, it asks you instead of guessing.",
+      "Free includes one AutoFix to try. PRO has no limit."
+    ],
+    "before": {
+      "label": "Before",
+      "text": "Handled event bookings and suppliers."
+    },
+    "after": {
+      "label": "After",
+      "text": "Managed vendors for corporate events."
+    },
+    "approve": "Approve",
+    "reject": "Reject"
+  },
+  "magicWrite": {
+    "id": "magic-write",
+    "number": "07",
+    "tags": ["PRO"],
+    "title": "Turn facts into a strong bullet",
+    "line": "Tell Magic Write what you did. It polishes it into a clear line for your CV.",
+    "points": [
+      "You give the facts. It never invents any.",
+      "Pick which job or project the bullet is added to.",
+      "A Copy button is always there."
+    ],
+    "label": "Your facts",
+    "note": "Illustrative example",
+    "facts": [
+      {
+        "question": "What did you do?",
+        "answer": "Planned a conference"
+      },
+      {
+        "question": "How many?",
+        "answer": "400 guests"
+      },
+      {
+        "question": "Any result?",
+        "answer": "Stayed under budget"
+      }
+    ],
+    "bullet": {
+      "label": "Your new bullet",
+      "text": "Planned a 400-guest conference and kept it under budget."
+    }
+  },
+  "history": {
+    "id": "re-score",
+    "number": "08",
+    "tags": ["Free", "PRO"],
+    "title": "Fix, re-score, and see your progress",
+    "line": "Change your CV and score it again. Your past scores stay in a list.",
+    "points": [
+      "Re-score as many times as your plan allows.",
+      "Free keeps your score and date for 12 months.",
+      "PRO keeps the full session for 12 months, including the job description for Smart Target scans."
+    ],
+    "label": "Your sessions",
+    "note": "Illustrative",
+    "sessions": [
+      {
+        "date": "12 Dec",
+        "score": 78
+      },
+      {
+        "date": "8 Dec",
+        "score": 70
+      },
+      {
+        "date": "3 Dec",
+        "score": 63
+      }
+    ],
+    "change": "+{points}",
+    "reScore": "Re-score"
+  },
+  "download": {
+    "id": "download",
+    "number": "09",
+    "tags": ["Free", "PRO"],
+    "title": "Download your improved CV",
+    "line": "Take your fixed CV away as a clean file an ATS can read.",
+    "points": [
+      "Clean, ATS-friendly PDF or DOCX.",
+      "It comes back in the format you uploaded.",
+      "Your original file is never kept, so the download is rebuilt from your CV content."
+    ],
+    "files": ["Your CV.pdf", "Your CV.docx"],
+    "friendly": "ATS-friendly",
+    "button": "Download",
+    "note": "Same format as you uploaded."
+  },
+  "yourData": {
+    "id": "your-data",
+    "number": "10",
+    "tags": [],
+    "title": "What happens to your CV",
+    "line": "Your CV is personal. This is how Gradea handles it.",
+    "points": [
+      "Your name, email, phone number, address and links are removed before an AI provider reads your CV.",
+      "Your CV is never used to train AI models.",
+      "You can delete your account at any time."
+    ],
+    "steps": [
+      "Your file is read.",
+      "Personal details are removed before an AI provider reads the text.",
+      "Your CV is scored.",
+      "Your original file is not kept."
+    ],
+    "privacy": "Read our Privacy page"
+  },
+  "ways": {
+    "title": "Two ways to scan",
+    "generalAnalysis": {
+      "title": "General Analysis",
+      "line": "Score your CV on its own and get four scores, with the exact lines to fix.",
+      "button": "See General Analysis"
+    },
+    "smartTarget": {
+      "title": "Smart Target",
+      "line": "Add a job description or link and see how well your CV matches that job.",
+      "button": "See Smart Target"
+    }
+  },
+  "questions": {
+    "title": "Questions about how it works",
+    "items": [
+      {
+        "question": "Do I need an account to try it?",
+        "answer": "You can upload as a guest. You create an account to see your results."
+      },
+      {
+        "question": "Which files can I upload?",
+        "answer": "PDF or DOCX, up to 2MB."
+      },
+      {
+        "question": "Does Gradea write my CV for me?",
+        "answer": "No. AutoFix rewrites weak lines using what is already in your CV. Magic Write turns facts you give into a bullet. Neither invents facts."
+      },
+      {
+        "question": "What is the difference between General Analysis and Smart Target?",
+        "answer": "General Analysis scores your CV on its own. Smart Target compares it with one job."
+      },
+      {
+        "question": "Do you keep my CV?",
+        "answer": "We don't keep your original file."
+      },
+      {
+        "question": "Can I download my improved CV?",
+        "answer": "Yes, as a clean, ATS-friendly PDF or DOCX in the format you uploaded."
+      }
+    ],
+    "more": "Still have a question?",
+    "contact": "Contact us"
+  },
+  "finalCta": {
+    "title": "Try it on your CV.",
+    "line": "Free to start. Takes about a minute.",
+    "button": "Upload your CV"
+  }
+}

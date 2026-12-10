@@ -98,11 +98,11 @@
     gap: var(--space-24);
   }
 
-  .block {
+  .block:not([data-compact="true"]) {
     padding: var(--space-24);
   }
 
-  .arrowIcon {
+  .arrow:not([data-down="true"]) .arrowIcon {
     transform: none;
   }
 }
@@ -117,7 +117,10 @@
     transform var(--duration-medium) var(--easing-standard);
 }
 
-.rows [data-shown="false"] {
+.name[data-shown="false"],
+.arrow[data-shown="false"],
+.block[data-shown="false"],
+.note[data-shown="false"] {
   opacity: 0;
 }
 

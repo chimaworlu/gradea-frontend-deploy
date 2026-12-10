@@ -6,13 +6,12 @@ import { SMART_HERO_MS, smartHeroFrame } from "../../../lib/marketing/smart-targ
 import { useReducedMotion } from "../../../lib/marketing/use-reduced-motion";
 import { useSequence } from "../../../lib/marketing/use-sequence";
 import layout from "../general/GeneralHero.module.css";
-import { SampleRing } from "../general/SampleScore";
 import { JobComposer } from "../JobComposer";
 import { MarketingSection } from "../MarketingShell";
-import { MatchKeywords } from "./MatchKeywords";
+import { MatchCard } from "./MatchCard";
 import styles from "./SmartHero.module.css";
 
-const { hero: text, match } = getContent("marketing/smart-target");
+const { hero: text } = getContent("marketing/smart-target");
 
 /**
  * G3 Hero: the title and the homepage's Job-specific composer on the left, the sample match card
@@ -51,32 +50,7 @@ export function SmartHero() {
           <p className={layout.reassurance}>{text.reassurance}</p>
         </div>
 
-        <div className={layout.card}>
-          <div className={layout.cardHead}>
-            <p className={layout.cardLabel}>{match.label}</p>
-            <p className={layout.cardNote}>{match.note}</p>
-          </div>
-          <p className={styles.job}>{match.job}</p>
-          <div className={layout.cardBody}>
-            <div className={layout.grade}>
-              {/* Not drawn until it has something to show: no bare 0 and no stray tick. */}
-              <div className={styles.ring} data-reveal={frame.score === 0 ? "waiting" : reveal}>
-                <SampleRing score={frame.score} track={frame.track} final={match.score} />
-              </div>
-              <div>
-                <p className={layout.statusTitle}>{match.status}</p>
-                <p className={layout.statusLine}>{match.detail}</p>
-              </div>
-            </div>
-            <MatchKeywords
-              found={frame.found}
-              missing={frame.missing}
-              highlight={frame.highlight}
-              headingsStay
-              waiting={waiting}
-            />
-          </div>
-        </div>
+        <MatchCard frame={frame} waiting={waiting} />
       </div>
     </MarketingSection>
   );

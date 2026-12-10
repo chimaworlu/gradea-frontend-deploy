@@ -25,6 +25,52 @@ export interface BeforeAfterFrame {
   noteShown: boolean;
 }
 
+/** One tinted block: a flagged line (amber) or an improved one (green), which may type itself. */
+export function ChangeBlock({
+  kind,
+  label,
+  text,
+  typedMs = FINISHED,
+  shown = true,
+  compact = false,
+  note,
+}: {
+  kind: "before" | "after";
+  label: string;
+  text: string;
+  typedMs?: number;
+  shown?: boolean;
+  /** 16 inside at every width, for a block in a narrow panel. */
+  compact?: boolean;
+  note?: { text: string; shown: boolean };
+}) {
+  return (
+    <div className={styles.block} data-kind={kind} data-compact={compact} data-shown={shown}>
+      <p className={styles.label}>
+        {kind === "after" ? <FieldIcon name="check" className={styles.check} /> : null}
+        {label}
+      </p>
+      <p className={styles.line}>
+        <TypedText text={text} typedMs={typedMs} />
+      </p>
+      {note === undefined ? null : (
+        <p className={styles.note} data-shown={note.shown}>
+          {note.text}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** The arrow between two blocks: across from 768, or always down with `down`. */
+export function ChangeArrow({ shown = true, down = false }: { shown?: boolean; down?: boolean }) {
+  return (
+    <span className={styles.arrow} data-down={down} data-shown={shown}>
+      <FieldIcon name="arrowRight" className={styles.arrowIcon} />
+    </span>
+  );
+}
+
 /** Before and After rows (G2 "From flagged to fixed", G3 "From generic to tailored"). */
 export function BeforeAfter({
   ref,
@@ -49,30 +95,23 @@ export function BeforeAfter({
               {example.name}
             </h3>
             <div className={styles.pair}>
-              <div className={styles.block} data-kind="before" data-shown={row?.beforeShown}>
-                <p className={styles.label}>{labels.before}</p>
-                <p className={styles.line}>
-                  <TypedText text={example.before} typedMs={row?.beforeTypedMs ?? FINISHED} />
-                </p>
-                <p className={styles.note} data-shown={row?.reasonShown ?? true}>
-                  {example.reason}
-                </p>
-              </div>
-              <span className={styles.arrow} data-shown={row?.arrowShown}>
-                <FieldIcon name="arrowRight" className={styles.arrowIcon} />
-              </span>
-              <div className={styles.block} data-kind="after" data-shown={row?.afterShown}>
-                <p className={styles.label}>
-                  <FieldIcon name="check" className={styles.check} />
-                  {labels.after}
-                </p>
-                <p className={styles.line}>
-                  <TypedText text={example.after} typedMs={row?.typedMs ?? FINISHED} />
-                </p>
-                <p className={styles.note} data-shown={row?.noteShown}>
-                  {example.note}
-                </p>
-              </div>
+              <ChangeBlock
+                kind="before"
+                label={labels.before}
+                text={example.before}
+                typedMs={row?.beforeTypedMs}
+                shown={row?.beforeShown}
+                note={{ text: example.reason, shown: row?.reasonShown ?? true }}
+              />
+              <ChangeArrow shown={row?.arrowShown} />
+              <ChangeBlock
+                kind="after"
+                label={labels.after}
+                text={example.after}
+                typedMs={row?.typedMs}
+                shown={row?.afterShown}
+                note={{ text: example.note, shown: row?.noteShown ?? true }}
+              />
             </div>
           </li>
         );

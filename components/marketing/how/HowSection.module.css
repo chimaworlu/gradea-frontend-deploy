@@ -1,0 +1,118 @@
+/* G11 one feature. Token variables only. Stacked with the text first; from 1024 (64rem) side by
+   side, the panel 496 or 568 of the 1120 as drawn. */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-32);
+  align-items: center;
+  scroll-margin-top: calc(var(--layout-nav-height) + var(--space-24));
+}
+
+/* A pill moves the focus here so the keyboard carries on from the section; it is not a control. */
+.layout:focus {
+  outline: none;
+}
+
+.text p {
+  margin: 0;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.number {
+  color: var(--color-on-surface-variant);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--font-label-large-letter-spacing);
+}
+
+/* Free is white with the card line, PRO is ink. */
+.tag {
+  padding: var(--space-4) var(--space-8);
+  border: var(--border-width) solid var(--color-border-card);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-container-lowest);
+  color: var(--color-on-surface);
+  font: var(--font-label-medium);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-medium-letter-spacing);
+}
+
+.tag[data-pro="true"] {
+  border-color: var(--color-on-surface);
+  background: var(--color-on-surface);
+  color: var(--color-on-dark-text);
+}
+
+.title {
+  margin: var(--space-16) 0 0;
+  color: var(--color-on-surface);
+  font: var(--font-headline-large);
+  letter-spacing: var(--font-headline-large-letter-spacing);
+  text-wrap: balance;
+}
+
+.text .line {
+  margin-top: var(--space-8);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-lead);
+  letter-spacing: var(--font-body-lead-letter-spacing);
+  text-wrap: pretty;
+}
+
+.points {
+  display: grid;
+  gap: var(--space-12);
+  margin: var(--space-24) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.point {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+  text-wrap: pretty;
+}
+
+.check {
+  flex-shrink: 0;
+  width: var(--size-icon);
+  height: var(--size-icon);
+  margin-top: calc((var(--font-body-medium-line-height) - var(--size-icon)) / 2);
+  color: var(--color-success);
+}
+
+@media (width >= 64rem) {
+  .layout {
+    grid-template-columns: minmax(0, 35fr) minmax(0, 31fr);
+    gap: var(--space-64);
+    /* Under the nav and the slim bar of pills. */
+    scroll-margin-top: calc(var(--layout-nav-height) + var(--size-touch-target) + var(--space-32));
+  }
+
+  .layout[data-wide="true"] {
+    grid-template-columns: minmax(0, 61fr) minmax(0, 71fr);
+  }
+
+  .layout[data-panel="left"] {
+    grid-template-columns: minmax(0, 31fr) minmax(0, 35fr);
+  }
+
+  .layout[data-panel="left"][data-wide="true"] {
+    grid-template-columns: minmax(0, 71fr) minmax(0, 61fr);
+  }
+
+  .layout[data-panel="left"] .panel {
+    order: -1;
+  }
+}

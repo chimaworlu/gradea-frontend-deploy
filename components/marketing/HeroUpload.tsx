@@ -61,8 +61,11 @@ export function DropCard({
   );
 }
 
-/** The General upload box, the same on the homepage and General Analysis: drag a CV or choose a file. */
-export function HeroUpload() {
+/**
+ * The General upload box, the same on the homepage, General Analysis and How it works: drag a CV
+ * or choose a file. `addedFile` is a sample file's name, drawn as added (G11 section 01 only).
+ */
+export function HeroUpload({ addedFile }: { addedFile?: string }) {
   const text = getContent("marketing/home").hero.general;
   return (
     <DropCard className={styles.dropZone} label={text.label}>
@@ -70,8 +73,15 @@ export function HeroUpload() {
       <svg aria-hidden="true" className={styles.dashes}>
         <rect />
       </svg>
-      <FieldIcon name="upload" className={styles.dropIcon} />
-      <p className={styles.dropTitle}>{text.drop}</p>
+      <FieldIcon name={addedFile ? "file" : "upload"} className={styles.dropIcon} />
+      {addedFile ? (
+        <p className={`${styles.dropTitle} ${styles.addedFile}`}>
+          {addedFile}
+          <FieldIcon name="check" className={styles.addedIcon} />
+        </p>
+      ) : (
+        <p className={styles.dropTitle}>{text.drop}</p>
+      )}
       <Link className={styles.secondary} href={getStartedPath()} data-hero-focus>
         {text.choose}
       </Link>

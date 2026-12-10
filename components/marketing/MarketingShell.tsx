@@ -1,12 +1,9 @@
 import type { ReactNode } from "react";
+import { FINISHED_STYLE } from "../../lib/marketing/script-fallback";
 import { MarketingFooter } from "./MarketingFooter";
 import { SiteNav } from "./MarketingNav";
 import { ReloadScrollEnd, ReloadScrollStart } from "./ReloadScroll";
 import styles from "./marketing.module.css";
-
-// Without JavaScript nothing waits to be revealed or typed: every block is drawn finished.
-const NO_SCRIPT_STYLE =
-  "[data-reveal],[data-reveal-item]{opacity:1!important;transform:none!important}[data-typing-ghost]{visibility:visible!important}";
 
 /**
  * Every marketing page (S1): the nav, the page on Warm Paper, then the footer. Pages put their
@@ -23,7 +20,7 @@ export function MarketingShell({ children }: { children: ReactNode }) {
       <MarketingFooter />
       <ReloadScrollEnd />
       <noscript>
-        <style>{NO_SCRIPT_STYLE}</style>
+        <style>{FINISHED_STYLE}</style>
       </noscript>
     </div>
   );

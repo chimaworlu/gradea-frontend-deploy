@@ -36,8 +36,17 @@
   border-radius: var(--radius-sm);
   background: var(--color-on-surface);
   transform: translateX(calc(var(--level) * 100%));
-  transition: transform var(--duration-medium) var(--easing-standard);
+  outline: var(--border-width-selected) solid transparent;
+  outline-offset: var(--border-width-selected);
+  transition:
+    transform var(--duration-medium) var(--easing-standard),
+    outline-color var(--duration-medium) var(--easing-standard);
   content: "";
+}
+
+/* One soft highlight on the picked level (G11 section 01): a ring that fades in and out. */
+.switch[data-highlight="true"]::before {
+  outline-color: var(--color-border-input);
 }
 
 .level {
@@ -60,7 +69,8 @@
   color: var(--color-on-surface);
 }
 
-.level[aria-selected="true"] {
+.level[aria-selected="true"],
+.level[aria-checked="true"] {
   color: var(--color-on-dark-text);
 }
 

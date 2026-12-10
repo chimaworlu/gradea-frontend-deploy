@@ -1,14 +1,6 @@
 "use client";
 
-import {
-  useEffect,
-  useId,
-  useReducer,
-  useRef,
-  useState,
-  type CSSProperties,
-  type KeyboardEvent,
-} from "react";
+import { useEffect, useId, useReducer, useRef, useState, type CSSProperties } from "react";
 import { GENERAL_COUNT_MS, GENERAL_LEVEL_MS } from "../../../lib/config";
 import { fillPlaceholders, getContent } from "../../../lib/content";
 import {
@@ -21,13 +13,12 @@ import {
 import { loadGsap, type Gsap } from "../../../lib/marketing/gsap";
 import { onceHalfVisible } from "../../../lib/marketing/motion";
 import { useReducedMotion } from "../../../lib/marketing/use-reduced-motion";
-import { nextTab } from "../home/hero-tabs";
+import { LevelSwitch } from "../LevelSwitch";
 import { MarketingSection, SectionTitle } from "../MarketingShell";
 import { ScoreForReaders } from "./SampleScore";
 import styles from "./GeneralLevel.module.css";
 
 const { level: text, sample } = getContent("marketing/general-analysis");
-const PLACES = text.levels.map((_, index) => index);
 
 function isScoreKey(key: string): key is keyof LevelScores {
   return key in LEVEL_INITIAL.from;
@@ -103,15 +94,6 @@ export function GeneralLevel() {
     dispatch({ type: "pick", index, instant: reduced || gsap === undefined });
   }
 
-  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    const next = nextTab(PLACES, state.index, event.key);
-    if (next === undefined) return;
-    event.preventDefault();
-    pick(next);
-    document.getElementById(tabId(next))?.focus();
-  }
-
-  const pill: CSSProperties & Record<"--level", number> = { "--level": state.index };
   const current = levelAt(state.index);
   const lowest = Math.min(...Object.values(scores));
 
@@ -120,31 +102,13 @@ export function GeneralLevel() {
       <div ref={box} className={styles.layout}>
         <div>
           <SectionTitle title={text.title} line={text.line} />
-          <div
-            className={styles.switch}
-            style={pill}
-            role="tablist"
-            aria-label={text.switchLabel}
-            onKeyDown={onKeyDown}
+          <LevelSwitch
+            index={state.index}
+            onPick={pick}
+            tabs={{ tabId, panelId: `${ids}-card` }}
             onFocus={(event) => setHeld(event.target.matches(":focus-visible"))}
             onBlur={() => setHeld(false)}
-          >
-            {text.levels.map((item, index) => (
-              <button
-                key={item.key}
-                id={tabId(index)}
-                type="button"
-                role="tab"
-                className={styles.level}
-                aria-selected={index === state.index}
-                aria-controls={`${ids}-card`}
-                tabIndex={index === state.index ? 0 : -1}
-                onClick={() => pick(index)}
-              >
-                {item.name}
-              </button>
-            ))}
-          </div>
+          />
         </div>
 
         <div

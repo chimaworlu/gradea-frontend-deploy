@@ -57,6 +57,18 @@ export const SMART_HERO_MS = Math.max(
   HELPER_AT + GENERAL_FADE_MS,
 );
 
+/** The sample match card on its own (also G11 section 05). */
+export const MATCH_CARD_MS = CARD_HIGHLIGHT_AT + GENERAL_HIGHLIGHT_MS;
+
+export function matchCardFrame(ms: number) {
+  return {
+    track: progress(ms, 0, GENERAL_TRACK_MS),
+    score: counted(match.score, ms, 0),
+    ...keywordsAt(ms, CARD_KEYWORDS_AT),
+    highlight: ms >= CARD_HIGHLIGHT_AT && ms < CARD_HIGHLIGHT_AT + GENERAL_HIGHLIGHT_MS,
+  };
+}
+
 export function smartHeroFrame(ms: number) {
   const source: "paste" | "link" = ms >= TAB_CLICK_AT ? "link" : "paste";
   return {
@@ -72,10 +84,7 @@ export function smartHeroFrame(ms: number) {
         pressed: ms >= TAB_CLICK_AT && ms < TAB_CLICK_AT + GENERAL_PRESS_MS,
       },
     },
-    track: progress(ms, 0, GENERAL_TRACK_MS),
-    score: counted(match.score, ms, 0),
-    ...keywordsAt(ms, CARD_KEYWORDS_AT),
-    highlight: ms >= CARD_HIGHLIGHT_AT && ms < CARD_HIGHLIGHT_AT + GENERAL_HIGHLIGHT_MS,
+    ...matchCardFrame(ms),
   };
 }
 
