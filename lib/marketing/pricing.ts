@@ -92,10 +92,13 @@ export function pricePerDay(currency: Currency, plan: SubscriptionPlan): number 
   return Math.round(perDay / smallest) * smallest;
 }
 
-/** "about ₦133 a day". In dollars the Day Pass says "One payment" instead, as drawn. */
+/**
+ * "about ₦133 a day". The Day Pass says "One payment" instead, in both currencies: a price per
+ * day for a plan that lasts one day only repeats its price.
+ */
 export function planPerDay(currency: Currency, plan: SubscriptionPlan): string {
   const { hero } = getContent("marketing/pricing");
-  if (currency === "USD" && plan === "day_pass") return hero.onePayment;
+  if (plan === "day_pass") return hero.onePayment;
   return fillPlaceholders(hero.perDay, {
     price: formatPrice(currency, pricePerDay(currency, plan)),
   });

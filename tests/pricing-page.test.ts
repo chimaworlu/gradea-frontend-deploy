@@ -42,7 +42,7 @@ describe("G4 plan cards", () => {
 
   it("naira: one payment each, nothing renews, per-day amounts rounded to the naira", () => {
     expect(cards("NGN")).toEqual([
-      ["₦900", "Lasts 24 hours", "about ₦900 a day"],
+      ["₦900", "Lasts 24 hours", "One payment"],
       ["₦1,500", "Lasts 7 days", "about ₦214 a day"],
       ["₦4,000", "Lasts 30 days", "about ₦133 a day"],
       ["₦9,000", "Lasts 90 days", "about ₦100 a day"],
