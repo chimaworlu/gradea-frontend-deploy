@@ -1,0 +1,111 @@
+{
+  "id": "G11",
+  "title": "How it works page",
+  "meta": {
+    "title": "How it works | Gradea",
+    "description": "See every Gradea feature in the order you meet it: upload, scores, ATS view, flagged lines, Smart Target, AutoFix, Magic Write, re-score and download.",
+    "shareImageAlt": "Gradea. Find out exactly what's holding your CV back."
+  },
+  "hero": {
+    "eyebrow": "How it works",
+    "title": "From upload to a better CV",
+    "line": "Every feature, in the order you meet it. What it does, what Free gets and what PRO adds.",
+    "pillsLabel": "Features on this page",
+    "pills": [
+      { "id": "upload", "number": "01", "label": "Upload" },
+      { "id": "scores", "number": "02", "label": "Scores" },
+      { "id": "ats-view", "number": "03", "label": "ATS view" },
+      { "id": "flagged-lines", "number": "04", "label": "Flagged lines" },
+      { "id": "smart-target", "number": "05", "label": "Smart Target" },
+      { "id": "autofix", "number": "06", "label": "AutoFix" },
+      { "id": "magic-write", "number": "07", "label": "Magic Write" },
+      { "id": "re-score", "number": "08", "label": "Re-score and history" },
+      { "id": "download", "number": "09", "label": "Download" },
+      { "id": "your-data", "number": "10", "label": "Your data" }
+    ]
+  },
+  "upload": {
+    "id": "upload",
+    "number": "01",
+    "tags": ["Free"],
+    "title": "Upload your CV",
+    "line": "Drop in your CV and Gradea reads it. You don't need an account to upload.",
+    "points": [
+      "PDF or DOCX, up to 2MB.",
+      "Pick your career level: Entry-Level, Mid-Level, Senior or Executive.",
+      "Impact and Leadership are scored for that level, so a junior CV isn't marked down for missing senior experience."
+    ],
+    "sampleFile": "Your CV.pdf",
+    "levelLabel": "Career level"
+  },
+  "scores": {
+    "id": "scores",
+    "number": "02",
+    "tags": ["Free"],
+    "title": "Get your scores",
+    "line": "One grade out of 100, and four scores that show where the points are.",
+    "points": [
+      "Impact & Achievements: do your lines show results?",
+      "Brevity & Style: are they short and clear?",
+      "Leadership & Growth Signals: do they show your role and growth?",
+      "ATS & Formatting: can an ATS read your file?",
+      "Free shows all four scores and how many issues each has."
+    ]
+  },
+  "ats": {
+    "id": "ats-view",
+    "number": "03",
+    "tags": ["Free"],
+    "title": "See how an ATS reads your CV",
+    "line": "Many employers filter CVs with an ATS before a person sees them. Gradea shows you what it picks up.",
+    "points": [
+      "The fields it found, like your name, email and skills.",
+      "Anything it lost, such as text inside a table.",
+      "The ATS & Formatting score tells you how readable the file is."
+    ]
+  },
+  "lines": {
+    "id": "flagged-lines",
+    "number": "04",
+    "tags": ["Free", "PRO"],
+    "title": "See the exact lines to fix",
+    "line": "Each weak line is flagged with a short reason, so you know what to change and why.",
+    "points": [
+      "Every flagged line shows which category it belongs to.",
+      "Each one has a reason, like \"No result. Say what changed.\"",
+      "Free opens your lowest category in full. PRO opens every line."
+    ],
+    "examples": [
+      {
+        "tag": "Impact & Achievements",
+        "text": "Helped the team with events and other tasks.",
+        "reason": "No result. Say what changed."
+      },
+      {
+        "tag": "Brevity & Style",
+        "text": "Responsible for the coordination and management of a wide range of events.",
+        "reason": "Too long. Trim it to one idea."
+      }
+    ],
+    "locked": {
+      "tag": "Category",
+      "text": "Another flagged line from your CV.",
+      "reason": "The reason it was flagged.",
+      "note": "Locked on Free. PRO shows every line."
+    }
+  },
+  "match": {
+    "id": "smart-target",
+    "number": "05",
+    "tags": ["Free", "PRO"],
+    "title": "Match your CV to a job",
+    "line": "Paste a job description or a job link and see how well your CV fits that job.",
+    "points": [
+      "A match score for that job.",
+      "The keywords you hit and the ones you miss. Free shows the matched ones and how many are missing. PRO shows which ones.",
+      "The lines to tailor for the job, each with a reason.",
+      "Job links from Greenhouse, Lever, BambooHR, Workable or Ashby.",
+      "Free includes 1 Smart Target scan a month. PRO is unlimited."
+    ]
+  }
+}

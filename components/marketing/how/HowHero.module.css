@@ -1,0 +1,153 @@
+/* G11 Hero and its pills. Token variables only. */
+
+.intro {
+  margin-bottom: var(--space-24);
+}
+
+/* The heading and the line fade in once on load; nothing else moves in the hero. */
+@media (prefers-reduced-motion: no-preference) {
+  .fade {
+    animation: fade-in var(--duration-medium) var(--easing-standard) backwards;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---- The pills: one row that scrolls inside itself on phones, wrapped from 640 (40rem) ---- */
+
+.pills {
+  display: flex;
+  gap: var(--space-8);
+  margin: 0 calc(var(--space-page-gutter) * -1);
+  padding: var(--space-4) var(--space-page-gutter);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.pills::-webkit-scrollbar {
+  display: none;
+}
+
+.pills li {
+  flex-shrink: 0;
+}
+
+.pill {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: var(--size-touch-target);
+  padding: 0 var(--space-12);
+  border: var(--border-width) solid var(--color-border-card);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container-lowest);
+  color: var(--color-on-surface);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-large-letter-spacing);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    border-color var(--duration-fast) var(--easing-standard),
+    color var(--duration-fast) var(--easing-standard);
+}
+
+.number {
+  color: var(--color-border-input);
+  font-variant-numeric: tabular-nums;
+  transition: color var(--duration-fast) var(--easing-standard);
+}
+
+.pill:hover {
+  border-color: var(--color-border-input);
+}
+
+/* The section being read: ink border, ink number. */
+.pill[aria-current="location"] {
+  border-color: var(--color-on-surface);
+}
+
+.pill[aria-current="location"] .number {
+  color: var(--color-on-surface);
+}
+
+@media (width >= 40rem) {
+  .pills:not([data-slim="true"]) {
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+}
+
+/* ---- Desktop: the slim bar under the nav once the hero is gone. It takes no room in the page,
+   so nothing moves when it comes. ---- */
+
+.bar {
+  display: none;
+}
+
+@media (width >= 64rem) {
+  .pills:not([data-slim="true"]) .pill {
+    min-height: var(--size-button-marketing);
+  }
+
+  .bar {
+    position: sticky;
+    top: var(--layout-nav-height);
+    z-index: 9;
+    display: block;
+    height: 0;
+  }
+
+  .barInner {
+    border-bottom: var(--border-width) solid var(--color-border-card);
+    background: var(--color-surface);
+    transition:
+      opacity var(--duration-medium) var(--easing-standard),
+      transform var(--duration-medium) var(--easing-standard),
+      visibility var(--duration-medium);
+  }
+
+  .bar[data-shown="false"] .barInner {
+    opacity: 0;
+    transform: translateY(calc(var(--space-8) * -1));
+    visibility: hidden;
+  }
+
+  .pills[data-slim="true"] {
+    gap: 0;
+    align-items: center;
+    justify-content: space-between;
+    max-width: calc(var(--layout-max-width-marketing) + var(--space-page-gutter) * 2);
+    height: var(--size-touch-target);
+    margin: 0 auto;
+  }
+
+  .pills[data-slim="true"] .pill {
+    gap: var(--space-4);
+    min-height: var(--space-32);
+    padding: 0 var(--space-8);
+    border-color: transparent;
+    border-radius: var(--radius-sm);
+    background: none;
+    font: var(--font-body-extra-small);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: var(--font-body-extra-small-letter-spacing);
+  }
+
+  .pills[data-slim="true"] .pill:hover {
+    border-color: var(--color-border-card);
+  }
+
+  .pills[data-slim="true"] .pill[aria-current="location"] {
+    border-color: var(--color-on-surface);
+    background: var(--color-surface-container-lowest);
+  }
+}

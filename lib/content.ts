@@ -25,6 +25,7 @@ import comingSoon from "../content/marketing/coming-soon.json";
 import generalAnalysis from "../content/marketing/general-analysis.json";
 import home from "../content/marketing/home.json";
 import pricing from "../content/marketing/pricing.json";
+import howItWorks from "../content/marketing/how-it-works.json";
 import marketingSite from "../content/marketing/site.json";
 import smartTarget from "../content/marketing/smart-target.json";
 import accountMenu from "../content/shared/account-menu.json";
@@ -77,6 +78,7 @@ const contentFiles = {
   "marketing/coming-soon": comingSoon,
   "marketing/general-analysis": generalAnalysis,
   "marketing/home": home,
+  "marketing/how-it-works": howItWorks,
   "marketing/pricing": pricing,
   "marketing/site": marketingSite,
   "marketing/smart-target": smartTarget,

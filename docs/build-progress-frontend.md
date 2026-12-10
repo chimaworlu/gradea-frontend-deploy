@@ -229,3 +229,26 @@ Noted 10 December 2026 on branch `feat/phase-9-pricing` (local, not yet on `orig
 - ⚠️ **Fair-use numbers are now public.** PRD FR-29 calls the limit quiet and the banner shows no numbers, so it can change freely. The footnote states 20 and 40 as asked; if the backend values change, change `PRO_FAIR_USE` too.
 - ⚠️ **"Which currency will I see?"** says naira in Nigeria and dollars elsewhere. Until the location service exists everyone starts in naira.
 - ⚠️ **The launch offer's line** says "Prices below are in naira", as drawn, but on desktop the prices are beside it.
+
+---
+
+## Phase 9: Marketing Site (How it works page, G11, batch 1 of 2)
+
+Noted 10 December 2026 on branch `feat/phase-9-how-it-works` (local, not yet on `origin/staging`).
+
+- ✅ **G11 at `/how-it-works`**, batch 1: the Hero with its ten pills, and sections 01 Upload, 02 Scores, 03 ATS view, 04 Flagged lines and 05 Smart Target. How it works is the active nav link. Built at the current type scale, not the PNG's. Content in `content/marketing/how-it-works.json`.
+- ✅ **Pills:** plain links to each section's id. A pick scrolls smoothly (jumps with reduced motion), and the section being read has the one active pill. From 1024 they come back as a slim bar under the nav once the hero is gone; on phones they are one row that scrolls inside itself.
+- ✅ **Shared, not copied:** the upload box, level switch, score card, ATS readout, flagged line and match card are now one component each, used by G11 and the page they came from, so numbers and wording cannot drift.
+- ✅ **Plan tags** are checked against the Pricing table by a test.
+- ✅ **Animations** (G11 notes): plain functions of time in `lib/marketing/how-it-works.ts`, on the same GSAP clock as G2 and G3. Each plays once at about half visible; a click in the Upload panel stops it. Reduced motion shows everything finished.
+- ✅ **Temporary destinations:** Choose a file and a dropped file go to Contact, which does not exist yet.
+- ✅ **Search basics:** the notes' title and description, canonical address, the shared share image, and the page is in the sitemap.
+- ✅ **Checked** in Edge at 320, 375, 390, 768, 1024 and 1440: no sideways scroll, and no section changes height while it plays (1440 and 320).
+- ⏳ **Batch 2, same branch:** sections 06 to 10 (empty anchors for now, so there is blank space above the footer), Two ways to scan, Questions and the final CTA. Do not merge before it.
+- ⚠️ **Build Plan items to tick**, in the backend master, Phase 9:
+  - "How it works page (G11): ten sections that explain every feature, with a visual for each": half built. Tick it after batch 2, not now.
+  - "Search and AI-search basics": the sitemap now also has G11; robots.txt, llms.txt, Organization and SoftwareApplication data are still to do.
+- ⚠️ **The locked third line is placeholder text** ("Another flagged line from your CV."). The design and the notes' exact copy show a real General page line there, but the notes' own rule and the founder say never a real one. Its wording is ours and its tag is neutral, not amber.
+- ⚠️ **The white upload panel has no outline.** The design draws a thin line; marketing cards have none (design-system-rules section 5).
+- ⚠️ **The title has no "resume"**, as on G3 and G4: the notes give an exact title.
+- ⚠️ **Two G11 notes files.** `marketing-how-it-works-dev-notes.md` has no exact copy; `G11-How it works-dev-notes.md` has it and was used.

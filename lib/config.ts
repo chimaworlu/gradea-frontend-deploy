@@ -161,3 +161,8 @@ export const SMART_PAUSE_MS = 400;
 /** G4 Pricing: the compare table's rows start this far apart; columns and price boxes this far. */
 export const PRICING_ROW_STAGGER_MS = 60;
 export const PRICING_CARD_STAGGER_MS = 100;
+
+/** G11 How it works: the sample file's slide into the upload box. */
+export const HOW_FILE_SLIDE_MS = 700;
+/** How far down the screen a section's top may be, as a share, to count as the one being read. */
+export const HOW_READING_LINE = 0.4;

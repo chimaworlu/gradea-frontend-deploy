@@ -1,0 +1,153 @@
+/* G11 panels: only what the shared parts do not already draw. Token variables only. */
+
+.white,
+.navy {
+  padding: var(--space-24) var(--space-16);
+  border-radius: var(--radius-lg);
+}
+
+/* Flat and without an outline, like every white marketing card (design-system-rules section 5). */
+.white {
+  background: var(--color-surface-container-lowest);
+}
+
+.navy {
+  background: var(--gradient-hero);
+  color: var(--color-on-dark-text);
+}
+
+.white p,
+.navy p,
+.navy ul {
+  margin: 0;
+}
+
+@media (width >= 40rem) {
+  .white {
+    padding: var(--space-24);
+  }
+
+  .navy {
+    padding: var(--space-32);
+  }
+}
+
+.icon {
+  flex-shrink: 0;
+  width: var(--space-16);
+  height: var(--space-16);
+}
+
+/* ---- 01 Upload: the file chip comes down into the box, to where its name then shows ---- */
+
+.upload {
+  position: relative;
+}
+
+.fileLane {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  pointer-events: none;
+}
+
+.file {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-12);
+  border: var(--border-width) solid var(--color-border-input);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-container-lowest);
+  color: var(--color-on-surface);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-large-letter-spacing);
+  opacity: calc(var(--slide) * 4);
+  transform: translateY(calc(var(--space-24) * -1 - (1 - var(--slide)) * var(--space-96)));
+}
+
+.white .levelLabel {
+  margin-top: var(--space-24);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-extra-small);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-body-extra-small-letter-spacing);
+}
+
+/* The switch brings its own 24 above, which under a label is too far. */
+.level {
+  margin-top: calc(var(--space-16) * -1);
+}
+
+/* Phones: the switch uses the panel's side space, so its four names fit at 320. */
+@media (width < 40rem) {
+  .level {
+    margin-inline: calc(var(--space-12) * -1);
+  }
+}
+
+/* ---- 03 ATS view: the live readout over the finished one, which only holds the size ---- */
+
+.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.stack > * {
+  grid-area: 1 / 1;
+}
+
+.size {
+  visibility: hidden;
+}
+
+/* ---- 04 Flagged lines: the third dimmed behind a white note, neutral as locked things are ---- */
+
+.locked {
+  display: grid;
+  place-items: center;
+}
+
+.locked > * {
+  grid-area: 1 / 1;
+}
+
+.placeholder {
+  justify-self: stretch;
+  opacity: 0.35;
+  transition: opacity var(--duration-medium) var(--easing-standard);
+}
+
+.placeholder .lockedTag {
+  color: var(--color-on-dark-muted-text);
+}
+
+.note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container-lowest);
+  color: var(--color-on-surface);
+  font: var(--font-body-extra-small);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-body-extra-small-letter-spacing);
+  transition: opacity var(--duration-medium) var(--easing-standard);
+}
+
+.placeholder[data-shown="false"],
+.note[data-shown="false"] {
+  opacity: 0;
+}
+
+/* Until a panel starts. Only when motion is allowed: otherwise it is drawn finished. */
+@media (prefers-reduced-motion: no-preference) {
+  .live[data-reveal="waiting"] {
+    opacity: 0;
+  }
+}

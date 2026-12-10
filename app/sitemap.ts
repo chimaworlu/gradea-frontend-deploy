@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     MARKETING_PATHS.home,
     MARKETING_PATHS.generalAnalysis,
     MARKETING_PATHS.smartTarget,
+    MARKETING_PATHS.howItWorks,
     MARKETING_PATHS.pricing,
   ].map((path) => ({
     url: new URL(path, SITE_URL).href,
