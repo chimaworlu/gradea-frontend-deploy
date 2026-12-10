@@ -15,6 +15,7 @@ import {
   UPLOAD_MS,
   atsViewFrame,
   flaggedFrame,
+  goToSection,
   matchFrame,
   readingSection,
   scoresFrame,
@@ -71,8 +72,50 @@ describe("G11 pills", () => {
     );
   });
 
-  it("marks the last section past the reading line, and none while the hero is read", () => {
-    expect(readingSection([400, 900, 1500], 360)).toBeUndefined();
+  it("a pick leaves no #section in the address, so a reload starts at the top", () => {
+    const pick = (hash: string, reduced: boolean, id = "your-data") => {
+      const addresses: unknown[] = [];
+      const moves: unknown[] = [];
+      const section = {
+        focus: (options?: FocusOptions) => moves.push(options),
+        scrollIntoView: (options?: boolean | ScrollIntoViewOptions) => moves.push(options),
+      };
+      const found = goToSection(
+        {
+          document: { getElementById: (wanted) => (wanted === "your-data" ? section : null) },
+          location: { hash, pathname: "/how-it-works", search: "?a=1" },
+          history: {
+            state: { router: 1 },
+            replaceState: (state, _, url) => addresses.push([state, url]),
+          },
+        },
+        id,
+        reduced,
+      );
+      return { found, addresses, moves };
+    };
+    expect(pick("", false)).toEqual({
+      found: true,
+      addresses: [],
+      moves: [{ preventScroll: true }, { behavior: "smooth" }],
+    });
+    // Arrived on a link to a section, then picked another; the router's own state is kept.
+    expect(pick("#autofix", true)).toEqual({
+      found: true,
+      addresses: [[{ router: 1 }, "/how-it-works?a=1"]],
+      moves: [{ preventScroll: true }, { behavior: "instant" }],
+    });
+    expect(pick("#autofix", false, "gone")).toEqual({ found: false, addresses: [], moves: [] });
+  });
+
+  it("01 is the one active pill in the page as it loads", () => {
+    const active = [...page.matchAll(/<a href="#([^"]*)"[^>]*aria-current="location"/g)];
+    // The hero's row and the hidden slim bar.
+    expect(active.map((match) => match[1])).toEqual(["upload", "upload"]);
+  });
+
+  it("marks the last section past the reading line, and 01 from the top of the page", () => {
+    expect(readingSection([400, 900, 1500], 360)).toBe(0);
     expect(readingSection([360, 900, 1500], 360)).toBe(0);
     expect(readingSection([-700, 100, 600], 360)).toBe(1);
     expect(readingSection([-2000, -1200, -600], 360)).toBe(2);

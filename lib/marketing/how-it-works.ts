@@ -27,10 +27,36 @@ function afterText(points: readonly string[]): number {
 
 /* ---- The pills: which section is being read ---- */
 
-/** The last section whose top has passed the reading line; none while the hero is read. */
-export function readingSection(tops: readonly number[], line: number): number | undefined {
-  const index = tops.findLastIndex((top) => top <= line);
-  return index === -1 ? undefined : index;
+/** The last section whose top has passed the reading line; the first one from the top of the page. */
+export function readingSection(tops: readonly number[], line: number): number {
+  return Math.max(
+    0,
+    tops.findLastIndex((top) => top <= line),
+  );
+}
+
+/** The parts of window a pill needs. */
+interface PillPage {
+  readonly document: {
+    getElementById(id: string): Pick<HTMLElement, "focus" | "scrollIntoView"> | null;
+  };
+  readonly location: Pick<Location, "hash" | "pathname" | "search">;
+  readonly history: Pick<History, "state" | "replaceState">;
+}
+
+/**
+ * A picked pill: moves to its section and leaves no #section in the address, so a reload starts at
+ * the top (reload-scroll.ts treats an address with one as a link to that section). One the visitor
+ * arrived with is out of date after a pick, so it goes too. False if the section is not there.
+ */
+export function goToSection(page: PillPage, id: string, reduced: boolean): boolean {
+  const section = page.document.getElementById(id);
+  if (section === null) return false;
+  const { hash, pathname, search } = page.location;
+  if (hash !== "") page.history.replaceState(page.history.state, "", pathname + search);
+  section.focus({ preventScroll: true });
+  section.scrollIntoView({ behavior: reduced ? "instant" : "smooth" });
+  return true;
 }
 
 /* ---- 01 Upload: the file slides into the box, the box shows it, Entry-Level is highlighted ---- */

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { HOW_READING_LINE } from "../../../lib/config";
 import { getContent } from "../../../lib/content";
-import { readingSection } from "../../../lib/marketing/how-it-works";
+import { goToSection, readingSection } from "../../../lib/marketing/how-it-works";
 import { useReducedMotion } from "../../../lib/marketing/use-reduced-motion";
 import intro from "../general/GeneralHero.module.css";
 import { MarketingSection } from "../MarketingShell";
@@ -23,7 +23,7 @@ export function HowHero() {
   const hero = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
-  const [active, setActive] = useState<string | undefined>(undefined);
+  const [active, setActive] = useState(text.pills[0]?.id);
   const [barShown, setBarShown] = useState(false);
   // A picked pill stays active until the visitor scrolls by hand: the pills in between do not
   // flash past, and a section too near the page's end to reach the top still gets its own pill.
@@ -38,12 +38,15 @@ export function HowHero() {
         const navBottom = parseFloat(getComputedStyle(bar.current).top) || 0;
         setBarShown(hero.current.getBoundingClientRect().bottom <= navBottom);
       }
-      if (picked.current !== undefined) return;
+      if (picked.current !== undefined) {
+        setActive(picked.current);
+        return;
+      }
       const tops = text.pills.map(
         ({ id }) => document.getElementById(id)?.getBoundingClientRect().top ?? Infinity,
       );
       const index = readingSection(tops, window.innerHeight * HOW_READING_LINE);
-      setActive(index === undefined ? undefined : text.pills[index]?.id);
+      setActive(text.pills[index]?.id);
     };
     const onScroll = () => {
       if (frame === 0) frame = requestAnimationFrame(read);
@@ -51,6 +54,13 @@ export function HowHero() {
     const release = () => {
       picked.current = undefined;
     };
+    // A link to a section (/how-it-works#autofix) has already scrolled there: its pill is active, as
+    // if picked. Not when Back returned to another place on the page.
+    const linked = text.pills.find(({ id }) => `#${id}` === window.location.hash)?.id;
+    const top = linked && document.getElementById(linked)?.getBoundingClientRect().top;
+    if (typeof top === "number" && top >= 0 && top < window.innerHeight) {
+      picked.current = linked;
+    }
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
@@ -64,14 +74,9 @@ export function HowHero() {
   }, []);
 
   function pick(id: string) {
-    const section = document.getElementById(id);
-    if (section === null) return;
+    if (!goToSection(window, id, reduced)) return;
     picked.current = id;
     setActive(id);
-    // The address can be shared; Back still leaves the page instead of stepping through pills.
-    window.history.replaceState(window.history.state, "", `#${id}`);
-    section.focus({ preventScroll: true });
-    section.scrollIntoView({ behavior: reduced ? "instant" : "smooth" });
   }
 
   return (

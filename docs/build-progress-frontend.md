@@ -238,6 +238,7 @@ Noted 10 December 2026 on branch `feat/phase-9-how-it-works` (local, not yet on 
 
 - ✅ **G11 at `/how-it-works`**, batch 1: the Hero with its ten pills, and sections 01 Upload, 02 Scores, 03 ATS view, 04 Flagged lines and 05 Smart Target. How it works is the active nav link. Built at the current type scale, not the PNG's. Content in `content/marketing/how-it-works.json`.
 - ✅ **Pills:** plain links to each section's id. A pick scrolls smoothly (jumps with reduced motion), and the section being read has the one active pill. From 1024 they come back as a slim bar under the nav once the hero is gone; on phones they are one row that scrolls inside itself.
+- ✅ **A reload starts at the top** with pill 01 active, using the homepage's fix (`lib/marketing/reload-scroll.ts`, shared by every marketing page). Pills no longer write `#section` into the address, which made a reload jump back to it; a link with one (`/how-it-works#autofix`) still opens at that section.
 - ✅ **Shared, not copied:** the upload box, level switch, score card, ATS readout, flagged line and match card are now one component each, used by G11 and the page they came from, so numbers and wording cannot drift.
 - ✅ **Plan tags** are checked against the Pricing table by a test.
 - ✅ **Animations** (G11 notes): plain functions of time in `lib/marketing/how-it-works.ts`, on the same GSAP clock as G2 and G3. Each plays once at about half visible; a click in the Upload panel stops it. Reduced motion shows everything finished.
