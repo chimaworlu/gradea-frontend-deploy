@@ -19,7 +19,7 @@
         "name": "Impact & Achievements",
         "score": 41,
         "lowest": true,
-        "issues": 3
+        "issues": 2
       },
       { "key": "brevity", "name": "Brevity & Style", "score": 72, "lowest": false, "issues": 1 },
       {

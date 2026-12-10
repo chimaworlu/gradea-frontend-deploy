@@ -177,7 +177,7 @@ Noted 10 December 2026 on branch `feat/phase-9-general-analysis` (local, not yet
 - ✅ **Search basics:** title (with "resume"), description, canonical address, FAQ structured data from the same items, one share image (`public/marketing/share.png`) and a first `sitemap.xml` with `/` and this page.
 - ✅ **Checked** at 320, 375, 390, 768, 1024 and 1440: no sideways scroll, no scrollbars, no section changes height while it plays.
 - ⚠️ **Build Plan ticks** go in the backend master. Phase 9 "Pages per PRD Section 24": the General Analysis page is built. "Page titles, descriptions and one share image for G2 and G3": done for G2. "One shared upload component": shared by the homepage and G2, not yet G3 or the app's Upload screen. "Search and AI-search basics": sitemap started; robots.txt, llms.txt, Organization and SoftwareApplication data are still to do.
-- ⚠️ **3 issues, 2 lines.** What Free shows says Impact has 3 issues and is "open in full", but the design shows two flagged lines. Built as drawn; needs a third line or "2 issues".
+- ✅ **Impact says 2 issues** in What Free shows, to match its two flagged lines (founder; the design says 3).
 - ⚠️ **The share image has no design.** It is the logo and the homepage heading on Warm Paper, made from the site's own fonts and colours, so it suits every page.
 - ⚠️ **No shadow on the level card.** The notes ask for a soft shadow, but cards are flat (design-system-rules section 5) and there is no token for it. Only the locked card and the Unlock chip float, with `--shadow-floating`.
 - ⚠️ **Two G2 notes files.** `marketing-general-dev-notes.md` stops before the exact answers, the Smart Target band and the final CTA; `General Analysis page-dev-notes.md` has them and was used.
