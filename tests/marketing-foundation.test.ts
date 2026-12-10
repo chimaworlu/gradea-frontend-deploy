@@ -8,6 +8,7 @@ import {
   MarketingNav,
   PHONE_MENU_CLOSED,
   phoneMenuReducer,
+  productMenuFocus,
   type PhoneMenuAction,
 } from "../components/marketing/MarketingNav";
 import { Reveal } from "../components/marketing/Reveal";
@@ -232,6 +233,62 @@ describe("S1 nav bar background", () => {
     const menu = rule(".productMenu");
     expect(menu).toMatch(/background: var\(--color-surface-container-lowest\);/);
     expect(menu).toMatch(/border: var\(--border-width\) solid var\(--color-border-card\);/);
+  });
+
+  it("sizes the Product dropdown small: about 264 wide, card radius, 14 and 13 text", () => {
+    const menu = rule(".productMenu");
+    expect(menu).toMatch(/width: var\(--size-product-menu-width\);/);
+    expect(menu).toMatch(/border-radius: var\(--radius-md\);/);
+    const item = rule(".productItem");
+    expect(item).toMatch(
+      /padding: var\(--space-product-menu-item-block\) var\(--space-product-menu-item-inline\);/,
+    );
+    expect(item).toMatch(/gap: var\(--space-product-menu-item-gap\);/);
+    // Title Inter Medium 14 Ink; the line Inter 13 muted.
+    const title = rule(".productLabel");
+    expect(title).toMatch(/font: var\(--font-body-small\);/);
+    expect(title).toMatch(/font-weight: var\(--font-weight-medium\);/);
+    expect(title).toMatch(/color: var\(--color-on-surface\);/);
+    const line = rule(".productLine");
+    expect(line).toMatch(/font: var\(--font-body-extra-small\);/);
+    expect(line).toMatch(/color: var\(--color-on-surface-variant\);/);
+    const tokens = readFileSync("styles/tokens.css", "utf8");
+    expect(tokens).toMatch(/--size-product-menu-width: +16\.5rem;/);
+    expect(tokens).toMatch(/--space-product-menu-item-block: +0\.625rem;/);
+    expect(tokens).toMatch(/--space-product-menu-item-inline: +0\.875rem;/);
+    expect(tokens).toMatch(/--space-product-menu-item-gap: +0\.125rem;/);
+  });
+
+  it("tints a Product item on hover and focus, Ink text, no underline, focus ring kept", () => {
+    const hover = rule(".productItem:hover,\n.productItem:focus-visible");
+    expect(hover).toMatch(/background: var\(--color-primary-soft\);/);
+    expect(hover).toMatch(/color: var\(--color-on-surface\);/);
+    expect(hover).toMatch(/text-decoration: none;/);
+    expect(css).not.toMatch(/\.productItem:focus-visible[^{]*\{[^}]*outline: *(none|0)/);
+  });
+
+  it("leaves the phone menu's Product items as they were (15 and 13)", () => {
+    expect(css).toMatch(/\.phoneProductLabel \{[^}]*font: var\(--font-body-medium\);/);
+    expect(css).toMatch(/\.phoneProductLine \{[^}]*font: var\(--font-body-extra-small\);/);
+  });
+});
+
+describe("S1 Product dropdown keys", () => {
+  it("Down and Up move through the items and wrap; from the button they open at either end", () => {
+    expect(productMenuFocus("ArrowDown", -1, 2)).toBe(0);
+    expect(productMenuFocus("ArrowUp", -1, 2)).toBe(1);
+    expect(productMenuFocus("ArrowDown", 0, 2)).toBe(1);
+    expect(productMenuFocus("ArrowDown", 1, 2)).toBe(0);
+    expect(productMenuFocus("ArrowUp", 0, 2)).toBe(1);
+    expect(productMenuFocus("Home", 1, 2)).toBe(0);
+    expect(productMenuFocus("End", 0, 2)).toBe(1);
+  });
+
+  it("ignores other keys, so Tab and Enter keep their usual jobs", () => {
+    for (const key of ["Tab", "Enter", " ", "ArrowLeft", "Escape"]) {
+      expect(productMenuFocus(key, 0, 2)).toBeNull();
+    }
+    expect(productMenuFocus("ArrowDown", -1, 0)).toBeNull();
   });
 });
 

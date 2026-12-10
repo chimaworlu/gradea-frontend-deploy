@@ -916,6 +916,22 @@ function buildPhoneMenu(tokens, css) {
 }
 
 // -----------------------------------------------------------------------------
+// Marketing Product dropdown
+// -----------------------------------------------------------------------------
+
+function buildProductMenu(tokens, css) {
+  const m = get(tokens, 'marketing site', 'product menu');
+  const section = css.section(':root', 'MARKETING PRODUCT MENU', [
+    'Source: "marketing site > product menu". The desktop Product dropdown in the nav.',
+  ]);
+  const size = (name, key, note) => section.add(name, rem(get(m, key)), `${get(m, key)}px: ${note}`);
+  size('--size-product-menu-width', 'width', 'the dropdown card');
+  size('--space-product-menu-item-block', 'item padding block', 'item padding top and bottom');
+  size('--space-product-menu-item-inline', 'item padding inline', 'item padding at the sides');
+  size('--space-product-menu-item-gap', 'title to line', 'between the title and its line');
+}
+
+// -----------------------------------------------------------------------------
 // Assemble
 // -----------------------------------------------------------------------------
 
@@ -944,6 +960,7 @@ function generate(tokens, inputPath, outputPath) {
   buildComponents(tokens, css);
   buildMotion(tokens, css, REDUCED);
   buildPhoneMenu(tokens, css);
+  buildProductMenu(tokens, css);
 
   const rel = (p) => relative(dirname(outputPath), p).replace(/\\/g, '/');
   const header = [

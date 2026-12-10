@@ -735,6 +735,13 @@
         "product": 220,
         "reduced motion fade": 100
       }
+    },
+    "product menu": {
+      "note": "The desktop Product dropdown (1024 and up): a white card with a hairline, card radius 8. Items: title Inter Medium 14 Ink, the line under it Inter 13 muted. Hover and focus: a light tint and Ink text, no underline. Arrow keys move between the items, Escape closes.",
+      "width": 264,
+      "item padding block": 10,
+      "item padding inline": 14,
+      "title to line": 2
     }
   },
   "logo": {

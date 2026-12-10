@@ -132,7 +132,8 @@
   transform: rotate(180deg);
 }
 
-/* The open menu: a white floating card 320 wide, 8 inside, just under the nav bar as drawn. */
+/* The open menu: a white floating card about 264 wide, 8 inside, with the card radius, just
+   under the nav bar ("marketing site > product menu" tokens). */
 .productMenu {
   position: absolute;
   top: calc(100% + (var(--layout-nav-height) - var(--size-button-marketing)) / 2);
@@ -140,11 +141,11 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  width: calc(var(--space-96) * 3 + var(--space-32));
+  width: var(--size-product-menu-width);
   margin: 0;
   padding: var(--space-8);
   border: var(--border-width) solid var(--color-border-card);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background: var(--color-surface-container-lowest);
   box-shadow: var(--shadow-floating);
   list-style: none;
@@ -165,34 +166,40 @@
   content: "";
 }
 
+/* About 10 top and bottom, 14 at the sides, 2 between the title and its line. */
 .productItem {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--space-12) var(--space-16);
-  border-radius: var(--radius-md);
+  gap: var(--space-product-menu-item-gap);
+  padding: var(--space-product-menu-item-block) var(--space-product-menu-item-inline);
+  border-radius: var(--radius-sm);
+  color: var(--color-on-surface);
   text-decoration: none;
   transition: background-color var(--duration-fast) var(--easing-standard);
 }
 
+/* Hover and keyboard focus: a light tint, Ink text, no underline. Focus also keeps the global
+   2px navy ring. */
 .productItem:hover,
 .productItem:focus-visible {
   background: var(--color-primary-soft);
+  color: var(--color-on-surface);
+  text-decoration: none;
 }
 
-/* "General Analysis": Inter Semi Bold 16. */
+/* "General Analysis": Inter Medium 14, Ink. */
 .productLabel {
   color: var(--color-on-surface);
-  font: var(--font-title-small);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--font-title-small-letter-spacing);
+  font: var(--font-body-small);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-body-small-letter-spacing);
 }
 
-/* "Score your CV on its own": muted. */
+/* "Score your CV on its own": Inter 13, muted. */
 .productLine {
   color: var(--color-on-surface-variant);
-  font: var(--font-body-medium);
-  letter-spacing: var(--font-body-medium-letter-spacing);
+  font: var(--font-body-extra-small);
+  letter-spacing: var(--font-body-extra-small-letter-spacing);
 }
 
 /* ---- Log in, Get started, Go to dashboard ---- */
