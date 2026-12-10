@@ -163,3 +163,21 @@ Noted 10 December 2026 on branch `feat/phase-9-home-pricing-faq-cta` (local, not
 - ✅ **Reload starts at the top** (10 Dec), on every marketing page: a reload opens on the hero, or on the section when the address has a #hash; back and forward return to the same place. Browsers take a reload's position from the page being left, so scroll memory is turned off only while leaving and the place is kept in the history entry (a number; no cookie, no storage). See `lib/marketing/reload-scroll.ts`.
 - ✅ **Demo tabs join cleanly** (10 Dec): the line at the join was the keyboard focus outline, cut off by the strip's rounded corners. The ring is now a rounded shape inside the tab, navy on the white tab and white on the dark one.
 - ⚠️ **Design rules to update for the hero:** amber tints are kept for flagged or missing, and the list of allowed animations names neither the heading nor the switch's slide. Built as asked.
+
+---
+
+## Phase 9: Marketing Site (General Analysis page, G2)
+
+Noted 10 December 2026 on branch `feat/phase-9-general-analysis` (local, not yet on `origin/staging`).
+
+- ✅ **G2 at `/general-analysis`**, every section in the notes' order: Hero, What your report shows, From flagged to fixed, Scored for your level, What Free shows, Questions, the Smart Target band and the final CTA. Built at the current type scale, not the PNG's. Content in `content/marketing/general-analysis.json`.
+- ✅ **Shared, not copied:** the General upload box (`HeroUpload`), the questions section and the final band now serve both G1 and G2; the homepage looks and behaves as before.
+- ✅ **Animations** (G2 notes): each section is a plain function of time in `lib/marketing/general.ts`, tested there; GSAP 3.15.1 only moves the clock and loads when a sequence starts. The hero card plays on load, the others once at about half visible. The level switch loops every 4 seconds; a pick restarts its timer and it waits while a keyboard user is on it. A click in What Free shows stops its demo; a report badge stops the report and lights its own region (press it again to light all). Reduced motion and no JavaScript show everything finished.
+- ✅ **Temporary destinations:** the upload box, Upload your CV and Contact us go to Contact; Get PRO and "Unlock every category with PRO" go to `/pricing`; See Smart Target goes to `/smart-target`. None of those pages exists yet.
+- ✅ **Search basics:** title (with "resume"), description, canonical address, FAQ structured data from the same items, one share image (`public/marketing/share.png`) and a first `sitemap.xml` with `/` and this page.
+- ✅ **Checked** at 320, 375, 390, 768, 1024 and 1440: no sideways scroll, no scrollbars, no section changes height while it plays.
+- ⚠️ **Build Plan ticks** go in the backend master. Phase 9 "Pages per PRD Section 24": the General Analysis page is built. "Page titles, descriptions and one share image for G2 and G3": done for G2. "One shared upload component": shared by the homepage and G2, not yet G3 or the app's Upload screen. "Search and AI-search basics": sitemap started; robots.txt, llms.txt, Organization and SoftwareApplication data are still to do.
+- ⚠️ **3 issues, 2 lines.** What Free shows says Impact has 3 issues and is "open in full", but the design shows two flagged lines. Built as drawn; needs a third line or "2 issues".
+- ⚠️ **The share image has no design.** It is the logo and the homepage heading on Warm Paper, made from the site's own fonts and colours, so it suits every page.
+- ⚠️ **No shadow on the level card.** The notes ask for a soft shadow, but cards are flat (design-system-rules section 5) and there is no token for it. Only the locked card and the Unlock chip float, with `--shadow-floating`.
+- ⚠️ **Two G2 notes files.** `marketing-general-dev-notes.md` stops before the exact answers, the Smart Target band and the final CTA; `General Analysis page-dev-notes.md` has them and was used.

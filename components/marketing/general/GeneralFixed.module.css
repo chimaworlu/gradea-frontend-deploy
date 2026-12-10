@@ -1,0 +1,132 @@
+/* G2 From flagged to fixed. Token variables only. Amber only on the flagged line, green only on
+   the improved one. Stacked on phones with the arrow pointing down; from 768 (48rem) side by side,
+   the two blocks the same width and height. */
+
+.rows {
+  display: grid;
+  gap: var(--space-32);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.name {
+  margin: 0 0 var(--space-12);
+  color: var(--color-on-surface);
+  font: var(--font-title-small);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-title-small-letter-spacing);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-12);
+}
+
+.block {
+  padding: var(--space-16);
+  border-radius: var(--radius-md);
+}
+
+.block[data-kind="before"] {
+  background: var(--color-tertiary-container);
+}
+
+.block[data-kind="after"] {
+  background: var(--color-secondary-container);
+}
+
+.block p {
+  margin: 0;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-extra-small);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-body-extra-small-letter-spacing);
+}
+
+.block[data-kind="before"] .label::before {
+  width: var(--space-8);
+  height: var(--space-8);
+  border-radius: var(--radius-full);
+  background: var(--color-warning);
+  content: "";
+}
+
+.check {
+  width: var(--space-16);
+  height: var(--space-16);
+  color: var(--color-success);
+}
+
+.block .line {
+  margin-top: var(--space-8);
+  color: var(--color-on-surface);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}
+
+.block .note {
+  margin-top: var(--space-8);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+.arrow {
+  display: grid;
+  place-items: center;
+  color: var(--color-border-input);
+}
+
+.arrowIcon {
+  width: var(--space-24);
+  height: var(--space-24);
+  transform: rotate(0.25turn);
+}
+
+@media (width >= 48rem) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: var(--space-24);
+  }
+
+  .block {
+    padding: var(--space-24);
+  }
+
+  .arrowIcon {
+    transform: none;
+  }
+}
+
+/* Each part fades in; the Before block also slides up into place. */
+.name,
+.arrow,
+.block,
+.note {
+  transition:
+    opacity var(--duration-medium) var(--easing-standard),
+    transform var(--duration-medium) var(--easing-standard);
+}
+
+.rows [data-shown="false"] {
+  opacity: 0;
+}
+
+.block[data-kind="before"][data-shown="false"] {
+  transform: translateY(var(--space-16));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rows[data-reveal="waiting"] {
+    opacity: 0;
+  }
+}

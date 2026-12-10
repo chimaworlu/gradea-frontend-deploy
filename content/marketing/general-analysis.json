@@ -1,0 +1,184 @@
+{
+  "id": "G2",
+  "title": "General Analysis page",
+  "meta": {
+    "title": "General Analysis: score your CV or resume | Gradea",
+    "description": "Score your CV or resume on its own. Get a grade, four scores and the exact lines to fix. No job description needed. Free to start.",
+    "shareImageAlt": "Gradea. Find out exactly what's holding your CV back."
+  },
+  "sample": {
+    "label": "Sample CV",
+    "note": "Illustrative score",
+    "outOf": "{score} out of 100",
+    "score": 63,
+    "status": "Needs a few fixes",
+    "detail": "Small changes to these lines can lift the grade a lot.",
+    "categories": [
+      {
+        "key": "impact",
+        "name": "Impact & Achievements",
+        "score": 41,
+        "lowest": true,
+        "issues": 3
+      },
+      { "key": "brevity", "name": "Brevity & Style", "score": 72, "lowest": false, "issues": 1 },
+      {
+        "key": "leadership",
+        "name": "Leadership & Growth Signals",
+        "score": 58,
+        "lowest": false,
+        "issues": 4
+      },
+      { "key": "ats", "name": "ATS & Formatting", "score": 80, "lowest": false, "issues": 2 }
+    ]
+  },
+  "hero": {
+    "eyebrow": "General Analysis",
+    "title": "Score your CV on its own",
+    "line": "Upload your CV and get four scores, with the exact lines to fix.",
+    "reassurance": "We don't keep your original file."
+  },
+  "report": {
+    "title": "What your report shows",
+    "line": "A grade, four scores and the exact lines to fix.",
+    "badge": "Show {name} on its own",
+    "regions": {
+      "grade": { "name": "Your grade", "line": "One score out of 100." },
+      "scores": { "name": "Four scores", "line": "One for each category." },
+      "lines": { "name": "Flagged lines", "line": "Each with a reason." }
+    }
+  },
+  "fixed": {
+    "title": "From flagged to fixed",
+    "line": "One example for each of three categories.",
+    "before": "Before",
+    "after": "After",
+    "examples": [
+      {
+        "category": "Impact & Achievements",
+        "before": "Helped the team with events and other tasks.",
+        "reason": "No result. Say what changed.",
+        "after": "Ran 6 events for 300 guests.",
+        "note": "From facts you gave us: 6 events, 300 guests."
+      },
+      {
+        "category": "Brevity & Style",
+        "before": "Responsible for the coordination and management of a wide range of events.",
+        "reason": "Too long. Trim it to one idea.",
+        "after": "Coordinated a wide range of events.",
+        "note": "No new facts needed."
+      },
+      {
+        "category": "Leadership & Growth Signals",
+        "before": "Assisted senior staff with various tasks.",
+        "reason": "Does not show your role.",
+        "after": "Onboarded 4 new hires.",
+        "note": "From facts you gave us: 4 new hires."
+      }
+    ]
+  },
+  "level": {
+    "title": "Scored for your level",
+    "line": "Impact and Leadership are judged against the level you pick. A junior CV isn't marked down for missing senior experience.",
+    "switchLabel": "Career level",
+    "cardTitle": "Same sample CV, {level}",
+    "note": "Illustrative",
+    "same": "Same at every level",
+    "levels": [
+      {
+        "key": "entry",
+        "name": "Entry-Level",
+        "scores": { "impact": 62, "brevity": 72, "leadership": 58, "ats": 80 }
+      },
+      {
+        "key": "mid",
+        "name": "Mid-Level",
+        "scores": { "impact": 52, "brevity": 72, "leadership": 49, "ats": 80 }
+      },
+      {
+        "key": "senior",
+        "name": "Senior",
+        "scores": { "impact": 44, "brevity": 72, "leadership": 40, "ats": 80 }
+      },
+      {
+        "key": "executive",
+        "name": "Executive",
+        "scores": { "impact": 38, "brevity": 72, "leadership": 34, "ats": 80 }
+      }
+    ]
+  },
+  "free": {
+    "title": "What Free shows",
+    "line": "Your score is free. Your lowest category opens in full.",
+    "listLabel": "Sample CV categories",
+    "oneIssue": "1 issue",
+    "issues": "{count} issues",
+    "locked": "Locked on Free",
+    "openDetail": "{score} out of 100. Your lowest category is open in full.",
+    "lockedDetailOne": "{score} out of 100. 1 issue found. Unlock to see it.",
+    "lockedDetail": "{score} out of 100. {count} issues found. Unlock to see them.",
+    "flagged": "Flagged line",
+    "lines": [
+      {
+        "text": "Helped the team with events and other tasks.",
+        "reason": "No result. Say what changed."
+      },
+      {
+        "text": "Worked on various projects with the design team.",
+        "reason": "No result. Say what you delivered."
+      }
+    ],
+    "autofix": "Try AutoFix",
+    "autofixNote": "Free, once",
+    "unlock": "Unlock every category with PRO",
+    "lockedTitle": "This category is locked on Free",
+    "lockedLine": "See every flagged line and its reason with PRO.",
+    "getPro": "Get PRO",
+    "blurred": [
+      {
+        "text": "Responsible for the coordination and management of a wide range of events and related activities.",
+        "reason": "Too long. Trim it to one idea."
+      },
+      {
+        "text": "Led a wide range of meetings and updates with clients and stakeholders.",
+        "reason": "Shorten this to what you owned."
+      }
+    ]
+  },
+  "questions": {
+    "title": "Questions about General Analysis",
+    "items": [
+      {
+        "question": "What does General Analysis score?",
+        "answer": "Four things: Impact & Achievements, Brevity & Style, Leadership & Growth Signals, and ATS & Formatting. Each gets a score out of 100, plus an overall grade."
+      },
+      {
+        "question": "Do I need a job description?",
+        "answer": "No. General Analysis scores your CV on its own. To match it to a role, use Smart Target."
+      },
+      {
+        "question": "How many General scans does Free include?",
+        "answer": "Five a month. PRO has no limit."
+      },
+      { "question": "Which files can I upload?", "answer": "PDF or DOCX." },
+      {
+        "question": "Does my career level change the score?",
+        "answer": "Yes. Impact and Leadership are scored for your level: Entry-Level, Mid-Level, Senior or Executive."
+      },
+      { "question": "Do you keep my CV?", "answer": "We don't keep your original file." }
+    ],
+    "more": "Still have a question?",
+    "contact": "Contact us"
+  },
+  "smartTarget": {
+    "eyebrow": "Smart Target",
+    "title": "Applying for a specific role?",
+    "line": "Add the job description and see how your CV matches it, line by line.",
+    "button": "See Smart Target"
+  },
+  "finalCta": {
+    "title": "See how your CV scores.",
+    "line": "Free to start. Takes about a minute.",
+    "button": "Upload your CV"
+  }
+}
