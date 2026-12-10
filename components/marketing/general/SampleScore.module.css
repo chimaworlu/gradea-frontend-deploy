@@ -1,0 +1,95 @@
+/* G2: the sample grade and its four scores on navy, in the hero card and the report panel. Token
+   variables only, on-dark roles. Small text: this is a picture of a report. */
+
+.ring {
+  position: relative;
+  flex-shrink: 0;
+  width: var(--space-96);
+  height: var(--space-96);
+}
+
+.ringSvg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-0.25turn);
+}
+
+.ringTrack,
+.ringArc {
+  fill: none;
+  stroke-width: 8;
+}
+
+.ringTrack {
+  stroke: var(--color-on-dark-track);
+}
+
+.ringArc {
+  stroke: var(--color-on-dark-blue);
+}
+
+/* The score number: Lora, tabular so the count does not jump. */
+.ringNumber {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--color-on-dark-text);
+  font: var(--font-display-small);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--font-display-small-letter-spacing);
+}
+
+.bars {
+  display: grid;
+  gap: var(--space-16);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bar {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-8) var(--space-16);
+}
+
+.barName {
+  color: var(--color-on-dark-muted-text);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+.barValue {
+  color: var(--color-on-dark-text);
+  font: var(--font-label-large);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--font-label-large-letter-spacing);
+}
+
+.barTrack {
+  grid-column: 1 / -1;
+  height: calc(var(--border-width-selected) * 3);
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--color-on-dark-track);
+}
+
+/* The width follows the counted value every frame, so it has no transition of its own. */
+.barFill {
+  display: block;
+  width: var(--bar);
+  height: 100%;
+  border-radius: var(--radius-sm);
+  background: var(--color-on-dark-blue);
+}
+
+.bar[data-lowest="true"] .barValue {
+  color: var(--color-on-dark-amber-text);
+}
+
+.bar[data-lowest="true"] .barFill {
+  background: var(--color-on-dark-amber-text);
+}

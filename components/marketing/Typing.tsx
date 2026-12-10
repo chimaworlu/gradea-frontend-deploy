@@ -111,3 +111,23 @@ export function useTypingPlaceholder<T extends HTMLInputElement | HTMLTextAreaEl
 
   return { ref, placeholder: cleared ? "" : shown };
 }
+
+/**
+ * Text typed by a sequence: `typedMs` is how long it has been typing (below 0 it has not
+ * started). Drawn like TypingText: the full text holds the space and is what screen readers get.
+ */
+export function TypedText({ text, typedMs }: { text: string; typedMs: number }) {
+  const shown = typedText(text, typedMs);
+  return (
+    <span className={styles.typing}>
+      <span className={styles.visuallyHidden}>{text}</span>
+      <span aria-hidden="true" className={styles.typed}>
+        <span className={styles.ghost}>{text}</span>
+        <span className={styles.typedText}>
+          {shown}
+          {typedMs >= 0 && shown !== text ? <span className={styles.caret} /> : null}
+        </span>
+      </span>
+    </span>
+  );
+}

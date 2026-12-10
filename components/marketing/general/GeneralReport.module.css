@@ -1,0 +1,182 @@
+/* G2 What your report shows. Token variables only, on-dark roles. One column on phones; from 768
+   (48rem) the grade and the scores on the left, a thin line, the flagged lines on the right. */
+
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-32);
+  padding: var(--space-24) var(--space-16);
+  border-radius: var(--radius-lg);
+  background: var(--gradient-hero);
+  color: var(--color-on-dark-text);
+  text-align: left;
+}
+
+.left {
+  display: grid;
+  align-content: start;
+  gap: var(--space-32);
+}
+
+.panel p,
+.panel ul {
+  margin: 0;
+}
+
+@media (width >= 48rem) {
+  .panel {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    padding: var(--space-32);
+  }
+
+  .left {
+    padding-right: var(--space-32);
+    border-right: var(--border-width) solid var(--color-on-dark-track);
+  }
+}
+
+/* As drawn: 400 and the line, 48 all round. */
+@media (width >= 64rem) {
+  .panel {
+    grid-template-columns: minmax(0, calc(var(--space-96) * 4 + var(--space-64))) minmax(0, 1fr);
+    gap: var(--space-48);
+    padding: var(--space-48);
+  }
+
+  .left {
+    padding-right: var(--space-48);
+  }
+}
+
+/* A region that is not lit dims; the lit one is at full brightness. */
+.region {
+  transition: opacity var(--duration-medium) var(--easing-standard);
+}
+
+.region[data-lit="false"] {
+  opacity: 0.4;
+}
+
+.callout {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+}
+
+/* The numbered white badge, 32, with a 44 tap area. */
+.badge {
+  position: relative;
+  flex-shrink: 0;
+  width: var(--space-32);
+  height: var(--space-32);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-container-lowest);
+  color: var(--color-primary);
+  font: var(--font-label-large);
+  letter-spacing: var(--font-label-large-letter-spacing);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--easing-standard);
+}
+
+.badge::after {
+  position: absolute;
+  inset: calc((var(--space-32) - var(--size-touch-target)) / 2);
+  content: "";
+}
+
+.badge:hover,
+.badge[aria-pressed="true"] {
+  background: var(--color-primary-container);
+}
+
+.badge:focus-visible {
+  outline-color: var(--color-focus-ring-on-dark);
+}
+
+.name {
+  margin: 0;
+  color: var(--color-on-dark-text);
+  font: var(--font-title-medium);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-title-medium-letter-spacing);
+}
+
+.line {
+  color: var(--color-on-dark-muted-text);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+.body {
+  margin-top: var(--space-16);
+}
+
+.grade {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+}
+
+.status {
+  font: var(--font-title-medium);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-title-medium-letter-spacing);
+}
+
+.flags {
+  display: grid;
+  gap: var(--space-12);
+  padding: 0;
+  list-style: none;
+}
+
+.flag {
+  display: grid;
+  gap: var(--space-8);
+  padding: var(--space-16);
+  border-radius: var(--radius-md);
+  background: var(--color-on-dark-panel);
+}
+
+.tag {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--color-on-dark-amber-text);
+  font: var(--font-body-extra-small);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-body-extra-small-letter-spacing);
+}
+
+.tag::before {
+  width: var(--space-8);
+  height: var(--space-8);
+  border-radius: var(--radius-full);
+  background: currentColor;
+  content: "";
+}
+
+.flagLine {
+  color: var(--color-on-dark-text);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}
+
+.reason {
+  color: var(--color-on-dark-muted-text);
+  font: var(--font-body-extra-small);
+  letter-spacing: var(--font-body-extra-small-letter-spacing);
+  transition: opacity var(--duration-medium) var(--easing-standard);
+}
+
+.reason[data-shown="false"] {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .body[data-reveal="waiting"] {
+    opacity: 0;
+  }
+}

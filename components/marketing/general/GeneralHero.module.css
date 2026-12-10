@@ -1,0 +1,149 @@
+/* G2 Hero. Token variables only. Stacked; side by side from 1024 (64rem), as drawn 560 and 496. */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-48);
+  align-items: center;
+}
+
+@media (width >= 64rem) {
+  .layout {
+    grid-template-columns: minmax(0, 35fr) minmax(0, 31fr);
+    gap: var(--space-64);
+  }
+}
+
+.intro p,
+.card p {
+  margin: 0;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--color-on-surface-variant);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-large-letter-spacing);
+}
+
+.eyebrow::before {
+  width: var(--space-8);
+  height: var(--space-8);
+  border-radius: var(--radius-full);
+  background: var(--color-on-surface);
+  content: "";
+}
+
+/* Lora Medium, the homepage heading's size. */
+.title {
+  margin: var(--space-16) 0 0;
+  color: var(--color-on-surface);
+  font: var(--font-display-large);
+  font-size: var(--font-hero-title-size);
+  letter-spacing: var(--font-display-large-letter-spacing);
+  text-wrap: balance;
+}
+
+.intro .line {
+  margin-top: var(--space-12);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-lead);
+  letter-spacing: var(--font-body-lead-letter-spacing);
+  text-wrap: pretty;
+}
+
+.upload {
+  margin-top: var(--space-24);
+}
+
+.intro .reassurance {
+  margin-top: var(--space-16);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+/* ---- The sample score card: the demo's navy, radius 10 ---- */
+
+.card {
+  padding: var(--space-32);
+  border-radius: var(--radius-lg);
+  background: var(--gradient-hero);
+  color: var(--color-on-dark-text);
+}
+
+.cardHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-16);
+  color: var(--color-on-dark-muted-text);
+}
+
+.cardLabel {
+  font: var(--font-body-extra-small);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-body-extra-small-letter-spacing);
+}
+
+.cardNote {
+  font: var(--font-body-extra-small);
+  letter-spacing: var(--font-body-extra-small-letter-spacing);
+}
+
+.cardBody {
+  display: grid;
+  gap: var(--space-24);
+  margin-top: var(--space-24);
+}
+
+.grade {
+  display: flex;
+  align-items: center;
+  gap: var(--space-24);
+}
+
+.status {
+  transition: opacity var(--duration-medium) var(--easing-standard);
+}
+
+.status[data-shown="false"] {
+  opacity: 0;
+}
+
+.statusTitle {
+  font: var(--font-title-medium);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-title-medium-letter-spacing);
+}
+
+.card .statusLine {
+  margin-top: var(--space-4);
+  color: var(--color-on-dark-muted-text);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+/* Until the card starts. Only when motion is allowed: otherwise it is drawn finished. */
+@media (prefers-reduced-motion: no-preference) {
+  .cardBody[data-reveal="waiting"] {
+    opacity: 0;
+  }
+}
+
+@media (width < 40rem) {
+  .layout {
+    gap: var(--space-32);
+  }
+
+  .card {
+    padding: var(--space-24) var(--space-16);
+  }
+
+  .grade {
+    gap: var(--space-16);
+  }
+}

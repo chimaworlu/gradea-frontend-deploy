@@ -1,0 +1,441 @@
+/* G2 What Free shows. Token variables only. One column on phones (the list, then the open
+   category); from 768 (48rem) side by side with a hairline between. Amber only on flagged lines
+   and the lowest score; locked items are neutral with a lock. */
+
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container-lowest);
+  text-align: left;
+}
+
+.panel p {
+  margin: 0;
+}
+
+.side {
+  padding: var(--space-16);
+  border-bottom: var(--border-width) solid var(--color-border-card);
+}
+
+.pane {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: var(--space-24) var(--space-16);
+}
+
+@media (width >= 48rem) {
+  .panel {
+    grid-template-columns: minmax(0, calc(var(--space-96) * 3)) minmax(0, 1fr);
+  }
+
+  .side {
+    border-right: var(--border-width) solid var(--color-border-card);
+    border-bottom: 0;
+  }
+
+  .pane {
+    padding: var(--space-24);
+  }
+}
+
+@media (width >= 64rem) {
+  .panel {
+    grid-template-columns: minmax(0, calc(var(--space-96) * 3 + var(--space-64))) minmax(0, 1fr);
+  }
+
+  .side {
+    padding: var(--space-24);
+  }
+
+  .pane {
+    padding: var(--space-32);
+  }
+}
+
+/* ---- The categories ---- */
+
+.sideHead {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-16);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-extra-small);
+  letter-spacing: var(--font-body-extra-small-letter-spacing);
+}
+
+.label {
+  font-weight: var(--font-weight-medium);
+}
+
+.listBox {
+  position: relative;
+  margin-top: var(--space-12);
+}
+
+/* Rows of one height, so the pointer can move by whole rows. */
+.list {
+  display: grid;
+  grid-auto-rows: 1fr;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.category {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  width: 100%;
+  height: 100%;
+  padding: var(--space-12) var(--space-16);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-on-surface-variant);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--duration-medium) var(--easing-standard);
+}
+
+/* The picked one takes the page's Warm Paper, as the homepage's open check does. */
+.category:hover,
+.category[aria-pressed="true"] {
+  background: var(--color-surface);
+}
+
+.categoryText {
+  flex: 1;
+  min-width: 0;
+}
+
+.categoryName,
+.issues {
+  display: block;
+}
+
+.categoryName {
+  font: var(--font-body-small);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+.category[aria-pressed="true"] .categoryName {
+  color: var(--color-on-surface);
+}
+
+.issues {
+  font: var(--font-body-extra-small);
+  letter-spacing: var(--font-body-extra-small-letter-spacing);
+}
+
+.score {
+  color: var(--color-on-surface);
+  font: var(--font-title-medium);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--font-title-medium-letter-spacing);
+}
+
+.category[data-lowest="true"] .score {
+  color: var(--color-warning);
+}
+
+.lock {
+  flex-shrink: 0;
+  width: var(--size-icon);
+  height: var(--size-icon);
+  color: var(--color-border-input);
+}
+
+/* The picture's pointer: a lane one row tall that moves down by whole rows. */
+.pointerLane {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 25%;
+  opacity: 0;
+  transform: translateY(calc(var(--row) * 100%));
+  transition:
+    opacity var(--duration-medium) var(--easing-standard),
+    transform var(--duration-score) var(--easing-standard);
+  pointer-events: none;
+}
+
+.pointerLane[data-shown="true"] {
+  opacity: 1;
+}
+
+.pointerSpot {
+  position: absolute;
+  top: 50%;
+  right: 25%;
+  transition: transform var(--duration-fast) var(--easing-standard);
+}
+
+.pointerSpot[data-pressed="true"] {
+  transform: scale(0.9);
+}
+
+.pointer {
+  display: block;
+  width: var(--space-24);
+  height: var(--space-24);
+  fill: var(--color-surface-container-lowest);
+  stroke: var(--color-on-surface);
+  stroke-width: 1.5;
+}
+
+/* ---- The open or locked category ---- */
+
+.view {
+  display: flex;
+  flex-direction: column;
+  grid-area: 1 / 1;
+  min-width: 0;
+  transition: opacity var(--duration-medium) var(--easing-standard);
+}
+
+.view[data-shown="false"] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.paneTitle {
+  margin: 0;
+  color: var(--color-on-surface);
+  font: var(--font-title-medium);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-title-medium-letter-spacing);
+}
+
+.panel .paneLine {
+  margin-top: var(--space-4);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+.lines {
+  display: grid;
+  gap: var(--space-12);
+  margin: var(--space-16) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flagged {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12) var(--space-24);
+  padding: var(--space-16);
+  border-radius: var(--radius-md);
+  background: var(--color-tertiary-container);
+}
+
+.flagLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-extra-small);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-body-extra-small-letter-spacing);
+}
+
+.flagged .flagLabel::before {
+  width: var(--space-8);
+  height: var(--space-8);
+  border-radius: var(--radius-full);
+  background: var(--color-warning);
+  content: "";
+}
+
+.panel .flagLine {
+  margin-top: var(--space-4);
+  color: var(--color-on-surface);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}
+
+.panel .reason {
+  margin-top: var(--space-4);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+  transition: opacity var(--duration-medium) var(--easing-standard);
+}
+
+.reason[data-shown="false"] {
+  opacity: 0;
+}
+
+.autofix {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+}
+
+.autofixButton {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-button-small);
+  padding: 0 var(--space-16);
+  border-radius: var(--radius-md);
+  outline: var(--border-width-selected) solid transparent;
+  outline-offset: var(--border-width-selected);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-large-letter-spacing);
+  transition: outline-color var(--duration-medium) var(--easing-standard);
+}
+
+/* The one soft highlight: a ring that fades in and out. */
+.autofixButton[data-highlight="true"] {
+  outline-color: var(--color-primary);
+}
+
+.autofixNote {
+  color: var(--color-on-surface-variant);
+  font: var(--font-label-small);
+  letter-spacing: var(--font-label-small-letter-spacing);
+}
+
+/* ---- Locked detail: blurred sample lines with the card floating over them ---- */
+
+.blurred {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: start;
+  gap: var(--space-16);
+  overflow: hidden;
+  padding: var(--space-16);
+  filter: blur(var(--space-4));
+  user-select: none;
+}
+
+.teaser,
+.lockedBox {
+  position: relative;
+  display: grid;
+  flex: 1;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.teaser {
+  min-height: calc(var(--space-96) + var(--space-32));
+  margin-top: var(--space-12);
+  padding: var(--space-16);
+}
+
+.lockedBox {
+  margin-top: var(--space-16);
+  padding: var(--space-24) var(--space-16);
+}
+
+.unlock,
+.lockedCard {
+  position: relative;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container-lowest);
+  box-shadow: var(--shadow-floating);
+  color: var(--color-on-surface);
+}
+
+.unlock {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: var(--size-button-marketing);
+  padding: 0 var(--space-16);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-large-letter-spacing);
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--easing-standard);
+}
+
+.unlock:hover {
+  background: var(--color-primary-soft);
+}
+
+.unlockIcon {
+  flex-shrink: 0;
+  width: var(--size-icon);
+  height: var(--size-icon);
+}
+
+.lockedCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: calc(var(--space-96) * 4);
+  padding: var(--space-24);
+  text-align: center;
+}
+
+.lockedIcon {
+  width: var(--space-24);
+  height: var(--space-24);
+}
+
+.panel .lockedTitle {
+  margin-top: var(--space-12);
+  font: var(--font-title-medium);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-title-medium-letter-spacing);
+}
+
+.panel .lockedLine {
+  margin-top: var(--space-4);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+.getPro {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-button-marketing);
+  margin-top: var(--space-16);
+  padding: 0 var(--space-24);
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-large-letter-spacing);
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--easing-standard);
+}
+
+.getPro:hover {
+  background: var(--color-primary-hover);
+}
+
+.getPro:active {
+  background: var(--color-primary-pressed);
+}
+
+@media (width < 40rem) {
+  .unlock,
+  .getPro {
+    min-height: var(--size-touch-target);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lines[data-reveal="waiting"],
+  .score[data-reveal="waiting"] {
+    opacity: 0;
+  }
+}

@@ -114,3 +114,29 @@ export const MARKETING_PLAN_PRICES = {
  * endpoint exists in Phase 7. Never switch it on by hand.
  */
 export const MARKETING_LAUNCH_OFFER_SHOWN = false;
+
+/** The live site, for share links, canonical addresses and the sitemap (PRD Section 27). */
+export const SITE_URL = "https://usegradea.com";
+
+/**
+ * G2 General Analysis timings in ms (G2 notes, adjust in the build review). Scores count for
+ * COUNT and bars start BAR_STAGGER apart on the whole page; typing uses the speed above.
+ */
+export const GENERAL_COUNT_MS = 800;
+export const GENERAL_BAR_STAGGER_MS = 150;
+/** Short fades; matches --duration-medium, which draws them. */
+export const GENERAL_FADE_MS = 250;
+/** Hero card: the ring's track draws first. */
+export const GENERAL_TRACK_MS = 300;
+/** What your report shows: how long a finished region stays lit, and the gap between lines. */
+export const GENERAL_REGION_HOLD_MS = 600;
+export const GENERAL_LINE_GAP_MS = 300;
+/** From flagged to fixed: the rows start this far apart. */
+export const GENERAL_ROW_STAGGER_MS = 500;
+/** Scored for your level: how long each level stays. */
+export const GENERAL_LEVEL_MS = 4000;
+/** What Free shows: the AutoFix highlight, each pointer move, a press, and the locked view's stay. */
+export const GENERAL_HIGHLIGHT_MS = 900;
+export const GENERAL_POINTER_MS = 800;
+export const GENERAL_PRESS_MS = 200;
+export const GENERAL_LOCKED_MS = 2600;

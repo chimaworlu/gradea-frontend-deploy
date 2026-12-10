@@ -1,0 +1,200 @@
+/* G2 Scored for your level. Token variables only. The switch stays above its card on phones; side
+   by side from 1024 (64rem). */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-32);
+  align-items: center;
+}
+
+@media (width >= 64rem) {
+  .layout {
+    grid-template-columns: minmax(0, 11fr) minmax(0, 15fr);
+    gap: var(--space-64);
+  }
+}
+
+/* Four equal parts with the dark pill behind the picked one; it slides. The same inset as the
+   homepage hero's switch. */
+.switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-width: calc(var(--space-96) * 4 + var(--space-32));
+  margin-top: var(--space-24);
+  padding: var(--space-hero-toggle);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container-lowest);
+}
+
+.switch::before {
+  position: absolute;
+  inset-block: var(--space-hero-toggle);
+  left: var(--space-hero-toggle);
+  width: calc((100% - var(--space-hero-toggle) * 2) / 4);
+  border-radius: var(--radius-sm);
+  background: var(--color-on-surface);
+  transform: translateX(calc(var(--level) * 100%));
+  transition: transform var(--duration-medium) var(--easing-standard);
+  content: "";
+}
+
+.level {
+  position: relative;
+  min-height: var(--size-button-small);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-on-surface-variant);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-large-letter-spacing);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--duration-medium) var(--easing-standard);
+}
+
+.level:hover {
+  color: var(--color-on-surface);
+}
+
+.level[aria-selected="true"] {
+  color: var(--color-on-dark-text);
+}
+
+/* The ring sits inside the part, white on the dark pill. */
+.level:focus-visible {
+  outline-color: var(--color-focus-ring-on-dark);
+  outline-offset: calc(var(--focus-ring-width) * -2);
+}
+
+/* The white card: flat, like the homepage's preview panel. */
+.card {
+  padding: var(--space-32);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container-lowest);
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-16);
+}
+
+.cardTitle,
+.cardNote {
+  margin: 0;
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+.cardTitle {
+  font-weight: var(--font-weight-medium);
+  animation: fade-in var(--duration-medium) var(--easing-standard);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.rows {
+  display: grid;
+  gap: var(--space-24);
+  margin: var(--space-24) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-8) var(--space-16);
+}
+
+.rowName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-12);
+  color: var(--color-on-surface);
+  font: var(--font-body-medium);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}
+
+.same {
+  padding: var(--border-width-selected) var(--space-8);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-on-surface-variant);
+  font: var(--font-label-small);
+  letter-spacing: var(--font-label-small-letter-spacing);
+  white-space: nowrap;
+}
+
+.value {
+  color: var(--color-on-surface);
+  font: var(--font-title-medium);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--font-title-medium-letter-spacing);
+}
+
+.track {
+  grid-column: 1 / -1;
+  height: calc(var(--border-width-selected) * 3);
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--color-border-card);
+}
+
+/* The width follows the counted value every frame, so it has no transition of its own. */
+.fill {
+  display: block;
+  width: var(--bar);
+  height: 100%;
+  border-radius: var(--radius-sm);
+  background: var(--color-on-surface);
+}
+
+/* The lowest score is the flagged one. */
+.row[data-lowest="true"] .value {
+  color: var(--color-warning);
+}
+
+.row[data-lowest="true"] .fill {
+  background: var(--color-warning);
+}
+
+/* Phones: 44 tall parts with 12 text, so the four names fit at 320. */
+@media (width < 40rem) {
+  .level {
+    min-height: var(--size-touch-target);
+    font: var(--font-label-medium);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: var(--font-label-medium-letter-spacing);
+  }
+
+  .card {
+    padding: var(--space-24) var(--space-16);
+  }
+
+  /* On one line at every level, so the card keeps its height as it loops. */
+  .head {
+    gap: var(--space-8);
+  }
+
+  .cardTitle,
+  .cardNote {
+    font-size: var(--font-body-extra-small-size);
+    white-space: nowrap;
+  }
+}
