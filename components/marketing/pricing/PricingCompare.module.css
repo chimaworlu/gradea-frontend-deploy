@@ -1,0 +1,74 @@
+/* G4 Compare Free and PRO. Token variables only. Fixed columns, so the table can never be wider
+   than its place; on phones the feature names wrap. */
+
+.table {
+  width: 100%;
+  margin-top: var(--space-32);
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
+}
+
+.table th,
+.table td {
+  padding: var(--space-12) var(--space-16) var(--space-12) 0;
+  border-bottom: var(--border-width) solid var(--color-border-card);
+  color: var(--color-on-surface);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+  vertical-align: middle;
+  overflow-wrap: break-word;
+}
+
+.table th {
+  position: relative;
+  font-weight: var(--font-weight-medium);
+}
+
+.table tr > :last-child {
+  padding-right: 0;
+}
+
+/* As drawn: 520, 300 and 300 of 1120. */
+.table thead th:first-child {
+  width: 46%;
+}
+
+.table td {
+  position: relative;
+}
+
+/* "Not included" is quieter than the rest, and still easy to read. */
+.table td[data-kind="none"] {
+  color: var(--color-on-surface-variant);
+}
+
+.check {
+  display: block;
+  width: var(--size-icon);
+  height: var(--size-icon);
+  color: var(--color-success);
+}
+
+.footnote {
+  margin: var(--space-16) 0 0;
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-extra-small);
+  letter-spacing: var(--font-body-extra-small-letter-spacing);
+  text-align: left;
+}
+
+/* Phones: 14 text and tighter cells; the three columns stay, and no feature name takes more than
+   two lines, down to 320. */
+@media (width < 40rem) {
+  .table th,
+  .table td {
+    padding-right: var(--space-4);
+    font-size: var(--font-body-small-size);
+    line-height: var(--font-body-small-line-height);
+  }
+
+  .table thead th:first-child {
+    width: 44%;
+  }
+}

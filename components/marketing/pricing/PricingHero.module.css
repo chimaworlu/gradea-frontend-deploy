@@ -1,0 +1,240 @@
+/* G4 Hero. Token variables only. Prices are Inter with even figures, never Lora. */
+
+.switch {
+  margin-top: var(--space-24);
+}
+
+/* ---- The four plans: one column on phones, two by two, four in a row from 1024 (64rem) ---- */
+
+.plans {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-16);
+  margin: var(--space-32) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (width >= 40rem) {
+  .plans {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-24);
+  }
+}
+
+@media (width >= 64rem) {
+  .plans {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Cards in a row are the same height, with or without the launch pill; the buttons line up. */
+.plan {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--space-24);
+  border: var(--border-width) solid var(--color-border-card);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-container-lowest);
+}
+
+.plan p {
+  margin: 0;
+}
+
+.name,
+.freeName {
+  margin: 0;
+  color: var(--color-on-surface);
+  font: var(--font-body-medium);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}
+
+/* The homepage's price style, one size down: four cards share the row. */
+.plan .price {
+  margin-top: var(--space-8);
+  color: var(--color-on-surface);
+  font-size: var(--font-display-small-size);
+}
+
+.plan .term {
+  margin-top: var(--space-12);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}
+
+.perDay {
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+/* Monthly and 3-Month only, and only while the offer is real (off until Phase 7). */
+.plan .offer {
+  margin-top: var(--space-12);
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-sm);
+  background: var(--color-secondary-container);
+  color: var(--color-on-secondary-container);
+  font: var(--font-body-extra-small);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-body-extra-small-letter-spacing);
+}
+
+.getPro {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-button-marketing);
+  margin-top: auto;
+  padding: 0 var(--space-24);
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-large-letter-spacing);
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--easing-standard);
+}
+
+/* At least 24 above the button, whichever line comes before it. */
+.plan p:last-of-type {
+  margin-bottom: var(--space-24);
+}
+
+.getPro:hover {
+  background: var(--color-primary-hover);
+}
+
+.getPro:active {
+  background: var(--color-primary-pressed);
+}
+
+/* ---- The Free bar: one row from 1024, wrapping below that, stacked on phones ---- */
+
+.free {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-16) var(--space-24);
+  margin-top: var(--space-24);
+  padding: var(--space-24);
+  border: var(--border-width) solid var(--color-border-card);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-container-lowest);
+}
+
+.freePrice {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-8);
+  margin: 0;
+  color: var(--color-on-surface);
+  font-family: var(--font-family-inter);
+  font-size: var(--font-headline-small-size);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.freeLines {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-24);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.freeLine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+  white-space: nowrap;
+}
+
+.check {
+  flex-shrink: 0;
+  width: var(--size-icon);
+  height: var(--size-icon);
+  color: var(--color-success);
+}
+
+.free .start {
+  margin-top: 0;
+}
+
+@media (width < 64rem) {
+  .freeLines {
+    flex-basis: 100%;
+    order: 1;
+  }
+
+  .free .start {
+    margin-left: auto;
+  }
+}
+
+/* Phones: the bar stacks and its button is full width, like the plans'. */
+@media (width < 40rem) {
+  .plan,
+  .free {
+    padding: var(--space-16);
+  }
+
+  .freeLines {
+    flex-direction: column;
+    order: 0;
+  }
+
+  .free .start {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+
+  .getPro {
+    min-height: var(--size-touch-target);
+  }
+}
+
+/* ---- The two currencies, one over the other: they cross-fade and nothing moves ---- */
+
+.currencies {
+  display: inline-grid;
+}
+
+.currencies > * {
+  grid-area: 1 / 1;
+  transition:
+    opacity var(--duration-medium) var(--easing-standard),
+    visibility var(--duration-medium);
+}
+
+.currencies > [data-shown="false"] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* ---- On load, once: the heading, the cards 0.1s apart, then the Free bar ---- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .enter {
+    animation: enter var(--duration-medium) var(--easing-standard) backwards;
+    animation-delay: calc(var(--order) * var(--duration-pricing-stagger));
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-8));
+  }
+}

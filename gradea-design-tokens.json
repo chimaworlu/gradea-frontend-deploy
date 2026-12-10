@@ -763,6 +763,10 @@
       "inset": 3,
       "slide": 200
     },
+    "pricing hero": {
+      "note": "Pricing page, once on load, CSS only. The heading, then the four plan cards, then the Free bar fade in and rise 8, this far apart. Reduced motion: finished.",
+      "stagger": 100
+    },
     "hero upload box": {
       "note": "Homepage hero, 640 wide at most (the form column), white, card radius 8, no shadow. General: a light 1px dashed slate outline with these dashes, at least this tall from 768 up. Job-specific: a solid 1px hairline, no dashes. A file dragged over either turns its outline navy with a light tint.",
       "min height": 200,

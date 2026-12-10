@@ -1,0 +1,163 @@
+{
+  "id": "G4",
+  "title": "Pricing page",
+  "meta": {
+    "title": "Pricing | Gradea",
+    "description": "Start free. Upgrade for a day, a week or longer. Pay in naira by card, transfer or USSD, or in dollars by card.",
+    "shareImageAlt": "Gradea. Find out exactly what's holding your CV back."
+  },
+  "hero": {
+    "eyebrow": "Pricing",
+    "title": "Pay only when you need more",
+    "line": "Start free. Upgrade for a day, a week or longer.",
+    "plansLabel": "PRO plans",
+    "lastsHours": "Lasts {hours} hours",
+    "lasts": "Lasts {days} days",
+    "renews": "Renews every {days} days",
+    "perDay": "about {price} a day",
+    "onePayment": "One payment",
+    "getProLabel": "{button}, {plan}",
+    "freeLines": ["5 General scans a month", "1 Smart Target scan a month", "One AutoFix to try"]
+  },
+  "compare": {
+    "title": "Compare Free and PRO",
+    "line": "See what each plan includes.",
+    "feature": "Feature",
+    "free": "Free",
+    "pro": "PRO",
+    "included": "Included",
+    "rows": [
+      {
+        "feature": "General scans",
+        "free": { "kind": "text", "text": "5 a month" },
+        "pro": { "kind": "fairUse", "text": "Unlimited" }
+      },
+      {
+        "feature": "Smart Target scans",
+        "free": { "kind": "text", "text": "1 a month" },
+        "pro": { "kind": "fairUse", "text": "Unlimited" }
+      },
+      {
+        "feature": "Scores and issue counts",
+        "free": { "kind": "check", "text": "" },
+        "pro": { "kind": "check", "text": "" }
+      },
+      {
+        "feature": "Feedback on flagged lines",
+        "free": { "kind": "text", "text": "One category open" },
+        "pro": { "kind": "text", "text": "Every line, line by line" }
+      },
+      {
+        "feature": "Missing keywords (Smart Target)",
+        "free": { "kind": "text", "text": "Count only" },
+        "pro": { "kind": "text", "text": "Full list" }
+      },
+      {
+        "feature": "AutoFix",
+        "free": { "kind": "text", "text": "One trial" },
+        "pro": { "kind": "text", "text": "Unlimited" }
+      },
+      {
+        "feature": "Magic Write",
+        "free": { "kind": "none", "text": "Not included" },
+        "pro": { "kind": "check", "text": "" }
+      },
+      {
+        "feature": "History",
+        "free": { "kind": "text", "text": "Score and date only" },
+        "pro": { "kind": "text", "text": "12 months, full sessions" }
+      },
+      {
+        "feature": "Download in PDF or DOCX",
+        "free": { "kind": "check", "text": "" },
+        "pro": { "kind": "check", "text": "" }
+      }
+    ],
+    "footnoteMark": "*",
+    "footnote": "Unlimited use has a fair-use limit: {scans} scans and {actions} AutoFix or Magic Write runs a day."
+  },
+  "paying": {
+    "title": "How paying works",
+    "line": "Naira and dollars work differently.",
+    "columns": [
+      {
+        "title": "In naira",
+        "who": "For users in Nigeria",
+        "lines": [
+          "Pay by card, bank transfer or USSD.",
+          "One payment per plan, with no auto-renew.",
+          "Pay again only when you want more time."
+        ]
+      },
+      {
+        "title": "In dollars",
+        "who": "For users everywhere else",
+        "lines": [
+          "Pay by card.",
+          "Monthly and 3-Month renew automatically.",
+          "Day Pass and Weekly are one payment and do not renew."
+        ]
+      }
+    ]
+  },
+  "offer": {
+    "pill": "Launch offer",
+    "title": "{percent}% off your first cycle",
+    "line": "For the first 20 customers, on the Monthly and 3-Month plans. Prices below are in naira.",
+    "was": "Usual price",
+    "now": "Launch price",
+    "cycle": "first cycle"
+  },
+  "questions": {
+    "title": "Questions about pricing",
+    "items": [
+      {
+        "question": "Is Gradea free?",
+        "answer": "Yes, to start. Free gives you 5 General scans and 1 Smart Target scan a month.",
+        "onlyWithOffer": false
+      },
+      {
+        "question": "What can I pay with?",
+        "answer": "In naira: card, bank transfer or USSD. In dollars: card.",
+        "onlyWithOffer": false
+      },
+      {
+        "question": "Do plans renew by themselves?",
+        "answer": "Naira plans do not. In dollars, Monthly and 3-Month renew automatically. Day Pass and Weekly never renew.",
+        "onlyWithOffer": false
+      },
+      {
+        "question": "Can I get a refund?",
+        "answer": "No. Purchases are non-refundable, so try Free first. If you cancel a renewal, you keep PRO until the period you paid for ends.",
+        "onlyWithOffer": false
+      },
+      {
+        "question": "What happens when PRO ends?",
+        "answer": "You get 24 hours to download your work. After that your account goes back to Free.",
+        "onlyWithOffer": false
+      },
+      {
+        "question": "What is the launch offer?",
+        "answer": "50% off your first cycle, for the first 20 customers, on Monthly and 3-Month.",
+        "onlyWithOffer": true
+      },
+      {
+        "question": "Which currency will I see?",
+        "answer": "Naira in Nigeria and dollars everywhere else. You can switch at any time.",
+        "onlyWithOffer": false
+      },
+      {
+        "question": "Do you keep my CV?",
+        "answer": "We don't keep your original file.",
+        "onlyWithOffer": false
+      }
+    ],
+    "more": "Still have a question?",
+    "contact": "Contact us"
+  },
+  "finalCta": {
+    "title": "Start free, upgrade later.",
+    "line": "5 General scans and 1 Smart Target scan a month.",
+    "button": "Start free"
+  }
+}

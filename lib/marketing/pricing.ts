@@ -1,8 +1,14 @@
 import type { SubscriptionPlan } from "../api/shared";
-import { MARKETING_LAUNCH_OFFER_SHOWN, MARKETING_PLAN_PRICES } from "../config";
+import {
+  LAUNCH_OFFER_PERCENT,
+  MARKETING_LAUNCH_OFFER_SHOWN,
+  MARKETING_PLAN_DAYS,
+  MARKETING_PLAN_PRICES,
+} from "../config";
+import { fillPlaceholders, getContent } from "../content";
 
 /**
- * G1 "Free and PRO": which currency and plan are picked, and the price text for them. The
+ * G1 "Free and PRO" and G4 Pricing: which currency and plan are picked, and the text for them. The
  * amounts come from one config (kobo and cents) until the plans endpoint gives them live in
  * Phase 7; nothing here is sent to the server as a price (AGENTS.md section 2, rule 3).
  */
@@ -52,4 +58,50 @@ export function launchOfferShown(
   offerLive: boolean = MARKETING_LAUNCH_OFFER_SHOWN,
 ): boolean {
   return offerLive && (plan === "monthly" || plan === "three_month");
+}
+
+/** An amount with its symbol: ₦4,000 or $9.99. */
+export function formatPrice(currency: Currency, minor: number): string {
+  const { price, currencies } = getContent("marketing/home").pricing;
+  return fillPlaceholders(price, {
+    symbol: currencies[currency].symbol,
+    amount: formatAmount(minor),
+  });
+}
+
+/** In dollars (card only) Monthly and 3-Month renew; nothing else does (G4 notes). */
+export function planRenews(currency: Currency, plan: SubscriptionPlan): boolean {
+  return currency === "USD" && (plan === "monthly" || plan === "three_month");
+}
+
+/** "Lasts 24 hours", "Lasts 30 days" or "Renews every 30 days". */
+export function planTerm(currency: Currency, plan: SubscriptionPlan): string {
+  const { hero } = getContent("marketing/pricing");
+  const days = MARKETING_PLAN_DAYS[plan];
+  if (plan === "day_pass") return fillPlaceholders(hero.lastsHours, { hours: days * 24 });
+  return fillPlaceholders(planRenews(currency, plan) ? hero.renews : hero.lasts, { days });
+}
+
+/**
+ * The plan's price for one day, rounded: to the naira, or to the cent. Worked out from the price
+ * and the length, so it follows a price change.
+ */
+export function pricePerDay(currency: Currency, plan: SubscriptionPlan): number {
+  const smallest = currency === "NGN" ? 100 : 1;
+  const perDay = planPrice(currency, plan) / MARKETING_PLAN_DAYS[plan];
+  return Math.round(perDay / smallest) * smallest;
+}
+
+/** "about ₦133 a day". In dollars the Day Pass says "One payment" instead, as drawn. */
+export function planPerDay(currency: Currency, plan: SubscriptionPlan): string {
+  const { hero } = getContent("marketing/pricing");
+  if (currency === "USD" && plan === "day_pass") return hero.onePayment;
+  return fillPlaceholders(hero.perDay, {
+    price: formatPrice(currency, pricePerDay(currency, plan)),
+  });
+}
+
+/** The first cycle's price with the launch offer, for display only. */
+export function launchPrice(currency: Currency, plan: SubscriptionPlan): number {
+  return Math.round((planPrice(currency, plan) * (100 - LAUNCH_OFFER_PERCENT)) / 100);
 }

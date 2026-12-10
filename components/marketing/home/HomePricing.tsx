@@ -4,19 +4,19 @@ import Link from "next/link";
 import { useState } from "react";
 import type { SubscriptionPlan } from "../../../lib/api/shared";
 import { MARKETING_LAUNCH_OFFER_SHOWN } from "../../../lib/config";
-import { fillPlaceholders, getContent } from "../../../lib/content";
+import { getContent } from "../../../lib/content";
 import { MARKETING_PATHS, getStartedPath } from "../../../lib/marketing/links";
 import {
-  CURRENCIES,
   DEFAULT_CURRENCY,
   DEFAULT_PLAN,
   PLANS,
-  formatAmount,
+  formatPrice,
   launchOfferShown,
   planPrice,
   type Currency,
 } from "../../../lib/marketing/pricing";
 import { FieldIcon } from "../../icons/FieldIcon";
+import { CurrencySwitch } from "../CurrencySwitch";
 import { MarketingSection } from "../MarketingShell";
 import styles from "./HomePricing.module.css";
 
@@ -44,30 +44,19 @@ export function HomePricing({
   // Nothing fades on the first paint; only a switch the visitor makes does.
   const [switched, setSwitched] = useState(false);
 
-  const symbol = text.currencies[currency].symbol;
-  const price = (minor: number) =>
-    fillPlaceholders(text.price, { symbol, amount: formatAmount(minor) });
+  const price = (minor: number) => formatPrice(currency, minor);
   const offer = launchOfferShown(plan, offerLive);
   const swap = `${currency}-${plan}`;
 
   return (
     <MarketingSection title={text.title} line={text.line} centred>
-      <div className={styles.switch} role="group" aria-label={text.currencyLabel}>
-        {CURRENCIES.map((value) => (
-          <button
-            key={value}
-            type="button"
-            className={styles.currency}
-            aria-pressed={currency === value}
-            onClick={() => {
-              setCurrency(value);
-              setSwitched(true);
-            }}
-          >
-            {text.currencies[value].label}
-          </button>
-        ))}
-      </div>
+      <CurrencySwitch
+        currency={currency}
+        onChange={(value) => {
+          setCurrency(value);
+          setSwitched(true);
+        }}
+      />
 
       <div className={styles.cards}>
         <article className={`${styles.card} ${styles.free}`}>

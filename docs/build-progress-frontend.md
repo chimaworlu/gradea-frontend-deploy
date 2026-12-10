@@ -206,3 +206,26 @@ Noted 10 December 2026 on branch `feat/phase-9-smart-target` (local, not yet on 
 - ⚠️ **The title has no "resume".** The copy rules ask for it in marketing titles; the notes give an exact title without it, which is used.
 - ⚠️ **The hero's sample job text is not in the design.** It types three short lines taken from the Job loaded card: "Lead event planning. Own budgeting and vendors. Find sponsorship."
 - ⚠️ **The G3 designs are not in `docs/design/`.** They were read from the founder's Desktop folder "smart target".
+
+---
+
+## Phase 9: Marketing Site (Pricing page, G4)
+
+Noted 10 December 2026 on branch `feat/phase-9-pricing` (local, not yet on `origin/staging`).
+
+- ✅ **G4 at `/pricing`**, every section in the notes' order: Hero (heading, NGN / USD switch, four plan cards, Free bar), Compare Free and PRO, How paying works, the Launch offer (hidden), Questions and the final CTA. Pricing is the active nav link. Built at the current type scale, not the PNG's. Content in `content/marketing/pricing.json`.
+- ✅ **Money in one place:** prices, plan lengths, the fair-use numbers and the launch discount are in `lib/config.ts`; terms and per-day amounts are worked out from them. Display only, nothing is sent. Naira for everyone at first; no location lookup yet.
+- ✅ **Currency switch** (shared with the homepage): both currencies sit in the same spot and cross-fade in 0.25s, so no card moves or resizes. The one not picked is hidden from screen readers too.
+- ✅ **Launch offer:** the pills on Monthly and 3-Month, the section and its question (also in the FAQ data) are built and off, behind the homepage pill's setting (`MARKETING_LAUNCH_OFFER_SHOWN`). Off, none of it is in the page. No countdown, no spots-left text. Its prices are in naira only: the dollar first-cycle prices are not decided.
+- ✅ **Animations** (G4 notes): the hero on load, the other sections once at about half visible. Fades and rises of a few pixels, all CSS on the shared reveal, so this page loads no GSAP and the heading never waits for a script. Reduced motion shows everything finished and swaps currency at once.
+- ✅ **Temporary destinations:** Get PRO, Start free, the final button and Contact us go to Contact, which does not exist yet.
+- ✅ **Search basics:** the notes' title and description, canonical address, FAQ data, the shared share image, and the page is in the sitemap.
+- ✅ **Checked** at 320, 375, 390, 768, 1024 and 1440: no sideways scroll; the compare table keeps three columns and no feature name takes more than two lines.
+- ⚠️ **Build Plan items to tick**, in the backend master, Phase 9:
+  - "Pages per PRD Section 24": the Pricing page (G4) is built, with G1, G2 and G3. Privacy, Terms, Contact, About and 404 are not. "Shared design with the in-app plan picker" waits for the picker (Phase 7).
+  - "NGN/USD toggle on the Pricing section": built on the homepage and G4; not yet wired to the Phase 7 location service, so it cannot be ticked.
+  - "Search and AI-search basics": the sitemap now also has G4; robots.txt, llms.txt, Organization and SoftwareApplication data are still to do.
+- ⚠️ **Naira renewal: the page and the PRD disagree.** The page says naira plans never renew (cards, How paying works, the renewal answer), as the notes ask. PRD FR-41 and the billing rules say Monthly and 3-Month renew for any card payment, naira cards included. Decide before billing is built: change the PRD and the backend, or this wording.
+- ⚠️ **Fair-use numbers are now public.** PRD FR-29 calls the limit quiet and the banner shows no numbers, so it can change freely. The footnote states 20 and 40 as asked; if the backend values change, change `PRO_FAIR_USE` too.
+- ⚠️ **"Which currency will I see?"** says naira in Nigeria and dollars elsewhere. Until the location service exists everyone starts in naira.
+- ⚠️ **The launch offer's line** says "Prices below are in naira", as drawn, but on desktop the prices are beside it.

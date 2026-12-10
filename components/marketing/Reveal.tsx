@@ -75,16 +75,32 @@ export function RevealGroup({ children, className }: { children: ReactNode; clas
   );
 }
 
+/** How an item comes in: fades and rises 24, fades and rises a few pixels, or only fades. */
+export type RevealItemEffect = "rise" | "lift" | "fade";
+
+interface RevealItemOptions {
+  effect?: RevealItemEffect;
+  /** Between this item and the one before; 0.08s unless a section's notes say otherwise. */
+  staggerMs?: number;
+}
+
 /** What an item inside a RevealGroup carries: its place in the group sets its delay. */
-export function revealItemProps(index: number): {
+export function revealItemProps(
+  index: number,
+  { effect = "rise", staggerMs }: RevealItemOptions = {},
+): {
   className: string;
   "data-reveal-item": true;
+  "data-reveal-effect": RevealItemEffect;
   style: CSSProperties;
 } {
   return {
     className: styles.groupItem ?? "",
     "data-reveal-item": true,
-    style: { transitionDelay: `${revealDelay(index)}ms` },
+    style: {
+      transitionDelay: `${staggerMs === undefined ? revealDelay(index) : index * staggerMs}ms`,
+    },
+    "data-reveal-effect": effect,
   };
 }
 
@@ -93,12 +109,13 @@ export function RevealItem({
   index,
   children,
   className,
+  ...options
 }: {
   index: number;
   children: ReactNode;
   className?: string;
-}) {
-  const props = revealItemProps(index);
+} & RevealItemOptions) {
+  const props = revealItemProps(index, options);
   return (
     <div {...props} className={`${props.className} ${className ?? ""}`}>
       {children}
