@@ -10,7 +10,7 @@ Write these when you build the feature, not later. A feature in this list withou
 - **AutoFix trial:** used only when a validated draft is shown. A failed call or a rejected draft does not spend it.
 - **Webhooks:** a valid payload grants access once. A repeated payload grants nothing more. An unsigned, malformed or unknown-transaction payload changes nothing.
 - **Money:** upgrade credit, the launch offer cap (two payments at once cannot pass 20), the first-payment-only commission, no commission on renewals, self-referral rejected.
-- **Renewal:** only card payments on Monthly and 3-Month auto-renew. Transfer and USSD do not. A failed renewal does not change access early.
+- **Renewal:** only dollar card payments on Monthly and 3-Month auto-renew. Naira payments (card, bank transfer or USSD) do not, and Day Pass and Weekly never do in any currency. A failed renewal does not change access early.
 - **Ownership:** every authenticated endpoint rejects a user who does not own the resource.
 - **Tier gating:** a Free response contains no locked line detail.
 - **Files:** a wrong type, an oversized file and a non-English file are rejected on the server. The original file is not left anywhere after extraction, including after a failure.
