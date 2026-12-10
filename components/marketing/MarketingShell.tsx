@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { MarketingFooter } from "./MarketingFooter";
 import { SiteNav } from "./MarketingNav";
+import { ReloadScrollEnd, ReloadScrollStart } from "./ReloadScroll";
 import styles from "./marketing.module.css";
 
 // Without JavaScript nothing waits to be revealed or typed: every block is drawn finished.
@@ -14,11 +15,13 @@ const NO_SCRIPT_STYLE =
 export function MarketingShell({ children }: { children: ReactNode }) {
   return (
     <div className={styles.site}>
+      <ReloadScrollStart />
       <SiteNav />
       <main id="main" className={styles.main}>
         {children}
       </main>
       <MarketingFooter />
+      <ReloadScrollEnd />
       <noscript>
         <style>{NO_SCRIPT_STYLE}</style>
       </noscript>
