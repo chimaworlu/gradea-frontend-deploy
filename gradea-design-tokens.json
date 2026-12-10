@@ -754,6 +754,16 @@
       "marker overhang": "0.15em",
       "marker radius": 4
     },
+    "hero toggle": {
+      "note": "Homepage hero, General / Job-specific: white with the slate border, the picked tab a pale blue block with navy text. Sizes are from 768 up, then phones. The inset is from the outer edge to a tab, border included. A pick slides the block across; once per page load, about 1s after the heading settles, the block goes halfway to the other tab and back. Hover on the other tab: Ink text on the soft navy tint. Reduced motion: no slide and no peek.",
+      "width": 256,
+      "height": 36,
+      "phone width": 320,
+      "phone height": 40,
+      "inset": 3,
+      "slide": 200,
+      "peek": 900
+    },
     "hero upload box": {
       "note": "Homepage hero, 640 wide at most (the form column), white, card radius 8, no shadow. General: a light 1px dashed slate outline with these dashes, at least this tall from 768 up. Job-specific: a solid 1px hairline, no dashes. A file dragged over either turns its outline navy with a light tint.",
       "min height": 200,

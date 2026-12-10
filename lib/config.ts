@@ -55,6 +55,9 @@ export const MARKETING_REVEAL_STAGGER_MS = 80;
 /** Typing text (G1 notes, "Typing text rule"): about 30ms a character. */
 export const MARKETING_TYPING_MS_PER_CHARACTER = 30;
 
+/** G1 hero: how long after the heading settles its General / Job-specific switch peeks, in ms. */
+export const HERO_PEEK_DELAY_MS = 1000;
+
 /**
  * G1 demo timings in ms (G1 notes, "Demo", proposed, adjust in the build review): how long beats
  * 1 to 5 last (beat 6 stays), when Fix this line is pressed in beat 4, and how long the score

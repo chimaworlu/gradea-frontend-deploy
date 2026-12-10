@@ -6,40 +6,24 @@ import {
   Fragment,
   useId,
   useState,
-  type CSSProperties,
   type DragEvent,
   type KeyboardEvent,
   type ReactNode,
 } from "react";
 import { getContent } from "../../../lib/content";
-import type { DemoKind } from "../../../lib/marketing/demo";
 import { MARKETING_PATHS, getStartedPath } from "../../../lib/marketing/links";
 import { FieldIcon } from "../../icons/FieldIcon";
 import { useTypingPlaceholder } from "../Typing";
+import { HeroModeToggle } from "./HeroModeToggle";
+import { entranceOrder, nextTab, type HeroMode } from "./hero-tabs";
 import styles from "./HomeHero.module.css";
 
-/** The hero's two modes (G1 "Hero"), the same two as the demo below, which follows it. */
-export type HeroMode = DemoKind;
 export type JobSource = "paste" | "link";
 
-export const HERO_MODES: readonly HeroMode[] = ["general", "jobSpecific"];
 const JOB_SOURCES: readonly JobSource[] = ["paste", "link"];
 
 /** The control "Try it with your CV" focuses in the hero's composer, whichever mode it is in. */
 export const HERO_FOCUS_ATTRIBUTE = "data-hero-focus";
-
-/**
- * Left and right arrows move between the tabs of a switch and pick the one reached, as in every
- * tab list; Home and End go to the first and last.
- */
-export function nextTab<T>(tabs: readonly T[], current: T, key: string): T | undefined {
-  const at = tabs.indexOf(current);
-  if (key === "ArrowRight") return tabs[(at + 1) % tabs.length];
-  if (key === "ArrowLeft") return tabs[(at - 1 + tabs.length) % tabs.length];
-  if (key === "Home") return tabs[0];
-  if (key === "End") return tabs[tabs.length - 1];
-  return undefined;
-}
 
 /** The heading's words, split into those before the marked phrase and the phrase's own. */
 export function heroTitleWords(title: string, marked: string) {
@@ -47,11 +31,6 @@ export function heroTitleWords(title: string, marked: string) {
   const at = title.lastIndexOf(marked);
   if (at < 0) return { before: words(title), phrase: [] };
   return { before: words(title.slice(0, at)), phrase: words(title.slice(at)) };
-}
-
-/** A place in the hero's entrance; the CSS turns it into a delay. */
-function entranceOrder(order: number): CSSProperties & Record<"--order", number> {
-  return { "--order": order };
 }
 
 /** Words that rise one after another, with ordinary spaces between, so lines break as before. */
@@ -89,14 +68,6 @@ export function HomeHero({
   const { before, phrase } = heroTitleWords(text.title, text.titleMarked);
   const wordCount = before.length + phrase.length;
 
-  function onModeKey(event: KeyboardEvent<HTMLDivElement>) {
-    const next = nextTab(HERO_MODES, mode, event.key);
-    if (next === undefined) return;
-    event.preventDefault();
-    onModeChange(next);
-    document.getElementById(tabId(next))?.focus();
-  }
-
   return (
     <section className={styles.hero} aria-labelledby={`${ids}-title`}>
       <h1 id={`${ids}-title`} className={styles.title}>
@@ -109,29 +80,14 @@ export function HomeHero({
         {text.line}
       </p>
 
-      <div
-        className={`${styles.modes} ${styles.follow}`}
-        style={entranceOrder(wordCount + 1)}
-        role="tablist"
-        aria-label={text.modeLabel}
-        onKeyDown={onModeKey}
-      >
-        {HERO_MODES.map((value) => (
-          <button
-            key={value}
-            id={tabId(value)}
-            type="button"
-            role="tab"
-            className={styles.mode}
-            aria-selected={mode === value}
-            aria-controls={panelId}
-            tabIndex={mode === value ? 0 : -1}
-            onClick={() => onModeChange(value)}
-          >
-            {text.modes[value]}
-          </button>
-        ))}
-      </div>
+      <HeroModeToggle
+        mode={mode}
+        onModeChange={onModeChange}
+        titleId={`${ids}-title`}
+        tabId={tabId}
+        panelId={panelId}
+        order={wordCount + 1}
+      />
 
       {/* The upload box and the line under it arrive together, on load only. */}
       <div className={`${styles.upload} ${styles.follow}`} style={entranceOrder(wordCount + 2)}>

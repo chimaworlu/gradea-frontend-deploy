@@ -617,19 +617,26 @@
 
   /* ----------------------------------------------------------------------
    * MARKETING HERO
-   * Source: "marketing site > hero heading" and "hero upload box".
+   * Source: "marketing site > hero heading", "hero toggle" and "hero upload box".
    * The motion values: only inside prefers-reduced-motion: no-preference.
    * ---------------------------------------------------------------------- */
-  --font-hero-title-size:   min(var(--font-display-large-size), 2rem); /* display large, 32px at most: one line no wider than the upload box */
-  --motion-hero-rise:       0.375rem; /* 6px: each word rises */
-  --duration-hero-stagger:  60ms; /* between words */
-  --duration-hero-marker:   700ms; /* the marker paints on */
-  --size-hero-marker:       0.51em; /* the lower 40% of the text height (Lora: 1.28em) */
-  --space-hero-marker:      0.15em; /* past the text at each end */
-  --radius-hero-marker:     0.25rem; /* 4px */
-  --size-hero-upload:       12.5rem; /* 200px: the upload box, at least, from 768 up */
-  --size-hero-upload-dash:  0.25rem; /* 4px: one dash of its outline */
-  --space-hero-upload-dash: 0.3125rem; /* 5px: between dashes */
+  --font-hero-title-size:         min(var(--font-display-large-size), 2rem); /* display large, 32px at most: one line no wider than the upload box */
+  --motion-hero-rise:             0.375rem; /* 6px: each word rises */
+  --duration-hero-stagger:        60ms; /* between words */
+  --duration-hero-marker:         700ms; /* the marker paints on */
+  --size-hero-marker:             0.51em; /* the lower 40% of the text height (Lora: 1.28em) */
+  --space-hero-marker:            0.15em; /* past the text at each end */
+  --radius-hero-marker:           0.25rem; /* 4px */
+  --size-hero-toggle-width:       16rem; /* 256px: the General / Job-specific switch, from 768 up */
+  --size-hero-toggle:             2.25rem; /* 36px: its height, from 768 up */
+  --size-hero-toggle-width-phone: 20rem; /* 320px: at most, on phones */
+  --size-hero-toggle-phone:       2.5rem; /* 40px: its height on phones */
+  --space-hero-toggle:            0.1875rem; /* 3px: from its outer edge to a tab */
+  --duration-hero-slide:          200ms; /* the block slides to the picked tab */
+  --duration-hero-peek:           900ms; /* the one-time peek, out and back */
+  --size-hero-upload:             12.5rem; /* 200px: the upload box, at least, from 768 up */
+  --size-hero-upload-dash:        0.25rem; /* 4px: one dash of its outline */
+  --space-hero-upload-dash:       0.3125rem; /* 5px: between dashes */
 }
 
 @media (width < 640px) {

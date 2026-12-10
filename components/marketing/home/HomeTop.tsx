@@ -5,7 +5,8 @@ import { flushSync } from "react-dom";
 import { demoReducer, initialDemoState, type DemoKind } from "../../../lib/marketing/demo";
 import { REDUCED_MOTION_QUERY } from "../../../lib/marketing/motion";
 import { HomeDemo } from "./HomeDemo";
-import { HERO_FOCUS_ATTRIBUTE, HomeHero, type HeroMode } from "./HomeHero";
+import type { HeroMode } from "./hero-tabs";
+import { HERO_FOCUS_ATTRIBUTE, HomeHero } from "./HomeHero";
 
 /**
  * Scrolls up to the hero's upload box (smoothly, or a jump with reduced motion) and focuses it.

@@ -132,24 +132,46 @@
   text-wrap: wrap;
 }
 
-/* ---- General / Job-specific: the selected tab filled, the other outlined ---- */
+/* ---- General / Job-specific: a pale block behind the selected tab, which slides ---- */
 
+/* On phones 40 tall and 320 wide at most; from 768 up 36 and 256. */
 .modes {
+  --height: var(--size-hero-toggle-phone);
+  --pad: calc(var(--space-hero-toggle) - var(--border-width));
+
+  position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  width: min(100%, calc(var(--space-96) * 3 + var(--space-32)));
+  width: min(100%, var(--size-hero-toggle-width-phone));
+  height: var(--height);
   margin-top: var(--space-32);
-  overflow: hidden;
+  padding: var(--pad);
   border: var(--border-width) solid var(--color-border-input);
   border-radius: var(--radius-md);
   background: var(--color-surface-container-lowest);
 }
 
-/* The toggle is 320 wide and 40 tall with its border (the tabs are 44 on phones). */
+/* The block. One element for both tabs, so a pick slides it across. */
+.modes::before {
+  content: "";
+  position: absolute;
+  inset-block: var(--pad);
+  left: var(--pad);
+  width: calc(50% - var(--pad));
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-container);
+  transition: transform var(--duration-hero-slide) var(--easing-standard);
+}
+
+.modes[data-mode="jobSpecific"]::before {
+  transform: translateX(100%);
+}
+
 .mode {
-  min-height: calc(var(--size-button-marketing) - var(--border-width) * 2);
-  padding: 0 var(--space-16);
+  position: relative;
+  padding: 0 var(--space-8);
   border: 0;
+  border-radius: var(--radius-sm);
   background: none;
   color: var(--color-on-surface-variant);
   font: var(--font-label-large);
@@ -157,17 +179,45 @@
   letter-spacing: var(--font-label-large-letter-spacing);
   cursor: pointer;
   transition:
-    background-color var(--duration-fast) var(--easing-standard),
-    color var(--duration-fast) var(--easing-standard);
-}
-
-.mode:hover {
-  color: var(--color-primary);
+    background-color var(--duration-hero-slide) var(--easing-standard),
+    color var(--duration-hero-slide) var(--easing-standard);
 }
 
 .mode[aria-selected="true"] {
-  background: var(--color-primary-container);
   color: var(--color-on-primary-container);
+}
+
+/* Only where there is a real pointer: a tap on a phone would leave the tint behind. */
+@media (hover: hover) {
+  .mode[aria-selected="false"]:hover {
+    background: var(--color-primary-soft);
+    color: var(--color-on-surface);
+  }
+}
+
+/* Keyboard focus: the ring follows the tab's own rounded edge, inside the switch. */
+.mode:focus-visible {
+  outline-offset: calc(var(--focus-ring-width) * -1);
+}
+
+/* The one-time peek: halfway to the other tab, then back, half the time each. */
+@media (prefers-reduced-motion: no-preference) {
+  .modes[data-peek="out"]::before,
+  .modes[data-peek="back"]::before {
+    transition-duration: calc(var(--duration-hero-peek) / 2);
+  }
+
+  .modes[data-peek="out"]::before {
+    transform: translateX(50%);
+  }
+}
+
+@media (width >= 48rem) {
+  .modes {
+    --height: var(--size-hero-toggle);
+
+    width: var(--size-hero-toggle-width);
+  }
 }
 
 /* ---- The composer: 640 wide at most, fading in on a mode switch ---- */
@@ -501,7 +551,6 @@
     padding-top: var(--space-24);
   }
 
-  .mode,
   .source,
   .primary,
   .secondary {
@@ -539,6 +588,13 @@
 @media (width < 48rem) {
   .hero {
     padding-bottom: var(--space-16);
+  }
+
+  /* The switch is 40 tall, but a tap counts over the full 44. */
+  .mode::after {
+    content: "";
+    position: absolute;
+    inset: calc((var(--height) - var(--space-hero-toggle) * 2 - var(--size-touch-target)) / 2) 0;
   }
 
   .line {

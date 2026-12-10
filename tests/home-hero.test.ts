@@ -2,12 +2,9 @@ import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import {
-  HomeHero,
-  heroTitleWords,
-  nextTab,
-  type HeroMode,
-} from "../components/marketing/home/HomeHero";
+import { nextTab, type HeroMode } from "../components/marketing/home/hero-tabs";
+import { HomeHero, heroTitleWords } from "../components/marketing/home/HomeHero";
+import { peekReducer } from "../components/marketing/home/HeroModeToggle";
 import { homeMetadata } from "../components/marketing/home/HomePage";
 import { getContent } from "../lib/content";
 import {
@@ -186,15 +183,12 @@ describe("hero heading on load", () => {
     );
   });
 
-  it("is an 880 block with a 40 tall toggle and a 640 box, about 200 tall from 768 up", () => {
+  it("is an 880 block with a 640 box, about 200 tall from 768 up", () => {
     const tokens = readFileSync("styles/tokens.css", "utf8");
     expect(body("\n" + css, ".hero")).toMatch(
       /max-width: calc\(var\(--layout-max-width-hero\) \+ var\(--space-page-gutter\) \* 2\);/,
     );
     expect(tokens).toMatch(/--layout-max-width-hero: +55rem;/);
-    expect(body(still, ".mode")).toMatch(
-      /min-height: calc\(var\(--size-button-marketing\) - var\(--border-width\) \* 2\);/,
-    );
     expect(body(still, ".composer")).toMatch(/max-width: var\(--layout-max-width-form\);/);
     expect(tokens).toMatch(/--layout-max-width-form: +40rem;/);
     expect(css).toMatch(
@@ -232,6 +226,74 @@ describe("hero heading on load", () => {
     );
     // The hairline's own rule must not win over the navy one.
     expect(still).not.toMatch(/\.card\.jobCard/);
+  });
+});
+
+describe("hero General / Job-specific switch", () => {
+  const css = readFileSync("components/marketing/home/HomeHero.module.css", "utf8")
+    .replace(/\r\n/g, "\n")
+    .replace(/\/\*[\s\S]*?\*\//g, "");
+  const tokens = readFileSync("styles/tokens.css", "utf8");
+  const rule = (selector: string) => {
+    const at = css.indexOf(`\n${selector} {`);
+    return at < 0 ? "" : css.slice(at, css.indexOf("\n}", at));
+  };
+
+  it("peeks once: out, back, done; a cancel ends it for good", () => {
+    expect(peekReducer("waiting", "start")).toBe("out");
+    expect(peekReducer("out", "arrived")).toBe("back");
+    expect(peekReducer("back", "arrived")).toBe("done");
+    for (const peek of ["waiting", "out", "back", "done"] as const) {
+      expect(peekReducer(peek, "cancel")).toBe("done");
+    }
+    expect(peekReducer("done", "start")).toBe("done");
+    // A slide after a click is not a peek.
+    expect(peekReducer("done", "arrived")).toBe("done");
+    expect(peekReducer("waiting", "arrived")).toBe("waiting");
+  });
+
+  it("starts at rest, never peeks from Job-specific, and stays a tab list", () => {
+    expect(html("general")).toMatch(
+      /role="tablist" aria-label="[^"]+" data-mode="general" data-peek="waiting"/,
+    );
+    expect(html("jobSpecific")).toMatch(/data-mode="jobSpecific" data-peek="done"/);
+    expect(html("general")).toMatch(/role="tab"[^>]*aria-selected="true"[^>]*tabindex="0"/);
+    expect(html("general")).toMatch(/role="tab"[^>]*aria-selected="false"[^>]*tabindex="-1"/);
+  });
+
+  it("is 256 by 36 from 768 up, and 320 by 40 on phones with a 44 tap area", () => {
+    expect(tokens).toMatch(/--size-hero-toggle-width: +16rem;/);
+    expect(tokens).toMatch(/--size-hero-toggle: +2\.25rem;/);
+    expect(tokens).toMatch(/--size-hero-toggle-width-phone: +20rem;/);
+    expect(tokens).toMatch(/--size-hero-toggle-phone: +2\.5rem;/);
+    expect(css).toMatch(
+      /@media \(width >= 48rem\) \{\s*\.modes \{\s*--height: var\(--size-hero-toggle\);\s*width: var\(--size-hero-toggle-width\);/,
+    );
+    expect(css).toMatch(/\.mode::after \{[^}]*var\(--size-touch-target\)/);
+  });
+
+  it("keeps its colours, slides in 200ms, and peeks only when motion is welcome", () => {
+    expect(rule(".modes")).toMatch(/solid var\(--color-border-input\);/);
+    expect(rule(".modes::before")).toMatch(/background: var\(--color-primary-container\);/);
+    expect(rule(".modes::before")).toMatch(/transition: transform var\(--duration-hero-slide\)/);
+    expect(rule('.mode[aria-selected="true"]')).toMatch(/var\(--color-on-primary-container\);/);
+    expect(tokens).toMatch(/--duration-hero-slide: +200ms;/);
+    expect(tokens).toMatch(/--duration-hero-peek: +900ms;/);
+    // Reduced motion: globals.css takes every transition to 0ms, and the peek does not exist.
+    const outside = css.replace(
+      /\n@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}/g,
+      "",
+    );
+    expect(css).toMatch(/data-peek="out"/);
+    expect(outside).not.toMatch(/data-peek/);
+  });
+
+  it("draws keyboard focus round the tab, with nothing to cut it down to a line", () => {
+    expect(rule(".modes")).not.toMatch(/overflow/);
+    expect(rule(".mode")).toMatch(/border-radius: var\(--radius-sm\);/);
+    expect(rule(".mode:focus-visible")).toMatch(
+      /outline-offset: calc\(var\(--focus-ring-width\) \* -1\);/,
+    );
   });
 });
 
