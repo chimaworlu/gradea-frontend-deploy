@@ -1,0 +1,610 @@
+/* G1 ATS section (G1 notes, "ATS section"). Token variables only. The panel uses the demo's navy
+   gradient and on-dark roles. Green only for read and passed, amber only for flagged, no red. */
+
+/* ---- "Paste job links from" and the five platform logos ---- */
+
+.platforms {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.platformsLabel {
+  margin: 0;
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+.logos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8) var(--space-48);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The logo files as they are (not redrawn). Four carry their own space around the mark; the
+   Workable file is cropped tight, so it is drawn shorter to look the same size. */
+.logo {
+  display: block;
+  width: auto;
+  height: calc(var(--space-32) + var(--space-8));
+}
+
+.logo[data-platform="workable"] {
+  height: calc(var(--space-16) + var(--space-4));
+}
+
+/* ---- The dark panel: the sample CV on the left, what an ATS reads on the right ---- */
+
+.panel {
+  margin-top: var(--space-32);
+  padding: var(--space-32);
+  border-radius: var(--radius-lg);
+  background: var(--gradient-hero);
+  color: var(--color-on-dark-text);
+  text-align: left;
+}
+
+/* Phones and tablets: the CV on top, the readout under it. Side by side from desktop. */
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-32);
+  align-items: start;
+}
+
+@media (width >= 1024px) {
+  .body {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* The frame round the page. The page keeps one natural size (42rem, its text at the page sizes
+   below) and is drawn smaller as a whole to fit (--cv-scale, set by useFitScale): a picture of
+   a CV, so its text stays small at every width. */
+.paper {
+  --ats-cv-width: calc(var(--space-96) * 7);
+
+  padding: var(--space-24);
+  border-radius: var(--radius-lg);
+  background: var(--color-on-dark-panel);
+}
+
+.sizer {
+  width: var(--ats-cv-width);
+  height: 0;
+}
+
+.pageBox {
+  position: relative;
+  width: var(--ats-cv-width);
+  margin-inline: auto;
+  zoom: var(--cv-scale, 1);
+}
+
+.sheet {
+  padding: var(--space-48);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-container-lowest);
+  color: var(--color-on-surface);
+}
+
+.sheet p,
+.sheet ul {
+  margin: 0;
+}
+
+.cvName {
+  font: var(--font-display-small);
+  font-family: var(--font-family-inter);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--font-display-small-letter-spacing);
+}
+
+.cvRole {
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}
+
+.cvContact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+  margin-top: var(--space-8) !important;
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-extra-small);
+  letter-spacing: var(--font-body-extra-small-letter-spacing);
+}
+
+.cvContact span + span {
+  padding-left: var(--space-12);
+  border-left: var(--border-width) solid var(--color-border-card);
+}
+
+/* Section headings: small capitals with a dark rule under them. */
+.cvHeading {
+  margin: var(--space-24) 0 var(--space-8) !important;
+  padding-bottom: var(--space-8);
+  border-bottom: var(--border-width) solid var(--color-on-surface);
+  font: var(--font-label-small);
+  letter-spacing: var(--font-label-small-letter-spacing);
+  text-transform: uppercase;
+}
+
+.cvText,
+.cvRow,
+.cvList {
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-extra-small);
+  letter-spacing: var(--font-body-extra-small-letter-spacing);
+}
+
+.cvJob + .cvJob {
+  margin-top: var(--space-12);
+}
+
+.cvRow {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-16);
+}
+
+.cvStrong {
+  color: var(--color-on-surface);
+  font-weight: var(--font-weight-semibold);
+}
+
+.cvList {
+  padding-left: var(--space-24) !important;
+}
+
+/* Languages: the table, and from state 3 the tag beside it. */
+.languages {
+  display: flex;
+  align-items: center;
+  gap: var(--space-24);
+}
+
+/* The amber outline fades in from state 3, with the warm tint inside it (the design's warm tint
+   has no colour role; --color-surface is the nearest). */
+.tableBox {
+  flex: none;
+  width: calc(var(--space-96) * 3.5);
+  padding: var(--space-8) var(--space-12);
+  border: var(--border-width-selected) solid transparent;
+  border-radius: var(--radius-md);
+  transition:
+    border-color var(--duration-medium) var(--easing-standard),
+    background-color var(--duration-medium) var(--easing-standard);
+}
+
+.tableBox[data-flagged="true"] {
+  border-color: var(--color-warning);
+  background: var(--color-surface);
+}
+
+/* Borderless: a bold header row and thin lines between rows, no vertical lines, no outer box. */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-extra-small);
+  letter-spacing: var(--font-body-extra-small-letter-spacing);
+}
+
+.table th,
+.table td {
+  padding: var(--space-8) 0;
+  border-bottom: var(--border-width) solid var(--color-border-card);
+  text-align: left;
+}
+
+.table tr:last-child td {
+  border-bottom: 0;
+}
+
+.table th {
+  color: var(--color-on-surface);
+  font-weight: var(--font-weight-semibold);
+}
+
+.tableTag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-sm);
+  background: var(--color-tertiary-container);
+  color: var(--color-on-surface);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-large-letter-spacing);
+  animation: rise var(--duration-medium) var(--easing-standard) both;
+}
+
+.dot {
+  flex: none;
+  width: var(--space-8);
+  height: var(--space-8);
+  border-radius: var(--radius-full);
+  background: var(--color-warning);
+}
+
+/* The glowing scan line (navy tint), moved down the page by GSAP in state 2; a soft glow trails
+   under it. Hidden until a run starts it. */
+.scanLane {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  pointer-events: none;
+}
+
+.scan {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: var(--border-width-selected);
+  background: var(--color-on-dark-blue);
+  opacity: 0;
+  visibility: hidden;
+}
+
+.scan::after {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  height: var(--space-96);
+  background: linear-gradient(to bottom, var(--color-primary-container), transparent);
+  opacity: 0.8;
+  content: "";
+}
+
+/* ---- The readout ---- */
+
+.readout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.status {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-12);
+  padding-bottom: var(--space-16);
+  border-bottom: var(--border-width) solid var(--color-on-dark-tab-fill);
+}
+
+/* A small white page standing for the uploaded CV. */
+.thumb {
+  display: flex;
+  flex-direction: column;
+  gap: var(--border-width-selected);
+  width: var(--space-32);
+  height: calc(var(--space-32) + var(--space-8));
+  padding: var(--space-8) calc(var(--space-8) - var(--border-width-selected));
+  border-radius: var(--border-width-selected);
+  background: var(--color-surface-container-lowest);
+}
+
+.thumb span {
+  height: var(--border-width-selected);
+  background: var(--color-border-card);
+}
+
+.thumb span:first-child {
+  width: 60%;
+  background: var(--color-on-surface);
+}
+
+.statusText {
+  display: flex;
+  flex-direction: column;
+}
+
+.statusTitle {
+  color: var(--color-on-dark-text);
+  font: var(--font-title-small);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-title-small-letter-spacing);
+}
+
+.statusSubtitle {
+  color: var(--color-on-dark-muted-text);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+/* The pill: waiting (quiet), scanning (navy tint, spinner), then the amber issue count. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-sm);
+  background: var(--color-on-dark-tab-fill);
+  color: var(--color-on-dark-muted-text);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-large-letter-spacing);
+  white-space: nowrap;
+  transition:
+    background-color var(--duration-medium) var(--easing-standard),
+    color var(--duration-medium) var(--easing-standard);
+}
+
+.pill[data-pill="scanning"] {
+  color: var(--color-on-dark-blue);
+}
+
+.pill[data-pill="issue"] {
+  background: var(--color-on-dark-amber-chip-fill);
+  color: var(--color-on-dark-amber-text);
+}
+
+.pill .dot {
+  background: currentColor;
+}
+
+.icon,
+.spinner {
+  flex: none;
+  width: var(--size-icon);
+  height: var(--size-icon);
+}
+
+.spinner {
+  animation: spin var(--duration-score) linear infinite;
+}
+
+/* "0 of 6" waits dimmed; the result counts up bright while the bar fills green. */
+.scoreBox {
+  display: grid;
+  gap: var(--space-12);
+  padding: var(--space-16) var(--space-24);
+  border-radius: var(--radius-md);
+  background: var(--color-on-dark-panel);
+}
+
+.score {
+  margin: 0;
+  color: var(--color-on-dark-muted-text);
+  font: var(--font-headline-medium);
+  font-family: var(--font-family-inter);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--font-headline-medium-letter-spacing);
+  opacity: 0.6;
+  transition:
+    color var(--duration-medium) var(--easing-standard),
+    opacity var(--duration-medium) var(--easing-standard);
+}
+
+.scoreBox[data-result="true"] .score {
+  color: var(--color-on-dark-text);
+  opacity: 1;
+}
+
+.track {
+  height: calc(var(--border-width-selected) * 3);
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--color-on-dark-track);
+}
+
+.fill {
+  height: 100%;
+  background: var(--color-on-dark-green);
+  transform: scaleX(var(--fill));
+  transform-origin: left;
+  transition: transform var(--duration-score) var(--easing-standard);
+}
+
+.parsedLabel,
+.chipLabel {
+  margin: 0;
+  color: var(--color-on-dark-muted-text);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-large-letter-spacing);
+}
+
+.waiting {
+  margin: 0;
+  color: var(--color-on-dark-muted-text);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+/* Six rows come in one after another (state 2), then turn one after another (state 3): read
+   ones green, Tables amber. */
+.rows {
+  display: grid;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-md);
+  background: var(--color-on-dark-panel);
+  color: var(--color-on-dark-muted-text);
+  animation: rise var(--duration-medium) var(--easing-standard) both;
+  animation-delay: var(--delay);
+  transition:
+    background-color var(--duration-medium) var(--easing-standard) var(--delay),
+    color var(--duration-medium) var(--easing-standard) var(--delay);
+}
+
+.row[data-row="scanning"] .spinner {
+  color: var(--color-on-dark-blue);
+}
+
+.row[data-row="read"] {
+  background: var(--color-on-dark-green-chip-fill);
+  color: var(--color-on-dark-green-text);
+}
+
+.row[data-row="notRead"] {
+  background: var(--color-on-dark-amber-chip-fill);
+  color: var(--color-on-dark-amber-text);
+}
+
+.rowLabel {
+  color: var(--color-on-dark-text);
+  font: var(--font-body-medium);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}
+
+.rowResult {
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+  text-align: right;
+}
+
+/* State 4: each group's label, then its chips, come in one after another. */
+.chipGroups {
+  display: grid;
+  gap: var(--space-16);
+}
+
+.chipGroup {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.chipLabel {
+  animation: rise var(--duration-medium) var(--easing-standard) both;
+  animation-delay: var(--delay);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-sm);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+  animation: rise var(--duration-medium) var(--easing-standard) both;
+  animation-delay: var(--delay);
+}
+
+.chip[data-tone="strong"] {
+  background: var(--color-on-dark-green-chip-fill);
+  color: var(--color-on-dark-green-text);
+}
+
+.chip[data-tone="flagged"] {
+  background: var(--color-on-dark-amber-chip-fill);
+  color: var(--color-on-dark-amber-text);
+}
+
+/* ---- Replay, once it rests on state 4 ---- */
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-16);
+}
+
+.replay {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: var(--size-button-marketing);
+  padding: 0 var(--space-8);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-on-dark-muted-text);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-large-letter-spacing);
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--easing-standard);
+}
+
+.replay:hover {
+  color: var(--color-on-dark-text);
+}
+
+.replay:focus-visible {
+  outline: var(--border-width-selected) solid var(--color-focus-ring-on-dark);
+  outline-offset: var(--border-width-selected);
+}
+
+/* Fade and slide only, no bounce. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-8));
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}
+
+/* Phones: a tighter panel and frame, smaller logos, Replay at the touch size. */
+@media (width < 640px) {
+  .panel {
+    padding: var(--space-16);
+  }
+
+  .body {
+    gap: var(--space-24);
+  }
+
+  .paper {
+    padding: var(--space-16);
+  }
+
+  .logos {
+    gap: var(--space-8) var(--space-24);
+  }
+
+  .logo {
+    height: var(--space-32);
+  }
+
+  .logo[data-platform="workable"] {
+    height: var(--space-16);
+  }
+
+  .replay {
+    min-height: var(--size-touch-target);
+  }
+}

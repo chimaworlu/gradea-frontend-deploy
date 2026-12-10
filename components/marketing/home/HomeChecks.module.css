@@ -1,0 +1,330 @@
+/* G1 What Gradea checks (G1 notes, "What Gradea checks"). Token variables only. Text-only cards
+   on the left, the preview on the right from desktop; on phones the preview sits inside the open
+   card. Green only for strong lines, amber only for the flagged one. */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-48);
+  align-items: start;
+  text-align: left;
+}
+
+.list {
+  display: grid;
+  gap: var(--space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A closed card: white with the hairline, the name and an arrow. */
+.card {
+  position: relative;
+  border: var(--border-width) solid var(--color-border-card);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container-lowest);
+  transition: background-color var(--duration-medium) var(--easing-standard);
+}
+
+/* The open card: the warm tint (the design's warm tint has no colour role; --color-surface is
+   the nearest) with a thin dark accent bar on its left edge. */
+.card[data-open="true"] {
+  background: var(--color-surface);
+}
+
+.card[data-open="true"]::before {
+  position: absolute;
+  top: calc(var(--border-width) * -1);
+  bottom: calc(var(--border-width) * -1);
+  left: calc(var(--border-width) * -1);
+  width: var(--border-width-selected);
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
+  background: var(--color-on-surface);
+  content: "";
+}
+
+/* Card names: Inter 16, medium. Muted when closed, ink when open or hovered. No underline. */
+.cardButton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  width: 100%;
+  min-height: var(--size-touch-target);
+  padding: var(--space-16) var(--space-24);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-on-surface-variant);
+  font: var(--font-title-small);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-title-small-letter-spacing);
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--easing-standard);
+}
+
+.cardButton:hover,
+.card[data-open="true"] .cardButton {
+  color: var(--color-on-surface);
+}
+
+.cardButton:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.chevron {
+  flex: none;
+  width: var(--size-icon);
+  height: var(--size-icon);
+  color: var(--color-on-surface-variant);
+}
+
+.cardBody {
+  display: grid;
+  gap: var(--space-12);
+  padding: 0 var(--space-24) var(--space-16);
+}
+
+/* Card text: Inter 15. */
+.cardLine {
+  margin: 0;
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}
+
+/* The thin progress bar: fills over about 6 seconds once the section has started, then the next
+   card opens. Paused while a keyboard user is on the cards. */
+.bar {
+  display: block;
+  height: var(--border-width-selected);
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--color-border-card);
+}
+
+.barFill {
+  display: block;
+  height: 100%;
+  background: var(--color-on-surface);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.barFill[data-running="true"] {
+  animation-name: fill;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+
+.list:has(:focus-visible) .barFill {
+  animation-play-state: paused;
+}
+
+@keyframes fill {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ---- The preview ---- */
+
+/* Desktop: its own white panel on the right. Phones: inside the open card. */
+.desktopPreview {
+  display: none;
+}
+
+.phonePreview {
+  padding: var(--space-16);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container-lowest);
+}
+
+@media (width >= 1024px) {
+  .layout {
+    grid-template-columns: minmax(0, 11fr) minmax(0, 16fr);
+  }
+
+  .desktopPreview {
+    display: block;
+    padding: var(--space-32);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-container-lowest);
+  }
+
+  .phonePreview {
+    display: none;
+  }
+}
+
+/* The old content fades out before the new one plays in. */
+.preview {
+  transition: opacity var(--duration-fast) var(--easing-standard);
+}
+
+.preview[data-phase="leaving"] {
+  opacity: 0;
+}
+
+.previewHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-16);
+  padding-bottom: var(--space-12);
+  border-bottom: var(--border-width) solid var(--color-border-card);
+}
+
+.previewName {
+  margin: 0;
+  color: var(--color-on-surface-variant);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-large-letter-spacing);
+}
+
+.previewScore {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  gap: var(--space-8);
+  margin: 0;
+}
+
+/* The score number (Lora, design-system-rules section 3); amber where the card is flagged. */
+.scoreNumber {
+  color: var(--color-on-surface);
+  font: var(--font-headline-medium);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--font-headline-medium-letter-spacing);
+}
+
+.previewScore[data-tone="flagged"] .scoreNumber {
+  color: var(--color-warning);
+}
+
+.outOf {
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+.lines {
+  display: grid;
+  gap: var(--space-12);
+  margin: var(--space-16) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A preview line: slides up and fades in. Strong lines come in green with their check; the
+   flagged line comes in plain and turns amber with its flag and tag last. */
+.line {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-md);
+  color: var(--color-on-surface);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+  transition:
+    opacity var(--duration-medium) var(--easing-standard),
+    transform var(--duration-medium) var(--easing-standard),
+    background-color var(--duration-medium) var(--easing-standard);
+}
+
+.line[data-shown="false"] {
+  opacity: 0;
+  transform: translateY(var(--space-8));
+}
+
+.line[data-kind="strong"] {
+  background: var(--color-success-container);
+}
+
+.line[data-kind="flagged"] {
+  background: var(--color-surface-container-low);
+}
+
+.line[data-flag="true"] {
+  background: var(--color-tertiary-container);
+}
+
+.lineIcon {
+  flex: none;
+  width: var(--size-icon);
+  height: var(--size-icon);
+}
+
+.line[data-kind="strong"] .lineIcon {
+  color: var(--color-success);
+}
+
+.line[data-kind="flagged"] .lineIcon {
+  color: var(--color-warning);
+}
+
+.line[data-kind="flagged"] .lineIcon,
+.tag {
+  opacity: 0;
+  transition: opacity var(--duration-medium) var(--easing-standard);
+}
+
+.line[data-flag="true"] .lineIcon,
+.line[data-flag="true"] .tag {
+  opacity: 1;
+}
+
+.tag {
+  padding: var(--border-width-selected) var(--space-8);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-container-lowest);
+  color: var(--color-on-warning-container);
+  font: var(--font-label-small);
+  letter-spacing: var(--font-label-small-letter-spacing);
+  white-space: nowrap;
+}
+
+.note {
+  margin: var(--space-16) 0 0;
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+  transition: opacity var(--duration-medium) var(--easing-standard);
+}
+
+.note[data-shown="false"] {
+  opacity: 0;
+}
+
+/* Before the section starts, the preview waits hidden so it can play in. Only when motion is
+   allowed: with reduced motion, and without JavaScript, it is drawn in full from the start. */
+@media (prefers-reduced-motion: no-preference) {
+  .preview[data-reveal="waiting"] {
+    opacity: 0;
+  }
+}
+
+/* Phones: tighter cards. */
+@media (width < 640px) {
+  .cardButton {
+    padding: var(--space-12) var(--space-16);
+  }
+
+  .cardBody {
+    padding: 0 var(--space-16) var(--space-16);
+  }
+
+  .phonePreview {
+    padding: var(--space-12);
+  }
+
+  .line {
+    padding: var(--space-12);
+  }
+}

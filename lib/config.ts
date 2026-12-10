@@ -76,3 +76,23 @@ export const HOME_TRUST_PILL_MS = 350;
 export const HOME_TRUST_PILL_STAGGER_MS = 300;
 export const HOME_TRUST_STRIKE_PAUSE_MS = 400;
 export const HOME_TRUST_STRIKE_MS = 250;
+
+/**
+ * G1 ATS section timings in ms (G1 notes, "ATS section", adjust in the build review): how long
+ * states 1 to 3 last (Submitted, Scanning while the line crosses the CV, Settled; state 4 stays),
+ * how far apart the field rows and the chips come in, and how long the score counts to 5 of 6.
+ */
+export const HOME_ATS_STAGE_MS = [1200, 2400, 1200] as const;
+export const HOME_ATS_ROW_STAGGER_MS = 100;
+export const HOME_ATS_CHIP_STAGGER_MS = 100;
+export const HOME_ATS_COUNT_MS = 800;
+
+/**
+ * G1 What Gradea checks timings in ms (G1 notes, "What Gradea checks"): how long the open card's
+ * bar takes before the next card opens, how long the old preview fades out, how long the score
+ * counts up, and how far apart the preview lines come in.
+ */
+export const HOME_CHECKS_CARD_MS = 6000;
+export const HOME_CHECKS_LEAVE_MS = 150;
+export const HOME_CHECKS_COUNT_MS = 800;
+export const HOME_CHECKS_LINE_STAGGER_MS = 150;
