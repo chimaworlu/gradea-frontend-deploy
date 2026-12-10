@@ -9,13 +9,19 @@ import { getContent } from "../lib/content";
 import { ATS_READ } from "../lib/marketing/ats";
 import {
   ATS_VIEW_MS,
+  AUTOFIX_MS,
+  HISTORY_MS,
   LINES_MS,
+  MAGIC_WRITE_MS,
   MATCH_MS,
   SCORES_MS,
   UPLOAD_MS,
   atsViewFrame,
+  autofixFrame,
   flaggedFrame,
   goToSection,
+  historyFrame,
+  magicWriteFrame,
   matchFrame,
   readingSection,
   scoresFrame,
@@ -25,8 +31,8 @@ import { navCurrent } from "../lib/marketing/links";
 import { SHARE_IMAGE } from "../lib/marketing/metadata";
 import { FINISHED } from "../lib/marketing/sequence";
 
-// G11 How it works page, batch 1 (Build Plan Phase 9, G11 notes): the pills and their sections, the
-// plan tags against the Pricing table, the locked line, and each panel's order.
+// G11 How it works page (Build Plan Phase 9, G11 notes): the pills and their sections, the plan tags
+// against the Pricing table, the locked line, each panel's order, the exact answers and the links.
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => undefined }) }));
 
@@ -38,14 +44,25 @@ const page = renderToStaticMarkup(createElement(HowItWorksPage))
   .replaceAll("&#x27;", "'")
   .replaceAll("&quot;", '"')
   .replaceAll("&amp;", "&");
-const sections = [text.upload, text.scores, text.ats, text.lines, text.match];
+const sections = [
+  text.upload,
+  text.scores,
+  text.ats,
+  text.lines,
+  text.match,
+  text.autofix,
+  text.magicWrite,
+  text.history,
+  text.download,
+  text.yourData,
+];
 
 /** Every 20ms of a sequence, so the order is checked without knowing its times. */
 const play = <Frame>(frameAt: (ms: number) => Frame, total: number) =>
   Array.from({ length: Math.ceil(total / 20) + 1 }, (_, step) => frameAt(step * 20));
 
 describe("G11 pills", () => {
-  it("has ten, in order, each with one section to go to, 06 to 10 included", () => {
+  it("has ten, in order, each with one section to go to", () => {
     expect(text.hero.pills.map((pill) => `${pill.number} ${pill.label}`)).toEqual([
       "01 Upload",
       "02 Scores",
@@ -68,8 +85,13 @@ describe("G11 pills", () => {
 
   it("each section has its pill's number and id", () => {
     expect(sections.map(({ id, number }) => ({ id, number }))).toEqual(
-      text.hero.pills.slice(0, sections.length).map(({ id, number }) => ({ id, number })),
+      text.hero.pills.map(({ id, number }) => ({ id, number })),
     );
+  });
+
+  it("the panels swap sides from section to section, the text always first in the page", () => {
+    const sides = [...page.matchAll(/data-panel="(\w+)"/g)].map((match) => match[1]);
+    expect(sides).toEqual(sections.map((_, index) => (index % 2 === 0 ? "right" : "left")));
   });
 
   it("a pick leaves no #section in the address, so a reload starts at the top", () => {
@@ -123,21 +145,41 @@ describe("G11 pills", () => {
 });
 
 describe("G11 plan tags", () => {
-  it("match the Pricing table: both tags where the plans differ, Free where they are the same", () => {
-    const { rows, free, pro } = getContent("marketing/pricing").compare;
-    const tagsFor = (feature: string) => {
+  const { rows, free, pro } = getContent("marketing/pricing").compare;
+
+  it("are the notes' tags, in the Pricing table's words", () => {
+    expect(sections.map((section) => section.tags)).toEqual([
+      [free],
+      [free],
+      [free],
+      [free, pro],
+      [free, pro],
+      [free, pro],
+      [pro],
+      [free, pro],
+      [free, pro],
+      [],
+    ]);
+  });
+
+  it("match the Pricing table: Free only where Free has it, PRO wherever the plans differ", () => {
+    const features: [string, readonly string[]][] = [
+      ["Scores and issue counts", text.scores.tags],
+      ["Feedback on flagged lines", text.lines.tags],
+      ["Smart Target scans", text.match.tags],
+      ["Missing keywords (Smart Target)", text.match.tags],
+      ["AutoFix", text.autofix.tags],
+      ["Magic Write", text.magicWrite.tags],
+      ["History", text.history.tags],
+      ["Download in PDF or DOCX", text.download.tags],
+    ];
+    for (const [feature, tags] of features) {
       const row = rows.find((item) => item.feature === feature);
       if (row === undefined) throw new Error(`Pricing has no row "${feature}".`);
-      expect(row.free.kind).not.toBe("none");
-      return row.free.kind === row.pro.kind && row.free.text === row.pro.text
-        ? [free]
-        : [free, pro];
-    };
-    expect(text.scores.tags).toEqual(tagsFor("Scores and issue counts"));
-    expect(text.lines.tags).toEqual(tagsFor("Feedback on flagged lines"));
-    expect(text.match.tags).toEqual(tagsFor("Smart Target scans"));
-    expect(text.upload.tags).toEqual([free]);
-    expect(text.ats.tags).toEqual([free]);
+      expect([feature, tags.includes(free)]).toEqual([feature, row.free.kind !== "none"]);
+      const same = row.free.kind === row.pro.kind && row.free.text === row.pro.text;
+      if (!same) expect([feature, tags.includes(pro)]).toEqual([feature, true]);
+    }
   });
 });
 
@@ -225,10 +267,82 @@ describe("G11 sequences", () => {
   });
 });
 
+describe("G11 sequences, 06 to 08", () => {
+  it("06: Before types, the arrow, After types, then one highlight on Approve", () => {
+    const frames = play(autofixFrame, AUTOFIX_MS);
+    const order = [
+      frames.findIndex((frame) => frame.beforeTypedMs > 0),
+      frames.findIndex((frame) => frame.arrowShown),
+      frames.findIndex((frame) => frame.afterShown),
+      frames.findIndex((frame) => frame.afterTypedMs > 0),
+      frames.findIndex((frame) => frame.highlight),
+    ];
+    expect(order[0]).toBeGreaterThan(0);
+    expect(order).toEqual([...new Set(order)].sort((a, b) => a - b));
+    expect(autofixFrame(FINISHED)).toMatchObject({ afterShown: true, highlight: false });
+  });
+
+  it("07: the three facts type one after another, the arrow, then the bullet", () => {
+    const frames = play(magicWriteFrame, MAGIC_WRITE_MS);
+    const order = [
+      ...text.magicWrite.facts.map((_, fact) =>
+        frames.findIndex((frame) => (frame.factsTypedMs[fact] ?? -1) > 0),
+      ),
+      frames.findIndex((frame) => frame.arrowShown),
+      frames.findIndex((frame) => frame.bulletShown),
+      frames.findIndex((frame) => frame.bulletTypedMs > 0),
+    ];
+    expect(order[0]).toBeGreaterThan(0);
+    expect(order).toEqual([...new Set(order)].sort((a, b) => a - b));
+  });
+
+  it("08: oldest to newest, then the newest score counts up and its change shows", () => {
+    const frames = play(historyFrame, HISTORY_MS);
+    const order = [
+      frames.findIndex((rows) => rows[2]?.shown),
+      frames.findIndex((rows) => rows[1]?.shown),
+      frames.findIndex((rows) => rows[0]?.shown),
+      frames.findIndex((rows) => rows[0]?.score === 78),
+      frames.findIndex((rows) => rows[0]?.changeShown),
+    ];
+    expect(order[0]).toBeGreaterThan(0);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    expect(historyFrame(FINISHED).map(({ date, score, change }) => [date, score, change])).toEqual([
+      ["12 Dec", 78, 8],
+      ["8 Dec", 70, 7],
+      ["3 Dec", 63, undefined],
+    ]);
+  });
+});
+
+describe("G11 panels 06 to 10", () => {
+  it("Approve, Reject, Re-score and Download are pictures: no button, no link, no focus", () => {
+    const shown = ["Approve", "Reject", "Re-score", "Download", "Download"];
+    const pictures = [...page.matchAll(/<span[^>]*aria-hidden="true"[^>]*>([^<]+)<\/span>/g)]
+      .map((match) => match[1] ?? "")
+      .filter((words) => shown.includes(words));
+    expect(pictures).toEqual(shown);
+    expect(page).not.toMatch(/<(button|a)[^>]*>(Approve|Reject|Re-score|Download)</);
+  });
+
+  it("says the samples are examples, outside what waits to play", () => {
+    expect(page).toContain(">Illustrative example</p>");
+    expect(page).toContain(">Illustrative</p>");
+  });
+
+  it("the Magic Write bullet uses only the facts given", () => {
+    const given = text.magicWrite.facts.map((fact) => fact.answer).join(" ");
+    expect(text.magicWrite.bullet.text.match(/\d+/g)).toEqual(given.match(/\d+/g));
+  });
+});
+
 describe("G11 page", () => {
   it("has one H1, then the sections' titles and every point in order", () => {
     expect(page.match(/<h1/g)).toHaveLength(1);
-    const places = [text.hero, ...sections].map(({ title }) => page.indexOf(`>${title}</h`));
+    const after = [text.ways, text.questions, text.finalCta];
+    const places = [text.hero, ...sections, ...after].map(({ title }) =>
+      page.indexOf(`>${title}</h`),
+    );
     expect(places.every((place) => place > 0)).toBe(true);
     expect(places).toEqual([...places].sort((a, b) => a - b));
     for (const point of sections.flatMap((section) => section.points)) {
@@ -241,9 +355,33 @@ describe("G11 page", () => {
     expect(page).toMatch(/aria-checked="true"[^>]*>Entry-Level</);
   });
 
-  it("only leads to its own sections and, for an upload, to Contact", () => {
-    const links = [...page.matchAll(/href="([^"]*)"/g)].map((match) => match[1] ?? "");
-    expect(new Set(links.filter((link) => !link.startsWith("#")))).toEqual(new Set(["/contact"]));
+  it("leads only to its own sections and the pages in the notes, in order", () => {
+    const links = [...page.matchAll(/<a[^>]*href="(\/[^"]*)"[^>]*>([^<]*)</g)];
+    expect(links.map((match) => [match[2], match[1]])).toEqual([
+      ["Choose a file", "/contact"],
+      ["Read our Privacy page", "/privacy"],
+      ["See General Analysis", "/general-analysis"],
+      ["See Smart Target", "/smart-target"],
+      ["Contact us", "/contact"],
+      ["Upload your CV", "/contact"],
+    ]);
+  });
+
+  it("uses the exact answers, all closed, with the same ones in the FAQ data", () => {
+    expect(text.questions.items.map((item) => item.answer)).toEqual([
+      "You can upload as a guest. You create an account to see your results.",
+      "PDF or DOCX, up to 2MB.",
+      "No. AutoFix rewrites weak lines using what is already in your CV. Magic Write turns facts you give into a bullet. Neither invents facts.",
+      "General Analysis scores your CV on its own. Smart Target compares it with one job.",
+      "We don't keep your original file.",
+      "Yes, as a clean, ATS-friendly PDF or DOCX in the format you uploaded.",
+    ]);
+    expect(page.match(/aria-expanded="false"/g)).toHaveLength(6);
+    const data = /<script type="application\/ld\+json">(.*?)<\/script>/.exec(page)?.[1] ?? "";
+    for (const { question, answer } of text.questions.items) {
+      expect(data).toContain(question);
+      expect(data).toContain(answer);
+    }
   });
 
   it("has the notes' title, description, address and share image; its nav link is active", () => {

@@ -22,6 +22,14 @@
   margin: 0;
 }
 
+.white ul,
+.white ol,
+.white dl {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 @media (width >= 40rem) {
   .white {
     padding: var(--space-24);
@@ -143,6 +151,242 @@
 .placeholder[data-shown="false"],
 .note[data-shown="false"] {
   opacity: 0;
+}
+
+/* ---- The head of a white panel: its name, and that it is an example ---- */
+
+.panelHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-16);
+  margin-bottom: var(--space-16);
+  color: var(--color-on-surface-variant);
+}
+
+.panelLabel,
+.panelNote {
+  font: var(--font-body-extra-small);
+  letter-spacing: var(--font-body-extra-small-letter-spacing);
+}
+
+.panelLabel {
+  font-weight: var(--font-weight-medium);
+}
+
+/* ---- Pictures of buttons: the look of the real ones, with no hover and no pointer ---- */
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+  margin-top: var(--space-24);
+}
+
+.button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  min-height: var(--size-button-marketing);
+  padding: 0 var(--space-16);
+  border: var(--border-width) solid var(--color-border-input);
+  border-radius: var(--radius-md);
+  outline: var(--border-width-selected) solid transparent;
+  outline-offset: var(--border-width-selected);
+  color: var(--color-primary);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-large-letter-spacing);
+  cursor: default;
+  transition: outline-color var(--duration-medium) var(--easing-standard);
+}
+
+.button[data-primary="true"] {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+/* One soft highlight, as on the career level: a ring that fades in and out. */
+.button[data-highlight="true"] {
+  outline-color: var(--color-border-input);
+}
+
+/* ---- 06 AutoFix and 07 Magic Write: one thing turns into another, downwards ---- */
+
+.change {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-12);
+}
+
+.change > span {
+  justify-self: start;
+  margin-left: var(--space-16);
+}
+
+.facts {
+  display: grid;
+  gap: var(--space-16);
+}
+
+.question {
+  color: var(--color-on-surface);
+  font: var(--font-body-extra-small);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-body-extra-small-letter-spacing);
+}
+
+.answer {
+  width: fit-content;
+  margin: var(--space-8) 0 0;
+  padding: var(--space-8) var(--space-12);
+  border: var(--border-width) solid var(--color-border-card);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}
+
+/* ---- 08 Sessions ---- */
+
+.session {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto var(--space-48);
+  align-items: baseline;
+  padding-block: var(--space-12);
+  transition: opacity var(--duration-medium) var(--easing-standard);
+}
+
+.session + .session {
+  border-top: var(--border-width) solid var(--color-border-card);
+}
+
+.date {
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}
+
+.score {
+  color: var(--color-on-surface);
+  font: var(--font-title-large);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--font-title-large-letter-spacing);
+}
+
+.up {
+  color: var(--color-success);
+  font: var(--font-label-large);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--font-label-large-letter-spacing);
+  text-align: right;
+  transition: opacity var(--duration-medium) var(--easing-standard);
+}
+
+.session[data-shown="false"],
+.up[data-shown="false"] {
+  opacity: 0;
+}
+
+/* ---- 09 Download ---- */
+
+.files {
+  display: grid;
+  gap: var(--space-12);
+}
+
+.fileRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.fileIcon {
+  flex-shrink: 0;
+  width: var(--space-24);
+  height: var(--space-24);
+  color: var(--color-on-surface);
+}
+
+.fileText {
+  flex: 1;
+  min-width: 0;
+}
+
+.fileName {
+  color: var(--color-on-surface);
+  font: var(--font-body-medium);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}
+
+.friendly {
+  color: var(--color-success);
+  font: var(--font-body-extra-small);
+  letter-spacing: var(--font-body-extra-small-letter-spacing);
+}
+
+.white .filesNote {
+  margin-top: var(--space-16);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+/* Phones: tighter, so a file's name stays on one line at 320. */
+@media (width < 40rem) {
+  .fileRow {
+    gap: var(--space-8);
+    padding: var(--space-12);
+  }
+
+  .fileRow .button {
+    padding: 0 var(--space-12);
+  }
+}
+
+/* ---- 10 Your data ---- */
+
+.steps {
+  display: grid;
+  gap: var(--space-16);
+}
+
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+  color: var(--color-on-surface);
+  font: var(--font-body-medium);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}
+
+.stepIcon {
+  flex-shrink: 0;
+  width: var(--size-icon);
+  height: var(--size-icon);
+  margin-top: calc((var(--font-body-medium-line-height) - var(--size-icon)) / 2);
+  color: var(--color-success);
+}
+
+.white .privacy {
+  margin-top: var(--space-24);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+/* A 44 tap area that takes no more room than the text. */
+.privacy a {
+  display: inline-block;
+  margin-block: calc(var(--space-12) * -1);
+  padding-block: var(--space-12);
 }
 
 /* Until a panel starts. Only when motion is allowed: otherwise it is drawn finished. */

@@ -1,15 +1,18 @@
 import {
+  GENERAL_COUNT_MS,
   GENERAL_FADE_MS,
   GENERAL_HIGHLIGHT_MS,
+  GENERAL_LINE_GAP_MS,
   HOME_ATS_CHIP_STAGGER_MS,
   HOW_FILE_SLIDE_MS,
+  HOW_SESSION_STAGGER_MS,
   SMART_PAUSE_MS,
 } from "../config";
 import { getContent } from "../content";
 import { ATS_READ, LAST_STAGE, atsFrame, atsSchedule, type AtsStage } from "./ats";
 import { HERO_MS, heroFrame } from "./general";
 import { revealDelay } from "./motion";
-import { linesFrame, linesSchedule, progress } from "./sequence";
+import { linesFrame, linesSchedule, progress, typingMs } from "./sequence";
 import { MATCH_CARD_MS, matchCardFrame } from "./smart-target";
 
 /**
@@ -128,4 +131,70 @@ export function flaggedFrame(ms: number) {
     lockedShown: ms >= flagged.end,
     noteShown: ms >= NOTE_AT,
   };
+}
+
+/* ---- 06 AutoFix: Before types, the arrow, After types, then one highlight on Approve ---- */
+
+const BEFORE_AT = afterText(text.autofix.points);
+const FIX_ARROW_AT = BEFORE_AT + typingMs(text.autofix.before.text);
+const AFTER_AT = FIX_ARROW_AT + GENERAL_FADE_MS;
+const AFTER_TYPE_AT = AFTER_AT + GENERAL_FADE_MS;
+const APPROVE_AT = AFTER_TYPE_AT + typingMs(text.autofix.after.text) + SMART_PAUSE_MS;
+export const AUTOFIX_MS = APPROVE_AT + GENERAL_HIGHLIGHT_MS;
+
+export function autofixFrame(ms: number) {
+  return {
+    beforeTypedMs: ms - BEFORE_AT,
+    arrowShown: ms >= FIX_ARROW_AT,
+    afterShown: ms >= AFTER_AT,
+    afterTypedMs: ms - AFTER_TYPE_AT,
+    highlight: ms >= APPROVE_AT && ms < AUTOFIX_MS,
+  };
+}
+
+/* ---- 07 Magic Write: the three facts type one after another, the arrow, then the bullet ---- */
+
+const facts = linesSchedule(
+  text.magicWrite.facts.map((fact) => fact.answer),
+  afterText(text.magicWrite.points),
+);
+const BULLET_AT = facts.end + GENERAL_FADE_MS;
+const BULLET_TYPE_AT = BULLET_AT + GENERAL_FADE_MS;
+export const MAGIC_WRITE_MS =
+  BULLET_TYPE_AT + typingMs(text.magicWrite.bullet.text) + GENERAL_LINE_GAP_MS;
+
+export function magicWriteFrame(ms: number) {
+  return {
+    factsTypedMs: facts.times.map(({ typeAt }) => ms - typeAt),
+    arrowShown: ms >= facts.end,
+    bulletShown: ms >= BULLET_AT,
+    bulletTypedMs: ms - BULLET_TYPE_AT,
+  };
+}
+
+/* ---- 08 Sessions, newest first: they come in oldest first, then the newest score counts up ---- */
+
+const { sessions } = text.history;
+const SESSIONS_AT = afterText(text.history.points);
+const NEWEST_AT = SESSIONS_AT + (sessions.length - 1) * HOW_SESSION_STAGGER_MS;
+const NEWEST_COUNT_AT = NEWEST_AT + GENERAL_FADE_MS;
+const NEWEST_CHANGE_AT = NEWEST_COUNT_AT + GENERAL_COUNT_MS;
+export const HISTORY_MS = NEWEST_CHANGE_AT + GENERAL_FADE_MS;
+
+/** Each session; the change is worked out from the one before it, so the two always agree. */
+export function historyFrame(ms: number) {
+  return sessions.map(({ date, score }, index) => {
+    const previous = sessions[index + 1]?.score;
+    const newest = index === 0;
+    const from = previous ?? 0;
+    return {
+      date,
+      shown: ms >= SESSIONS_AT + (sessions.length - 1 - index) * HOW_SESSION_STAGGER_MS,
+      score: newest
+        ? Math.round(from + (score - from) * progress(ms, NEWEST_COUNT_AT, GENERAL_COUNT_MS))
+        : score,
+      change: previous === undefined ? undefined : score - previous,
+      changeShown: !newest || ms >= NEWEST_CHANGE_AT,
+    };
+  });
 }

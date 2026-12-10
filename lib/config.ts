@@ -164,5 +164,8 @@ export const PRICING_CARD_STAGGER_MS = 100;
 
 /** G11 How it works: the sample file's slide into the upload box. */
 export const HOW_FILE_SLIDE_MS = 700;
+/** G11: the sessions come in this far apart; the files and the data steps this far. */
+export const HOW_SESSION_STAGGER_MS = 300;
+export const HOW_STEP_STAGGER_MS = 150;
 /** How far down the screen a section's top may be, as a share, to count as the one being read. */
 export const HOW_READING_LINE = 0.4;
