@@ -633,7 +633,6 @@
   --size-hero-toggle-phone:       2.5rem; /* 40px: its height on phones */
   --space-hero-toggle:            0.1875rem; /* 3px: from its outer edge to a tab */
   --duration-hero-slide:          200ms; /* the block slides to the picked tab */
-  --duration-hero-peek:           900ms; /* the one-time peek, out and back */
   --size-hero-upload:             12.5rem; /* 200px: the upload box, at least, from 768 up */
   --size-hero-upload-dash:        0.25rem; /* 4px: one dash of its outline */
   --space-hero-upload-dash:       0.3125rem; /* 5px: between dashes */

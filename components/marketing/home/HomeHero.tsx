@@ -83,7 +83,6 @@ export function HomeHero({
       <HeroModeToggle
         mode={mode}
         onModeChange={onModeChange}
-        titleId={`${ids}-title`}
         tabId={tabId}
         panelId={panelId}
         order={wordCount + 1}

@@ -962,7 +962,6 @@ function buildHero(tokens, css) {
   size('hero toggle', '--space-hero-toggle', 'inset', 'from its outer edge to a tab');
   const toggle = get(tokens, 'marketing site', 'hero toggle');
   section.add('--duration-hero-slide', `${get(toggle, 'slide')}ms`, 'the block slides to the picked tab');
-  section.add('--duration-hero-peek', `${get(toggle, 'peek')}ms`, 'the one-time peek, out and back');
   size('hero upload box', '--size-hero-upload', 'min height', 'the upload box, at least, from 768 up');
   size('hero upload box', '--size-hero-upload-dash', 'dash', 'one dash of its outline');
   size('hero upload box', '--space-hero-upload-dash', 'dash gap', 'between dashes');

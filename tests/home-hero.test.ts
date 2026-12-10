@@ -4,7 +4,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { nextTab, type HeroMode } from "../components/marketing/home/hero-tabs";
 import { HomeHero, heroTitleWords } from "../components/marketing/home/HomeHero";
-import { peekReducer } from "../components/marketing/home/HeroModeToggle";
 import { homeMetadata } from "../components/marketing/home/HomePage";
 import { getContent } from "../lib/content";
 import {
@@ -239,24 +238,9 @@ describe("hero General / Job-specific switch", () => {
     return at < 0 ? "" : css.slice(at, css.indexOf("\n}", at));
   };
 
-  it("peeks once: out, back, done; a cancel ends it for good", () => {
-    expect(peekReducer("waiting", "start")).toBe("out");
-    expect(peekReducer("out", "arrived")).toBe("back");
-    expect(peekReducer("back", "arrived")).toBe("done");
-    for (const peek of ["waiting", "out", "back", "done"] as const) {
-      expect(peekReducer(peek, "cancel")).toBe("done");
-    }
-    expect(peekReducer("done", "start")).toBe("done");
-    // A slide after a click is not a peek.
-    expect(peekReducer("done", "arrived")).toBe("done");
-    expect(peekReducer("waiting", "arrived")).toBe("waiting");
-  });
-
-  it("starts at rest, never peeks from Job-specific, and stays a tab list", () => {
-    expect(html("general")).toMatch(
-      /role="tablist" aria-label="[^"]+" data-mode="general" data-peek="waiting"/,
-    );
-    expect(html("jobSpecific")).toMatch(/data-mode="jobSpecific" data-peek="done"/);
+  it("stays a tab list, and tells the CSS which mode is picked", () => {
+    expect(html("general")).toMatch(/role="tablist" aria-label="[^"]+" data-mode="general"/);
+    expect(html("jobSpecific")).toMatch(/data-mode="jobSpecific"/);
     expect(html("general")).toMatch(/role="tab"[^>]*aria-selected="true"[^>]*tabindex="0"/);
     expect(html("general")).toMatch(/role="tab"[^>]*aria-selected="false"[^>]*tabindex="-1"/);
   });
@@ -272,20 +256,20 @@ describe("hero General / Job-specific switch", () => {
     expect(css).toMatch(/\.mode::after \{[^}]*var\(--size-touch-target\)/);
   });
 
-  it("keeps its colours, slides in 200ms, and peeks only when motion is welcome", () => {
-    expect(rule(".modes")).toMatch(/solid var\(--color-border-input\);/);
+  it("has a hairline border and a pale block that only a pick moves, in 200ms", () => {
+    expect(rule(".modes")).toMatch(
+      /border: var\(--border-width\) solid var\(--color-border-card\);/,
+    );
     expect(rule(".modes::before")).toMatch(/background: var\(--color-primary-container\);/);
     expect(rule(".modes::before")).toMatch(/transition: transform var\(--duration-hero-slide\)/);
     expect(rule('.mode[aria-selected="true"]')).toMatch(/var\(--color-on-primary-container\);/);
     expect(tokens).toMatch(/--duration-hero-slide: +200ms;/);
-    expect(tokens).toMatch(/--duration-hero-peek: +900ms;/);
-    // Reduced motion: globals.css takes every transition to 0ms, and the peek does not exist.
-    const outside = css.replace(
-      /\n@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}/g,
-      "",
-    );
-    expect(css).toMatch(/data-peek="out"/);
-    expect(outside).not.toMatch(/data-peek/);
+    // Still on load: the block has no animation, and its one other place is Job-specific.
+    expect(rule(".modes::before")).not.toMatch(/animation/);
+    expect(css.match(/\.modes\[[^\]]*\]::before/g)).toEqual([
+      '.modes[data-mode="jobSpecific"]::before',
+    ]);
+    expect(css + tokens + html("general")).not.toMatch(/peek/);
   });
 
   it("draws keyboard focus round the tab, with nothing to cut it down to a line", () => {
