@@ -6,6 +6,7 @@ import { metadata } from "../app/(marketing)/smart-target/page";
 import sitemap from "../app/sitemap";
 import { JobComposer } from "../components/marketing/JobComposer";
 import { SmartFree } from "../components/marketing/smart/SmartFree";
+import { SmartHero } from "../components/marketing/smart/SmartHero";
 import { SmartTargetPage } from "../components/marketing/smart/SmartTargetPage";
 import { getContent } from "../lib/content";
 import { FREE_LOCKED, FREE_OPEN } from "../lib/marketing/free-demo";
@@ -14,6 +15,7 @@ import { FINISHED } from "../lib/marketing/sequence";
 import {
   LINK_MS,
   SHOWS_MS,
+  SMART_CARD_MS,
   SMART_FREE_MS,
   SMART_FREE_TIMES,
   SMART_HERO_MS,
@@ -75,20 +77,17 @@ describe("G3 What Free shows: tier gating (PRD Section 12.2, FR-36)", () => {
 });
 
 describe("G3 sequences", () => {
-  it("hero: the job types, the pointer picks From a link, the link types, then the card plays", () => {
+  it("hero composer: the job types, the pointer picks From a link, the link types, the helper line", () => {
     const frames = moments(SMART_HERO_MS).map((ms) => smartHeroFrame(ms));
     expect(runs(frames.map((frame) => frame.composer.source))).toEqual(["paste", "link"]);
     expect(runs(frames.map((frame) => frame.composer.pointer.shown))).toEqual([false, true, false]);
     const paste = frames.filter((frame) => frame.composer.source === "paste");
     expect(paste.at(-1)?.composer.typed).toBe(text.hero.sampleJob);
-    for (const frame of frames) {
-      // The card waits for the link, and its keywords for the score.
-      if (frame.cardShown) expect(frame.composer.helperShown).toBe(true);
-      if (frame.track > 0) expect(frame.cardShown).toBe(true);
-      if (frame.found > 0) expect(frame.score).toBe(71);
-      if (frame.missing > 0) expect(frame.found).toBe(4);
+    // Two or three short lines, so it finishes quickly.
+    expect(text.hero.sampleJob.split("\n")).toHaveLength(3);
+    for (const { composer } of frames) {
+      if (composer.helperShown) expect(composer.typed).toBe(text.hero.sampleLink);
     }
-    expect(runs(frames.map((frame) => frame.highlight))).toEqual([false, true, false]);
     expect(smartHeroFrame(FINISHED)).toMatchObject({
       composer: { source: "link", typed: text.hero.sampleLink, helperShown: true },
       score: 71,
@@ -96,6 +95,39 @@ describe("G3 sequences", () => {
       missing: 3,
       highlight: false,
     });
+  });
+
+  it("hero card: plays from load beside the typing, ring then Found then Missing, in about 2 seconds", () => {
+    // It starts with the composer, not after it.
+    expect(smartHeroFrame(100).score).toBeGreaterThan(0);
+    expect(SMART_CARD_MS).toBeGreaterThan(1800);
+    expect(SMART_CARD_MS).toBeLessThan(2300);
+    expect(smartHeroFrame(SMART_CARD_MS)).toMatchObject({
+      score: 71,
+      found: 4,
+      missing: 3,
+      composer: { source: "paste" },
+    });
+    const frames = moments(SMART_HERO_MS).map((ms) => smartHeroFrame(ms));
+    for (const frame of frames) {
+      if (frame.found > 0) expect(frame.score).toBe(71);
+      if (frame.missing > 0) expect(frame.found).toBe(4);
+      // The tab change leaves the card as it is.
+      if (frame.composer.source === "link") {
+        expect([frame.score, frame.found, frame.missing]).toEqual([71, 4, 3]);
+      }
+    }
+    expect(runs(frames.map((frame) => frame.highlight))).toEqual([false, true, false]);
+  });
+
+  it("hero card: its text and headings are there from the first paint; only the ring and rows wait", () => {
+    const hero = html(createElement(SmartHero));
+    const card = hero.slice(hero.indexOf(text.match.label));
+    expect(card).not.toContain('data-shown="false"');
+    expect(card.match(/data-reveal="waiting"/g)).toHaveLength(3);
+    expect(card).toMatch(/class="[^"]*ring[^"]*" data-reveal="waiting"/);
+    expect(card.match(/<ul class="[^"]*" data-reveal="waiting"/g)).toHaveLength(2);
+    expect(card).toContain(`>${text.match.status}<`);
   });
 
   it("paste a link: link, helper, arrow, job, its lines, tints one by one, caption, logos", () => {

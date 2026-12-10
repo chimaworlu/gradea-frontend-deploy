@@ -16,16 +16,18 @@ const { hero: text, match } = getContent("marketing/smart-target");
 
 /**
  * G3 Hero: the title and the homepage's Job-specific composer on the left, the sample match card
- * on the right (G3 notes, "Hero"). Plays once when about half visible: a sample job types in, the
- * picture's pointer picks From a link, a sample link types in, then the card's ring fills to 71
- * and its keywords come in. The samples are placeholders, so the fields are always empty. Using
- * the composer stops it: the fields go back to their own placeholders and the card is finished.
+ * on the right (G3 notes, "Hero"). On load, once, two things play at the same time. The card's ring
+ * fills to 71 and its keywords come in, in about 2 seconds; its text is there from the first paint,
+ * so it never looks empty. In the composer a short sample job types in, the picture's pointer picks
+ * From a link and a sample link types in. The samples are placeholders, so the fields are always
+ * empty. Using the composer stops it: the fields go back to their own placeholders and the card is
+ * finished. The tabs never touch the card.
  * Reduced motion: no demo, the card finished, the tabs work by click.
  */
 export function SmartHero() {
   const box = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
-  const { ms, waiting, finish } = useSequence(box, SMART_HERO_MS);
+  const { ms, waiting, finish } = useSequence(box, SMART_HERO_MS, { onLoad: true });
   const [used, setUsed] = useState(false);
   const frame = smartHeroFrame(ms);
   const demo = used || reduced || waiting ? null : frame.composer;
@@ -55,11 +57,13 @@ export function SmartHero() {
             <p className={layout.cardNote}>{match.note}</p>
           </div>
           <p className={styles.job}>{match.job}</p>
-          {/* Empty until its turn, so no 0 waits there while the job types. */}
-          <div className={layout.cardBody} data-reveal={frame.cardShown ? reveal : "waiting"}>
+          <div className={layout.cardBody}>
             <div className={layout.grade}>
-              <SampleRing score={frame.score} track={frame.track} final={match.score} />
-              <div className={layout.status} data-shown={frame.statusShown}>
+              {/* Not drawn until it has something to show: no bare 0 and no stray tick. */}
+              <div className={styles.ring} data-reveal={frame.score === 0 ? "waiting" : reveal}>
+                <SampleRing score={frame.score} track={frame.track} final={match.score} />
+              </div>
+              <div>
                 <p className={layout.statusTitle}>{match.status}</p>
                 <p className={layout.statusLine}>{match.detail}</p>
               </div>
@@ -68,6 +72,8 @@ export function SmartHero() {
               found={frame.found}
               missing={frame.missing}
               highlight={frame.highlight}
+              headingsStay
+              waiting={waiting}
             />
           </div>
         </div>

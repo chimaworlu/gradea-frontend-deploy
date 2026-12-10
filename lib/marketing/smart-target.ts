@@ -38,18 +38,24 @@ function keywordsAt(ms: number, at: number) {
 const KEYWORDS_MS =
   (match.found.length + match.missing.length) * GENERAL_BAR_STAGGER_MS + GENERAL_FADE_MS;
 
-/* ---- Hero: the job types, the pointer picks From a link, the link types, the card plays ---- */
+/* ---- Hero, two things at once from load: the card plays, and the composer types ---- */
 
+/** The card, about 2 seconds: the ring, the Found rows, the Missing rows, then one highlight. */
+const CARD_KEYWORDS_AT = GENERAL_COUNT_MS;
+const CARD_HIGHLIGHT_AT = CARD_KEYWORDS_AT + KEYWORDS_MS;
+/** When the card's rows are all in, for the tests. */
+export const SMART_CARD_MS = CARD_HIGHLIGHT_AT;
+
+/** The composer: the job types, the pointer picks From a link, the link types. */
 const JOB_AT = GENERAL_FADE_MS;
 const TAB_POINTER_AT = JOB_AT + typingMs(hero.sampleJob) + SMART_PAUSE_MS;
 const TAB_CLICK_AT = TAB_POINTER_AT + GENERAL_POINTER_MS;
 const LINK_AT = TAB_CLICK_AT + GENERAL_FADE_MS;
 const HELPER_AT = LINK_AT + typingMs(hero.sampleLink);
-const CARD_AT = HELPER_AT + GENERAL_FADE_MS;
-const CARD_STATUS_AT = CARD_AT + GENERAL_TRACK_MS + GENERAL_COUNT_MS;
-const CARD_KEYWORDS_AT = CARD_STATUS_AT + GENERAL_FADE_MS;
-const CARD_HIGHLIGHT_AT = CARD_KEYWORDS_AT + KEYWORDS_MS;
-export const SMART_HERO_MS = CARD_HIGHLIGHT_AT + GENERAL_HIGHLIGHT_MS;
+export const SMART_HERO_MS = Math.max(
+  CARD_HIGHLIGHT_AT + GENERAL_HIGHLIGHT_MS,
+  HELPER_AT + GENERAL_FADE_MS,
+);
 
 export function smartHeroFrame(ms: number) {
   const source: "paste" | "link" = ms >= TAB_CLICK_AT ? "link" : "paste";
@@ -66,10 +72,8 @@ export function smartHeroFrame(ms: number) {
         pressed: ms >= TAB_CLICK_AT && ms < TAB_CLICK_AT + GENERAL_PRESS_MS,
       },
     },
-    cardShown: ms >= CARD_AT,
-    track: progress(ms, CARD_AT, GENERAL_TRACK_MS),
-    score: counted(match.score, ms, CARD_AT + GENERAL_TRACK_MS),
-    statusShown: ms >= CARD_STATUS_AT,
+    track: progress(ms, 0, GENERAL_TRACK_MS),
+    score: counted(match.score, ms, 0),
     ...keywordsAt(ms, CARD_KEYWORDS_AT),
     highlight: ms >= CARD_HIGHLIGHT_AT && ms < CARD_HIGHLIGHT_AT + GENERAL_HIGHLIGHT_MS,
   };

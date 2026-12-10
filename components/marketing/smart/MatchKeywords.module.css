@@ -67,3 +67,9 @@
 .column[data-highlight="true"] .word {
   background: var(--color-on-dark-amber-chip-fill);
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .list[data-reveal="waiting"] {
+    opacity: 0;
+  }
+}

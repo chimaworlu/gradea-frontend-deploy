@@ -8,8 +8,13 @@
   letter-spacing: var(--font-title-medium-letter-spacing);
 }
 
-/* Until the demo starts, the field's own placeholder waits, so it does not flash first. */
+/* Until they start, the ring waits with its space kept, and so does the field's own placeholder,
+   so it does not flash first. */
 @media (prefers-reduced-motion: no-preference) {
+  .ring[data-reveal="waiting"] {
+    opacity: 0;
+  }
+
   .composer[data-reveal="waiting"] textarea::placeholder {
     color: transparent;
   }
