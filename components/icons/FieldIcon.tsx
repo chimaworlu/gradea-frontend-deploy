@@ -36,7 +36,16 @@ export type FieldIconName =
   | "paperclip"
   | "link"
   | "arrowRight"
-  | "rotateCcw";
+  | "rotateCcw"
+  | "chartColumn"
+  | "penLine"
+  | "target"
+  | "trendingUp"
+  | "graduationCap"
+  | "briefcase"
+  | "users"
+  | "refreshCw"
+  | "shield";
 
 /**
  * Lucide outline icons at 1.5px stroke (design tokens "icons"): eye, eye-off, chevron-down,
@@ -44,7 +53,8 @@ export type FieldIconName =
  * ellipsis, layout-dashboard, download, message-square, history, user, credit-card, shield-check,
  * undo-2, chevron-right, chevron-left, sparkles, pause, plus, minus, menu,
  * paperclip, link, arrow-right
- * and rotate-ccw.
+ * rotate-ccw, chart-no-axes-column, pen-line, target, trending-up, graduation-cap, briefcase, users
+ * refresh-cw and shield.
  * Decorative only: the control around an icon carries the accessible name.
  */
 export function FieldIcon({ name, className }: { name: FieldIconName; className?: string }) {
@@ -73,6 +83,64 @@ export function FieldIcon({ name, className }: { name: FieldIconName; className?
           <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" />
           <path d="m2 2 20 20" />
         </>
+      )}
+      {name === "chartColumn" && (
+        <>
+          <path d="M18 20V10" />
+          <path d="M12 20V4" />
+          <path d="M6 20v-6" />
+        </>
+      )}
+      {name === "penLine" && (
+        <>
+          <path d="M12 20h9" />
+          <path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z" />
+        </>
+      )}
+      {name === "target" && (
+        <>
+          <circle cx="12" cy="12" r="10" />
+          <circle cx="12" cy="12" r="6" />
+          <circle cx="12" cy="12" r="2" />
+        </>
+      )}
+      {name === "trendingUp" && (
+        <>
+          <path d="M16 7h6v6" />
+          <path d="m22 7-8.5 8.5-5-5L2 17" />
+        </>
+      )}
+      {name === "graduationCap" && (
+        <>
+          <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" />
+          <path d="M22 10v6" />
+          <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" />
+        </>
+      )}
+      {name === "briefcase" && (
+        <>
+          <path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+          <rect width="20" height="14" x="2" y="6" rx="2" />
+        </>
+      )}
+      {name === "users" && (
+        <>
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </>
+      )}
+      {name === "refreshCw" && (
+        <>
+          <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+          <path d="M21 3v5h-5" />
+          <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+          <path d="M8 16H3v5" />
+        </>
+      )}
+      {name === "shield" && (
+        <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
       )}
       {name === "chevronDown" && <path d="m6 9 6 6 6-6" />}
       {name === "chevronUp" && <path d="m18 15-6-6-6 6" />}

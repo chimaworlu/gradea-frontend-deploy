@@ -1,0 +1,839 @@
+/* G8 About, batch 1. Token variables only. Stacked on phones; side by side from 1024 (64rem). */
+
+.icon {
+  flex-shrink: 0;
+  width: var(--size-icon);
+  height: var(--size-icon);
+}
+
+/* ---- Hero: the four step pills under the line, and the card's way in ---- */
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin: var(--space-24) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pill {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: var(--space-32);
+  padding: 0 var(--space-12);
+  border: var(--border-width) solid var(--color-border-card);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container-lowest);
+  color: var(--color-on-surface);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-large-letter-spacing);
+  white-space: nowrap;
+}
+
+.pillNumber {
+  color: var(--color-border-input);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The first step, where the sample card is: ink, as drawn. */
+.pill[data-first="true"] {
+  border-color: var(--color-on-surface);
+  background: var(--color-on-surface);
+  color: var(--color-on-dark-text);
+}
+
+.pill[data-first="true"] .pillNumber {
+  color: var(--color-on-dark-muted-text);
+}
+
+.cardIn {
+  transition:
+    opacity var(--duration-medium) var(--easing-standard),
+    transform var(--duration-medium) var(--easing-standard);
+}
+
+.cardIn[data-shown="false"] {
+  opacity: 0;
+  transform: translateY(var(--space-24));
+}
+
+/* ---- Why I built it: the story, and the CV cards beside it ---- */
+
+.why {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-48);
+  align-items: start;
+}
+
+@media (width >= 64rem) {
+  .why {
+    grid-template-columns: minmax(0, 35fr) minmax(0, 31fr);
+    gap: var(--space-64);
+  }
+}
+
+.story p,
+.story h2 {
+  margin: 0;
+}
+
+.label {
+  color: var(--color-on-surface-variant);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-large-letter-spacing);
+}
+
+.story .storyTitle {
+  margin-top: var(--space-12);
+  color: var(--color-on-surface);
+  font: var(--font-headline-large);
+  letter-spacing: var(--font-headline-large-letter-spacing);
+  text-wrap: balance;
+}
+
+.story .paragraph {
+  margin-top: var(--space-16);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-lead);
+  letter-spacing: var(--font-body-lead-letter-spacing);
+  text-wrap: pretty;
+}
+
+.story .storyTitle + .paragraph {
+  margin-top: var(--space-24);
+}
+
+/* The stack is 24rem wide at most and shrinks with the screen. Each card is a fixed share of it,
+   and steps right by half of what is left, so three cards always span the box in the same order. */
+.stackBox {
+  justify-self: center;
+  width: min(24rem, 100%);
+}
+
+.stack {
+  --cv-width: min(16rem, 100% - var(--space-32) * 2);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.cv {
+  position: relative;
+  z-index: var(--card);
+  grid-area: 1 / 1;
+  align-self: start;
+  width: var(--cv-width);
+  margin-top: calc(var(--card) * var(--space-32));
+  margin-left: calc(var(--card) * (100% - var(--cv-width)) / 2);
+  padding: var(--space-16);
+  border: var(--border-width) solid var(--color-border-card);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container-lowest);
+  box-shadow: var(--shadow-floating);
+  transition:
+    opacity var(--duration-medium) var(--easing-standard),
+    transform var(--duration-medium) var(--easing-standard);
+}
+
+@media (width >= 40rem) {
+  .cv {
+    margin-top: calc(var(--card) * var(--space-48));
+    padding: var(--space-24);
+  }
+}
+
+/* Each card slides in from the left and settles; it does not move again. */
+.cv[data-shown="false"] {
+  opacity: 0;
+  transform: translateX(calc(var(--space-24) * -1));
+}
+
+.cv p {
+  margin: 0;
+}
+
+.cvName {
+  color: var(--color-on-surface);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--font-label-large-letter-spacing);
+}
+
+.cv .cvCaption {
+  margin-top: var(--space-8);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-extra-small);
+  letter-spacing: var(--font-body-extra-small-letter-spacing);
+}
+
+.cvLines {
+  display: grid;
+  gap: var(--space-12);
+  margin-top: var(--space-16);
+}
+
+/* A line fills in from the left, as if the CV were being written for the job. */
+.cvLine {
+  width: calc(var(--line) * 100%);
+  height: calc(var(--border-width-selected) * 3);
+  border-radius: var(--radius-sm);
+  background: var(--color-border-card);
+  transform-origin: left;
+  transition: transform var(--duration-medium) var(--easing-standard);
+}
+
+.cvLine[data-shown="false"] {
+  transform: scaleX(0);
+}
+
+.cv .cvScore {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-16);
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-sm);
+  background: var(--color-secondary-container);
+  color: var(--color-on-secondary-container);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--font-label-large-letter-spacing);
+  transition: opacity var(--duration-medium) var(--easing-standard);
+}
+
+.cvScore[data-shown="false"] {
+  opacity: 0;
+}
+
+.cvCheck {
+  width: var(--space-16);
+  height: var(--space-16);
+}
+
+/* ---- What Gradea does: the dark band and its four steps ---- */
+
+.band {
+  padding: var(--space-32) var(--space-16);
+  border-radius: var(--radius-lg);
+  background: var(--gradient-hero);
+  color: var(--color-on-dark-text);
+}
+
+@media (width >= 40rem) {
+  .band {
+    padding: var(--space-48);
+  }
+}
+
+.band h2,
+.band h3,
+.band p {
+  margin: 0;
+}
+
+.bandTitle {
+  color: var(--color-on-dark-text);
+  font: var(--font-headline-large);
+  letter-spacing: var(--font-headline-large-letter-spacing);
+}
+
+.band .bandLine {
+  margin-top: var(--space-8);
+  color: var(--color-on-dark-muted-text);
+  font: var(--font-body-lead);
+  letter-spacing: var(--font-body-lead-letter-spacing);
+}
+
+.steps,
+.audiences {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps {
+  gap: var(--space-32);
+  margin-top: var(--space-32);
+}
+
+@media (width >= 40rem) {
+  .steps,
+  .audiences {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .steps {
+    margin-top: var(--space-48);
+  }
+}
+
+@media (width >= 64rem) {
+  .steps,
+  .audiences {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.stepHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.stepIcon,
+.audienceIcon {
+  display: grid;
+  place-items: center;
+  width: calc(var(--space-32) + var(--space-8));
+  height: calc(var(--space-32) + var(--space-8));
+  border-radius: var(--radius-full);
+}
+
+.stepIcon {
+  background: var(--color-surface-container-lowest);
+  color: var(--color-on-surface);
+}
+
+.stepNumber {
+  color: var(--color-on-dark-muted-text);
+  font: var(--font-label-large);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--font-label-large-letter-spacing);
+}
+
+.band .stepName {
+  margin-top: var(--space-16);
+  font: var(--font-title-large);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--font-title-large-letter-spacing);
+}
+
+.band .stepText {
+  margin-top: var(--space-8);
+  color: var(--color-on-dark-muted-text);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+  text-wrap: pretty;
+}
+
+/* Underlined as drawn, and more strongly on hover (G8 notes). The padding makes a 44 tap area
+   without taking more room than the words. */
+.stepLink {
+  display: inline-block;
+  margin-top: var(--space-4);
+  padding-block: var(--space-12);
+  color: var(--color-on-dark-text);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-large-letter-spacing);
+  text-decoration: underline;
+  text-decoration-color: var(--color-on-dark-muted-text);
+  text-underline-offset: var(--space-4);
+  transition: text-decoration-color var(--duration-fast) var(--easing-standard);
+}
+
+.stepLink:hover {
+  text-decoration-color: var(--color-on-dark-text);
+  text-decoration-thickness: var(--border-width-selected);
+}
+
+.stepLink:focus-visible {
+  border-radius: var(--radius-sm);
+  outline: var(--border-width-selected) solid var(--color-focus-ring-on-dark);
+  outline-offset: var(--border-width-selected);
+}
+
+/* ---- Who Gradea is for: four flat white cards ---- */
+
+.audiences {
+  gap: var(--space-24);
+}
+
+.audience {
+  padding: var(--space-24);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container-lowest);
+}
+
+.audience h3,
+.audience p {
+  margin: 0;
+}
+
+/* Navy, the one accent: amber means flagged, so it is never a decoration (design rules 2). */
+.audienceIcon {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.audience .audienceName {
+  margin-top: var(--space-24);
+  color: var(--color-on-surface);
+  font: var(--font-title-medium);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--font-title-medium-letter-spacing);
+}
+
+.audience .audienceText {
+  margin-top: var(--space-8);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+  text-wrap: pretty;
+}
+
+/* ---- How we score: the text, and the dark panel of bars beside it ---- */
+
+.score {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-32);
+  align-items: center;
+}
+
+@media (width >= 64rem) {
+  .score {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+    gap: var(--space-64);
+  }
+}
+
+.scoreText h2,
+.scoreText p {
+  margin: 0;
+}
+
+.scoreTitle {
+  color: var(--color-on-surface);
+  font: var(--font-headline-large);
+  letter-spacing: var(--font-headline-large-letter-spacing);
+}
+
+.scoreText .scoreLine {
+  margin-top: var(--space-16);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-lead);
+  letter-spacing: var(--font-body-lead-letter-spacing);
+  text-wrap: pretty;
+}
+
+.scoreText .scoreLevel {
+  margin-top: var(--space-16);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+.scorePanel {
+  padding: var(--space-24) var(--space-16);
+  border-radius: var(--radius-lg);
+  background: var(--gradient-hero);
+  color: var(--color-on-dark-text);
+}
+
+@media (width >= 40rem) {
+  .scorePanel {
+    padding: var(--space-32);
+  }
+}
+
+.scoreRows {
+  display: grid;
+  gap: var(--space-24);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scoreRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-8) var(--space-16);
+  align-items: baseline;
+  transition: opacity var(--duration-medium) var(--easing-standard);
+}
+
+.scoreName {
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-large-letter-spacing);
+}
+
+.scoreValue {
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--font-label-large-letter-spacing);
+}
+
+.scoreTrack {
+  grid-column: 1 / -1;
+  height: calc(var(--border-width-selected) * 3);
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--color-on-dark-track);
+}
+
+/* The width follows the counted value every frame, so it has no transition of its own. */
+.scoreFill {
+  display: block;
+  width: var(--bar);
+  height: 100%;
+  border-radius: var(--radius-sm);
+  background: var(--color-on-dark-blue);
+}
+
+/* As drawn: amber for the flagged rows, green for the strong ones, blue for the job. The number
+   and the question say it too, never the colour alone. */
+.scoreRow[data-tone="flagged"] .scoreFill {
+  background: var(--color-on-dark-amber);
+}
+
+.scoreRow[data-tone="strong"] .scoreFill {
+  background: var(--color-on-dark-green);
+}
+
+.scoreQuestion {
+  grid-column: 1 / -1;
+  color: var(--color-on-dark-muted-text);
+  font: var(--font-body-extra-small);
+  letter-spacing: var(--font-body-extra-small-letter-spacing);
+}
+
+.scoreBody .jobLabel {
+  margin: var(--space-24) 0;
+  padding-top: var(--space-24);
+  border-top: var(--border-width) solid var(--color-on-dark-track);
+  color: var(--color-on-dark-muted-text);
+  font: var(--font-body-extra-small);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-body-extra-small-letter-spacing);
+  transition: opacity var(--duration-medium) var(--easing-standard);
+}
+
+.scoreRow[data-shown="false"],
+.jobLabel[data-shown="false"] {
+  opacity: 0;
+}
+
+/* ---- What we believe: large Lora lines, each under a rule that draws from the left ---- */
+
+.beliefs {
+  margin: 0;
+  padding: 0;
+  border-bottom: var(--border-width) solid var(--color-on-surface-variant);
+  list-style: none;
+}
+
+.belief {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+  padding-block: var(--space-16);
+}
+
+.belief::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--border-width);
+  background: var(--color-on-surface-variant);
+  content: "";
+  transform-origin: left;
+  transition: transform var(--duration-score) var(--easing-standard);
+  transition-delay: inherit;
+}
+
+/* The first rule is the strong one, as drawn. */
+.belief:first-child::before {
+  height: var(--border-width-selected);
+  background: var(--color-on-surface);
+}
+
+@media (width >= 48rem) {
+  .belief {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-32);
+    align-items: baseline;
+  }
+}
+
+.belief p {
+  margin: 0;
+}
+
+.statement {
+  color: var(--color-on-surface);
+  font: var(--font-headline-medium);
+  letter-spacing: var(--font-headline-medium-letter-spacing);
+}
+
+.beliefText {
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-lead);
+  letter-spacing: var(--font-body-lead-letter-spacing);
+}
+
+/* ---- What we promise: ticks and lines, then the Privacy link ---- */
+
+.promises {
+  display: grid;
+  gap: var(--space-16);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.promise {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}
+
+.tick {
+  flex-shrink: 0;
+  width: var(--size-icon);
+  height: var(--size-icon);
+  margin-top: calc((var(--font-body-medium-line-height) - var(--size-icon)) / 2);
+  color: var(--color-success);
+}
+
+.privacy {
+  margin: var(--space-24) 0 0;
+  font: var(--font-body-small);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+/* A 44 tap area that takes no more room than the words. */
+.privacy a {
+  display: inline-block;
+  margin-block: calc(var(--space-12) * -1);
+  padding-block: var(--space-12);
+}
+
+/* ---- Who is behind it: the founder card ---- */
+
+.founder {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-24);
+  align-items: center;
+  padding: var(--space-24) var(--space-16);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-container-lowest);
+}
+
+@media (width >= 40rem) {
+  .founder {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--space-32);
+    padding: var(--space-48);
+  }
+}
+
+/* An avatar, so round (design-system-rules section 5). */
+.photo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--space-64);
+  height: var(--space-64);
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-border-input);
+}
+
+@media (width >= 40rem) {
+  .photo {
+    width: var(--space-96);
+    height: var(--space-96);
+  }
+}
+
+.photoIcon {
+  width: 40%;
+  height: 40%;
+}
+
+.photoImage {
+  object-fit: cover;
+}
+
+.founderText h2,
+.founderText p {
+  margin: 0;
+}
+
+.founderLabel {
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-extra-small);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-body-extra-small-letter-spacing);
+}
+
+.founderText .founderName {
+  margin-top: var(--space-4);
+  color: var(--color-on-surface);
+  font: var(--font-headline-large);
+  letter-spacing: var(--font-headline-large-letter-spacing);
+}
+
+.founderText .founderRole {
+  margin-top: var(--space-8);
+  color: var(--color-on-surface);
+  font: var(--font-title-medium);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--font-title-medium-letter-spacing);
+}
+
+.founderText .founderTitle,
+.founderText .founderPlace {
+  margin-top: var(--space-4);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}
+
+.founderText .founderPlace {
+  color: var(--color-border-input);
+}
+
+/* Phones: the buttons drop under the text, lined up with it. */
+.founderLinks {
+  display: flex;
+  grid-column: 2;
+  gap: var(--space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (width >= 40rem) {
+  .founderLinks {
+    grid-column: 3;
+  }
+}
+
+.founderLink {
+  display: grid;
+  place-items: center;
+  width: var(--size-touch-target);
+  height: var(--size-touch-target);
+  border: var(--border-width) solid var(--color-border-card);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  transition: border-color var(--duration-fast) var(--easing-standard);
+}
+
+.founderLink:hover {
+  border-color: var(--color-on-surface);
+}
+
+/* ---- Community: one white band, the button at its end ---- */
+
+.community {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  align-items: flex-start;
+  padding: var(--space-32) var(--space-16);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-container-lowest);
+}
+
+@media (width >= 48rem) {
+  .community {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-48);
+  }
+}
+
+.community h2,
+.community p {
+  margin: 0;
+}
+
+.community .communityTitle {
+  margin-top: var(--space-8);
+  color: var(--color-on-surface);
+  font: var(--font-title-large);
+  font-size: var(--font-headline-small-size);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--font-title-large-letter-spacing);
+}
+
+.community .communityLine {
+  margin-top: var(--space-8);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-lead);
+  letter-spacing: var(--font-body-lead-letter-spacing);
+}
+
+.channel {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-button-marketing);
+  padding: 0 var(--space-24);
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-large-letter-spacing);
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--easing-standard);
+}
+
+.channel:hover {
+  background: var(--color-primary-hover);
+  text-decoration: none;
+}
+
+.channel:active {
+  background: var(--color-primary-pressed);
+}
+
+/* Phones: at least 44 to tap, as the final CTA button. */
+@media (width < 40rem) {
+  .channel {
+    min-height: var(--size-touch-target);
+  }
+}
+
+/* Until a panel starts. Only when motion is allowed: otherwise it is drawn finished. */
+@media (prefers-reduced-motion: no-preference) {
+  .cardIn[data-reveal="waiting"],
+  .stack[data-reveal="waiting"],
+  .scoreBody[data-reveal="waiting"] {
+    opacity: 0;
+  }
+
+  /* A rule draws from the left as its row fades in (RevealGroup sets the row's delay). */
+  [data-reveal-group="waiting"] .belief::before {
+    transform: scaleX(0);
+  }
+}

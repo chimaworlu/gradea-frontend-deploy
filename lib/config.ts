@@ -169,5 +169,26 @@ export const HOW_SESSION_STAGGER_MS = 300;
 export const HOW_STEP_STAGGER_MS = 150;
 /** G11: once every file has loaded or failed, the page's script has this long to start. */
 export const HOW_SCRIPT_WAIT_MS = 3000;
+
+/** G8 About: the hero text and its four step pills, this far apart. */
+export const ABOUT_HERO_STAGGER_MS = 100;
+/** G8 Why I built it: its label, line and paragraphs, this far apart. */
+export const ABOUT_TEXT_STAGGER_MS = 150;
+/** G8: one CV card lands this long after the one before it. */
+export const ABOUT_CARD_STAGGER_MS = 250;
+/** G8: a CV card's grey lines fill in, top to bottom, this far apart. */
+export const ABOUT_LINE_STAGGER_MS = 50;
+/** G8: the steps of What Gradea does and the Who Gradea is for cards, this far apart. */
+export const ABOUT_CARD_ROW_STAGGER_MS = 100;
+/** G8 How we score: one row of the dark panel appears this long after the one before. */
+export const ABOUT_SCORE_ROW_STAGGER_MS = 300;
+/** G8 What we believe: one row, and the rule above it, this long after the one before. */
+export const ABOUT_BELIEF_STAGGER_MS = 300;
+/**
+ * G8 Who is behind it: the founder's photo. Until there is one the frame shows a neutral photo
+ * icon. To show it, add the image to public/marketing/ and put its path here, for example
+ * "/marketing/founder.jpg". Nothing else changes.
+ */
+export const ABOUT_FOUNDER_PHOTO: string | null = null;
 /** How far down the screen a section's top may be, as a share, to count as the one being read. */
 export const HOW_READING_LINE = 0.4;
