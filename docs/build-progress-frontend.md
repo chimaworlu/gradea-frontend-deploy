@@ -221,6 +221,8 @@ Noted 10 December 2026 on branch `feat/phase-9-pricing` (local, not yet on `orig
 - ✅ **Temporary destinations:** Get PRO, Start free, the final button and Contact us go to Contact, which does not exist yet.
 - ✅ **Search basics:** the notes' title and description, canonical address, FAQ data, the shared share image, and the page is in the sitemap.
 - ✅ **Checked** at 320, 375, 390, 768, 1024 and 1440: no sideways scroll; the compare table keeps three columns and no feature name takes more than two lines.
+- ✅ **No USSD** (12 Dec): Bachs is now the payment provider and does not take USSD, so the page says naira is paid by card or bank transfer and dollars by card, in How paying works, the FAQ (and its FAQ data) and the page description. A test checks that no marketing content file mentions USSD. The homepage had no mention. The G4, marketing pricing and marketing site notes say the same.
+- ⚠️ **USSD is still in the rules and specs:** `.claude/rules/money-and-billing.md`, `.claude/rules/testing.md`, the PRD (FR-41) and SRS copies, and the F7 Cancel renewal notes (an app screen). Left as they are, as asked; they change with Privacy and Terms, the specs in the backend masters.
 - ⚠️ **Build Plan items to tick**, in the backend master, Phase 9:
   - "Pages per PRD Section 24": the Pricing page (G4) is built, with G1, G2 and G3. Privacy, Terms, Contact, About and 404 are not. "Shared design with the in-app plan picker" waits for the picker (Phase 7).
   - "NGN/USD toggle on the Pricing section": built on the homepage and G4; not yet wired to the Phase 7 location service, so it cannot be ticked.

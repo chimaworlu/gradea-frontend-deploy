@@ -162,7 +162,7 @@ describe("G4 page", () => {
   it("uses the exact answers, all closed, with the same ones in the FAQ data", () => {
     const answers = [
       "Yes, to start. Free gives you 5 General scans and 1 Smart Target scan a month.",
-      "In naira: card, bank transfer or USSD. In dollars: card.",
+      "In naira: card or bank transfer. In dollars: card.",
       "Naira plans do not. In dollars, Monthly and 3-Month renew automatically. Day Pass and Weekly never renew.",
       "No. Purchases are non-refundable, so try Free first. If you cancel a renewal, you keep PRO until the period you paid for ends.",
       "You get 24 hours to download your work. After that your account goes back to Free.",
@@ -175,6 +175,14 @@ describe("G4 page", () => {
     const data = /<script type="application\/ld\+json">(.*?)<\/script>/.exec(page)?.[1] ?? "";
     expect(data.match(/"@type":"Question"/g)).toHaveLength(7);
     expect(data).not.toContain("launch offer");
+  });
+
+  it("names only the ways Bachs takes: card or bank transfer in naira, card in dollars", () => {
+    expect(page).toContain("Pay by card or bank transfer.");
+    const marketing = readdirSync("content/marketing").map((file) =>
+      readFileSync(`content/marketing/${file}`, "utf8"),
+    );
+    expect([page, ...marketing].filter((words) => /ussd/i.test(words))).toEqual([]);
   });
 
   it("sends every button to Contact until the app is linked, each Get PRO naming its plan", () => {
@@ -196,7 +204,7 @@ describe("G4 page", () => {
   it("has the title, description, address and share image from the notes; Pricing is the active link", () => {
     expect(metadata.title).toBe("Pricing | Gradea");
     expect(metadata.description).toBe(
-      "Start free. Upgrade for a day, a week or longer. Pay in naira by card, transfer or USSD, or in dollars by card.",
+      "Start free. Upgrade for a day, a week or longer. Pay in naira by card or bank transfer, or in dollars by card.",
     );
     expect(metadata.alternates).toEqual({ canonical: "/pricing" });
     expect(metadata.openGraph).toMatchObject({ images: [{ url: SHARE_IMAGE.url }] });

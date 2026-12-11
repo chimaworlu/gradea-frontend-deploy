@@ -3,7 +3,7 @@
   "title": "Pricing page",
   "meta": {
     "title": "Pricing | Gradea",
-    "description": "Start free. Upgrade for a day, a week or longer. Pay in naira by card, transfer or USSD, or in dollars by card.",
+    "description": "Start free. Upgrade for a day, a week or longer. Pay in naira by card or bank transfer, or in dollars by card.",
     "shareImageAlt": "Gradea. Find out exactly what's holding your CV back."
   },
   "hero": {
@@ -84,7 +84,7 @@
         "title": "In naira",
         "who": "For users in Nigeria",
         "lines": [
-          "Pay by card, bank transfer or USSD.",
+          "Pay by card or bank transfer.",
           "One payment per plan, with no auto-renew.",
           "Pay again only when you want more time."
         ]
@@ -118,7 +118,7 @@
       },
       {
         "question": "What can I pay with?",
-        "answer": "In naira: card, bank transfer or USSD. In dollars: card.",
+        "answer": "In naira: card or bank transfer. In dollars: card.",
         "onlyWithOffer": false
       },
       {
