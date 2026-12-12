@@ -53,9 +53,9 @@
     },
     {
       "id": "we-never-train-models-on-your-cv",
-      "title": "We never train models on your CV",
+      "title": "We never use your CV to train AI models",
       "paragraphs": [
-        "We never use your CV or job descriptions to train or fine-tune any AI model. Before an AI provider reads your CV, your name, email, phone number, address and links are removed."
+        "We never use your CV to train AI models. We never use the job description to train AI models. Before an AI provider reads your CV, your name, email, phone number, address and links are removed."
       ]
     },
     {

@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -48,8 +48,8 @@ const COPY: Record<string, string[]> = {
     "Some of these services are outside Nigeria, so your data may be processed in other countries.",
     "If we change a service, we update this page.",
   ],
-  "We never train models on your CV": [
-    "We never use your CV or job descriptions to train or fine-tune any AI model. Before an AI provider reads your CV, your name, email, phone number, address and links are removed.",
+  "We never use your CV to train AI models": [
+    "We never use your CV to train AI models. We never use the job description to train AI models. Before an AI provider reads your CV, your name, email, phone number, address and links are removed.",
   ],
   "How long we keep it": [
     "We don't keep your original file.",
@@ -148,9 +148,46 @@ describe("G5 training wording on every page (G5 notes, decided 12 Dec)", () => {
 
   it("Privacy says the same, and no longer speaks for the AI providers", () => {
     expect(page).toContain(
-      ">We never use your CV or job descriptions to train or fine-tune any AI model. Before an AI provider reads your CV, your name, email, phone number, address and links are removed.</p>",
+      ">We never use your CV to train AI models. We never use the job description to train AI models. Before an AI provider reads your CV, your name, email, phone number, address and links are removed.</p>",
     );
     expect(page).not.toContain("by our providers");
+  });
+
+  it("Privacy's heading and contents link say it the same way; the anchor stays", () => {
+    expect(page).toContain(">We never use your CV to train AI models</h2>");
+    expect(page).toContain('href="#we-never-train-models-on-your-cv"');
+  });
+
+  it("Smart Target's answer about the job description says it the same way", () => {
+    const answer = getContent("marketing/smart-target").questions.items.find(
+      (item) => item.question === "Do you keep the job description?",
+    )?.answer;
+    expect(answer).toBe(
+      "It is kept with your scan so AutoFix can use it, and deleted when you delete the scan or your account. We never use the job description to train AI models.",
+    );
+  });
+
+  it("no marketing text words a training promise any other way", () => {
+    const allowed = new Set([
+      "We never use your CV to train AI models",
+      "We never use the job description to train AI models",
+      "Your original file is never kept, and we never use your CV to train AI models",
+      "No training",
+    ]);
+    const found = readdirSync("content/marketing").flatMap((file) =>
+      [
+        ...readFileSync(`content/marketing/${file}`, "utf8").matchAll(/"([^"]*\btrain[^"]*)"/gi),
+      ].flatMap((match) =>
+        (match[1] ?? "")
+          .split(/(?<=\.) /)
+          // Ids and addresses have no spaces: only wording is checked.
+          .filter((sentence) => /\btrain/i.test(sentence) && sentence.includes(" ")),
+      ),
+    );
+    expect(found.length).toBeGreaterThan(0);
+    expect(
+      found.map((sentence) => sentence.replace(/\.$/, "")).filter((s) => !allowed.has(s)),
+    ).toEqual([]);
   });
 
   it("names the AI providers used at launch, and what each does", () => {

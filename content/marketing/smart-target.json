@@ -178,7 +178,7 @@
       },
       {
         "question": "Do you keep the job description?",
-        "answer": "It is kept with your scan so AutoFix can use it, and deleted when you delete the scan or your account. It is never used to train models."
+        "answer": "It is kept with your scan so AutoFix can use it, and deleted when you delete the scan or your account. We never use the job description to train AI models."
       },
       {
         "question": "Will it add keywords I do not have?",
