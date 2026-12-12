@@ -10,6 +10,8 @@ import { getContent } from "../lib/content";
 const home = getContent("marketing/home");
 const general = getContent("marketing/general-analysis");
 const comingSoon = getContent("marketing/coming-soon");
+// Colons, semicolons and the en and em dash, written as character codes so no dash is in the file.
+const NOT_IN_COPY = new RegExp(`[:;${String.fromCharCode(0x2013, 0x2014)}]`);
 
 describe("marketing wording: what Gradea is", () => {
   it("the homepage and coming soon descriptions name the CV optimization system", () => {
@@ -43,7 +45,7 @@ describe("marketing wording: what Gradea is", () => {
       comingSoon.hero.subline,
     ];
     for (const line of copy) {
-      expect(line).not.toMatch(/[:;–—]/);
+      expect(line).not.toMatch(NOT_IN_COPY);
       expect(line).toMatch(/\.$/);
     }
   });

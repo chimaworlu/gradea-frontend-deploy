@@ -268,7 +268,7 @@ describe("G3 page", () => {
       "Yes, from Greenhouse, Lever, BambooHR, Workable or Ashby. From any other site, paste the description.",
       "One a month. PRO has no limit.",
       "Your match score, the keywords you hit and how many are missing. PRO shows which ones are missing.",
-      "It is kept with your scan so AutoFix can use it, and deleted when you delete the scan or your account. It is never used to train models.",
+      "It is kept with your scan so AutoFix can use it, and deleted when you delete the scan or your account. We never use the job description to train AI models.",
       "No. AutoFix only rewrites what is in your CV. Add a missing keyword only if it is true.",
     ]);
     expect(markup.match(/aria-expanded="false"/g)).toHaveLength(6);
