@@ -37,12 +37,19 @@ const COPY: Record<string, string[]> = {
     "To see how people use Gradea, so we can make it better.",
   ],
   "Who helps us": [
-    "AI providers read the text of your CV to score and improve it. Your name, email, phone number, address and links are removed first and put back afterwards.",
-    "Hosting and database: Vercel, Render and Neon.",
-    "Email: Resend. Payments: Bachs. Usage numbers: PostHog. Error reports: Sentry.",
+    "A few services help us run Gradea. Each one gets only what it needs to do its job.",
+    "AI providers read the text of your CV to score and improve it. Your name, email, phone number, address and links are removed first and put back afterwards. The providers are DeepSeek, which reads your CV and any job description, and OpenAI, which scores your CV and drafts the AutoFix and Magic Write rewrites.",
+    "Hosting and database come from Vercel, Render and Neon.",
+    "Resend sends our service emails to your address.",
+    "Payments are handled by Bachs. Your card details go to Bachs and never reach us.",
+    "PostHog gives us usage numbers. It records actions, never the text of your CV or a job description.",
+    "Sentry receives technical error reports so we can fix problems. These reports never include the text of your CV or a job description.",
+    "We do not sell your personal information. We share it only with the services above, to run Gradea, or if the law requires it.",
+    "Some of these services are outside Nigeria, so your data may be processed in other countries.",
+    "If we change a service, we update this page.",
   ],
   "We never train models on your CV": [
-    "Your CV and job descriptions are never used to train or fine-tune any AI model, by us or by our providers.",
+    "We never use your CV or job descriptions to train or fine-tune any AI model. Before an AI provider reads your CV, your name, email, phone number, address and links are removed.",
   ],
   "How long we keep it": [
     "We don't keep your original file.",
@@ -94,7 +101,9 @@ describe("G5 Privacy page", () => {
   });
 
   it("names Bachs as the payment provider, never Flutterwave", () => {
-    expect(page).toContain("Payments: Bachs.");
+    expect(page).toContain(
+      "Payments are handled by Bachs. Your card details go to Bachs and never reach us.",
+    );
     expect(raw).not.toMatch(/flutterwave/i);
   });
 
@@ -121,6 +130,33 @@ describe("G5 Privacy page", () => {
 
   it("the support address is a mailto link from the shared contact file", () => {
     expect(page).toContain(`href="mailto:${supportEmail()}">${supportEmail()}</a>`);
+  });
+});
+
+describe("G5 training wording on every page (G5 notes, decided 12 Dec)", () => {
+  const TRAINING = "We never use your CV to train AI models.";
+
+  it("About and How it works promise only what Gradea controls, in the same words", () => {
+    const about = getContent("marketing/about");
+    const how = getContent("marketing/how-it-works");
+    expect(about.ai.items.find((item) => item.name === "No training")?.text).toBe(TRAINING);
+    expect(about.promise.items).toContain(
+      "Your original file is never kept, and we never use your CV to train AI models.",
+    );
+    expect(how.yourData.points).toContain(TRAINING);
+  });
+
+  it("Privacy says the same, and no longer speaks for the AI providers", () => {
+    expect(page).toContain(
+      ">We never use your CV or job descriptions to train or fine-tune any AI model. Before an AI provider reads your CV, your name, email, phone number, address and links are removed.</p>",
+    );
+    expect(page).not.toContain("by our providers");
+  });
+
+  it("names the AI providers used at launch, and what each does", () => {
+    expect(page).toContain(
+      "The providers are DeepSeek, which reads your CV and any job description, and OpenAI, which scores your CV and drafts the AutoFix and Magic Write rewrites.",
+    );
   });
 });
 

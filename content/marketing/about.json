@@ -167,7 +167,7 @@
       {
         "icon": "lock",
         "name": "No training",
-        "text": "Your CV is never used to train AI models."
+        "text": "We never use your CV to train AI models."
       }
     ]
   },
@@ -194,7 +194,7 @@
       "No templates at launch. Your CV stays your own content, cleanly formatted.",
       "No made-up experience, ever.",
       "Honest scoring, with a reason for every flag.",
-      "Your original file is never kept, and your CV is never used to train models."
+      "Your original file is never kept, and we never use your CV to train AI models."
     ],
     "privacy": "Read our Privacy page"
   },

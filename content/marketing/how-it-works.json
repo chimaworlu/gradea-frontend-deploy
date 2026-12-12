@@ -256,7 +256,7 @@
     "line": "Your CV is personal. This is how Gradea handles it.",
     "points": [
       "Your name, email, phone number, address and links are removed before an AI provider reads your CV.",
-      "Your CV is never used to train AI models.",
+      "We never use your CV to train AI models.",
       "You can delete your account at any time."
     ],
     "steps": [

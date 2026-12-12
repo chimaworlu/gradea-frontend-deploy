@@ -39,16 +39,23 @@
       "id": "who-helps-us",
       "title": "Who helps us",
       "paragraphs": [
-        "AI providers read the text of your CV to score and improve it. Your name, email, phone number, address and links are removed first and put back afterwards.",
-        "Hosting and database: Vercel, Render and Neon.",
-        "Email: Resend. Payments: Bachs. Usage numbers: PostHog. Error reports: Sentry."
+        "A few services help us run Gradea. Each one gets only what it needs to do its job.",
+        "AI providers read the text of your CV to score and improve it. Your name, email, phone number, address and links are removed first and put back afterwards. The providers are DeepSeek, which reads your CV and any job description, and OpenAI, which scores your CV and drafts the AutoFix and Magic Write rewrites.",
+        "Hosting and database come from Vercel, Render and Neon.",
+        "Resend sends our service emails to your address.",
+        "Payments are handled by Bachs. Your card details go to Bachs and never reach us.",
+        "PostHog gives us usage numbers. It records actions, never the text of your CV or a job description.",
+        "Sentry receives technical error reports so we can fix problems. These reports never include the text of your CV or a job description.",
+        "We do not sell your personal information. We share it only with the services above, to run Gradea, or if the law requires it.",
+        "Some of these services are outside Nigeria, so your data may be processed in other countries.",
+        "If we change a service, we update this page."
       ]
     },
     {
       "id": "we-never-train-models-on-your-cv",
       "title": "We never train models on your CV",
       "paragraphs": [
-        "Your CV and job descriptions are never used to train or fine-tune any AI model, by us or by our providers."
+        "We never use your CV or job descriptions to train or fine-tune any AI model. Before an AI provider reads your CV, your name, email, phone number, address and links are removed."
       ]
     },
     {
