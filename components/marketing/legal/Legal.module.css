@@ -1,5 +1,6 @@
-/* The reading pages, G5 Privacy and G6 Terms. Token variables only. One column with the contents as a short grid of links at the
-   top; from 1024 (64rem) the contents list (240) sits beside the sections and stays in view. */
+/* The reading pages, G5 Privacy and G6 Terms. Token variables only. One column with the contents
+   folded into one button at the top; from 1024 (64rem) the contents list (240) sits beside the
+   sections and stays in view. */
 
 .header p,
 .section h2,
@@ -39,15 +40,13 @@
 
 .list {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4) var(--space-16);
+  grid-template-columns: minmax(0, 1fr);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* Each link has a muted left rule; the section being read has ink text and an ink rule. On phones
-   and tablets the links sit in a short grid at the top, each at least 44 to tap. */
+/* Each link has a muted left rule; the section being read has ink text and an ink rule. */
 .item {
   display: flex;
   align-items: center;
@@ -74,9 +73,123 @@
   font-weight: var(--font-weight-medium);
 }
 
-@media (width >= 40rem) {
-  .list {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+/* ---- Phones and tablets: one slim button under the date that names the section being read and
+   opens the list. It stays in view under the nav, so the text starts right under it. ---- */
+
+@media (width < 64rem) {
+  /* A block, not a grid, so the button can stay in view the whole way down the sections. */
+  .layout {
+    display: block;
+    margin-top: var(--space-24);
+  }
+
+  .contents {
+    position: sticky;
+    top: var(--layout-nav-height);
+    z-index: 5;
+    padding-block: var(--space-8);
+    background: var(--color-surface);
+  }
+
+  /* Secondary button look: white, the input outline, at least 44 to tap. */
+  .toggle {
+    display: flex;
+    gap: var(--space-8);
+    align-items: center;
+    width: 100%;
+    min-height: var(--size-touch-target);
+    padding: var(--space-8) var(--space-12);
+    border: var(--border-width) solid var(--color-border-input);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-container-lowest);
+    color: var(--color-on-surface);
+    font: var(--font-body-small);
+    letter-spacing: var(--font-body-small-letter-spacing);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .toggle:focus-visible {
+    outline: var(--border-width-selected) solid var(--color-primary);
+    outline-offset: var(--border-width-selected);
+  }
+
+  .toggleLabel {
+    flex: none;
+    color: var(--color-on-surface-variant);
+  }
+
+  /* The section being read, cut short with an ellipsis on the narrowest phones. */
+  .toggleCurrent {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-weight: var(--font-weight-medium);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .toggleChevron {
+    flex: none;
+    width: var(--space-16);
+    height: var(--space-16);
+    transition: transform var(--duration-menu-expand) var(--easing-standard);
+  }
+
+  .toggle[aria-expanded="true"] .toggleChevron {
+    transform: rotate(180deg);
+  }
+
+  /* The open list: a floating card just under the button that grows to its height (no bounce).
+     Closed, it is hidden from taps, the keyboard and screen readers. */
+  .panel {
+    position: absolute;
+    top: calc(100% - var(--space-4));
+    right: 0;
+    left: 0;
+    display: grid;
+    grid-template-rows: 0fr;
+    overflow: hidden;
+    border: var(--border-width) solid var(--color-border-card);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface-container-lowest);
+    box-shadow: var(--shadow-floating);
+    visibility: hidden;
+    transition:
+      grid-template-rows var(--duration-menu-expand) var(--easing-standard),
+      visibility 0s linear var(--duration-menu-expand);
+  }
+
+  .panel[data-open="true"] {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition:
+      grid-template-rows var(--duration-menu-expand) var(--easing-standard),
+      visibility 0s linear 0s;
+  }
+
+  .panel .list {
+    min-height: 0;
+    max-height: calc(100dvh - var(--layout-nav-height) - var(--space-96));
+    padding: var(--space-8);
+    overflow-y: auto;
+  }
+
+  .sections {
+    margin-top: var(--space-8);
+  }
+
+  /* A picked or linked section stops just under the button bar, not behind it. */
+  .sections .section {
+    scroll-margin-top: calc(var(--layout-nav-height) + var(--size-touch-target) + var(--space-24));
+  }
+}
+
+@media (width < 64rem) and (prefers-reduced-motion: reduce) {
+  .toggleChevron,
+  .panel,
+  .panel[data-open="true"] {
+    transition: none;
   }
 }
 
@@ -93,9 +206,13 @@
     align-self: start;
   }
 
-  .list {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
+  /* The list always shows beside the sections; the phone button is not needed. */
+  .toggle {
+    display: none;
+  }
+
+  .panel {
+    display: contents;
   }
 
   .item {
