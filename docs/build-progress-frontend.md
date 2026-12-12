@@ -333,6 +333,13 @@ Noted 10 December 2026 on branch `feat/phase-9-about` (local, not yet on `origin
   - "Pages per PRD Section 24": the Contact form (`POST /api/contact`, Phase 10) and the 404 page are still to come.
   - "Privacy and Terms wording supplied (template or lawyer) before launch": the notes say a lawyer or template review is needed before launch.
 
+## Phase 9: Marketing Site (Privacy and Terms contents on phones)
+
+- ✅ **One slim button instead of the grid** (12 Dec): below 1024 the contents list on /privacy and /terms folds into one button under the date, "On this page" with the section being read and a small arrow. It stays in view under the nav and its name follows the scroll. Tapping it opens the list as a card that grows to its height; a section, the button again, Escape (focus back on the button), a tap outside or focus leaving closes it. A disclosure button with `aria-expanded` and `aria-controls`, 44 to tap. Picked and linked sections stop just under the button. The text now starts right under the button (Privacy at 390 is 176 shorter).
+- ✅ **Desktop unchanged:** Terms at 1024 and 1440 is pixel for pixel the same; Privacy keeps its height. Only the shared legal parts changed (`LegalContents`, `Legal.module.css`), used by Privacy and Terms only.
+- ✅ **Checked** at 320, 375, 390, 768, 1024 and 1440: no sideways drag, the button opens and closes by tap, Enter, Space, Escape and a tap outside, the name follows the scroll, smooth scroll and the reduced motion jump, deep links (/terms#plans-and-payments), reload at the top, no errors. Every other built page is unchanged. The G5 and G6 notes' phones lines match.
+- ⚠️ **Build Plan items to tick:** none.
+
 ## Phase 9: Marketing Site (404 page G9, Coming soon features G13)
 
 - ✅ **404 page** (12 Dec), from the G9 v2 design and notes: "Error 404", "We can't find that page", the line, Go to homepage (/), Check my CV (Contact with the opening soon note until the site is live, the same flag as the other product buttons) and links to Pricing, Smart Target and Contact. It is the framework's not-found page (`app/not-found.tsx`) inside the shared nav and footer, so every unknown address answers a real 404 with `noindex` (added by the framework) and the title "Page not found | Gradea". No animation. Not in the sitemap. The signed-in variant and a "Something went wrong" page are not built.
