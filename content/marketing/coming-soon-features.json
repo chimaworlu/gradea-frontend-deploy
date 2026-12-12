@@ -1,0 +1,44 @@
+{
+  "id": "G13",
+  "title": "Coming soon features",
+  "meta": {
+    "title": "What should we build next? | Gradea",
+    "description": "Tell us what to build next: a job board, a CV builder with templates, scanned CV support or a mobile app.",
+    "shareImageAlt": "Gradea. Find out exactly what's holding your CV back."
+  },
+  "hero": {
+    "label": "Coming soon",
+    "title": "What should we build next?",
+    "line": "Tap what you want most. We build what you pick."
+  },
+  "features": {
+    "items": [
+      {
+        "id": "job-board",
+        "name": "Job board",
+        "text": "Find jobs, see how well your CV fits each one, then apply on the company's own site."
+      },
+      {
+        "id": "cv-builder",
+        "name": "CV builder with templates by role",
+        "text": "Build a CV from templates made for different roles, scored as you write."
+      },
+      {
+        "id": "scanned-cvs",
+        "name": "Support for scanned CVs",
+        "text": "Upload a scanned or photographed CV and still get a full score."
+      },
+      {
+        "id": "mobile-app",
+        "name": "Mobile app",
+        "text": "Scan, fix and re-score your CV from your phone."
+      }
+    ],
+    "want": "I want this",
+    "counted": "Counted, thanks"
+  },
+  "wait": {
+    "line": "Not ready to wait?",
+    "button": "Check your CV for free"
+  }
+}

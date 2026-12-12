@@ -180,6 +180,16 @@ export const ABOUT_CARD_STAGGER_MS = 250;
 export const ABOUT_LINE_STAGGER_MS = 50;
 /** G8: the steps of What Gradea does and the Who Gradea is for cards, this far apart. */
 export const ABOUT_CARD_ROW_STAGGER_MS = 100;
+/** G13: the four feature cards fade and rise this far apart. */
+export const COMING_SOON_CARD_STAGGER_MS = 100;
+
+/**
+ * G13 voting (PRD FR-57): off until the vote endpoint exists (Phase 10). While off, every "I want
+ * this" leads to Contact with the opening soon note, and nothing is counted or stored. On, a tap
+ * shows "Counted, thanks" for that feature; Phase 10 adds the save, one vote per browser per
+ * feature, with no email and no counts shown. Never switch it on by hand.
+ */
+export const MARKETING_VOTING_LIVE = false;
 /** G8 How we score: one row of the dark panel appears this long after the one before. */
 export const ABOUT_SCORE_ROW_STAGGER_MS = 300;
 /** G8 What we believe: one row, and the rule above it, this long after the one before. */

@@ -14,6 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     MARKETING_PATHS.contact,
     MARKETING_PATHS.privacy,
     MARKETING_PATHS.terms,
+    MARKETING_PATHS.comingSoon,
   ].map((path) => ({
     url: new URL(path, SITE_URL).href,
   }));
