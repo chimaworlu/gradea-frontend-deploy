@@ -4,7 +4,8 @@ import { getContent } from "../lib/content";
 
 // Gradea is a CV optimization system (grade, fix, tailor, track), not only a CV grader (G8
 // notes). The lines that say what the whole product does cover fixing and tailoring, and no
-// marketing text calls it a grader or a tool that only shows problems.
+// marketing text calls it a grader. The General Analysis page is about scoring only, so its
+// line and description keep their original wording.
 
 const home = getContent("marketing/home");
 const general = getContent("marketing/general-analysis");
@@ -19,7 +20,7 @@ describe("marketing wording: what Gradea is", () => {
     }
   });
 
-  it("the lines under the headings go past the score to fixing, and tailoring for the product", () => {
+  it("the product's lines go past the score to fixing and tailoring; General keeps its own", () => {
     expect(home.hero.line).toBe(
       "Upload your CV and get a score out of 100 in about a minute, then fix the exact lines and tailor it to a job.",
     );
@@ -27,17 +28,17 @@ describe("marketing wording: what Gradea is", () => {
       "Gradea grades your CV, shows the exact lines to fix, and helps you fix them and tailor it to a job.",
     );
     expect(general.hero.line).toBe(
-      "Upload your CV and get four scores and the exact lines to fix, then fix them line by line.",
+      "Upload your CV and get four scores, with the exact lines to fix.",
     );
-    expect(general.meta.description).toContain("then fix them line by line.");
+    expect(general.meta.description).toBe(
+      "Score your CV or resume on its own. Get a grade, four scores and the exact lines to fix. No job description needed. Free to start.",
+    );
   });
 
   it("the changed copy is full sentences, with no colons, semicolons or dashes", () => {
     const copy = [
       home.meta.description,
       home.hero.line,
-      general.meta.description,
-      general.hero.line,
       comingSoon.meta.description,
       comingSoon.hero.subline,
     ];

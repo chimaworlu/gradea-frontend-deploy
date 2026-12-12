@@ -3,7 +3,7 @@
   "title": "General Analysis page",
   "meta": {
     "title": "General Analysis: score your CV or resume | Gradea",
-    "description": "Score your CV or resume on its own. Get a grade, four scores and the exact lines to fix, then fix them line by line. No job description needed. Free to start.",
+    "description": "Score your CV or resume on its own. Get a grade, four scores and the exact lines to fix. No job description needed. Free to start.",
     "shareImageAlt": "Gradea. Find out exactly what's holding your CV back."
   },
   "sample": {
@@ -35,7 +35,7 @@
   "hero": {
     "eyebrow": "General Analysis",
     "title": "Score your CV on its own",
-    "line": "Upload your CV and get four scores and the exact lines to fix, then fix them line by line.",
+    "line": "Upload your CV and get four scores, with the exact lines to fix.",
     "reassurance": "We don't keep your original file."
   },
   "report": {
