@@ -1,0 +1,19 @@
+{
+  "id": "G9",
+  "title": "404 page",
+  "meta": {
+    "title": "Page not found | Gradea"
+  },
+  "label": "Error 404",
+  "heading": "We can't find that page",
+  "line": "The link may be old or mistyped. Here is where to go next.",
+  "buttons": {
+    "home": "Go to homepage",
+    "check": "Check my CV"
+  },
+  "links": {
+    "pricing": "Pricing",
+    "smartTarget": "Smart Target",
+    "contact": "Contact"
+  }
+}

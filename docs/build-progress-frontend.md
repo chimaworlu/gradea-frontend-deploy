@@ -332,3 +332,15 @@ Noted 10 December 2026 on branch `feat/phase-9-about` (local, not yet on `origin
 - ⚠️ **Build Plan items to tick:** none.
   - "Pages per PRD Section 24": the Contact form (`POST /api/contact`, Phase 10) and the 404 page are still to come.
   - "Privacy and Terms wording supplied (template or lawyer) before launch": the notes say a lawyer or template review is needed before launch.
+
+## Phase 9: Marketing Site (404 page G9, Coming soon features G13)
+
+- ✅ **404 page** (12 Dec), from the G9 v2 design and notes: "Error 404", "We can't find that page", the line, Go to homepage (/), Check my CV (Contact with the opening soon note until the site is live, the same flag as the other product buttons) and links to Pricing, Smart Target and Contact. It is the framework's not-found page (`app/not-found.tsx`) inside the shared nav and footer, so every unknown address answers a real 404 with `noindex` (added by the framework) and the title "Page not found | Gradea". No animation. Not in the sitemap. The signed-in variant and a "Something went wrong" page are not built.
+- ✅ **Coming soon features at /coming-soon**, where the footer's "Vote for what's next" already pointed: the tag, heading and line, four cards and "Not ready to wait? Check your CV for free". The cards fade and rise once at half visible, 0.1s apart; reduced motion draws them finished. Title, description, the shared share image, in the sitemap. Its text is `content/marketing/coming-soon-features.json` (`coming-soon.json` stays G12 at /).
+- ✅ **No backend yet:** with `MARKETING_VOTING_LIVE` off, every "I want this" is a link to Contact with the opening soon note. Nothing is counted or stored, there is no form or email box, no request and no PostHog event. The voted state ("Counted, thanks" with a tick) is built behind the setting; on, a tap shows it for that card. Phase 10 adds `POST /api/feature-vote`, the save and the per-browser memory (PRD FR-57).
+- ✅ **Links:** every internal link on the built pages now reaches a page, except the footer's "Earn with Gradea" (/earn), which is not built and shows the 404.
+- ✅ **Checked** at 320, 375, 390, 768, 1024 and 1440: no sideways drag, no scrollbars, one H1, cards stack and 404 buttons stack on phones, 44 to tap, no errors. Every other built page is unchanged.
+- ⚠️ **For the founder:** check Nigerian job coverage before promising anything on the Job board card (G13 notes).
+- ⚠️ **Build Plan items to tick:**
+  - "Footer additions: a social icon row (see above), an "Earn with Gradea" link, and a "Coming soon" column with one link to the Coming soon page (G13), per FR-53." The Coming soon link now reaches the page. The Earn link is there; its page comes with the affiliate phase.
+  - Not yet: "Coming soon features page (G13) per FR-57" waits for the Phase 10 vote endpoint (its done-when is a saved vote). "Pages per PRD Section 24" waits for the Contact form (Phase 10).
