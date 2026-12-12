@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { SubscriptionPlan } from "../../../lib/api/shared";
 import { MARKETING_LAUNCH_OFFER_SHOWN } from "../../../lib/config";
 import { getContent } from "../../../lib/content";
-import { MARKETING_PATHS, getStartedPath } from "../../../lib/marketing/links";
+import { getProPath, getStartedPath } from "../../../lib/marketing/links";
 import {
   DEFAULT_CURRENCY,
   DEFAULT_PLAN,
@@ -118,7 +118,7 @@ export function HomePricing({
             ))}
           </ul>
           {/* The plan picker (Phase 7) once the app is linked; Contact until then. */}
-          <Link className={`${styles.button} ${styles.light}`} href={MARKETING_PATHS.contact}>
+          <Link className={`${styles.button} ${styles.light}`} href={getProPath()}>
             {text.pro.button}
           </Link>
         </article>

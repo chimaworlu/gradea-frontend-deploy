@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import type { SubscriptionPlan } from "../../../lib/api/shared";
 import { fillPlaceholders, getContent } from "../../../lib/content";
-import { MARKETING_PATHS, getStartedPath } from "../../../lib/marketing/links";
+import { getProPath, getStartedPath } from "../../../lib/marketing/links";
 import {
   CURRENCIES,
   DEFAULT_CURRENCY,
@@ -116,7 +116,7 @@ function PlanCard({
       {/* Checkout (Phase 7) once the app is linked; Contact until then. */}
       <Link
         className={styles.getPro}
-        href={MARKETING_PATHS.contact}
+        href={getProPath()}
         aria-label={fillPlaceholders(text.getProLabel, { button, plan: name })}
       >
         {button}

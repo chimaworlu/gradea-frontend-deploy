@@ -282,3 +282,15 @@ Noted 10 December 2026 on branch `feat/phase-9-about` (local, not yet on `origin
 - ⚠️ **The audience icon tiles are navy on pale navy, not peach.** Amber means flagged and is never a decoration (design-system-rules section 2).
 - ⚠️ **The audience cards have no outline**, like every marketing card (design-system-rules section 5). The CV cards keep their outline and shadow, as the notes ask: they are paper over paper.
 - ⚠️ **Two names for the notes file.** The prompt names `marketing-about-dev-notes.md`, which does not exist; `G8-About-dev-notes.md` was used.
+
+## Phase 9: Marketing Site (Contact page, G7, before backend)
+
+- ✅ **G7 at `/contact`**, the G7 notes' "BUILD NOW (Phase 9)" section only, with its exact copy: the "Gradea is opening soon" note, the title and line, the Email us card (support@usegradea.com as a mailto link from `content/shared/contact.json`, and the reply-time line) and the WhatsApp channel card (Join the channel opens the footer's channel link in a new tab, with an accessible label). Shared nav and footer, tokens only, no animation. Text in `content/marketing/contact.json`.
+- ✅ **No form, no Topic dropdown, no request:** they come in Phase 10 with `POST /api/contact`. A test checks the page has no form, field or API call.
+- ✅ **One site live flag:** `MARKETING_APP_LINKED` (off). While off, the note shows and every product button lands on Contact: Log in, Get started, the upload box, Match my CV, Start free, the final CTAs and now Get PRO (homepage and Pricing), which pointed at Contact directly and now go through `getProPath()`. Turned on, the note goes and the buttons point to the app (Get PRO to the dashboard until the Phase 7 plan picker has its own address); a test checks nothing else on the page changes. Go to dashboard only shows once the flag is on.
+- ✅ **Links checked:** every product button and the "Contact us" links in the FAQ lists reach `/contact`, which now exists. The footer's Privacy, Terms, Earn with Gradea and Vote for what's next still lead to pages not built yet.
+- ✅ **Search basics:** title "Contact us | Gradea", the notes' description, canonical address, the shared share image; `/contact` is in the sitemap.
+- ✅ **Checked** at 320, 375, 390, 768, 1024 and 1440: no sideways drag, no scrollbars, nothing clipped, one H1, no errors. The cards stack under 640 and sit side by side from 640. Join the channel is 40 high, 14 at weight 500 (44 on phones to tap); the title is the shared Lora Medium hero title, the line 16.
+- ⚠️ **Build Plan items to tick:** none. "Pages per PRD Section 24" lists "Contact (with `POST /api/contact`)", which waits for the Phase 10 form, and Privacy, Terms and 404 are not built.
+- ⚠️ **As on About:** the cards have no outline (marketing cards, design-system-rules section 5) and the icon tiles are navy on pale navy, not peach (amber is never a decoration). Join the channel is a navy button, as the prompt asks, where the PNG draws an underlined link; the email stays an underlined link.
+- ⚠️ **The PNG's sizes are the old, larger scale**, so the title and text use the current tokens, as the notes say.
