@@ -24,6 +24,7 @@ import upload from "../content/app/upload.json";
 import about from "../content/marketing/about.json";
 import contactPage from "../content/marketing/contact.json";
 import privacyPage from "../content/marketing/privacy.json";
+import termsPage from "../content/marketing/terms.json";
 import comingSoon from "../content/marketing/coming-soon.json";
 import generalAnalysis from "../content/marketing/general-analysis.json";
 import home from "../content/marketing/home.json";
@@ -81,6 +82,7 @@ const contentFiles = {
   "marketing/about": about,
   "marketing/contact": contactPage,
   "marketing/privacy": privacyPage,
+  "marketing/terms": termsPage,
   "marketing/coming-soon": comingSoon,
   "marketing/general-analysis": generalAnalysis,
   "marketing/home": home,

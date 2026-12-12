@@ -1,0 +1,93 @@
+{
+  "id": "G6",
+  "title": "Terms",
+  "meta": {
+    "title": "Terms | Gradea",
+    "description": "The rules for using Gradea, in plain words: your content, Free and PRO, plans and payments, renewing, cancelling and deleting your account.",
+    "shareImageAlt": "Gradea. Find out exactly what's holding your CV back."
+  },
+  "header": {
+    "title": "Terms",
+    "line": "The rules for using Gradea, in plain words.",
+    "lastUpdated": "Last updated {date}",
+    "date": "12 December 2026"
+  },
+  "contentsLabel": "On this page",
+  "sections": [
+    {
+      "id": "using-gradea",
+      "title": "Using Gradea",
+      "paragraphs": [
+        "Gradea is a CV optimization system. It scores your CV, shows what to fix and helps you fix it. You can upload as a guest, and you create an account to see your results.",
+        "You sign in with email or Google. Keep your login safe. You are responsible for what happens on your account."
+      ]
+    },
+    {
+      "id": "your-content",
+      "title": "Your content",
+      "paragraphs": [
+        "Your CV and job descriptions stay yours. You let us process them to give you the service.",
+        "Upload only content you have the right to use.",
+        "We don't keep your original file."
+      ]
+    },
+    {
+      "id": "autofix-and-magic-write",
+      "title": "AutoFix and Magic Write",
+      "paragraphs": [
+        "They only rewrite what is in your CV, or facts you give us. Check every change before you send your CV.",
+        "Scores are guidance. We can't promise a job or an interview."
+      ]
+    },
+    {
+      "id": "free-and-pro",
+      "title": "Free and PRO",
+      "paragraphs": [
+        "Free: 5 General scans and 1 Smart Target scan a month, your scores and summaries, one open category, and one AutoFix to try.",
+        "PRO: unlimited scans, every line explained, AutoFix, Magic Write and 12 months of history.",
+        "PRO is unlimited, with a fair-use limit that only stops abuse. The current limit is shown on the Pricing page."
+      ]
+    },
+    {
+      "id": "plans-and-payments",
+      "title": "Plans and payments",
+      "paragraphs": [
+        "Day Pass lasts 24 hours, Weekly 7 days, Monthly 30 days and 3-Month 90 days.",
+        "In naira you can pay by card or bank transfer. Each plan is one payment and does not renew.",
+        "In dollars you pay by card. Monthly and 3-Month renew automatically. Day Pass and Weekly never renew.",
+        "Payments are handled by Bachs. Your card details never reach us."
+      ],
+      "offerLine": "Launch offer: 50% off your first payment, for the first 20 customers, on Monthly and 3-Month, while it lasts."
+    },
+    {
+      "id": "renewing-and-cancelling",
+      "title": "Renewing and cancelling",
+      "paragraphs": [
+        "You can cancel a renewing plan at any time. This stops future charges, and you keep PRO until the period you paid for ends.",
+        "Purchases are non-refundable."
+      ]
+    },
+    {
+      "id": "when-pro-ends",
+      "title": "When PRO ends",
+      "paragraphs": [
+        "You get 24 hours to view your saved results and download your working copy. You can't run new fixes in that time."
+      ]
+    },
+    {
+      "id": "deleting-your-account",
+      "title": "Deleting your account",
+      "paragraphs": [
+        "You can delete your account from your Profile. It erases your saved CV content, scan results and history. It can't be undone, and any active plan ends straight away."
+      ]
+    },
+    {
+      "id": "changes-and-contact",
+      "title": "Changes and contact",
+      "paragraphs": [
+        "We may update these terms, and we will change the date at the top when we do.",
+        "Questions? Email {email}."
+      ]
+    }
+  ]
+}
