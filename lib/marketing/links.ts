@@ -21,9 +21,11 @@ export const MARKETING_PATHS = {
 } as const;
 
 /**
- * False until the marketing site is linked to the app (Marketing dev notes, "Temporary until the
- * app is linked"). While false, Get started and Log in go to Contact, and the nav makes no
- * session request, so it always shows the logged-out version.
+ * The one "site live" flag: false until the marketing site is linked to the app (Marketing dev
+ * notes, "Temporary until the app is linked"; G7 notes, "Behaviour"). While false, every product
+ * button (Log in, Get started, the upload box, Match my CV, Get PRO, Start free and the final
+ * CTAs) goes to Contact, Contact shows the "opening soon" note, and the nav makes no session
+ * request, so it always shows the logged-out version. Turning it on changes nothing else.
  */
 export const MARKETING_APP_LINKED = false;
 
@@ -35,6 +37,14 @@ export function getStartedPath(linked: boolean = MARKETING_APP_LINKED): string {
 /** Log in: the log in page once linked, Contact until then. */
 export function logInPath(linked: boolean = MARKETING_APP_LINKED): string {
   return linked ? LOGIN_PATH : MARKETING_PATHS.contact;
+}
+
+/**
+ * Get PRO: the dashboard once linked, where a signed-in user upgrades, until the plan picker
+ * (Phase 7) has its own address; Contact until then.
+ */
+export function getProPath(linked: boolean = MARKETING_APP_LINKED): string {
+  return linked ? DASHBOARD_PATH : MARKETING_PATHS.contact;
 }
 
 export { DASHBOARD_PATH };

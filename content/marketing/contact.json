@@ -1,0 +1,30 @@
+{
+  "id": "G7",
+  "title": "Contact page (before backend)",
+  "meta": {
+    "title": "Contact us | Gradea",
+    "description": "Contact Gradea by email or join the WhatsApp channel for updates. We read every message.",
+    "shareImageAlt": "Gradea. Find out exactly what's holding your CV back."
+  },
+  "openingSoon": {
+    "title": "Gradea is opening soon",
+    "line": "Scans and sign-up open at launch. You can still write to us here."
+  },
+  "hero": {
+    "title": "Contact us",
+    "line": "Questions, problems or feedback? We read every message."
+  },
+  "ways": {
+    "label": "Ways to reach us",
+    "email": {
+      "title": "Email us",
+      "line": "We reply by email, usually within 2 working days."
+    },
+    "whatsapp": {
+      "title": "WhatsApp channel",
+      "button": "Join the channel",
+      "buttonLabel": "Join the Gradea WhatsApp channel (opens in a new tab)",
+      "line": "Follow the Gradea channel for updates."
+    }
+  }
+}

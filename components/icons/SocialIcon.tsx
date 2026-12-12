@@ -6,13 +6,20 @@ import styles from "./icon.module.css";
  * YouTube use the Lucide shapes. Lucide has no X logo, so X uses the Tabler outline shape.
  * Facebook uses the founder-supplied outline path. TikTok is the Figma export path (a 20x20
  * canvas with a 1.25 stroke), scaled by 1.2 to this 24x24 box, which draws it at 1.5.
- * Instagram is kept for later; content decides whether it shows.
+ * Instagram is kept for later; content decides whether it shows. WhatsApp uses the Tabler outline
+ * shape, as X does, for the channel on Contact (G7).
  * Decorative only: the link around an icon carries the accessible name.
  */
-export function SocialIcon({ network }: { network: SocialNetwork }) {
+export function SocialIcon({
+  network,
+  className,
+}: {
+  network: SocialNetwork | "whatsapp";
+  className?: string;
+}) {
   return (
     <svg
-      className={styles.icon}
+      className={className ?? styles.icon}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -41,6 +48,12 @@ export function SocialIcon({ network }: { network: SocialNetwork }) {
         <>
           <path d="M4 4l11.733 16h4.267l-11.733-16z" />
           <path d="M4 20l6.768-6.768m2.46-2.46l6.772-6.772" />
+        </>
+      )}
+      {network === "whatsapp" && (
+        <>
+          <path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21" />
+          <path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1" />
         </>
       )}
       {network === "instagram" && (

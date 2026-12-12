@@ -1,0 +1,170 @@
+/* G7 Contact, before backend. Token variables only. The two cards stack under 40rem. */
+
+.soon,
+.way {
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container-lowest);
+}
+
+.soon p,
+.intro p,
+.way h2,
+.way p {
+  margin: 0;
+}
+
+/* ---- The opening soon note, above the title (only until the site is live) ---- */
+
+.soon {
+  margin-bottom: var(--space-48);
+  padding: var(--space-card-padding);
+}
+
+.soonTitle {
+  color: var(--color-on-surface);
+  font: var(--font-title-medium);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--font-title-medium-letter-spacing);
+}
+
+.soonLine {
+  margin-top: var(--space-4);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+  text-wrap: pretty;
+}
+
+/* ---- Title and line: the title is the shared Lora Medium hero title ---- */
+
+.intro h1 {
+  margin-top: 0;
+}
+
+.intro .line {
+  margin-top: var(--space-12);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-lead);
+  letter-spacing: var(--font-body-lead-letter-spacing);
+  text-wrap: pretty;
+}
+
+/* ---- The two ways to reach us ---- */
+
+.ways {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-24);
+  margin: var(--space-48) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (width >= 40rem) {
+  .ways {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.way {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: var(--space-card-padding);
+}
+
+/* Navy on pale navy, as the About cards: amber means flagged, so it is never a decoration. */
+.wayIcon {
+  display: grid;
+  place-items: center;
+  width: calc(var(--space-32) + var(--space-8));
+  height: calc(var(--space-32) + var(--space-8));
+  border-radius: var(--radius-full);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.icon {
+  width: var(--size-icon);
+  height: var(--size-icon);
+}
+
+.way .wayTitle {
+  margin-top: var(--space-24);
+  color: var(--color-on-surface);
+  font: var(--font-title-medium);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--font-title-medium-letter-spacing);
+}
+
+/* The email link and the button sit in rows of the same height, the same gap under the heading,
+   so both cards line up and their last lines sit at the same height (40, 44 on phones). */
+.way .action {
+  display: flex;
+  align-items: center;
+  min-height: var(--size-button-marketing);
+  margin-top: var(--space-16);
+}
+
+/* Underlined as drawn; hover only turns it navy. Long addresses wrap on narrow phones. */
+.email {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-button-marketing);
+  color: var(--color-on-surface);
+  font: var(--font-body-medium);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+  text-decoration: underline;
+  text-underline-offset: var(--space-4);
+  overflow-wrap: anywhere;
+  transition: color var(--duration-fast) var(--easing-standard);
+}
+
+.email:hover {
+  color: var(--color-primary);
+}
+
+.way .wayLine {
+  margin-top: var(--space-12);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+  text-wrap: pretty;
+}
+
+/* The page's one button: 40 high, 14 at weight 500, no underline on hover. */
+.channel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-button-marketing);
+  padding: 0 var(--space-24);
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-large-letter-spacing);
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--easing-standard);
+}
+
+.channel:hover {
+  background: var(--color-primary-hover);
+  text-decoration: none;
+}
+
+.channel:active {
+  background: var(--color-primary-pressed);
+}
+
+/* Phones: at least 44 to tap. */
+@media (width < 40rem) {
+  .way .action,
+  .email,
+  .channel {
+    min-height: var(--size-touch-target);
+  }
+}
