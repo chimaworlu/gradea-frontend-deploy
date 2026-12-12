@@ -222,7 +222,7 @@ Noted 10 December 2026 on branch `feat/phase-9-pricing` (local, not yet on `orig
 - ✅ **Search basics:** the notes' title and description, canonical address, FAQ data, the shared share image, and the page is in the sitemap.
 - ✅ **Checked** at 320, 375, 390, 768, 1024 and 1440: no sideways scroll; the compare table keeps three columns and no feature name takes more than two lines.
 - ✅ **No USSD** (12 Dec): Bachs is now the payment provider and does not take USSD, so the page says naira is paid by card or bank transfer and dollars by card, in How paying works, the FAQ (and its FAQ data) and the page description. A test checks that no marketing content file mentions USSD. The homepage had no mention. The G4, marketing pricing and marketing site notes say the same.
-- ⚠️ **USSD is still in the rules and specs:** `.claude/rules/money-and-billing.md`, `.claude/rules/testing.md`, the PRD (FR-41) and SRS copies, and the F7 Cancel renewal notes (an app screen). Left as they are, as asked; they change with Privacy and Terms, the specs in the backend masters.
+- ✅ **USSD out of the rules and specs** (closed 12 Dec): the rules files say Bachs with no USSD (PR #134), and the PRD, SRS and Build Plan copies now match the backend masters (see "Docs copy, Bachs" below). The SRS still notes that the built payment enum has USSD until Phase 7, and the Build Plan that USSD may come later with Flutterwave; both are on purpose. Still open: the F7 Cancel renewal notes (an app screen) say "transfer or USSD".
 - ⚠️ **Build Plan items to tick**, in the backend master, Phase 9:
   - "Pages per PRD Section 24": the Pricing page (G4) is built, with G1, G2 and G3. Privacy, Terms, Contact, About and 404 are not. "Shared design with the in-app plan picker" waits for the picker (Phase 7).
   - "NGN/USD toggle on the Pricing section": built on the homepage and G4; not yet wired to the Phase 7 location service, so it cannot be ticked.
@@ -351,3 +351,9 @@ Noted 10 December 2026 on branch `feat/phase-9-about` (local, not yet on `origin
 - ⚠️ **Build Plan items to tick:**
   - "Footer additions: a social icon row (see above), an "Earn with Gradea" link, and a "Coming soon" column with one link to the Coming soon page (G13), per FR-53." The Coming soon link now reaches the page. The Earn link is there; its page comes with the affiliate phase.
   - Not yet: "Coming soon features page (G13) per FR-57" waits for the Phase 10 vote endpoint (its done-when is a saved vote). "Pages per PRD Section 24" waits for the Contact form (Phase 10).
+
+## Docs copy, Bachs (12 Dec)
+
+- ✅ **PRD, SRS and Build Plan copied from the backend** (staging, after PR #79 "Bachs is the payment provider for launch, no USSD"): `docs/Gradea_PRD_v2.md`, `docs/Gradea_SRS.md` and `docs/Gradea_Build_Plan.md` now match the backend masters byte for byte. They now say Bachs instead of Flutterwave, no USSD, the launch offer on the first payment, and a fair-use limit that is shown (no longer "quiet").
+- ✅ **No new ticks made here.** The copy brings the ticks already in the backend master: Workable job pages (backend, 9 Dec), the How it works page (G11), the hero scan and scroll-reveal animations, and the reworded Payment foundation item.
+- ✅ **Docs only:** no code, tokens or styles changed. The copies are kept out of Prettier on purpose (`.prettierignore` lists `docs/`), so they stay identical to the masters.
