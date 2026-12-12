@@ -1,0 +1,152 @@
+/* G5 Privacy. Token variables only. One column with the contents as a short grid of links at the
+   top; from 1024 (64rem) the contents list (240) sits beside the sections and stays in view. */
+
+.header p,
+.section h2,
+.section p {
+  margin: 0;
+}
+
+/* ---- Header: the shared Lora Medium title, the 16 line and the date ---- */
+
+.header h1 {
+  margin-top: 0;
+}
+
+.header .line {
+  margin-top: var(--space-12);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-lead);
+  letter-spacing: var(--font-body-lead-letter-spacing);
+  text-wrap: pretty;
+}
+
+.header .updated {
+  margin-top: var(--space-12);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+/* ---- Contents and sections ---- */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-32);
+  margin-top: var(--space-32);
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-16);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Each link has a muted left rule; the section being read has ink text and an ink rule. On phones
+   and tablets the links sit in a short grid at the top, each at least 44 to tap. */
+.item {
+  display: flex;
+  align-items: center;
+  min-height: var(--size-touch-target);
+  padding: var(--space-4) var(--space-12);
+  border-left: var(--border-width-selected) solid var(--color-border-card);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+  text-decoration: none;
+  transition:
+    color var(--duration-fast) var(--easing-standard),
+    border-color var(--duration-fast) var(--easing-standard);
+}
+
+.item:hover {
+  color: var(--color-on-surface);
+  text-decoration: none;
+}
+
+.item[aria-current="location"] {
+  border-left-color: var(--color-on-surface);
+  color: var(--color-on-surface);
+  font-weight: var(--font-weight-medium);
+}
+
+@media (width >= 40rem) {
+  .list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 64rem) {
+  .layout {
+    grid-template-columns: calc(var(--space-96) * 2.5) minmax(0, 1fr);
+    gap: var(--space-64);
+  }
+
+  /* Stays in view under the nav while the sections scroll. */
+  .contents {
+    position: sticky;
+    top: calc(var(--layout-nav-height) + var(--space-32));
+    align-self: start;
+  }
+
+  .list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .item {
+    min-height: 0;
+    padding: var(--space-8) var(--space-16);
+  }
+}
+
+.section {
+  padding-block: var(--space-32);
+  border-top: var(--border-width) solid var(--color-border-card);
+  scroll-margin-top: calc(var(--layout-nav-height) + var(--space-16));
+}
+
+.section:first-child {
+  padding-top: var(--space-24);
+}
+
+/* A contents link moves the focus here so the keyboard carries on from the section; it is not a
+   control. */
+.section:focus {
+  outline: none;
+}
+
+.section .title {
+  color: var(--color-on-surface);
+  font: var(--font-title-large);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--font-title-large-letter-spacing);
+}
+
+.section .text {
+  margin-top: var(--space-12);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+  text-wrap: pretty;
+}
+
+.section .title + .text {
+  margin-top: var(--space-16);
+}
+
+.email {
+  color: var(--color-on-surface);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: var(--space-4);
+  overflow-wrap: anywhere;
+}
+
+.email:hover {
+  color: var(--color-primary);
+}

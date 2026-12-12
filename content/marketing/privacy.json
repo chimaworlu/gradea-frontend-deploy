@@ -1,0 +1,87 @@
+{
+  "id": "G5",
+  "title": "Privacy",
+  "meta": {
+    "title": "Privacy | Gradea",
+    "description": "What Gradea collects, why, who helps us run it, and how long we keep it, in plain words.",
+    "shareImageAlt": "Gradea. Find out exactly what's holding your CV back."
+  },
+  "header": {
+    "title": "Privacy",
+    "line": "What we collect, why, who helps us, and how long we keep it. In plain words.",
+    "lastUpdated": "Last updated {date}",
+    "date": "12 December 2026"
+  },
+  "contentsLabel": "On this page",
+  "sections": [
+    {
+      "id": "what-we-collect",
+      "title": "What we collect",
+      "paragraphs": [
+        "Account details: your email, your name if you give it, and your career level.",
+        "Your CV text and, for Smart Target, the job description you paste or fetch from a link.",
+        "How you use Gradea: pages visited and buttons clicked. Never the text of your CV or a job description.",
+        "Payment references and plan status. Card details go to our payment provider and never reach us.",
+        "If you join the affiliate programme, your payout details, kept to the minimum."
+      ]
+    },
+    {
+      "id": "how-we-use-it",
+      "title": "How we use it",
+      "paragraphs": [
+        "To score your CV and show what to fix.",
+        "To run AutoFix and Magic Write on your own content.",
+        "To run your account, plans and payments, and send service emails.",
+        "To see how people use Gradea, so we can make it better."
+      ]
+    },
+    {
+      "id": "who-helps-us",
+      "title": "Who helps us",
+      "paragraphs": [
+        "AI providers read the text of your CV to score and improve it. Your name, email, phone number, address and links are removed first and put back afterwards.",
+        "Hosting and database: Vercel, Render and Neon.",
+        "Email: Resend. Payments: Bachs. Usage numbers: PostHog. Error reports: Sentry."
+      ]
+    },
+    {
+      "id": "we-never-train-models-on-your-cv",
+      "title": "We never train models on your CV",
+      "paragraphs": [
+        "Your CV and job descriptions are never used to train or fine-tune any AI model, by us or by our providers."
+      ]
+    },
+    {
+      "id": "how-long-we-keep-it",
+      "title": "How long we keep it",
+      "paragraphs": [
+        "We don't keep your original file.",
+        "Free: your score and date, for 12 months, then deleted.",
+        "PRO: your sessions, including the job description for Smart Target scans, for 12 months, then deleted.",
+        "You can delete a scan or your whole account sooner. It is erased when you do."
+      ]
+    },
+    {
+      "id": "cookies-and-analytics",
+      "title": "Cookies and analytics",
+      "paragraphs": [
+        "We set only what Gradea needs to work: your login session cookie, two short cookies (10 minutes) while you sign in with Google, and a referral code only if you arrive through a referral link.",
+        "Our usage tool sets no cookie and keeps nothing in your browser. It records actions, never content, and we don't store your full IP address.",
+        "Because of this, there is no cookie banner."
+      ]
+    },
+    {
+      "id": "your-rights",
+      "title": "Your rights",
+      "paragraphs": [
+        "Delete your account from your Profile. This erases your saved CV content, scan results, score history and sessions, and cannot be undone.",
+        "To see or correct what we hold about you, email us."
+      ]
+    },
+    {
+      "id": "contact",
+      "title": "Contact",
+      "paragraphs": ["Questions about your data? Email {email}."]
+    }
+  ]
+}
