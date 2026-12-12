@@ -8,7 +8,7 @@ paths:
 
 # Money and billing
 
-Flows are SRS Sections 7 and 9 and PRD Sections 16 and 25. Provider: Flutterwave, one gateway for NGN and USD.
+Flows are SRS Sections 7 and 9 and PRD Sections 16 and 25. Provider: Bachs, one gateway for NGN and USD (decided 12 Dec). Billing code sits behind a small provider-neutral layer (checkout, webhooks, cancel).
 
 ## 1. The server owns the money
 - Prices, amounts, credits, discounts, plan lengths and commissions are computed on the server from config. Never read one from the browser.
@@ -23,8 +23,8 @@ Flows are SRS Sections 7 and 9 and PRD Sections 16 and 25. Provider: Flutterwave
 
 ## 3. Plans and renewal
 - Day Pass is 24 hours. Weekly, Monthly and 3-Month are 7, 30 and 90 days.
-- Every plan can be paid by card, bank transfer or USSD in naira, or by card in dollars.
-- Only Monthly and 3-Month, and only when paid in dollars by card, auto-renew. Day Pass, Weekly (in any currency) and any naira payment (card, bank transfer or USSD) never auto-renew and get the reminder email and a Renew button.
+- Every plan can be paid by card or bank transfer in naira, or by card in dollars.
+- Only Monthly and 3-Month, and only when paid in dollars by card, auto-renew. Day Pass, Weekly (in any currency) and any naira payment (card or bank transfer) never auto-renew and get the reminder email and a Renew button.
 - Failed renewal: retry twice over 3 days with an email each time. If it still fails, let the plan expire. A failed renewal never changes access before `subscription_expires_at`.
 - When a plan ends: `grace` for 24 hours (view and download only, no AI actions, no Re-score), then `free`. Saved PRO sessions are kept 12 months, locked while free, restored on repurchase.
 - There is no refund flow and no refund-triggered access removal. Purchases are non-refundable.
@@ -40,7 +40,7 @@ Flows are SRS Sections 7 and 9 and PRD Sections 16 and 25. Provider: Flutterwave
 - The AutoFix trial is spent only when a validated draft is shown.
 
 ## 6. Launch offer
-- 50 percent off the first cycle for the first 20 Monthly or 3-Month subscribers. Count redemptions atomically on successful payment, so two payments at once cannot go past 20.
+- 50 percent off the first payment for the first 20 Monthly or 3-Month subscribers. Count redemptions atomically on successful payment, so two payments at once cannot go past 20.
 - After 20, the plans endpoint stops returning the offer fields.
 
 ## 7. Affiliate money
