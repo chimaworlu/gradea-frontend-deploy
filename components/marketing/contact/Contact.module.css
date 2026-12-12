@@ -98,10 +98,20 @@
   letter-spacing: var(--font-title-medium-letter-spacing);
 }
 
+/* The email link and the button sit in rows of the same height, the same gap under the heading,
+   so both cards line up and their last lines sit at the same height (40, 44 on phones). */
+.way .action {
+  display: flex;
+  align-items: center;
+  min-height: var(--size-button-marketing);
+  margin-top: var(--space-16);
+}
+
 /* Underlined as drawn; hover only turns it navy. Long addresses wrap on narrow phones. */
 .email {
-  margin-top: var(--space-16);
-  padding-block: var(--space-12);
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-button-marketing);
   color: var(--color-on-surface);
   font: var(--font-body-medium);
   font-weight: var(--font-weight-semibold);
@@ -117,7 +127,7 @@
 }
 
 .way .wayLine {
-  margin-top: var(--space-4);
+  margin-top: var(--space-12);
   color: var(--color-on-surface-variant);
   font: var(--font-body-small);
   letter-spacing: var(--font-body-small-letter-spacing);
@@ -130,7 +140,6 @@
   align-items: center;
   justify-content: center;
   min-height: var(--size-button-marketing);
-  margin-block: var(--space-16) var(--space-12);
   padding: 0 var(--space-24);
   border-radius: var(--radius-md);
   background: var(--color-primary);
@@ -153,6 +162,8 @@
 
 /* Phones: at least 44 to tap. */
 @media (width < 40rem) {
+  .way .action,
+  .email,
   .channel {
     min-height: var(--size-touch-target);
   }

@@ -71,6 +71,37 @@ describe("G7 Contact page", () => {
     expect(channel).toContain(`aria-label="${text.ways.whatsapp.buttonLabel}"`);
   });
 
+  it("each tile draws its icon, the envelope and the WhatsApp outline, hidden from screen readers", () => {
+    const tiles = [
+      ...page.matchAll(/<span class="[^"]*wayIcon[^"]*">(<svg[^>]*>)(.*?)<\/svg><\/span>/g),
+    ];
+    expect(tiles).toHaveLength(2);
+    for (const [, svg, drawing] of tiles) {
+      expect(svg).toContain('aria-hidden="true"');
+      expect(svg).toContain('stroke="currentColor"');
+      expect(drawing).toMatch(/<path /);
+    }
+    expect(tiles[0]?.[2]).toContain("m22 7-8.991 5.727");
+    expect(tiles[1]?.[2]).toContain("M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9");
+    const css = readFileSync("components/marketing/contact/Contact.module.css", "utf8");
+    expect(css).toMatch(
+      /\.wayIcon \{[^}]*background: var\(--color-primary-soft\);[^}]*color: var\(--color-primary\);/,
+    );
+  });
+
+  it("the email link and the button sit in rows of the same height, so the cards line up", () => {
+    const rows = [...page.matchAll(/<p class="[^"]*action[^"]*">(.*?)<\/p>/g)].map((m) => m[1]);
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toContain(`href="mailto:${supportEmail()}"`);
+    expect(rows[1]).toContain(">Join the channel</a>");
+    const css = readFileSync("components/marketing/contact/Contact.module.css", "utf8");
+    expect(css).toMatch(
+      /\.way \.action \{[^}]*min-height: var\(--size-button-marketing\);[^}]*margin-top: var\(--space-16\);/,
+    );
+    expect(css).toMatch(/\.email \{[^}]*min-height: var\(--size-button-marketing\);/);
+    expect(css).toMatch(/\.channel \{[^}]*min-height: var\(--size-button-marketing\);/);
+  });
+
   it("has no form, field or request: the form waits for POST /api/contact (Phase 10)", () => {
     expect(page).not.toMatch(/<(form|input|textarea|select|button)[\s>]/);
     const code = readFileSync("components/marketing/contact/ContactPage.tsx", "utf8");

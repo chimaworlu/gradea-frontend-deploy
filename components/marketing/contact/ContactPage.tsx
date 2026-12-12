@@ -1,6 +1,7 @@
 import { getContent, supportEmail, supportMailto } from "../../../lib/content";
 import { MARKETING_APP_LINKED } from "../../../lib/marketing/links";
 import { FieldIcon } from "../../icons/FieldIcon";
+import { SocialIcon } from "../../icons/SocialIcon";
 import intro from "../general/GeneralHero.module.css";
 import { MarketingSection } from "../MarketingShell";
 import styles from "./Contact.module.css";
@@ -34,25 +35,29 @@ export function ContactPage({ live = MARKETING_APP_LINKED }: { live?: boolean })
             <FieldIcon name="mail" className={styles.icon} />
           </span>
           <h2 className={styles.wayTitle}>{email.title}</h2>
-          <a className={styles.email} href={supportMailto()}>
-            {supportEmail()}
-          </a>
+          <p className={styles.action}>
+            <a className={styles.email} href={supportMailto()}>
+              {supportEmail()}
+            </a>
+          </p>
           <p className={styles.wayLine}>{email.line}</p>
         </li>
         <li className={styles.way}>
           <span className={styles.wayIcon}>
-            <FieldIcon name="messageCircle" className={styles.icon} />
+            <SocialIcon network="whatsapp" className={styles.icon} />
           </span>
           <h2 className={styles.wayTitle}>{whatsapp.title}</h2>
-          <a
-            className={styles.channel}
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={whatsapp.buttonLabel}
-          >
-            {whatsapp.button}
-          </a>
+          <p className={styles.action}>
+            <a
+              className={styles.channel}
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={whatsapp.buttonLabel}
+            >
+              {whatsapp.button}
+            </a>
+          </p>
           <p className={styles.wayLine}>{whatsapp.line}</p>
         </li>
       </ul>
