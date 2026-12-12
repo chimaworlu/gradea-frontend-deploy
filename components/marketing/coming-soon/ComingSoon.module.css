@@ -1,0 +1,164 @@
+/* G13 Coming soon features. Token variables only. The intro on the left, four flat white cards in
+   two columns (one on phones), then "Not ready to wait?" centred. */
+
+.intro p,
+.card h2,
+.card p,
+.wait {
+  margin: 0;
+}
+
+/* The small "Coming soon" tag: navy on pale navy, the one accent (green means passed). */
+.pill {
+  display: inline-block;
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font: var(--font-body-extra-small);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-body-extra-small-letter-spacing);
+}
+
+/* Lora Medium, the size of the other marketing page headings. */
+.title {
+  margin: var(--space-16) 0 0;
+  color: var(--color-on-surface);
+  font: var(--font-display-large);
+  font-size: var(--font-hero-title-size);
+  letter-spacing: var(--font-display-large-letter-spacing);
+  text-wrap: balance;
+}
+
+.intro .line {
+  margin-top: var(--space-16);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-lead);
+  letter-spacing: var(--font-body-lead-letter-spacing);
+  text-wrap: pretty;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-16);
+  margin: var(--space-48) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Marketing cards are flat and have no outline. */
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-card-padding);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container-lowest);
+}
+
+.card .name {
+  color: var(--color-on-surface);
+  font: var(--font-title-medium);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--font-title-medium-letter-spacing);
+}
+
+.card .text {
+  margin-top: var(--space-8);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+  text-wrap: pretty;
+}
+
+.action {
+  margin-top: auto;
+  padding-top: var(--space-16);
+}
+
+/* "I want this": the secondary button, white with the input outline and navy text. */
+.want {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-button-marketing);
+  padding: 0 var(--space-24);
+  border: var(--border-width) solid var(--color-border-input);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container-lowest);
+  color: var(--color-primary);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-large-letter-spacing);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--easing-standard);
+}
+
+.want:hover {
+  background: var(--color-primary-soft);
+  text-decoration: none;
+}
+
+/* Voted (voting on): green means done, with a tick and the words, never colour alone. */
+.counted {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: var(--size-button-marketing);
+  padding: 0 var(--space-16);
+  border-radius: var(--radius-md);
+  background: var(--color-success-container);
+  color: var(--color-on-success-container);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-large-letter-spacing);
+}
+
+.tick {
+  width: var(--size-icon);
+  height: var(--size-icon);
+}
+
+.wait {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 var(--space-8);
+  margin-top: var(--space-48);
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+  text-align: center;
+}
+
+.waitLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-touch-target);
+  color: var(--color-primary);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+}
+
+.waitLink:hover {
+  text-decoration: underline;
+  text-underline-offset: var(--space-4);
+}
+
+@media (width >= 40rem) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-24);
+  }
+}
+
+/* Phones: 44 to tap. */
+@media (width < 40rem) {
+  .want,
+  .counted {
+    min-height: var(--size-touch-target);
+  }
+}
