@@ -2,27 +2,31 @@
 
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { HOW_READING_LINE } from "../../../lib/config";
-import { getContent } from "../../../lib/content";
 import { goToSection, readingSection } from "../../../lib/marketing/how-it-works";
 import { useReducedMotion } from "../../../lib/marketing/use-reduced-motion";
-import styles from "./Privacy.module.css";
+import styles from "./Legal.module.css";
 
-const { sections, contentsLabel } = getContent("marketing/privacy");
 /** What a visitor does to scroll by hand, which gives the list back to the scroll position. */
 const BY_HAND = ["wheel", "touchmove", "keydown", "pointerdown"] as const;
 
 /** At the very end of the page the last section is the one being read, however short it is. */
-export function privacyReading(tops: readonly number[], line: number, atEnd: boolean): number {
+export function legalReading(tops: readonly number[], line: number, atEnd: boolean): number {
   return atEnd ? tops.length - 1 : readingSection(tops, line);
 }
 
 /**
- * The contents list (G5 notes): plain links to each section, so they work without JavaScript. The
- * section being read has ink text and an ink left rule. A click scrolls there (a jump with reduced
- * motion), the same way as the How it works pills, and that item stays active until the visitor
- * scrolls by hand.
+ * The contents list of a reading page, Privacy (G5) and Terms (G6): plain links to each section, so
+ * they work without JavaScript. The section being read has ink text and an ink left rule. A click
+ * scrolls there (a jump with reduced motion), the same way as the How it works pills, and that item
+ * stays active until the visitor scrolls by hand.
  */
-export function PrivacyContents() {
+export function LegalContents({
+  label,
+  sections,
+}: {
+  label: string;
+  sections: readonly { id: string; title: string }[];
+}) {
   const reduced = useReducedMotion();
   const [active, setActive] = useState(sections[0]?.id);
   const picked = useRef<string | undefined>(undefined);
@@ -41,7 +45,7 @@ export function PrivacyContents() {
       const page = document.documentElement;
       const atEnd =
         window.scrollY > 0 && window.innerHeight + window.scrollY >= page.scrollHeight - 1;
-      setActive(sections[privacyReading(tops, window.innerHeight * HOW_READING_LINE, atEnd)]?.id);
+      setActive(sections[legalReading(tops, window.innerHeight * HOW_READING_LINE, atEnd)]?.id);
     };
     const onScroll = () => {
       if (frame === 0) frame = requestAnimationFrame(read);
@@ -64,7 +68,7 @@ export function PrivacyContents() {
       window.removeEventListener("resize", onScroll);
       for (const event of BY_HAND) window.removeEventListener(event, release);
     };
-  }, []);
+  }, [sections]);
 
   function onClick(event: MouseEvent<HTMLAnchorElement>, id: string) {
     // A new tab or window is the browser's own business.
@@ -76,7 +80,7 @@ export function PrivacyContents() {
   }
 
   return (
-    <nav className={styles.contents} aria-label={contentsLabel}>
+    <nav className={styles.contents} aria-label={label}>
       <ul className={styles.list}>
         {sections.map((section) => (
           <li key={section.id}>

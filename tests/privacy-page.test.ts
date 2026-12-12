@@ -7,7 +7,7 @@ import sitemap from "../app/sitemap";
 import { AboutPromise } from "../components/marketing/about/AboutValues";
 import { HowYourData } from "../components/marketing/how/HowYourData";
 import { MarketingFooter } from "../components/marketing/MarketingFooter";
-import { privacyReading } from "../components/marketing/privacy/PrivacyContents";
+import { legalReading } from "../components/marketing/legal/LegalContents";
 import { PrivacyPage } from "../components/marketing/privacy/PrivacyPage";
 import { getContent, supportEmail } from "../lib/content";
 import { SHARE_IMAGE } from "../lib/marketing/metadata";
@@ -200,14 +200,14 @@ describe("G5 training wording on every page (G5 notes, decided 12 Dec)", () => {
 describe("G5 contents list", () => {
   it("marks the last section whose top passed the reading line, and the last one at the end", () => {
     const tops = [-900, -300, 200, 700, 1200];
-    expect(privacyReading(tops, 400, false)).toBe(2);
-    expect(privacyReading([100, 900], 400, false)).toBe(0);
-    expect(privacyReading([800, 900], 400, false)).toBe(0);
-    expect(privacyReading(tops, 400, true)).toBe(4);
+    expect(legalReading(tops, 400, false)).toBe(2);
+    expect(legalReading([100, 900], 400, false)).toBe(0);
+    expect(legalReading([800, 900], 400, false)).toBe(0);
+    expect(legalReading(tops, 400, true)).toBe(4);
   });
 
   it("scrolls smoothly, or jumps with reduced motion, through the How it works helper", () => {
-    const code = readFileSync("components/marketing/privacy/PrivacyContents.tsx", "utf8");
+    const code = readFileSync("components/marketing/legal/LegalContents.tsx", "utf8");
     expect(code).toContain("goToSection(window, id, reduced)");
     expect(code).toContain("useReducedMotion()");
   });
@@ -225,7 +225,7 @@ describe("G5 links and styles", () => {
   });
 
   it("uses tokens only, keeps the list in view on desktop, and has no entrance animation", () => {
-    const css = readFileSync("components/marketing/privacy/Privacy.module.css", "utf8");
+    const css = readFileSync("components/marketing/legal/Legal.module.css", "utf8");
     expect(css).not.toMatch(/\d+px|#[0-9a-f]{3,6}\b|rgb\(|--primitive-/i);
     expect(css).toMatch(/@media \(width >= 64rem\)[\s\S]*position: sticky;/);
     expect(css).not.toMatch(/animation|@keyframes|data-reveal|opacity/);

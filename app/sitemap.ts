@@ -13,6 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     MARKETING_PATHS.about,
     MARKETING_PATHS.contact,
     MARKETING_PATHS.privacy,
+    MARKETING_PATHS.terms,
   ].map((path) => ({
     url: new URL(path, SITE_URL).href,
   }));

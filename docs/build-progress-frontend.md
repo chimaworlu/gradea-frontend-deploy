@@ -319,3 +319,16 @@ Noted 10 December 2026 on branch `feat/phase-9-about` (local, not yet on `origin
   - Held (28 Nov): the feedback email with the sender's account email is not in the notes' copy.
 - ⚠️ **Consistent with About and How it works:** all three say personal details are removed before an AI provider reads the CV, the original file is not kept and CVs are never used to train models. Privacy adds "or fine-tune" and "by us or by our providers". This also settles the earlier About flag: the Privacy notes make the same never-train promise.
 - ⚠️ **Contents list on phones** is a two-column grid with the same muted and ink left rules, not chips: eight links in one row would need a sideways scroll.
+
+## Phase 9: Marketing Site (Terms page, G6)
+
+- ✅ **Terms page at /terms** (12 Dec), from the G6 v2 design and the G6 notes: the notes' exact copy with the changes decided 12 Dec (Bachs, no USSD, the CV optimization system line, the fair-use line that points to Pricing). Header, contents list with scroll-spy, nine sections with their own addresses (/terms#plans-and-payments), the shared nav and footer, no CTA and no entrance animation. "Last updated 12 December 2026" is in one place in `content/marketing/terms.json`. Title "Terms | Gradea", the notes' description, the shared share image, in the sitemap. The footer's Terms link already pointed to /terms.
+- ✅ **Built from the Privacy page's parts.** The Privacy layout, contents list and styles moved to `components/marketing/legal/` (`LegalPage`, `LegalContents`, `Legal.module.css`) and both pages use them. Privacy looks and behaves the same as before.
+- ✅ **Launch offer line** in Plans and payments sits behind `MARKETING_LAUNCH_OFFER_SHOWN`, the Pricing page offer's setting (off). Off, no line, gap or heading is left.
+- ✅ **Tests:** the exact copy in order, the anchors and contents links, the date in one place, the offer line on and off, no Flutterwave or USSD, the footer link, and the payment, renewal, refund and fair-use wording checked against the Pricing content.
+- ✅ **Checked** at 320, 375, 390, 768, 1024 and 1440: no sideways drag, no scrollbars, nothing clipped, one H1, scroll-spy order, sticky list, smooth click, jump with reduced motion, deep link, reload at the top, no errors. Every other built page is unchanged.
+- ⚠️ **Wording that differs from Pricing:** the launch offer says "your first payment" on Terms (from the notes) and "your first cycle" on Pricing. The other lines mean the same but use different words: naira "Each plan is one payment and does not renew." against Pricing's "One payment per plan, with no auto-renew.", and dollars "Day Pass and Weekly never renew." against Pricing's "Day Pass and Weekly are one payment and do not renew." (Pricing's questions also say "never renew"). Pricing was not changed.
+- ⚠️ **Branched from `feat/phase-9-privacy`**, not staging, because Terms reuses the Privacy parts and Privacy is not merged yet. Merge Privacy first.
+- ⚠️ **Build Plan items to tick:** none.
+  - "Pages per PRD Section 24": the Contact form (`POST /api/contact`, Phase 10) and the 404 page are still to come.
+  - "Privacy and Terms wording supplied (template or lawyer) before launch": the notes say a lawyer or template review is needed before launch.
