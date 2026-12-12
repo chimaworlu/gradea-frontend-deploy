@@ -3,12 +3,12 @@
   "title": "Homepage",
   "meta": {
     "title": "Gradea: grade your CV or resume and fix the exact lines",
-    "description": "Upload your CV or resume and get a score out of 100 in about a minute, with the exact lines to fix. Free to start."
+    "description": "Gradea is a CV optimization system. Upload your CV or resume, get a score out of 100 in about a minute, then fix the exact lines and tailor it to a job. Free to start."
   },
   "hero": {
     "title": "Find out exactly what's holding your CV back.",
     "titleMarked": "holding your CV back.",
-    "line": "Upload your CV and get a score out of 100 in about a minute, with the exact lines to fix.",
+    "line": "Upload your CV and get a score out of 100 in about a minute, then fix the exact lines and tailor it to a job.",
     "modeLabel": "Scan type",
     "modes": {
       "general": "General",
