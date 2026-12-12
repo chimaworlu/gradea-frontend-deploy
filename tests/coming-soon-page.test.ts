@@ -45,7 +45,7 @@ describe("G12 coming-soon page", () => {
   it("shows the agreed subheading", () => {
     const html = renderToStaticMarkup(createElement(ComingSoonPage));
     expect(html).toContain(
-      "Gradea grades your CV, shows the exact lines to fix, and helps you fix them.</p>",
+      "Gradea grades your CV, shows the exact lines to fix, and helps you fix them and tailor it to a job.</p>",
     );
   });
 });
