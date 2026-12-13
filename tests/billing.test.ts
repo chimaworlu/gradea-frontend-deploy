@@ -360,6 +360,17 @@ describe("E3 to E5 after Bachs", () => {
     ).not.toContain(escaped(text.confirming.takingLonger));
   });
 
+  it("E4 goes to the Dashboard, and E5's Try again to the plan picker (nothing kept in the browser)", () => {
+    const success = renderToStaticMarkup(
+      createElement(SettledView, { settled: { kind: "success", line: "Your plan is on." } }),
+    );
+    expect(success).toMatch(/href="\/dashboard">Go to my dashboard</);
+    const failed = renderToStaticMarkup(
+      createElement(SettledView, { settled: { kind: "failed" } }),
+    );
+    expect(failed).toMatch(/href="\/billing\/plans">Try again</);
+  });
+
   it("E5 says nothing was charged, with Try again and Choose another plan", () => {
     const html = renderToStaticMarkup(createElement(SettledView, { settled: { kind: "failed" } }));
     expect(html).toContain("We couldn&#x27;t take your payment");

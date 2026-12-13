@@ -108,7 +108,7 @@
     "heading": "You're PRO now",
     "onUntil": "Your {plan} plan is on until {date}. You can see this payment on your Billing page.",
     "renewsOn": "Your {plan} plan is on and renews on {date}. You can see this payment on your Billing page.",
-    "back": "Back to my results"
+    "back": "Go to my dashboard"
   },
   "failed": {
     "heading": "We couldn't take your payment",
