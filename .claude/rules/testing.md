@@ -9,7 +9,7 @@ Write these when you build the feature, not later. A feature in this list withou
 - **Limits:** exactly the 5th General scan, exactly the 1st Smart Target scan, the scan after the limit (rejected before any AI call), and a failed AI call (the counter must not change).
 - **AutoFix trial:** used only when a validated draft is shown. A failed call or a rejected draft does not spend it.
 - **Webhooks:** a valid payload grants access once. A repeated payload grants nothing more. An unsigned, malformed or unknown-transaction payload changes nothing.
-- **Money:** upgrade credit, the launch offer cap (two payments at once cannot pass 20), the first-payment-only commission, no commission on renewals, self-referral rejected.
+- **Money:** the launch offer cap (two payments at once cannot pass 20), the first-payment-only commission, no commission on renewals, self-referral rejected. Upgrade with credit is not at launch (13 Dec), revisit after Bachs confirms mid-cycle changes; while PRO is active the server refuses checkout for any other plan; Renew adds days to the end date.
 - **Renewal:** only dollar card payments on Monthly and 3-Month auto-renew. Naira payments (card or bank transfer) do not, and Day Pass and Weekly never do in any currency. A failed renewal does not change access early.
 - **Ownership:** every authenticated endpoint rejects a user who does not own the resource.
 - **Tier gating:** a Free response contains no locked line detail.
