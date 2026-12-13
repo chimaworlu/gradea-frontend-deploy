@@ -124,6 +124,19 @@ export const ErrorCode = z.enum([
   // user any more (a Free user's past scan keeps its score and date only, FR-18; any scan past
   // 12 months or whose content was removed), so there is nothing to build the file from.
   "download_not_available",
+  // Billing (13 Dec, Phase 7, PRD FR-41 to FR-46, SRS Section 9).
+  // While PRO is active only the current plan can be bought (Renew). Other plans wait.
+  "plan_change_not_available",
+  // A dollar Monthly or 3-Month renews by itself, so there is nothing to Renew.
+  "plan_renews_itself",
+  // The payment provider could not start the payment, or is not set up here. Nothing was charged.
+  "payment_unavailable",
+  // A webhook with a bad signature or a body that is not a payment event. Nothing changed.
+  "webhook_invalid",
+  // Cancel renewal: this account has no automatic renewal to cancel.
+  "renewal_not_active",
+  // Update card: not built until Bachs confirms how a saved card is changed.
+  "billing_not_available",
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 
@@ -189,6 +202,12 @@ export const ERROR_STATUSES = {
   keyword_not_missing: [400],
   place_not_found: [400],
   download_not_available: [409],
+  plan_change_not_available: [409],
+  plan_renews_itself: [409],
+  payment_unavailable: [503],
+  webhook_invalid: [400],
+  renewal_not_active: [409],
+  billing_not_available: [501],
 } as const satisfies Record<ErrorCode, readonly number[]>;
 
 // Every error from every route has this body. `message` is safe to show, but the frontend
@@ -1496,6 +1515,68 @@ export const CV_DOWNLOAD_CHANGES_HEADER = "x-approved-changes";
 // which keeps every character. Letters, numbers, spaces and punctuation are never left out.
 // Exposed to the site through CORS like x-approved-changes.
 export const CV_DOWNLOAD_SKIPPED_SYMBOLS_HEADER = "x-skipped-symbols";
+
+// ---- Billing (13 Dec, Phase 7, PRD FR-41 to FR-46 and FR-58, SRS Section 9) ------------------
+
+// Signed-in only. The plan is the only thing the browser chooses: the currency, the price, the
+// launch offer and the dates are decided on the server (money-and-billing.md section 1).
+export const BillingPlanRequest = z.strictObject({ plan: SubscriptionPlan });
+export type BillingPlanRequest = z.infer<typeof BillingPlanRequest>;
+
+// GET /api/billing/payment-status/:reference. Gradea's own payment reference.
+export const BillingReferenceParams = z.strictObject({ reference: z.string().min(1).max(100) });
+export type BillingReferenceParams = z.infer<typeof BillingReferenceParams>;
+
+export const Currency = z.enum(["NGN", "USD"]);
+export type Currency = z.infer<typeof Currency>;
+
+// GET /api/billing/quote?plan= (E2 Order summary). Amounts are whole numbers in the smallest unit
+// of the currency (kobo, cents). The lines: plan_price; launch_offer_discount when the launch
+// offer applies (null otherwise; shown as a negative amount); then total_before_fee. There is no
+// fee amount: the customer pays the provider's processing fee, added on the payment page, so
+// processing_fee_note is true and the page shows "A small processing fee is added on the payment
+// page, depending on how you pay." is_renew: a Renew of the current plan, which starts when it
+// ends (period_starts_at). renews_automatically: a dollar Monthly or 3-Month.
+export const BillingQuoteResponse = z.strictObject({
+  plan: SubscriptionPlan,
+  currency: Currency,
+  is_renew: z.boolean(),
+  renews_automatically: z.boolean(),
+  plan_price: z.int().min(0),
+  launch_offer_discount: z.int().min(0).nullable(),
+  processing_fee_note: z.literal(true),
+  total_before_fee: z.int().min(0),
+  period_starts_at: z.iso.datetime(),
+  period_ends_at: z.iso.datetime(),
+});
+export type BillingQuoteResponse = z.infer<typeof BillingQuoteResponse>;
+
+// POST /api/billing/checkout. The site sends the browser to checkout_url (the provider's page).
+// reference is for E3: GET /api/billing/payment-status/:reference. PRO turns on only from the
+// provider's verified webhook, never from the return to the site.
+export const BillingCheckoutResponse = z.strictObject({
+  reference: z.string(),
+  checkout_url: z.url(),
+});
+export type BillingCheckoutResponse = z.infer<typeof BillingCheckoutResponse>;
+
+// GET /api/billing/payment-status/:reference (E3). The caller's own payments only.
+export const BillingPaymentStatusResponse = z.strictObject({
+  status: z.enum(["pending", "success", "failed"]),
+});
+export type BillingPaymentStatusResponse = z.infer<typeof BillingPaymentStatusResponse>;
+
+// POST /api/billing/cancel-renewal (F7, dollar plans only). PRO stays until pro_until.
+export const BillingCancelRenewalResponse = z.strictObject({
+  renews: z.literal(false),
+  pro_until: z.iso.datetime().nullable(),
+});
+export type BillingCancelRenewalResponse = z.infer<typeof BillingCancelRenewalResponse>;
+
+// POST /api/billing/webhook, for the payment provider only. The answer it gets once a verified
+// event is handled, including an event Gradea does not act on.
+export const BillingWebhookResponse = z.strictObject({ received: z.literal(true) });
+export type BillingWebhookResponse = z.infer<typeof BillingWebhookResponse>;
 
 // ---- Analytics (PRD Section 19, analytics.md) -----------------------------------------------
 
