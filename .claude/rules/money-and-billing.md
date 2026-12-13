@@ -30,7 +30,7 @@ Flows are SRS Sections 7 and 9 and PRD Sections 16 and 25. Provider: Bachs, one 
 - There is no refund flow and no refund-triggered access removal. Purchases are non-refundable.
 
 ## 4. Plan changes
-- Upgrade credit = (days left / days in cycle) x the price actually paid for the current cycle. It is a discount, never a refund. The new cycle starts at once.
+- Upgrade with credit is not at launch (13 Dec), revisit after Bachs confirms mid-cycle changes; while PRO is active the server refuses checkout for any other plan; Renew adds days to the end date.
 - Get quotes from the server quote endpoint. Never compute them in the frontend.
 
 ## 5. Limits

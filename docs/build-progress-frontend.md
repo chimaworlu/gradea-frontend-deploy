@@ -357,3 +357,9 @@ Noted 10 December 2026 on branch `feat/phase-9-about` (local, not yet on `origin
 - ✅ **PRD, SRS and Build Plan copied from the backend** (staging, after PR #79 "Bachs is the payment provider for launch, no USSD"): `docs/Gradea_PRD_v2.md`, `docs/Gradea_SRS.md` and `docs/Gradea_Build_Plan.md` now match the backend masters byte for byte. They now say Bachs instead of Flutterwave, no USSD, the launch offer on the first payment, and a fair-use limit that is shown (no longer "quiet").
 - ✅ **No new ticks made here.** The copy brings the ticks already in the backend master: Workable job pages (backend, 9 Dec), the How it works page (G11), the hero scan and scroll-reveal animations, and the reworded Payment foundation item.
 - ✅ **Docs only:** no code, tokens or styles changed. The copies are kept out of Prettier on purpose (`.prettierignore` lists `docs/`), so they stay identical to the masters.
+
+## Docs copy, billing rules 2 (13 Dec)
+
+- ✅ **PRD, SRS and Build Plan copied from the backend** (branch `docs/billing-rules-2`, founder decisions of 13 Dec): upgrade with credit (FR-44) not at launch, no proration, downgrade or switch at the next renewal; while PRO the plan picker shows the current plan and greys out the others; Renew on a naira plan adds the days to the end date; the order summary (E2) is shown to everyone with a processing fee line and "Continue to payment"; renewal screens are dollar only and naira plans get "Your plan ends in 3 days" with Renew; new Bachs open questions; Phase 7 dev notes pointer and the app nav item. The copies match the backend byte for byte.
+- ✅ **No new ticks.** The app nav item and the Phase 7 dev notes pointer are not ticked.
+- ✅ **Docs only:** no code, tokens, styles or shared components changed.
