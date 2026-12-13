@@ -83,8 +83,9 @@ Shown to everyone, every plan, both currencies, new or renewing. Centered column
 - Breakdown lines, label left and amount right:
   - "<Plan> plan", the full price.
   - "Launch offer, 50% off your first payment", negative amount, green. Only when the offer applies.
-  - "Processing fee", the fee. Figma shows N100 as a SAMPLE. Real value waits for Bachs.
-  - Divider, then "Total today" in bold.
+  - No fee amount line. Show the sentence "A small processing fee is added on the payment page, depending on how you pay."
+  - Divider, then "Total before fee" in bold. This is the last line.
+  - Bachs dashboard is set so the customer pays the processing fee (13 Dec).
 - Under the card, naira: "Your plan lasts 30 days and does not renew." Dollars: "Your plan renews on <date> for $<price>. Cancel renewal any time and keep PRO until your period ends."
 - Then "Purchases are non-refundable." No tick box.
 - Button "Continue to payment" (not the amount, because the fee changes it). Sends the user to Bachs.
