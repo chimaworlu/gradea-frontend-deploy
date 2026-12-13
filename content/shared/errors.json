@@ -60,7 +60,13 @@
     "password_wrong": "That password isn't right. Check it and try again.",
     "google_reauth_required": "Confirm with Google again to continue.",
     "keyword_not_missing": "That keyword is already on your CV, or it isn't part of this job match.",
-    "place_not_found": "That spot isn't available any more. Pick another place and try again."
+    "place_not_found": "That spot isn't available any more. Pick another place and try again.",
+    "plan_change_not_available": "You can change plans when your current plan ends.",
+    "plan_renews_itself": "Your plan renews by itself, so there is nothing to renew now.",
+    "payment_unavailable": "We couldn't start the payment. You were not charged. Please try again soon.",
+    "webhook_invalid": "Something went wrong on our side. Please try again in a moment.",
+    "renewal_not_active": "Your plan doesn't renew by itself, so there is nothing to cancel.",
+    "billing_not_available": "Payments are not available yet. Please try again soon."
   },
   "network": "We couldn't reach Gradea. Check your connection and try again.",
   "screen": {
