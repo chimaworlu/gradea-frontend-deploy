@@ -1,0 +1,391 @@
+import { apiRequest, type ApiResult } from "./api/client";
+import {
+  BillingCheckoutResponse,
+  BillingPaymentStatusResponse,
+  BillingQuoteResponse,
+  SubscriptionPlan,
+  type AuthUser,
+  type Currency,
+  type Region,
+} from "./api/shared";
+import { LAUNCH_OFFER_CAP, LAUNCH_OFFER_PERCENT, PAYMENT_STATUS_POLL } from "./config";
+import { fillPlaceholders, getContent, type ExactTextRecord } from "./content";
+import { dayMonthYear } from "./dashboard";
+import { formatPrice, launchOfferShown, launchPrice, planPrice, PLANS } from "./marketing/pricing";
+
+// E1 to E5 (Build Plan Phase 7, PRD FR-41 to FR-46 and FR-58, SRS Section 9): the rules behind
+// the plan picker, the order summary and the return from Bachs, kept apart from the screens so
+// they can be tested without a browser. The server owns the money (money-and-billing section 1):
+// E2's amounts are the quote's, the browser sends only the plan, and PRO turns on only from the
+// verified webhook, never from the return to the site.
+
+export const PLANS_PATH = "/billing/plans";
+export const ORDER_PATH = "/billing/order";
+/** Where Bachs sends the browser back. Must match CHECKOUT_RETURN_PATH in gradea-backend. */
+export const CONFIRMING_PATH = "/billing/confirming";
+
+export function orderPath(plan: SubscriptionPlan): string {
+  return `${ORDER_PATH}?plan=${plan}`;
+}
+
+export function confirmingPath(reference: string): string {
+  return `${CONFIRMING_PATH}/${encodeURIComponent(reference)}`;
+}
+
+/** The plan in an address, or undefined when it is missing or not a plan. */
+export function parsePlan(value: unknown): SubscriptionPlan | undefined {
+  const parsed = SubscriptionPlan.safeParse(value);
+  return parsed.success ? parsed.data : undefined;
+}
+
+// Every plan has its name, caption and length (a missing one fails the type check).
+const text = getContent("app/billing");
+const planNames: ExactTextRecord<SubscriptionPlan, typeof text.names> = text.names;
+const nairaCaptions: ExactTextRecord<SubscriptionPlan, typeof text.plans.captions.NGN> =
+  text.plans.captions.NGN;
+const dollarCaptions: ExactTextRecord<SubscriptionPlan, typeof text.plans.captions.USD> =
+  text.plans.captions.USD;
+const planLengths: ExactTextRecord<SubscriptionPlan, typeof text.order.lengths> =
+  text.order.lengths;
+
+export function planLabel(plan: SubscriptionPlan): string {
+  return planNames[plan];
+}
+
+// ---- Requests ----------------------------------------------------------------------------------
+
+/** GET /api/billing/quote?plan= : E2's lines, priced on the server. */
+export function fetchQuote(
+  plan: SubscriptionPlan,
+  fetchFn?: typeof fetch,
+): Promise<ApiResult<BillingQuoteResponse>> {
+  return apiRequest({
+    method: "GET",
+    path: `/api/billing/quote?plan=${plan}`,
+    response: BillingQuoteResponse,
+    fetchFn,
+  });
+}
+
+/** POST /api/billing/checkout with the plan only: the server decides currency and price. */
+export function startCheckout(
+  plan: SubscriptionPlan,
+  fetchFn?: typeof fetch,
+): Promise<ApiResult<BillingCheckoutResponse>> {
+  return apiRequest({
+    method: "POST",
+    path: "/api/billing/checkout",
+    body: { plan },
+    response: BillingCheckoutResponse,
+    fetchFn,
+  });
+}
+
+/** GET /api/billing/payment-status/:reference, polled by E3. */
+export function fetchPaymentStatus(
+  reference: string,
+  fetchFn?: typeof fetch,
+): Promise<ApiResult<BillingPaymentStatusResponse>> {
+  return apiRequest({
+    method: "GET",
+    path: `/api/billing/payment-status/${encodeURIComponent(reference)}`,
+    response: BillingPaymentStatusResponse,
+    fetchFn,
+  });
+}
+
+// ---- Who is buying -----------------------------------------------------------------------------
+
+/**
+ * The currency the server prices in for someone with no plan: naira in Nigeria, dollars
+ * elsewhere, from the region the server detected (SRS Section 11). E1 shows it with no switch
+ * (founder, 13 Dec); E2 always shows the quote's own currency.
+ */
+export function currencyForRegion(region: Region): Currency {
+  return region === "nigeria" ? "NGN" : "USD";
+}
+
+/** The plan someone has PRO from right now, with its end date, or undefined. */
+export function activePlan(user: AuthUser): { plan: SubscriptionPlan; endsAt: string } | undefined {
+  if (user.subscription_status !== "pro") return undefined;
+  if (user.subscription_plan === null || user.subscription_expires_at === null) return undefined;
+  return { plan: user.subscription_plan, endsAt: user.subscription_expires_at };
+}
+
+export type CurrentPlan = {
+  plan: SubscriptionPlan;
+  endsAt: string;
+  currency: Currency;
+  /** A dollar Monthly or 3-Month, which renews itself, so it has nothing to Renew. */
+  renews: boolean;
+};
+
+/**
+ * What the server says about Renew for the current plan: a quote (it can be renewed, in the
+ * currency it was paid in) or plan_renews_itself (a dollar plan that renews by itself). The
+ * browser never decides this. Undefined for any other answer, so the page offers a retry.
+ */
+export function currentPlanFrom(
+  active: { plan: SubscriptionPlan; endsAt: string },
+  quote: ApiResult<BillingQuoteResponse>,
+): CurrentPlan | undefined {
+  if (quote.kind === "ok") {
+    return { ...active, currency: quote.data.currency, renews: false };
+  }
+  if (quote.kind === "error" && quote.code === "plan_renews_itself") {
+    return { ...active, currency: "USD", renews: true };
+  }
+  return undefined;
+}
+
+// ---- E1 Plan picker ----------------------------------------------------------------------------
+
+export type PlanAction =
+  | { kind: "link"; href: string; label: string; renew: boolean }
+  | { kind: "disabled"; label: string };
+
+export type PlanCard = {
+  plan: SubscriptionPlan;
+  name: string;
+  caption: string;
+  tag?: { kind: "offer" | "yourPlan"; label: string };
+  price: string;
+  notes: string[];
+  action: PlanAction;
+  /** Another plan while PRO is active: shown greyed until the current one ends. */
+  waiting: boolean;
+};
+
+export type PlanPicker = {
+  currency: Currency;
+  lead: string;
+  cards: PlanCard[];
+  spotsLine?: string;
+  footnote: string;
+};
+
+/**
+ * E1 for one person. Prices are the configured list prices for display only (the charge is the
+ * server's, on E2). The launch offer shows only while it is live, never to someone who already
+ * has a plan, and never in dollars until the dollar launch prices are decided (billing notes,
+ * section 1). While PRO is active the other plans wait (money-and-billing section 4), and the
+ * Day Pass is hidden for someone on a longer plan.
+ */
+export function planPicker(input: {
+  currency: Currency;
+  current?: CurrentPlan;
+  offerLive: boolean;
+  spotsLeft: number | null;
+}): PlanPicker {
+  const { currency, current, offerLive, spotsLeft } = input;
+  const plansText = text.plans;
+  const plans =
+    current === undefined || current.plan === "day_pass"
+      ? PLANS
+      : PLANS.filter((plan) => plan !== "day_pass");
+
+  const cards = plans.map((plan): PlanCard => {
+    const name = planLabel(plan);
+    const caption = currency === "NGN" ? nairaCaptions[plan] : dollarCaptions[plan];
+    const offer = current === undefined && currency === "NGN" && launchOfferShown(plan, offerLive);
+    const isCurrent = current?.plan === plan;
+    const notes: string[] = [];
+    if (offer) {
+      notes.push(
+        fillPlaceholders(plansText.offerNote, {
+          percent: LAUNCH_OFFER_PERCENT,
+          price: formatPrice(currency, planPrice(currency, plan)),
+        }),
+      );
+    } else if (isCurrent) {
+      notes.push(
+        fillPlaceholders(current.renews ? plansText.renewsOn : plansText.endsOn, {
+          date: dayMonthYear(current.endsAt),
+        }),
+      );
+    } else if (plan === "three_month" && currency === "NGN") {
+      notes.push(
+        fillPlaceholders(plansText.perMonth, {
+          price: formatPrice(currency, Math.round(planPrice(currency, plan) / 3)),
+        }),
+      );
+    }
+
+    let action: PlanAction;
+    if (current === undefined) {
+      action = {
+        kind: "link",
+        href: orderPath(plan),
+        label: fillPlaceholders(plansText.choose, { plan: name }),
+        renew: false,
+      };
+    } else if (isCurrent) {
+      action = current.renews
+        ? { kind: "disabled", label: plansText.currentPlan }
+        : { kind: "link", href: orderPath(plan), label: plansText.renew, renew: true };
+    } else {
+      action = { kind: "disabled", label: plansText.afterEnds };
+    }
+
+    let tag: PlanCard["tag"];
+    if (isCurrent) tag = { kind: "yourPlan", label: plansText.tags.yourPlan };
+    else if (offer) tag = { kind: "offer", label: plansText.tags.offer };
+
+    return {
+      plan,
+      name,
+      caption,
+      ...(tag === undefined ? {} : { tag }),
+      price: formatPrice(currency, offer ? launchPrice(currency, plan) : planPrice(currency, plan)),
+      notes,
+      action,
+      waiting: current !== undefined && !isCurrent,
+    };
+  });
+
+  const offerShown = cards.some((card) => card.tag?.kind === "offer");
+  return {
+    currency,
+    lead: plansText.lead[currency],
+    cards,
+    ...(offerShown && spotsLeft !== null
+      ? {
+          spotsLine: fillPlaceholders(plansText.spotsLeft, {
+            left: spotsLeft,
+            cap: LAUNCH_OFFER_CAP,
+          }),
+        }
+      : {}),
+    footnote: plansText.footnote[currency],
+  };
+}
+
+// ---- E2 Order summary --------------------------------------------------------------------------
+
+export type OrderLine = { label: string; amount: string; offer: boolean };
+
+export type OrderSummary = {
+  name: string;
+  caption: string;
+  offerTag?: string;
+  lines: OrderLine[];
+  feeNote: string;
+  totalLabel: string;
+  total: string;
+  term: string;
+  nonRefundable: string;
+  paysWith: string;
+};
+
+/**
+ * E2 exactly as the server quoted it: no amount is worked out here. The offer line shows only
+ * when the quote has a discount. There is no fee amount: the customer pays the processing fee on
+ * Bachs's page, so the card ends with "Total before fee" (billing notes, 13 Dec).
+ */
+export function orderSummary(quote: BillingQuoteResponse): OrderSummary {
+  const orderText = text.order;
+  const price = (minor: number) => formatPrice(quote.currency, minor);
+  const name = planLabel(quote.plan);
+  const length = planLengths[quote.plan];
+  const renewing =
+    quote.renews_automatically && (quote.plan === "monthly" || quote.plan === "three_month");
+  const caption =
+    renewing && (quote.plan === "monthly" || quote.plan === "three_month")
+      ? orderText.captionRenews[quote.plan]
+      : fillPlaceholders(orderText.captionOnce, { length });
+
+  const lines: OrderLine[] = [
+    {
+      label: fillPlaceholders(orderText.planLine, { plan: name }),
+      amount: price(quote.plan_price),
+      offer: false,
+    },
+  ];
+  if (quote.launch_offer_discount !== null) {
+    lines.push({
+      label: fillPlaceholders(orderText.offerLine, { percent: LAUNCH_OFFER_PERCENT }),
+      amount: fillPlaceholders(orderText.discount, { price: price(quote.launch_offer_discount) }),
+      offer: true,
+    });
+  }
+
+  return {
+    name,
+    caption,
+    ...(quote.launch_offer_discount === null ? {} : { offerTag: text.plans.tags.offer }),
+    lines,
+    feeNote: orderText.feeNote,
+    totalLabel: orderText.total,
+    total: price(quote.total_before_fee),
+    term: renewing
+      ? fillPlaceholders(orderText.renewsOn, {
+          date: dayMonthYear(quote.period_ends_at),
+          price: price(quote.plan_price),
+        })
+      : fillPlaceholders(orderText.lastsOnce, { length }),
+    nonRefundable: orderText.nonRefundable,
+    paysWith: orderText.paysWith[quote.currency],
+  };
+}
+
+// ---- E3 to E5 after Bachs ----------------------------------------------------------------------
+
+/** The wait before the next payment-status check, after `checks` pending answers. */
+export function pollDelay(checks: number): number {
+  const { first, factor, max } = PAYMENT_STATUS_POLL;
+  return Math.min(max, Math.round(first * factor ** Math.max(0, checks)));
+}
+
+/**
+ * E4's line, once the server says the payment succeeded and the person is PRO. A plan that
+ * renews itself (the server refuses a Renew for it) says when it renews; any other says when it
+ * ends.
+ */
+export function successLine(current: CurrentPlan): string {
+  const successText = text.success;
+  return fillPlaceholders(current.renews ? successText.renewsOn : successText.onUntil, {
+    plan: planLabel(current.plan),
+    date: dayMonthYear(current.endsAt),
+  });
+}
+
+export type PaymentCheck =
+  | { kind: "pending" }
+  | { kind: "success"; line: string }
+  | { kind: "failed" }
+  | { kind: "notFound" }
+  | { kind: "signedOut" };
+
+/**
+ * One check on E3. Coming back from Bachs proves nothing (money-and-billing section 2): only the
+ * server's payment status says success, and E4 shows only once the account itself is PRO, which
+ * the verified webhook alone switches on. Until both are true the page keeps waiting. A network
+ * or server problem is also "keep waiting", never a failure: the person may well have paid.
+ */
+export async function checkPayment(
+  reference: string,
+  steps: {
+    fetchStatus: (reference: string) => Promise<ApiResult<BillingPaymentStatusResponse>>;
+    fetchMe: () => Promise<ApiResult<{ user: AuthUser }>>;
+    fetchQuote: (plan: SubscriptionPlan) => Promise<ApiResult<BillingQuoteResponse>>;
+  },
+): Promise<PaymentCheck> {
+  const status = await steps.fetchStatus(reference);
+  if (status.kind === "error" && status.code === "not_signed_in") return { kind: "signedOut" };
+  if (status.kind === "error" && status.code === "not_found") return { kind: "notFound" };
+  if (status.kind !== "ok" || status.data.status === "pending") return { kind: "pending" };
+  if (status.data.status === "failed") return { kind: "failed" };
+
+  const me = await steps.fetchMe();
+  if (me.kind === "error" && me.code === "not_signed_in") return { kind: "signedOut" };
+  if (me.kind !== "ok") return { kind: "pending" };
+  const active = activePlan(me.data.user);
+  if (active === undefined) return { kind: "pending" };
+  // Renews itself or not is the server's answer; without one the plain "on until" line is true.
+  const current = currentPlanFrom(active, await steps.fetchQuote(active.plan)) ?? {
+    ...active,
+    currency: "NGN",
+    renews: false,
+  };
+  return { kind: "success", line: successLine(current) };
+}

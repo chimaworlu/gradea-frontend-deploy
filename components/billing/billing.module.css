@@ -1,0 +1,454 @@
+/* E1 to E5: the billing screens in the marketing-site look (billing notes, section 2). Warm Paper
+   page, white cards with the hairline, Lora Medium 30 headings, 16 lead lines, 40 buttons (44 to
+   tap on phones). Token variables only (design-system-rules). */
+
+.page {
+  padding: var(--space-48) var(--space-page-gutter) var(--space-96);
+}
+
+/* ---- Shared parts ------------------------------------------------------------------------- */
+
+.heading {
+  margin: 0;
+  color: var(--color-on-surface);
+  font: var(--font-headline-large);
+  letter-spacing: var(--font-headline-large-letter-spacing);
+}
+
+.lead {
+  margin: var(--space-12) 0 0;
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-lead);
+  letter-spacing: var(--font-body-lead-letter-spacing);
+}
+
+.small {
+  margin: 0;
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+/* Buttons: 40 high, Inter Medium 14 (billing notes, section 2). */
+.primary,
+.outline,
+.waiting {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-button-marketing);
+  padding: 0 var(--space-24);
+  border: 0;
+  border-radius: var(--radius-md);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-large-letter-spacing);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.primary:hover {
+  background: var(--color-primary-hover);
+}
+
+.primary:active {
+  background: var(--color-primary-pressed);
+}
+
+.primary:disabled {
+  cursor: progress;
+}
+
+/* Secondary keeps its outline: white, the input outline, navy text. */
+.outline {
+  padding: 0 calc(var(--space-24) - var(--border-width));
+  border: var(--border-width) solid var(--color-border-input);
+  background: var(--color-surface-container-lowest);
+  color: var(--color-primary);
+}
+
+.outline:hover {
+  background: var(--color-primary-soft);
+}
+
+.outline:active {
+  background: var(--color-primary-container);
+}
+
+.outline:disabled {
+  cursor: progress;
+}
+
+/* A plan that waits ("After your plan ends") or the dollar plan that renews itself ("Current
+   plan"): greyed and switched off. */
+.waiting {
+  background: var(--color-primary-soft);
+  color: var(--color-on-surface-variant);
+  cursor: not-allowed;
+}
+
+.textLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-touch-target);
+  color: var(--color-primary);
+  font: var(--font-label-large);
+  letter-spacing: var(--font-label-large-letter-spacing);
+  text-decoration: none;
+}
+
+.textLink:hover {
+  text-decoration: underline;
+  text-decoration-thickness: var(--border-width);
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-container);
+  color: var(--color-primary);
+  font: var(--font-label-medium);
+  letter-spacing: var(--font-label-medium-letter-spacing);
+}
+
+.error {
+  margin: var(--space-12) 0 0;
+  color: var(--color-error);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+.error:empty {
+  display: none;
+}
+
+/* Loading or a load problem: a short line and a retry, nothing made up. */
+.loadError {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-16);
+  margin-top: var(--space-32);
+}
+
+.loadError p {
+  margin: 0;
+  color: var(--color-on-surface);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}
+
+/* ---- E1 Plan picker ----------------------------------------------------------------------- */
+
+/* 1040 wide, centred, the Dashboard's column: the app width (1120) less 80. */
+.picker {
+  width: 100%;
+  max-width: calc(var(--layout-max-width-app) - var(--space-48) - var(--space-32));
+  margin: 0 auto;
+  text-align: center;
+}
+
+.picker .loadError {
+  align-items: center;
+}
+
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-16);
+  margin: var(--space-32) 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.card {
+  display: flex;
+  flex: 0 1 100%;
+  flex-direction: column;
+  padding: var(--space-24);
+  border: var(--border-width) solid var(--color-border-card);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container-lowest);
+}
+
+/* The tag's row is kept on every card, so the names line up across the row. */
+.tagSlot {
+  display: flex;
+  min-height: calc(var(--font-label-medium-line-height) + var(--space-8));
+  margin-bottom: var(--space-16);
+}
+
+.name {
+  margin: 0;
+  color: var(--color-on-surface);
+  font: var(--font-title-large);
+  letter-spacing: var(--font-title-large-letter-spacing);
+}
+
+.caption {
+  margin: var(--space-4) 0 0;
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+/* Prices are Inter, never Lora (Lora has no naira sign), in tabular figures. */
+.price {
+  margin: var(--space-24) 0 0;
+  color: var(--color-on-surface);
+  font-family: var(--font-family-inter);
+  font-size: var(--font-display-medium-size);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--font-display-medium-line-height);
+  letter-spacing: var(--font-display-medium-letter-spacing);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.note {
+  margin: var(--space-8) 0 0;
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The button sits at the foot of every card, whatever is above it. */
+.cardAction {
+  display: flex;
+  flex-direction: column;
+  margin-top: auto;
+  padding-top: var(--space-24);
+}
+
+.spots {
+  margin-top: var(--space-24);
+  text-align: center;
+}
+
+.includes {
+  margin-top: var(--space-48);
+}
+
+.includesHeading {
+  margin: 0;
+  color: var(--color-on-surface);
+  font: var(--font-title-small);
+  letter-spacing: var(--font-title-small-letter-spacing);
+}
+
+.includesList {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-12) var(--space-32);
+  margin: var(--space-16) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.includesList li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--color-on-surface);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}
+
+/* The check is navy: here it lists what PRO adds, it does not mean "passed" (green). */
+.includesList svg {
+  color: var(--color-primary);
+}
+
+.footnote {
+  margin-top: var(--space-24);
+  text-align: center;
+}
+
+/* ---- E2 Order summary and E3 to E5 ------------------------------------------------------- */
+
+/* 520 wide, centred: the form column (640) less 96 and 24. */
+.column {
+  width: 100%;
+  max-width: calc(var(--layout-max-width-form) - var(--space-96) - var(--space-24));
+  margin: 0 auto;
+}
+
+.back {
+  gap: var(--space-4);
+  margin-bottom: var(--space-16);
+}
+
+.orderCard {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--space-24);
+  padding: var(--space-24);
+  border: var(--border-width) solid var(--color-border-card);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container-lowest);
+}
+
+.orderCard .tag {
+  margin-bottom: var(--space-16);
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  margin: var(--space-16) 0 0;
+  padding: var(--space-16) 0 0;
+  border-top: var(--border-width) solid var(--color-border-card);
+}
+
+.line {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-16);
+  color: var(--color-on-surface);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}
+
+.line dt,
+.line dd {
+  margin: 0;
+}
+
+.line dd,
+.totalLine dd {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.line dd {
+  font-weight: var(--font-weight-semibold);
+}
+
+/* The launch offer is good news, so green (design-system-rules section 2). */
+.offerLine {
+  color: var(--color-success);
+}
+
+.fee {
+  margin-top: var(--space-4);
+}
+
+.totalLine {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-16);
+  margin: var(--space-16) 0 0;
+  padding-top: var(--space-16);
+  border-top: var(--border-width) solid var(--color-border-card);
+  color: var(--color-on-surface);
+  font: var(--font-title-large);
+  letter-spacing: var(--font-title-large-letter-spacing);
+}
+
+.totalLine dt,
+.totalLine dd {
+  margin: 0;
+}
+
+.terms {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-16);
+}
+
+.continue {
+  width: 100%;
+  margin-top: var(--space-24);
+}
+
+.paysWith {
+  margin-top: var(--space-12);
+  text-align: center;
+}
+
+/* E3 to E5: an icon, the heading, the line and the actions, all from the left. */
+.statusIcon {
+  display: block;
+  width: var(--space-32);
+  height: var(--space-32);
+  margin-bottom: var(--space-24);
+  color: var(--color-primary);
+}
+
+.spin {
+  animation: spin var(--duration-score) linear infinite;
+}
+
+/* A failed payment is a real error, so red (design-system-rules section 2). */
+.failedIcon {
+  color: var(--color-error);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.longer {
+  margin: var(--space-16) 0 0;
+  color: var(--color-on-surface);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12) var(--space-32);
+  margin-top: var(--space-32);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
+  }
+}
+
+/* Phones: every button is a full 44 to tap. */
+@media (width < 40rem) {
+  .primary,
+  .outline,
+  .waiting {
+    min-height: var(--size-touch-target);
+  }
+}
+
+/* Tablets: two plan cards a row. */
+@media (width >= 40rem) {
+  .card {
+    flex-basis: calc((100% - var(--space-16)) / 2);
+  }
+}
+
+/* Desktop: four a row (three while PRO hides the Day Pass, still centred). */
+@media (width >= 64rem) {
+  .page {
+    padding-top: var(--space-64);
+  }
+
+  .card {
+    flex-basis: calc((100% - 3 * var(--space-16)) / 4);
+  }
+}

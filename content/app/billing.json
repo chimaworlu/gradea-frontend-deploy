@@ -1,0 +1,119 @@
+{
+  "id": "E1-E5",
+  "title": "Plan picker, order summary and payment",
+  "names": {
+    "day_pass": "Day Pass",
+    "weekly": "Weekly",
+    "monthly": "Monthly",
+    "three_month": "3-Month"
+  },
+  "plans": {
+    "meta": { "title": "Choose your plan | Gradea" },
+    "heading": "Choose your plan",
+    "lead": {
+      "NGN": "Pick the plan that fits you. You pay once and nothing renews.",
+      "USD": "Pick the plan that fits you. Cancel renewal any time."
+    },
+    "captions": {
+      "NGN": {
+        "day_pass": "One day, no renewal",
+        "weekly": "One week, no renewal",
+        "monthly": "30 days, no renewal",
+        "three_month": "90 days, no renewal"
+      },
+      "USD": {
+        "day_pass": "One day, no renewal",
+        "weekly": "One week, no renewal",
+        "monthly": "Renews every month",
+        "three_month": "Renews every 3 months"
+      }
+    },
+    "tags": {
+      "offer": "Launch offer",
+      "yourPlan": "Your plan"
+    },
+    "offerNote": "{percent}% off your first payment. Usually {price}.",
+    "perMonth": "{price} a month",
+    "endsOn": "Ends on {date}",
+    "renewsOn": "Renews on {date}",
+    "choose": "Choose {plan}",
+    "renew": "Renew",
+    "currentPlan": "Current plan",
+    "afterEnds": "After your plan ends",
+    "spotsLeft": "{left} of {cap} launch-offer spots left.",
+    "includes": {
+      "heading": "PRO includes",
+      "items": [
+        "Unlimited scans",
+        "Full line-by-line feedback",
+        "AutoFix on every flagged line",
+        "Magic Write for new bullets",
+        "Historical Review"
+      ]
+    },
+    "footnote": {
+      "NGN": "Purchases are non-refundable.",
+      "USD": "Purchases are non-refundable. Cancel renewal any time and keep PRO until your period ends."
+    },
+    "retry": "Try again"
+  },
+  "order": {
+    "meta": { "title": "Review your order | Gradea" },
+    "back": "Back to plans",
+    "heading": "Review your order",
+    "lengths": {
+      "day_pass": "24 hours",
+      "weekly": "7 days",
+      "monthly": "30 days",
+      "three_month": "90 days"
+    },
+    "captionOnce": "{length}. One payment, no renewal.",
+    "captionRenews": {
+      "monthly": "Renews every month. Cancel renewal any time.",
+      "three_month": "Renews every 3 months. Cancel renewal any time."
+    },
+    "linesLabel": "Price breakdown",
+    "planLine": "{plan} plan",
+    "offerLine": "Launch offer, {percent}% off your first payment",
+    "discount": "\u2212{price}",
+    "feeNote": "A small processing fee is added on the payment page, depending on how you pay.",
+    "total": "Total before fee",
+    "lastsOnce": "Your plan lasts {length} and does not renew.",
+    "renewsOn": "Your plan renews on {date} for {price}. Cancel renewal any time and keep PRO until your period ends.",
+    "nonRefundable": "Purchases are non-refundable.",
+    "continue": {
+      "default": "Continue to payment",
+      "loading": "Taking you to payment"
+    },
+    "paysWith": {
+      "NGN": "You'll pay securely with Bachs, by card or bank transfer.",
+      "USD": "You'll pay securely with Bachs by card."
+    },
+    "retry": "Try again"
+  },
+  "confirming": {
+    "meta": { "title": "Confirming your payment | Gradea" },
+    "heading": "Confirming your payment",
+    "lead": "This usually takes a few seconds. Please don't close this page.",
+    "takingLonger": "This is taking longer than usual. If you were charged, PRO turns on as soon as your payment is confirmed. You don't need to pay again.",
+    "checkAgain": {
+      "default": "Check again",
+      "loading": "Checking"
+    },
+    "contact": "Contact us",
+    "notFound": "We can't find this payment. If you were charged, contact us and we'll sort it out.",
+    "choosePlan": "Choose a plan"
+  },
+  "success": {
+    "heading": "You're PRO now",
+    "onUntil": "Your {plan} plan is on until {date}. You can see this payment on your Billing page.",
+    "renewsOn": "Your {plan} plan is on and renews on {date}. You can see this payment on your Billing page.",
+    "back": "Back to my results"
+  },
+  "failed": {
+    "heading": "We couldn't take your payment",
+    "body": "You were not charged.",
+    "tryAgain": "Try again",
+    "another": "Choose another plan"
+  }
+}
