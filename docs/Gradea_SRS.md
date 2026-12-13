@@ -67,7 +67,7 @@ Gradea is built as **two apps in two repositories**: `gradea-frontend` (Next.js)
 - `id`, `user_id` (nullable: a guest), `message` (the text as written, trimmed, at most `FEEDBACK_MESSAGE_MAX_LENGTH`, 2,000 characters), `plan` (enum: guest, free, pro, from the account at the time, never from the request), `page` (enum, nullable: upload, processing, results_general, results_job_specific, dashboard, history, billing, profile, other), `created_at`. Deleted with the account. The message is never logged and never sent back by the API. Read by the admin inbox (`GET /api/admin/inbox`) when it is built.
 
 **Subscription / Transaction** (two tables: Subscription holds one row per paid plan with the plan, payment method, `card_authorization_ref` and `renewal_failed_count`; Transaction holds one row per charge with `provider_transaction_id`, plan, amount, currency, status, payment method and `proration_credit`; the access fields stay on User)
-- `id`, `user_id`, `provider` (bachs; the built enum still says flutterwave until Phase 7), `provider_transaction_id`, `plan`, `amount`, `currency`, `status`, `created_at`, `payment_method` (card/transfer; the built enum still has ussd until Phase 7), `card_authorization_ref` (nullable provider token for renewals; never raw card data), `proration_credit` (nullable amount), `renewal_failed_count`
+- `id`, `user_id`, `provider` (bachs; the built enum still says flutterwave until Phase 7), `provider_transaction_id`, `plan`, `amount`, `currency`, `status`, `created_at`, `payment_method` (card/transfer; the built enum still has ussd until Phase 7), `card_authorization_ref` (nullable provider token for renewals; never raw card data), `proration_credit` (nullable amount; the built column stays, unused at launch, because upgrade with credit, PRD FR-44, is not at launch), `renewal_failed_count`
 - Added 7 Dec (Phase 7, payment foundation) on Transaction: `reference` (Gradea's own reference for the payment, sent to the provider as its transaction reference, unique) and `launch_offer` (boolean, default false: the charge was a launch-offer first-payment price, counted toward the 20-redemption cap). Everything else on Transaction is unchanged.
 
 **PaymentEvent** (table `payment_events`, added 7 Dec)
@@ -165,8 +165,8 @@ Gradea is built as **two apps in two repositories**: `gradea-frontend` (Next.js)
 - `GET /api/billing/plans` — returns plans with currency based on detected region
 - `POST /api/billing/cancel-renewal` — cancels auto-renewal for Monthly/3-Month plans without revoking current access (access continues to `subscription_expires_at`)
 - `POST /api/billing/resume-renewal` — turns renewal back on before the paid period ends
-- `POST /api/billing/update-card` — replaces the saved card authorization used for renewals (provider-hosted; no card data touches Gradea)
-- `GET /api/billing/quote?plan=` — returns the exact amount for a plan change, including the proration credit line, before checkout
+- `POST /api/billing/update-card` — replaces the saved card authorization used for renewals, dollar plans only (provider-hosted; no card data touches Gradea)
+- `GET /api/billing/quote?plan=` — returns the order summary (E2) lines for a plan before checkout: plan price, the launch offer line when it applies, the processing fee and the total today (PRD FR-46)
 - `GET /api/billing/payment-status/:reference` — polled by the "Confirming your payment" screen; returns pending, success or failed
 
 **Contact**
@@ -290,17 +290,17 @@ Each function's internal provider routing (which provider, which model tier) is 
 
 **Plans and prices (built 7 Dec):** `PLANS` and `LAUNCH_OFFER` in `src/config/plans.ts`, the one place for them, in kobo and cents: Day Pass NGN 900 / USD 2.99 (24 hours), Weekly NGN 1,500 / USD 4.99 (7 days), Monthly NGN 4,000 / USD 9.99 (30 days), 3-Month NGN 9,000 / USD 24.99 (90 days). Only Monthly and 3-Month renew, and only when paid in dollars by card. Launch offer: 50 percent off the first payment of Monthly or 3-Month, cap 20, first-payment prices written out (NGN 2,000 and 4,500; USD 4.99 and 12.49). The rate limits for the billing routes are in `src/config/limits.ts` (`BILLING_*_RATE_LIMIT`).
 
-**Checkout flow:** user selects a plan via `POST /api/billing/checkout`. Currency (NGN or USD) is determined by the user's detected region (Section 11's geolocation service). Launch promo discount applied if the user is eligible and the 20-redemption cap hasn't been reached. User is redirected to the provider's hosted checkout.
+**Checkout flow:** user selects a plan via `POST /api/billing/checkout`. Currency (NGN or USD) is determined by the user's detected region (Section 11's geolocation service). Launch promo discount applied if the user is eligible and the 20-redemption cap hasn't been reached. Every user first sees the order summary (E2, PRD FR-46), for every plan and both currencies; its "Continue to payment" button redirects the user to the provider's hosted checkout.
 
 **Webhook handling:** `POST /api/billing/webhook` receives payment confirmation. On success, updates `subscription_status` to `pro`, sets `subscription_plan` and `subscription_expires_at` (24 hours for Day Pass; 7/30/90 days for Weekly/Monthly/3-Month). Webhook signature verification is required to prevent spoofed confirmations.
 
 **Expiry handling:** a scheduled job or lazy check-on-request transitions a user to `grace` when `subscription_expires_at` passes, then to `free` when `grace_until` passes, without requiring user action. Saved PRO sessions are kept for 12 months and are locked while the user is `free`, restored on repurchase.
 
-**Renewal:** Monthly and 3-Month auto-renew only when paid in dollars by card (Section 7). Paid in naira, by card or bank transfer, they are one payment that does not renew. Day Pass and Weekly never auto-renew in any currency. A scheduled job sends reminder emails (Resend) 3 days before each automatic charge, and 1 day before a Weekly plan ends.
+**Renewal:** Monthly and 3-Month auto-renew only when paid in dollars by card (Section 7). Paid in naira, by card or bank transfer, they are one payment that does not renew. Day Pass and Weekly never auto-renew in any currency. A scheduled job sends reminder emails (Resend) 3 days before each automatic charge, 3 days before a naira Monthly or 3-Month plan ends ("Your plan ends in 3 days", with a Renew button), and 1 day before a Weekly plan ends. The renewal screens (cancel renewal, update card, renewal failed, plan renews reminder) are for dollar plans only (13 Dec).
 
 **Failed renewal charges:** retried twice over 3 days, with an email each time and an in-app "Fix payment method" prompt (`update-card`). If still failing, the plan is allowed to expire and the user moves to `grace`, then `free`, per the expiry rule above. A failed renewal never changes access earlier than `subscription_expires_at`.
 
-**Plan changes and proration:** `GET /api/billing/quote` computes the amount. Upgrade to a longer plan: credit = (days remaining / days in cycle) x price actually paid for the current cycle (the discounted price if a launch offer was used); the user pays the new plan price minus this credit as a normal one-off charge and the new cycle starts immediately. The credit is a discount only, never a refund. Downgrade: scheduled for the next renewal. Same or shorter plan on a non-renewing purchase: the new duration is added after the current `subscription_expires_at` (stacking). Day Pass purchase is rejected while a longer plan is active. The launch offer is not applicable to plan changes by existing subscribers.
+**Plan changes while PRO:** upgrade with credit (PRD FR-44) is not at launch (13 Dec), revisit after Bachs confirms mid-cycle changes. While a user has PRO, checkout is refused for any plan other than their current one; the plan picker shows that plan and greys out the others until it ends. Renew on a plan that does not renew itself adds the new duration after the current `subscription_expires_at`, so no days are lost. The launch offer is not applied to a Renew.
 
 **Payment confirmation:** the client polls `payment-status`. Webhook processing is idempotent (keyed by provider transaction reference) so a repeated webhook or a double tap cannot grant time twice. If the webhook arrives after about 60 seconds, access still switches on when it arrives and a confirmation email is sent. Checkout creation is rate-limited per user to prevent duplicate payments.
 
@@ -308,7 +308,7 @@ Each function's internal provider routing (which provider, which model tier) is 
 
 **Failed payments:** a failed or abandoned checkout does not change the user's subscription status.
 
-**Refunds:** all purchases are non-refundable (PRD Section 16, FR-38). There is no refund flow. Proration credit is a discount on a new purchase only, never a cash refund. The only exception is a billing error (a duplicate charge for the same purchase, or a charge where PRO access never switched on), which the founder corrects manually by reversing the duplicate charge or granting the access. Every transaction is logged with its provider reference so such cases can be found and verified.
+**Refunds:** all purchases are non-refundable (PRD Section 16, FR-38). There is no refund flow. The only exception is a billing error (a duplicate charge for the same purchase, or a charge where PRO access never switched on), which the founder corrects manually by reversing the duplicate charge or granting the access. Every transaction is logged with its provider reference so such cases can be found and verified.
 
 ## 10. Non-Functional Requirements, Formalized
 
