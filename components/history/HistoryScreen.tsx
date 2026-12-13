@@ -60,6 +60,7 @@ export function HistoryScreen() {
   return (
     <>
       <AppTopBar
+        variant="plain"
         viewer={view.kind === "ready" ? { kind: "signedIn", user: view.user } : undefined}
         beforeAccount={showsTopBarScan(view) ? <ScanCvButton variant="secondary" /> : null}
       />

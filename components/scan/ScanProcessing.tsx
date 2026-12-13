@@ -159,7 +159,7 @@ export function ScanProcessing({ scanSessionId }: { scanSessionId: string }) {
     return (
       <div className={styles.page}>
         {/* D1 shows the logo only. */}
-        <AppTopBar viewer={undefined} />
+        <AppTopBar viewer={undefined} variant="plain" />
         <SessionExpired />
       </div>
     );
@@ -168,7 +168,7 @@ export function ScanProcessing({ scanSessionId }: { scanSessionId: string }) {
   if (view.kind === "failed") {
     return (
       <div className={styles.page}>
-        <ViewerTopBar />
+        <ViewerTopBar variant="plain" />
         <ScanErrorView
           reason={view.reason}
           file={file}
@@ -182,7 +182,7 @@ export function ScanProcessing({ scanSessionId }: { scanSessionId: string }) {
 
   return (
     <div className={styles.page}>
-      <ViewerTopBar />
+      <ViewerTopBar variant="plain" />
       <ProcessingMain
         status={view.status}
         scanType={scanType}

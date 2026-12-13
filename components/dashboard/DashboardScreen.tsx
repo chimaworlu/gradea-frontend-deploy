@@ -96,6 +96,7 @@ export function DashboardScreen() {
 export function DashboardTopBar({ view }: { view: DashboardView }) {
   return (
     <AppTopBar
+      variant="plain"
       viewer={view.kind === "ready" ? { kind: "signedIn", user: view.user } : undefined}
       beforeAccount={showsTopBarScan(view) ? <ScanCvButton /> : null}
     />
