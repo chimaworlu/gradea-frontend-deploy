@@ -312,14 +312,15 @@ export function UploadFlow() {
     window.location.assign(UPLOAD_PATH);
   }
 
-  // S2: the shared top bar, with the account menu once signed in.
-  const topBar = <AppTopBar viewer={viewer} />;
+  // S2: the shared top bar, with the account menu once signed in. A1 and its scan errors use the
+  // plain look (app-nav dev notes); the A3 wall keeps the white bar until its redesign.
+  const topBar = <AppTopBar viewer={viewer} variant="plain" />;
 
   if (expired) {
     return (
       <div className={styles.page}>
         {/* D1 shows the logo only. */}
-        <AppTopBar viewer={undefined} />
+        <AppTopBar viewer={undefined} variant="plain" />
         <SessionExpired />
       </div>
     );
@@ -350,7 +351,7 @@ export function UploadFlow() {
   if (wall !== undefined) {
     return (
       <div className={styles.page}>
-        {topBar}
+        <AppTopBar viewer={viewer} />
         <SignupWall
           scanType={wall.scanType}
           fileName={wall.file.name}

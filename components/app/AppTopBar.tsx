@@ -18,12 +18,18 @@ import { MenuPanel, menuErrorClass, type MenuEntry } from "./MenuPanel";
  * S2 App top bar, shared by the upload, processing and results screens: the logo on the left;
  * on the right "Log in" for a guest, or the avatar and its account menu once signed in. Nothing
  * shows on the right while the session is still being checked.
+ *
+ * Two looks (app-nav dev notes, 13 Dec): "default" is the white bar, kept by every screen that
+ * shows the results layout or sits over it; "plain" has no fill, so the bar sits on the page's
+ * Warm Paper, with a hairline along the bottom edge only, for screens that stand alone. The
+ * contents, sizes and menus are the same in both.
  */
 export function AppTopBar({
   viewer,
   afterLogo,
   beforeAccount,
   proTag = false,
+  variant = "default",
 }: {
   viewer: Viewer | undefined;
   /** Results only: the General / Job-specific switch (B3 and C1 "modeSwitch"). */
@@ -32,12 +38,18 @@ export function AppTopBar({
   beforeAccount?: ReactNode;
   /** Results, PRO: on phones the top bar has no PRO chip, so the menu shows a PRO tag. */
   proTag?: boolean;
+  /** "plain" for the stand-alone screens; the white "default" bar otherwise. */
+  variant?: TopBarVariant;
 }) {
   const text = getContent("shared/account-menu");
+  const classes = [
+    styles.topBar,
+    afterLogo === undefined || afterLogo === null ? "" : styles.withSwitch,
+    beforeAccount === undefined || beforeAccount === null ? "" : styles.withButton,
+    variant === "plain" ? styles.plain : "",
+  ];
   return (
-    <header
-      className={`${styles.topBar} ${afterLogo === undefined || afterLogo === null ? "" : styles.withSwitch} ${beforeAccount === undefined || beforeAccount === null ? "" : styles.withButton}`}
-    >
+    <header className={classes.filter(Boolean).join(" ")} data-look={variant}>
       <div className={styles.side}>
         {/* Logo / Lockup, used exactly as exported (never redrawn). */}
         <Image
@@ -64,6 +76,8 @@ export function AppTopBar({
     </header>
   );
 }
+
+export type TopBarVariant = "default" | "plain";
 
 /**
  * The avatar and its menu (B3 "Avatar menu"): the email, then Dashboard, History, Profile and

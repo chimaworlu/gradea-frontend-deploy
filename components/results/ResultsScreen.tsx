@@ -212,7 +212,7 @@ export function ResultsScreen({ scanSessionId }: { scanSessionId: string }) {
   if (view.kind === "expired") {
     return (
       <div className={scanStyles.page}>
-        <AppTopBar viewer={undefined} />
+        <AppTopBar viewer={undefined} variant="plain" />
         <SessionExpired />
       </div>
     );
@@ -221,7 +221,7 @@ export function ResultsScreen({ scanSessionId }: { scanSessionId: string }) {
   if (view.kind === "preparing") {
     return (
       <div className={scanStyles.page}>
-        <ViewerTopBar />
+        <ViewerTopBar variant="plain" />
         <ProcessingMain status="done" scanType={scanType} file={file} takingLonger={takingLonger} />
       </div>
     );

@@ -81,6 +81,7 @@ export function ProfileScreen() {
   return (
     <>
       <AppTopBar
+        variant="plain"
         viewer={view.kind === "ready" ? { kind: "signedIn", user: view.user } : undefined}
         beforeAccount={view.kind === "ready" ? <ScanCvButton variant="secondary" /> : null}
       />
