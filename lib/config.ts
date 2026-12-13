@@ -202,3 +202,24 @@ export const ABOUT_BELIEF_STAGGER_MS = 300;
 export const ABOUT_FOUNDER_PHOTO: string | null = null;
 /** How far down the screen a section's top may be, as a share, to count as the one being read. */
 export const HOW_READING_LINE = 0.4;
+
+// ---- Billing, E1 to E5 (Build Plan Phase 7, PRD FR-41 to FR-46 and FR-58) --------------------
+
+/** The launch offer's cap: the first 20 Monthly or 3-Month customers (PRD FR-58). */
+export const LAUNCH_OFFER_CAP = 20;
+
+/**
+ * E1 "x of 20 launch-offer spots left." The number comes from the plans endpoint, which is not
+ * built yet, so it is unknown (null) and the line is not shown. Never type a number in here.
+ */
+export const LAUNCH_OFFER_SPOTS_LEFT: number | null = null;
+
+/**
+ * E3 Confirming your payment: how often GET /api/billing/payment-status is asked, in ms. It starts
+ * at first, grows by factor after each pending answer and never goes past max (AGENTS.md section
+ * 5). It stops as soon as the payment is settled.
+ */
+export const PAYMENT_STATUS_POLL = { first: 2000, factor: 1.5, max: 15000 } as const;
+
+/** E3: after this many seconds still pending, the "taking longer than usual" state shows. */
+export const PAYMENT_TAKING_LONGER_SECONDS = 60;

@@ -1,6 +1,7 @@
 import accountLink from "../content/app/account-link.json";
 import auth from "../content/app/auth.json";
 import autofix from "../content/app/autofix.json";
+import billing from "../content/app/billing.json";
 import dashboard from "../content/app/dashboard.json";
 import deleteAccount from "../content/app/delete-account.json";
 import download from "../content/app/download.json";
@@ -61,6 +62,7 @@ const contentFiles = {
   "app/account-link": accountLink,
   "app/auth": auth,
   "app/autofix": autofix,
+  "app/billing": billing,
   "app/dashboard": dashboard,
   "app/delete-account": deleteAccount,
   "app/fair-use": fairUse,
