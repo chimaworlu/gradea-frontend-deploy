@@ -168,8 +168,8 @@ export type PlanPicker = {
  * E1 for one person. Prices are the configured list prices for display only (the charge is the
  * server's, on E2). The launch offer shows only while it is live, never to someone who already
  * has a plan, and never in dollars until the dollar launch prices are decided (billing notes,
- * section 1). While PRO is active the other plans wait (money-and-billing section 4), and the
- * Day Pass is hidden for someone on a longer plan.
+ * section 1). While PRO is active every plan shows, and the ones other than the current plan wait,
+ * greyed (money-and-billing section 4). That includes the Day Pass (billing notes E1, 14 Dec).
  */
 export function planPicker(input: {
   currency: Currency;
@@ -179,12 +179,7 @@ export function planPicker(input: {
 }): PlanPicker {
   const { currency, current, offerLive, spotsLeft } = input;
   const plansText = text.plans;
-  const plans =
-    current === undefined || current.plan === "day_pass"
-      ? PLANS
-      : PLANS.filter((plan) => plan !== "day_pass");
-
-  const cards = plans.map((plan): PlanCard => {
+  const cards = PLANS.map((plan): PlanCard => {
     const name = planLabel(plan);
     const caption = currency === "NGN" ? nairaCaptions[plan] : dollarCaptions[plan];
     const offer = current === undefined && currency === "NGN" && launchOfferShown(plan, offerLive);

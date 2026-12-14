@@ -70,7 +70,7 @@ PRO current plan frame (a user with active PRO):
 - Current plan card has the "Your plan" tag and shows "Ends on <date>" (naira) or "Renews on <date>" (dollars).
 - Naira: the current plan's button is a navy "Renew". Dollar: the button reads "Current plan" and is disabled, since the plan renews itself.
 - Every other plan card has a greyed button "After your plan ends" (disabled).
-- Day Pass card is hidden when the user has a longer plan. The launch offer is not shown to people who already have a plan.
+- Day Pass stays visible and greyed with "After your plan ends" while any other plan is active (decided 14 Dec). The launch offer is not shown to people who already have a plan.
 - Renew on a naira plan (decided 13 Dec): the new period starts when the current one ends, so no days are lost. The days bought are added on to the end date. Example: Monthly ends 31 Jan, renewed on 25 Jan, PRO now runs to 2 Mar.
 
 ### E2 Order summary (one frame, "New subscriber")

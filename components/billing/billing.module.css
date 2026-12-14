@@ -442,7 +442,7 @@
   }
 }
 
-/* Desktop: four a row (three while PRO hides the Day Pass, still centred). */
+/* Desktop: four a row. */
 @media (width >= 64rem) {
   .page {
     padding-top: var(--space-64);
