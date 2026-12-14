@@ -130,7 +130,7 @@ describe("E1 Plan picker", () => {
     );
   });
 
-  it("while PRO is on a naira plan: Renew on that plan, the others wait, no Day Pass, no offer", () => {
+  it("while PRO is on a naira plan: Renew on that plan, every other plan waits, no offer", () => {
     const current = currentPlanFrom(
       { plan: "monthly", endsAt: "2026-12-10T12:00:00.000Z" },
       ok({ ...quote, is_renew: true }),
@@ -143,8 +143,13 @@ describe("E1 Plan picker", () => {
     });
     if (current === undefined) return;
     const picker = planPicker({ currency: "NGN", current, offerLive: true, spotsLeft: 14 });
-    expect(picker.cards.map((card) => card.plan)).toEqual(["weekly", "monthly", "three_month"]);
-    const [weekly, monthly, threeMonth] = picker.cards;
+    expect(picker.cards.map((card) => card.plan)).toEqual([
+      "day_pass",
+      "weekly",
+      "monthly",
+      "three_month",
+    ]);
+    const [dayPass, weekly, monthly, threeMonth] = picker.cards;
     expect(monthly?.tag?.label).toBe("Your plan");
     expect(monthly?.price).toBe("₦4,000");
     expect(monthly?.notes).toEqual(["Ends on 10 Dec 2026"]);
@@ -154,7 +159,7 @@ describe("E1 Plan picker", () => {
       label: "Renew",
       renew: true,
     });
-    for (const card of [weekly, threeMonth]) {
+    for (const card of [dayPass, weekly, threeMonth]) {
       expect(card?.action).toEqual({ kind: "disabled", label: "After your plan ends" });
       expect(card?.waiting).toBe(true);
     }
@@ -169,13 +174,41 @@ describe("E1 Plan picker", () => {
     );
     expect(current?.renews).toBe(true);
     if (current === undefined) return;
-    const monthly = planPicker({ currency: "USD", current, offerLive: false, spotsLeft: null })
-      .cards[1];
+    const monthly = planPicker({
+      currency: "USD",
+      current,
+      offerLive: false,
+      spotsLeft: null,
+    }).cards.find((card) => card.plan === "monthly");
     expect(monthly?.notes).toEqual(["Renews on 10 Dec 2026"]);
     expect(monthly?.action).toEqual({ kind: "disabled", label: "Current plan" });
   });
 
-  it("keeps the Day Pass for someone whose current plan is the Day Pass", () => {
+  it("shows the Day Pass greyed while a longer plan is on (a naira Weekly, as reported)", () => {
+    const picker = planPicker({
+      currency: "NGN",
+      current: {
+        plan: "weekly",
+        endsAt: "2026-12-20T10:00:00.000Z",
+        currency: "NGN",
+        renews: false,
+      },
+      offerLive: false,
+      spotsLeft: null,
+    });
+    expect(picker.cards.map((card) => [card.plan, card.action.label, card.tag?.label])).toEqual([
+      ["day_pass", "After your plan ends", undefined],
+      ["weekly", "Renew", "Your plan"],
+      ["monthly", "After your plan ends", undefined],
+      ["three_month", "After your plan ends", undefined],
+    ]);
+    // Greyed and switched off, never a link to buy it (the server refuses that checkout too).
+    expect(picker.cards[0]?.action).toEqual({ kind: "disabled", label: "After your plan ends" });
+    expect(picker.cards[0]?.waiting).toBe(true);
+    expect(picker.cards[0]?.price).toBe("₦900");
+  });
+
+  it("keeps the current-plan card with Renew when the current plan is the Day Pass", () => {
     const picker = planPicker({
       currency: "NGN",
       current: {
@@ -187,7 +220,18 @@ describe("E1 Plan picker", () => {
       offerLive: false,
       spotsLeft: null,
     });
-    expect(picker.cards).toHaveLength(4);
+    expect(picker.cards.map((card) => [card.plan, card.action.label, card.tag?.label])).toEqual([
+      ["day_pass", "Renew", "Your plan"],
+      ["weekly", "After your plan ends", undefined],
+      ["monthly", "After your plan ends", undefined],
+      ["three_month", "After your plan ends", undefined],
+    ]);
+    expect(picker.cards[0]?.action).toEqual({
+      kind: "link",
+      href: "/billing/order?plan=day_pass",
+      label: "Renew",
+      renew: true,
+    });
   });
 
   it("asks again (no guess) when the server's Renew answer did not arrive", () => {
