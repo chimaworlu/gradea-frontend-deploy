@@ -8,7 +8,13 @@ import {
   type Currency,
   type Region,
 } from "./api/shared";
-import { LAUNCH_OFFER_CAP, LAUNCH_OFFER_PERCENT, PAYMENT_STATUS_POLL } from "./config";
+import {
+  LAUNCH_OFFER_CAP,
+  LAUNCH_OFFER_PERCENT,
+  PAYMENT_STATUS_POLL,
+  PAYMENT_TAKING_LONGER_SECONDS,
+  PAYMENT_WAIT_LIMIT_MINUTES,
+} from "./config";
 import { fillPlaceholders, getContent, type ExactTextRecord } from "./content";
 import { dayMonthYear } from "./dashboard";
 import { formatPrice, launchOfferShown, launchPrice, planPrice, PLANS } from "./marketing/pricing";
@@ -383,4 +389,73 @@ export async function checkPayment(
     renews: false,
   };
   return { kind: "success", line: successLine(current) };
+}
+
+/** A settled answer: E4, E5, an unknown reference, or signed out. */
+export type SettledCheck = Exclude<PaymentCheck, { kind: "pending" }>;
+
+export type PaymentWatch = {
+  /** "Check again": one check now. After the end state it checks once and does not restart. */
+  checkAgain: () => Promise<void>;
+  /** Stops every timer (the page is closed or left). */
+  stop: () => void;
+};
+
+/**
+ * The waiting on E3: one check at once, then with backoff (pollDelay) while the answer is
+ * pending. After PAYMENT_TAKING_LONGER_SECONDS it says so, and after PAYMENT_WAIT_LIMIT_MINUTES
+ * it stops checking and ends calmly, because a payment that is never confirmed stays pending on
+ * the server (AGENTS.md section 5: stop polling once there is nothing more to learn). A settled
+ * answer at any time, also from Check again after the end, stops everything and is handed on.
+ */
+export function watchPayment(handlers: {
+  check: () => Promise<PaymentCheck>;
+  onSettled: (answer: SettledCheck) => void;
+  onTakingLonger: () => void;
+  onEnded: () => void;
+}): PaymentWatch {
+  let live = true;
+  let ended = false;
+  let checks = 0;
+  let inFlight: Promise<void> | undefined;
+  let next: ReturnType<typeof setTimeout> | undefined;
+
+  const longer = setTimeout(handlers.onTakingLonger, PAYMENT_TAKING_LONGER_SECONDS * 1000);
+  const limit = setTimeout(
+    () => {
+      ended = true;
+      clearTimeout(next);
+      handlers.onEnded();
+    },
+    PAYMENT_WAIT_LIMIT_MINUTES * 60 * 1000,
+  );
+
+  function stop() {
+    live = false;
+    clearTimeout(next);
+    clearTimeout(longer);
+    clearTimeout(limit);
+  }
+
+  function check(): Promise<void> {
+    // A click while a check is running shares it, so one click never makes two requests.
+    if (inFlight !== undefined) return inFlight;
+    clearTimeout(next);
+    inFlight = handlers.check().then((answer) => {
+      inFlight = undefined;
+      if (!live) return;
+      if (answer.kind !== "pending") {
+        stop();
+        handlers.onSettled(answer);
+        return;
+      }
+      if (ended) return;
+      next = setTimeout(() => void check(), pollDelay(checks));
+      checks += 1;
+    });
+    return inFlight;
+  }
+
+  void check();
+  return { checkAgain: check, stop };
 }

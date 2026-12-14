@@ -9,10 +9,9 @@ import {
   fetchPaymentStatus,
   fetchQuote,
   PLANS_PATH,
-  pollDelay,
+  watchPayment,
   type PaymentCheck,
 } from "../../lib/billing";
-import { PAYMENT_TAKING_LONGER_SECONDS } from "../../lib/config";
 import { getContent } from "../../lib/content";
 import { DASHBOARD_PATH } from "../../lib/dashboard";
 import { MARKETING_PATHS } from "../../lib/marketing/links";
@@ -26,7 +25,7 @@ type Settled = Exclude<PaymentCheck, { kind: "pending" } | { kind: "signedOut" }
 /**
  * E3 Confirming your payment, then E4 success or E5 failed (Build Plan Phase 7, SRS Section 9),
  * where Bachs sends the browser back. It only reads: GET /api/billing/payment-status, with
- * backoff, until the payment is settled (AGENTS.md section 5). Coming back here never turns PRO
+ * backoff, until the payment is settled or the waiting time ends (AGENTS.md section 5). Coming back here never turns PRO
  * on; the verified webhook does (money-and-billing section 2), and E4 shows only once the server
  * says the account is PRO.
  */
@@ -34,55 +33,42 @@ export function PaymentReturnScreen({ reference }: { reference: string }) {
   const [user, setUser] = useState<AuthUser | undefined>(undefined);
   const [settled, setSettled] = useState<Settled | undefined>(undefined);
   const [takingLonger, setTakingLonger] = useState(false);
+  const [ended, setEnded] = useState(false);
   const [checking, setChecking] = useState(false);
   /** Asks now, instead of waiting for the next scheduled check ("Check again"). */
   const checkNow = useRef<(() => Promise<void>) | undefined>(undefined);
 
   useEffect(() => {
     let live = true;
-    let busy = false;
-    let checks = 0;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-
-    async function check(): Promise<void> {
-      if (busy) return;
-      busy = true;
-      clearTimeout(timer);
-      const answer = await checkPayment(reference, {
-        fetchStatus: (ref) => fetchPaymentStatus(ref),
-        fetchMe: async () => {
-          const me = await fetchViewer();
-          if (live && me.kind === "ok") setUser(me.data.user);
-          return me;
-        },
-        fetchQuote: (plan) => fetchQuote(plan),
-      });
-      busy = false;
-      if (!live) return;
-      if (answer.kind === "signedOut") {
-        window.location.assign(LOGIN_PATH);
-        return;
-      }
-      if (answer.kind !== "pending") {
-        // Settled: no more checks.
-        setSettled(answer);
-        return;
-      }
-      timer = setTimeout(() => void check(), pollDelay(checks));
-      checks += 1;
-    }
-
-    checkNow.current = check;
     void fetchViewer().then((me) => {
       if (live && me.kind === "ok") setUser(me.data.user);
     });
-    void check();
-    const longer = setTimeout(() => setTakingLonger(true), PAYMENT_TAKING_LONGER_SECONDS * 1000);
+    const watch = watchPayment({
+      check: () =>
+        checkPayment(reference, {
+          fetchStatus: (ref) => fetchPaymentStatus(ref),
+          fetchMe: async () => {
+            const me = await fetchViewer();
+            if (live && me.kind === "ok") setUser(me.data.user);
+            return me;
+          },
+          fetchQuote: (plan) => fetchQuote(plan),
+        }),
+      onSettled: (answer) => {
+        if (answer.kind === "signedOut") {
+          window.location.assign(LOGIN_PATH);
+          return;
+        }
+        setSettled(answer);
+      },
+      onTakingLonger: () => setTakingLonger(true),
+      onEnded: () => setEnded(true),
+    });
+    checkNow.current = watch.checkAgain;
     return () => {
       live = false;
       checkNow.current = undefined;
-      clearTimeout(timer);
-      clearTimeout(longer);
+      watch.stop();
     };
   }, [reference]);
 
@@ -103,6 +89,7 @@ export function PaymentReturnScreen({ reference }: { reference: string }) {
           {settled === undefined ? (
             <Confirming
               takingLonger={takingLonger}
+              ended={ended}
               checking={checking}
               onCheckAgain={() => void checkAgain()}
             />
@@ -115,39 +102,53 @@ export function PaymentReturnScreen({ reference }: { reference: string }) {
   );
 }
 
+/**
+ * E3 while waiting, with the "taking longer" line after a minute. Once the waiting time ends
+ * (PAYMENT_WAIT_LIMIT_MINUTES) the spinner gives way to a still navy information icon and a calm
+ * end state: nothing is known to have failed, so no red and no "not charged" promise.
+ */
 export function Confirming({
   takingLonger,
+  ended,
   checking,
   onCheckAgain,
 }: {
   takingLonger: boolean;
+  ended: boolean;
   checking: boolean;
   onCheckAgain: () => void;
 }) {
   const text = getContent("app/billing").confirming;
   return (
     <section aria-live="polite">
-      <FieldIcon name="loader" className={`${styles.statusIcon} ${styles.spin}`} />
-      <h1 className={styles.heading}>{text.heading}</h1>
-      <p className={styles.lead}>{text.lead}</p>
-      {takingLonger ? (
-        <>
-          <p className={styles.longer}>{text.takingLonger}</p>
-          <div className={styles.actions}>
-            <button
-              type="button"
-              className={styles.outline}
-              onClick={onCheckAgain}
-              disabled={checking}
-              aria-busy={checking ? true : undefined}
-            >
-              {checking ? text.checkAgain.loading : text.checkAgain.default}
-            </button>
-            <Link className={styles.textLink} href={MARKETING_PATHS.contact}>
-              {text.contact}
+      {ended ? (
+        <FieldIcon name="info" className={styles.statusIcon} />
+      ) : (
+        <FieldIcon name="loader" className={`${styles.statusIcon} ${styles.spin}`} />
+      )}
+      <h1 className={styles.heading}>{ended ? text.ended.heading : text.heading}</h1>
+      <p className={styles.lead}>{ended ? text.ended.body : text.lead}</p>
+      {takingLonger && !ended ? <p className={styles.longer}>{text.takingLonger}</p> : null}
+      {takingLonger || ended ? (
+        <div className={styles.actions}>
+          <button
+            type="button"
+            className={styles.outline}
+            onClick={onCheckAgain}
+            disabled={checking}
+            aria-busy={checking ? true : undefined}
+          >
+            {checking ? text.checkAgain.loading : text.checkAgain.default}
+          </button>
+          {ended ? (
+            <Link className={styles.textLink} href={PLANS_PATH}>
+              {text.choosePlan}
             </Link>
-          </div>
-        </>
+          ) : null}
+          <Link className={styles.textLink} href={MARKETING_PATHS.contact}>
+            {text.contact}
+          </Link>
+        </div>
       ) : null}
     </section>
   );

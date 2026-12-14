@@ -46,7 +46,8 @@ export type FieldIconName =
   | "users"
   | "refreshCw"
   | "shield"
-  | "mail";
+  | "mail"
+  | "info";
 
 /**
  * Lucide outline icons at 1.5px stroke (design tokens "icons"): eye, eye-off, chevron-down,
@@ -55,7 +56,7 @@ export type FieldIconName =
  * undo-2, chevron-right, chevron-left, sparkles, pause, plus, minus, menu,
  * paperclip, link, arrow-right
  * rotate-ccw, chart-no-axes-column, pen-line, target, trending-up, graduation-cap, briefcase, users
- * refresh-cw, shield and mail.
+ * refresh-cw, shield, mail and info.
  * Decorative only: the control around an icon carries the accessible name.
  */
 export function FieldIcon({ name, className }: { name: FieldIconName; className?: string }) {
@@ -179,6 +180,13 @@ export function FieldIcon({ name, className }: { name: FieldIconName; className?
           <circle cx="12" cy="12" r="10" />
           <path d="M12 8v4" />
           <path d="M12 16h.01" />
+        </>
+      )}
+      {name === "info" && (
+        <>
+          <circle cx="12" cy="12" r="10" />
+          <path d="M12 16v-4" />
+          <path d="M12 8h.01" />
         </>
       )}
       {name === "close" && (

@@ -102,7 +102,11 @@
     },
     "contact": "Contact us",
     "notFound": "We can't find this payment. If you were charged, contact us and we'll sort it out.",
-    "choosePlan": "Choose a plan"
+    "choosePlan": "Choose a plan",
+    "ended": {
+      "heading": "We're still waiting to hear about your payment",
+      "body": "We haven't had a final answer about this payment yet. If you were charged, PRO turns on by itself as soon as the payment is confirmed, and you don't need to pay again. If you weren't charged, you can choose a plan and try again."
+    }
   },
   "success": {
     "heading": "You're PRO now",

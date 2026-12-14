@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import sitemap from "../app/sitemap";
 import { metadata as orderMetadata } from "../app/billing/order/page";
 import { metadata as plansMetadata } from "../app/billing/plans/page";
@@ -25,8 +25,14 @@ import {
   planPicker,
   pollDelay,
   startCheckout,
+  watchPayment,
+  type PaymentCheck,
 } from "../lib/billing";
-import { PAYMENT_STATUS_POLL } from "../lib/config";
+import {
+  PAYMENT_STATUS_POLL,
+  PAYMENT_TAKING_LONGER_SECONDS,
+  PAYMENT_WAIT_LIMIT_MINUTES,
+} from "../lib/config";
 import { getContent } from "../lib/content";
 
 // E1 to E5 (Build Plan Phase 7). Fake backend answers only, never a real payment or key.
@@ -392,16 +398,49 @@ describe("E3 to E5 after Bachs", () => {
 
   it("shows the taking longer line with Check again and Contact us", () => {
     const html = renderToStaticMarkup(
-      createElement(Confirming, { takingLonger: true, checking: false, onCheckAgain: () => {} }),
+      createElement(Confirming, {
+        takingLonger: true,
+        ended: false,
+        checking: false,
+        onCheckAgain: () => {},
+      }),
     );
     expect(html).toContain(escaped(text.confirming.takingLonger));
     expect(html).toContain(">Check again<");
     expect(html).toContain('href="/contact"');
     expect(
       renderToStaticMarkup(
-        createElement(Confirming, { takingLonger: false, checking: false, onCheckAgain: () => {} }),
+        createElement(Confirming, {
+          takingLonger: false,
+          ended: false,
+          checking: false,
+          onCheckAgain: () => {},
+        }),
       ),
     ).not.toContain(escaped(text.confirming.takingLonger));
+  });
+
+  it("ends calmly at the limit: a still navy information icon, the end wording and three ways on", () => {
+    const html = renderToStaticMarkup(
+      createElement(Confirming, {
+        takingLonger: true,
+        ended: true,
+        checking: false,
+        onCheckAgain: () => {},
+      }),
+    );
+    expect(html).toContain(escaped(text.confirming.ended.heading));
+    expect(html).toContain(escaped(text.confirming.ended.body));
+    // The "taking longer" line and the spinner are gone, and nothing is red.
+    expect(html).not.toContain(escaped(text.confirming.takingLonger));
+    expect(html).not.toContain(escaped(text.confirming.heading) + "<");
+    expect(html).not.toMatch(/spin|failedIcon/);
+    expect(html).toContain('<path d="M12 16v-4"></path>');
+    // One button (outline), then Choose a plan and Contact us as links.
+    expect(html.match(/<button/g)).toHaveLength(1);
+    expect(html).toMatch(/<button type="button" class="[^"]*outline[^"]*">Check again<\/button>/);
+    expect(html).toMatch(/href="\/billing\/plans">Choose a plan</);
+    expect(html).toMatch(/href="\/contact">Contact us</);
   });
 
   it("E4 goes to the Dashboard, and E5's Try again to the plan picker (nothing kept in the browser)", () => {
@@ -457,5 +496,98 @@ describe("Billing pages", () => {
     walk(text);
     const banned = new RegExp(`[${String.fromCharCode(0x2014)};:]`);
     expect(strings.filter((value) => banned.test(value))).toEqual([]);
+  });
+});
+
+describe("E3 waiting time", () => {
+  afterEach(() => vi.useRealTimers());
+
+  const LIMIT = PAYMENT_WAIT_LIMIT_MINUTES * 60 * 1000;
+
+  /** A watch whose checks all answer with `state.answer` (pending until a test changes it). */
+  function start() {
+    vi.useFakeTimers();
+    const state: { answer: PaymentCheck } = { answer: { kind: "pending" } };
+    const times: number[] = [];
+    const events: string[] = [];
+    const started = Date.now();
+    const watch = watchPayment({
+      check: async () => {
+        times.push(Date.now() - started);
+        return state.answer;
+      },
+      onSettled: (answer) => events.push(answer.kind),
+      onTakingLonger: () => events.push("longer"),
+      onEnded: () => events.push("ended"),
+    });
+    return { watch, state, times, events };
+  }
+
+  it("defaults to 10 minutes", () => {
+    expect(PAYMENT_WAIT_LIMIT_MINUTES).toBe(10);
+  });
+
+  it("keeps the check pattern and the 60 second stage, then ends at the limit and stops checking", async () => {
+    const { watch, times, events } = start();
+    // The same backoff as before: at once, then pollDelay(0), pollDelay(1) and so on.
+    const expected = [0];
+    for (let n = 0; (expected.at(-1) ?? 0) + pollDelay(n) < LIMIT; n += 1) {
+      expected.push((expected.at(-1) ?? 0) + pollDelay(n));
+    }
+    await vi.advanceTimersByTimeAsync(PAYMENT_TAKING_LONGER_SECONDS * 1000 - 1);
+    expect(events).toEqual([]);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(events).toEqual(["longer"]);
+
+    await vi.advanceTimersByTimeAsync(LIMIT - PAYMENT_TAKING_LONGER_SECONDS * 1000 - 1);
+    expect(events).toEqual(["longer"]);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(events).toEqual(["longer", "ended"]);
+    expect(times).toEqual(expected);
+
+    // Nothing more is asked after the end, however long the page stays open.
+    await vi.advanceTimersByTimeAsync(60 * 60 * 1000);
+    expect(times).toEqual(expected);
+    watch.stop();
+  });
+
+  it("Check again after the end makes one check and does not start waiting again", async () => {
+    const { watch, times, events } = start();
+    await vi.advanceTimersByTimeAsync(LIMIT);
+    const before = times.length;
+    // Two quick clicks share one check.
+    await Promise.all([watch.checkAgain(), watch.checkAgain()]);
+    expect(times).toHaveLength(before + 1);
+    await vi.advanceTimersByTimeAsync(60 * 60 * 1000);
+    expect(times).toHaveLength(before + 1);
+    expect(events).toEqual(["longer", "ended"]);
+    watch.stop();
+  });
+
+  it("moves on to E4 or E5 when Check again after the end finds a result", async () => {
+    for (const result of [
+      { kind: "success", line: "Your plan is on." },
+      { kind: "failed" },
+    ] as const) {
+      const { watch, state, times, events } = start();
+      await vi.advanceTimersByTimeAsync(LIMIT);
+      state.answer = result;
+      await watch.checkAgain();
+      expect(events).toEqual(["longer", "ended", result.kind]);
+      // Settled: nothing more is asked.
+      const after = times.length;
+      await vi.advanceTimersByTimeAsync(60 * 60 * 1000);
+      expect(times).toHaveLength(after);
+      watch.stop();
+    }
+  });
+
+  it("a result before the limit settles at once and the end state never comes", async () => {
+    const { watch, state, events } = start();
+    await vi.advanceTimersByTimeAsync(30 * 1000);
+    state.answer = { kind: "success", line: "Your plan is on." };
+    await vi.advanceTimersByTimeAsync(LIMIT);
+    expect(events).toEqual(["success"]);
+    watch.stop();
   });
 });

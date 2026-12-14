@@ -223,3 +223,9 @@ export const PAYMENT_STATUS_POLL = { first: 2000, factor: 1.5, max: 15000 } as c
 
 /** E3: after this many seconds still pending, the "taking longer than usual" state shows. */
 export const PAYMENT_TAKING_LONGER_SECONDS = 60;
+
+/**
+ * E3: after this many minutes still pending, the page stops checking and shows its end state
+ * ("We're still waiting to hear about your payment"), with Check again for one more check.
+ */
+export const PAYMENT_WAIT_LIMIT_MINUTES = 10;
