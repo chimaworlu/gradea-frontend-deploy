@@ -1530,6 +1530,41 @@ export type BillingReferenceParams = z.infer<typeof BillingReferenceParams>;
 export const Currency = z.enum(["NGN", "USD"]);
 export type Currency = z.infer<typeof Currency>;
 
+// GET /api/billing/plans (E1 plan picker, 14 Dec). currency: decided on the server, from where the
+// person is, or the currency of their active plan (PRD FR-46). Amounts in kobo or cents.
+// current_plan: the active plan, null without active PRO; renews true when it renews itself and
+// the renewal is on ("Renews on"), false otherwise ("Ends on"). state per plan: available (can be
+// bought); renew (the current plan, bought again: the days go on after ends_at); current (the
+// current plan renews itself, so the button is a disabled "Current plan"); after_plan_ends
+// (greyed "After your plan ends"). launch_offer: null unless the offer is on, has spots left and
+// applies to this person (never with a plan or a past payment, never in dollars until the dollar
+// prices are set); then launch_offer_price is the first-payment price on Monthly and 3-Month.
+export const BillingPlanState = z.enum(["available", "renew", "current", "after_plan_ends"]);
+export type BillingPlanState = z.infer<typeof BillingPlanState>;
+
+export const BillingPlansResponse = z.strictObject({
+  currency: Currency,
+  current_plan: z
+    .strictObject({
+      plan: SubscriptionPlan,
+      ends_at: z.iso.datetime().nullable(),
+      renews: z.boolean(),
+    })
+    .nullable(),
+  launch_offer: z.strictObject({ spots_left: z.int().min(0), cap: z.int().min(1) }).nullable(),
+  plans: z.array(
+    z.strictObject({
+      plan: SubscriptionPlan,
+      price: z.int().min(0),
+      duration_hours: z.int().min(1),
+      renews_itself: z.boolean(),
+      state: BillingPlanState,
+      launch_offer_price: z.int().min(0).nullable(),
+    }),
+  ),
+});
+export type BillingPlansResponse = z.infer<typeof BillingPlansResponse>;
+
 // GET /api/billing/quote?plan= (E2 Order summary). Amounts are whole numbers in the smallest unit
 // of the currency (kobo, cents). The lines: plan_price; launch_offer_discount when the launch
 // offer applies (null otherwise; shown as a negative amount); then total_before_fee. There is no
