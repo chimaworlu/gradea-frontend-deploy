@@ -98,6 +98,9 @@ Shown to everyone, every plan, both currencies, new or renewing. Centered column
 Shown when the user returns from Bachs while we wait for the webhook. Wording changes:
 - Taking longer: "This is taking longer than usual. If you were charged, PRO turns on as soon as your payment is confirmed. You don't need to pay again."
 - Everything else stays. Look changes in section 2 (heading, 16px line, 40px buttons). "Check again" keeps its outline style. "Contact us" goes to the Contact page.
+- End state (decided 14 Dec): after 10 minutes of waiting (`PAYMENT_WAIT_LIMIT_MINUTES` in `lib/config.ts`) the page stops checking. The checks before it and the "taking longer" stage at 60 seconds stay as they are. The spinner is replaced by a still, navy information icon (not red, because nothing is known to have failed).
+- End state heading: "We're still waiting to hear about your payment". Line: "We haven't had a final answer about this payment yet. If you were charged, PRO turns on by itself as soon as the payment is confirmed, and you don't need to pay again. If you weren't charged, you can choose a plan and try again."
+- End state actions: "Check again" is the only button (outline) and runs one more check. "Choose a plan" is a link to the plan picker (E1). "Contact us" is a link to the Contact page. If that check finds the payment succeeded or failed, the page moves to E4 or E5 as usual.
 
 ### E4 Payment success
 
