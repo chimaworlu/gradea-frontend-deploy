@@ -275,6 +275,9 @@ const user = (status: AuthUser["subscription_status"]): AuthUser => ({
   region: "nigeria",
   role: "user",
   sign_in_method: "email",
+  auto_renew: false,
+  renewal_failed: false,
+  renewal_retry_at: null,
   created_at: "2026-10-01T00:00:00.000Z",
 });
 

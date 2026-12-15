@@ -471,6 +471,14 @@ export const AuthUser = z.strictObject({
   // (also when Google is linked), so Profile offers Change password. "google": Google only, so
   // Profile shows "Signed in with Google" and no Change password.
   sign_in_method: z.enum(["email", "google"]),
+  // 15 Dec. auto_renew: the current plan renews by itself and its renewal is on (a dollar Monthly
+  // or 3-Month). False when the renewal was cancelled, and always false for a naira plan, a Day
+  // Pass or Weekly, and Free. renewal_failed: the last renewal charge failed and the payment
+  // provider will try again (E9); it clears when a renewal is paid or the renewal ends.
+  // renewal_retry_at: when the provider says it will try again, null when it has not said.
+  auto_renew: z.boolean(),
+  renewal_failed: z.boolean(),
+  renewal_retry_at: z.iso.datetime().nullable(),
 });
 export type AuthUser = z.infer<typeof AuthUser>;
 
@@ -1600,6 +1608,29 @@ export const BillingPaymentStatusResponse = z.strictObject({
   status: z.enum(["pending", "success", "failed"]),
 });
 export type BillingPaymentStatusResponse = z.infer<typeof BillingPaymentStatusResponse>;
+
+// GET /api/billing/history (F6 payment history, 15 Dec). The signed-in person's own payments,
+// newest first: paid ones and failed ones, never a checkout that was opened and not paid.
+// amount is in kobo or cents, in the currency charged. method: card or transfer, null when the
+// payment provider has not said how a naira payment was made. reference: Gradea's own payment
+// reference, for a question to support.
+export const BillingPaymentMethod = z.enum(["card", "transfer"]);
+export type BillingPaymentMethod = z.infer<typeof BillingPaymentMethod>;
+
+export const BillingHistoryResponse = z.strictObject({
+  payments: z.array(
+    z.strictObject({
+      reference: z.string(),
+      date: z.iso.datetime(),
+      plan: SubscriptionPlan,
+      amount: z.int().min(0),
+      currency: Currency,
+      method: BillingPaymentMethod.nullable(),
+      status: z.enum(["successful", "failed"]),
+    }),
+  ),
+});
+export type BillingHistoryResponse = z.infer<typeof BillingHistoryResponse>;
 
 // POST /api/billing/cancel-renewal (F7, dollar plans only). PRO stays until pro_until.
 export const BillingCancelRenewalResponse = z.strictObject({
