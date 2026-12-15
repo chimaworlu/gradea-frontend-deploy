@@ -2,14 +2,13 @@ import { apiRequest, type ApiResult } from "./api/client";
 import {
   BillingCheckoutResponse,
   BillingPaymentStatusResponse,
+  BillingPlansResponse,
   BillingQuoteResponse,
   SubscriptionPlan,
   type AuthUser,
   type Currency,
-  type Region,
 } from "./api/shared";
 import {
-  LAUNCH_OFFER_CAP,
   LAUNCH_OFFER_PERCENT,
   PAYMENT_STATUS_POLL,
   PAYMENT_TAKING_LONGER_SECONDS,
@@ -17,7 +16,7 @@ import {
 } from "./config";
 import { fillPlaceholders, getContent, type ExactTextRecord } from "./content";
 import { dayMonthYear } from "./dashboard";
-import { formatPrice, launchOfferShown, launchPrice, planPrice, PLANS } from "./marketing/pricing";
+import { formatPrice } from "./marketing/pricing";
 
 // E1 to E5 (Build Plan Phase 7, PRD FR-41 to FR-46 and FR-58, SRS Section 9): the rules behind
 // the plan picker, the order summary and the return from Bachs, kept apart from the screens so
@@ -102,15 +101,6 @@ export function fetchPaymentStatus(
 
 // ---- Who is buying -----------------------------------------------------------------------------
 
-/**
- * The currency the server prices in for someone with no plan: naira in Nigeria, dollars
- * elsewhere, from the region the server detected (SRS Section 11). E1 shows it with no switch
- * (founder, 13 Dec); E2 always shows the quote's own currency.
- */
-export function currencyForRegion(region: Region): Currency {
-  return region === "nigeria" ? "NGN" : "USD";
-}
-
 /** The plan someone has PRO from right now, with its end date, or undefined. */
 export function activePlan(user: AuthUser): { plan: SubscriptionPlan; endsAt: string } | undefined {
   if (user.subscription_status !== "pro") return undefined;
@@ -146,6 +136,16 @@ export function currentPlanFrom(
 
 // ---- E1 Plan picker ----------------------------------------------------------------------------
 
+/** GET /api/billing/plans: E1's currency, prices, plan states and launch offer, all decided on the server. */
+export function fetchPlans(fetchFn?: typeof fetch): Promise<ApiResult<BillingPlansResponse>> {
+  return apiRequest({
+    method: "GET",
+    path: "/api/billing/plans",
+    response: BillingPlansResponse,
+    fetchFn,
+  });
+}
+
 export type PlanAction =
   | { kind: "link"; href: string; label: string; renew: boolean }
   | { kind: "disabled"; label: string };
@@ -171,76 +171,84 @@ export type PlanPicker = {
 };
 
 /**
- * E1 for one person. Prices are the configured list prices for display only (the charge is the
- * server's, on E2). The launch offer shows only while it is live, never to someone who already
- * has a plan, and never in dollars until the dollar launch prices are decided (billing notes,
- * section 1). While PRO is active every plan shows, and the ones other than the current plan wait,
- * greyed (money-and-billing section 4). That includes the Day Pass (billing notes E1, 14 Dec).
+ * E1 for one person, exactly as GET /api/billing/plans says (14 Dec): the currency, every price,
+ * each plan's state and the launch offer come from the server, so the page never offers a plan
+ * that checkout would refuse. States: available (Choose), renew (the current plan, bought again),
+ * current (a plan that renews itself, a switched-off "Current plan") and after_plan_ends (greyed,
+ * Day Pass included, billing notes E1, 14 Dec). The launch offer also stays behind the same
+ * setting as the homepage launch pill (`offerOn`), so it shows only when both say so.
  */
-export function planPicker(input: {
-  currency: Currency;
-  current?: CurrentPlan;
-  offerLive: boolean;
-  spotsLeft: number | null;
-}): PlanPicker {
-  const { currency, current, offerLive, spotsLeft } = input;
+export function planPicker(input: { plans: BillingPlansResponse; offerOn: boolean }): PlanPicker {
+  const { plans, offerOn } = input;
+  const { currency } = plans;
+  const current = plans.current_plan;
+  const offerLive = offerOn && plans.launch_offer !== null;
   const plansText = text.plans;
-  const cards = PLANS.map((plan): PlanCard => {
+  const price = (minor: number) => formatPrice(currency, minor);
+
+  const cards = plans.plans.map((option): PlanCard => {
+    const { plan } = option;
     const name = planLabel(plan);
     const caption = currency === "NGN" ? nairaCaptions[plan] : dollarCaptions[plan];
-    const offer = current === undefined && currency === "NGN" && launchOfferShown(plan, offerLive);
+    const offerPrice = offerLive ? option.launch_offer_price : null;
     const isCurrent = current?.plan === plan;
+
     const notes: string[] = [];
-    if (offer) {
+    if (offerPrice !== null) {
       notes.push(
         fillPlaceholders(plansText.offerNote, {
           percent: LAUNCH_OFFER_PERCENT,
-          price: formatPrice(currency, planPrice(currency, plan)),
+          price: price(option.price),
         }),
       );
     } else if (isCurrent) {
-      notes.push(
-        fillPlaceholders(current.renews ? plansText.renewsOn : plansText.endsOn, {
-          date: dayMonthYear(current.endsAt),
-        }),
-      );
+      if (current.ends_at !== null) {
+        notes.push(
+          fillPlaceholders(current.renews ? plansText.renewsOn : plansText.endsOn, {
+            date: dayMonthYear(current.ends_at),
+          }),
+        );
+      }
     } else if (plan === "three_month" && currency === "NGN") {
       notes.push(
-        fillPlaceholders(plansText.perMonth, {
-          price: formatPrice(currency, Math.round(planPrice(currency, plan) / 3)),
-        }),
+        fillPlaceholders(plansText.perMonth, { price: price(Math.round(option.price / 3)) }),
       );
     }
 
     let action: PlanAction;
-    if (current === undefined) {
-      action = {
-        kind: "link",
-        href: orderPath(plan),
-        label: fillPlaceholders(plansText.choose, { plan: name }),
-        renew: false,
-      };
-    } else if (isCurrent) {
-      action = current.renews
-        ? { kind: "disabled", label: plansText.currentPlan }
-        : { kind: "link", href: orderPath(plan), label: plansText.renew, renew: true };
-    } else {
-      action = { kind: "disabled", label: plansText.afterEnds };
+    switch (option.state) {
+      case "available":
+        action = {
+          kind: "link",
+          href: orderPath(plan),
+          label: fillPlaceholders(plansText.choose, { plan: name }),
+          renew: false,
+        };
+        break;
+      case "renew":
+        action = { kind: "link", href: orderPath(plan), label: plansText.renew, renew: true };
+        break;
+      case "current":
+        action = { kind: "disabled", label: plansText.currentPlan };
+        break;
+      case "after_plan_ends":
+        action = { kind: "disabled", label: plansText.afterEnds };
+        break;
     }
 
     let tag: PlanCard["tag"];
     if (isCurrent) tag = { kind: "yourPlan", label: plansText.tags.yourPlan };
-    else if (offer) tag = { kind: "offer", label: plansText.tags.offer };
+    else if (offerPrice !== null) tag = { kind: "offer", label: plansText.tags.offer };
 
     return {
       plan,
       name,
       caption,
       ...(tag === undefined ? {} : { tag }),
-      price: formatPrice(currency, offer ? launchPrice(currency, plan) : planPrice(currency, plan)),
+      price: price(offerPrice ?? option.price),
       notes,
       action,
-      waiting: current !== undefined && !isCurrent,
+      waiting: option.state === "after_plan_ends",
     };
   });
 
@@ -249,11 +257,11 @@ export function planPicker(input: {
     currency,
     lead: plansText.lead[currency],
     cards,
-    ...(offerShown && spotsLeft !== null
+    ...(offerShown && plans.launch_offer !== null
       ? {
           spotsLine: fillPlaceholders(plansText.spotsLeft, {
-            left: spotsLeft,
-            cap: LAUNCH_OFFER_CAP,
+            left: plans.launch_offer.spots_left,
+            cap: plans.launch_offer.cap,
           }),
         }
       : {}),

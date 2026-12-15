@@ -2,6 +2,7 @@ import accountLink from "../content/app/account-link.json";
 import auth from "../content/app/auth.json";
 import autofix from "../content/app/autofix.json";
 import billing from "../content/app/billing.json";
+import billingAccount from "../content/app/billing-account.json";
 import dashboard from "../content/app/dashboard.json";
 import deleteAccount from "../content/app/delete-account.json";
 import download from "../content/app/download.json";
@@ -14,6 +15,7 @@ import historicalReview from "../content/app/historical-review.json";
 import history from "../content/app/history.json";
 import jobResults from "../content/app/job-results.json";
 import magicWrite from "../content/app/magic-write.json";
+import planBanners from "../content/app/plan-banners.json";
 import processing from "../content/app/processing.json";
 import profile from "../content/app/profile.json";
 import rescore from "../content/app/rescore.json";
@@ -63,6 +65,7 @@ const contentFiles = {
   "app/auth": auth,
   "app/autofix": autofix,
   "app/billing": billing,
+  "app/billing-account": billingAccount,
   "app/dashboard": dashboard,
   "app/delete-account": deleteAccount,
   "app/fair-use": fairUse,
@@ -75,6 +78,7 @@ const contentFiles = {
   "app/history": history,
   "app/job-results": jobResults,
   "app/magic-write": magicWrite,
+  "app/plan-banners": planBanners,
   "app/processing": processing,
   "app/profile": profile,
   "app/rescore": rescore,

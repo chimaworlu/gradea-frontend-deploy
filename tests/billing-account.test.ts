@@ -1,0 +1,388 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+import sitemap from "../app/sitemap";
+import { metadata as billingMetadata } from "../app/billing/page";
+import { BillingBody, CancelRenewalPopup } from "../components/billing/BillingScreen";
+import {
+  PlanEndingBanner,
+  RenewalProblemBanner,
+  UpdateCardPopup,
+} from "../components/billing/PlanBanners";
+import type { AuthUser, BillingPlansResponse } from "../lib/api/shared";
+import {
+  accountPlan,
+  afterCancel,
+  cancelFailure,
+  cancelRenewal,
+  type AccountInput,
+  type AccountPlan,
+} from "../lib/billing-account";
+import { getContent } from "../lib/content";
+import { endingBanner } from "../lib/plan-banners";
+
+// F6 Billing, F7 Cancel renewal, E8 and E9 (Build Plan Phase 7). Fake server answers only.
+
+const ROOT = join(__dirname, "..");
+const noop = () => undefined;
+
+const free: AuthUser = {
+  id: "u1",
+  email: "someone@example.test",
+  career_level: "entry",
+  subscription_status: "free",
+  subscription_plan: null,
+  subscription_expires_at: null,
+  grace_until: null,
+  region: "nigeria",
+  role: "user",
+  sign_in_method: "email",
+  created_at: "2026-11-01T00:00:00.000Z",
+};
+
+const pro = (plan: AuthUser["subscription_plan"], expires: string): AuthUser => ({
+  ...free,
+  subscription_status: "pro",
+  subscription_plan: plan,
+  subscription_expires_at: expires,
+});
+
+const PLAN_ORDER = ["day_pass", "weekly", "monthly", "three_month"] as const;
+
+/** A plans answer with the current plan; odd prices so nothing can be worked out in the page. */
+function plans(
+  currency: "NGN" | "USD",
+  current: BillingPlansResponse["current_plan"],
+  state: BillingPlansResponse["plans"][number]["state"] = "renew",
+): BillingPlansResponse {
+  return {
+    currency,
+    current_plan: current,
+    launch_offer: null,
+    plans: PLAN_ORDER.map((plan) => ({
+      plan,
+      price: currency === "NGN" ? 412345 : 1234,
+      duration_hours: 24,
+      renews_itself: currency === "USD" && (plan === "monthly" || plan === "three_month"),
+      state: plan === current?.plan ? state : "after_plan_ends",
+      launch_offer_price: null,
+    })),
+  };
+}
+
+function must(input: AccountInput): AccountPlan {
+  const plan = accountPlan(input);
+  if (plan === undefined) throw new Error("no plan");
+  return plan;
+}
+
+describe("F6 Billing", () => {
+  it("Free: the Free plan and Get PRO to the plan picker", () => {
+    const plan = must({ user: free, history: { pro_ended: false, saved_until: null } });
+    expect(plan).toEqual({
+      state: "free",
+      name: "Free plan",
+      line: "5 General scans and 1 Job-specific scan each month.",
+      action: { href: "/billing/plans", label: "Get PRO" },
+    });
+  });
+
+  it("Expired: locked results with the server's saved-until date, and Get PRO again", () => {
+    const plan = must({
+      user: free,
+      history: { pro_ended: true, saved_until: "2027-11-12T10:00:00.000Z" },
+    });
+    expect(plan.state).toBe("expired");
+    expect(plan.name).toBe("Your PRO has ended");
+    expect(plan.line).toBe("Your past results are locked. They are saved until 12 Nov 2027.");
+    expect(plan.action).toEqual({ href: "/billing/plans", label: "Get PRO again" });
+    // No saved scans: no date is made up.
+    expect(must({ user: free, history: { pro_ended: true, saved_until: null } }).line).toBe(
+      "Your past results are locked.",
+    );
+  });
+
+  it("a naira plan: Ends on, does not renew, and Renew to E2 for the same plan", () => {
+    const ends = "2026-12-10T12:00:00.000Z";
+    const plan = must({
+      user: pro("monthly", ends),
+      plans: plans("NGN", { plan: "monthly", ends_at: ends, renews: false }),
+    });
+    expect(plan).toEqual({
+      state: "ends",
+      name: "PRO Monthly",
+      line: "Ends on 10 Dec 2026. This plan does not renew automatically.",
+      action: { href: "/billing/order?plan=monthly", label: "Renew" },
+    });
+  });
+
+  it("a Day Pass: the end has its time, in Lagos time", () => {
+    const ends = "2026-11-11T13:30:00.000Z";
+    const plan = must({
+      user: pro("day_pass", ends),
+      plans: plans("NGN", { plan: "day_pass", ends_at: ends, renews: false }),
+    });
+    expect(plan.name).toBe("PRO Day Pass");
+    expect(plan.line).toBe(
+      "Ends on 11 Nov 2026 at 2:30 pm. This plan does not renew automatically.",
+    );
+  });
+
+  it("a dollar plan that renews: the server's price and date, Cancel renewal, no Renew", () => {
+    const ends = "2026-12-10T12:00:00.000Z";
+    const plan = must({
+      user: pro("monthly", ends),
+      plans: plans("USD", { plan: "monthly", ends_at: ends, renews: true }, "current"),
+    });
+    expect(plan.state).toBe("renews");
+    expect(plan.line).toBe("Your next charge is $12.34 on 10 Dec 2026.");
+    expect(plan.cancel).toEqual({ label: "Cancel renewal", until: ends });
+    expect(plan.action).toBeUndefined();
+  });
+
+  it("a dollar plan with renewal off: PRO until, and Resume renewal (switched off)", () => {
+    const ends = "2026-12-10T12:00:00.000Z";
+    const plan = must({
+      user: pro("monthly", ends),
+      plans: plans("USD", { plan: "monthly", ends_at: ends, renews: false }, "current"),
+    });
+    expect(plan).toEqual({
+      state: "cancelled",
+      name: "PRO Monthly",
+      line: "PRO until 10 Dec 2026. Renewal is off.",
+      resume: { label: "Resume renewal" },
+    });
+  });
+
+  it("a dollar Day Pass never renews: Ends on and Renew", () => {
+    const ends = "2026-12-10T12:00:00.000Z";
+    expect(
+      must({
+        user: pro("day_pass", ends),
+        plans: plans("USD", { plan: "day_pass", ends_at: ends, renews: false }),
+      }).state,
+    ).toBe("ends");
+  });
+
+  it("Grace: the notice, the end and the download deadline with times, and Renew", () => {
+    const plan = must({
+      user: {
+        ...free,
+        subscription_status: "grace",
+        subscription_plan: "monthly",
+        subscription_expires_at: "2026-11-10T09:00:00.000Z",
+        grace_until: "2026-11-11T09:00:00.000Z",
+      },
+      plans: plans("NGN", null, "available"),
+    });
+    expect(plan.state).toBe("grace");
+    expect(plan.line).toBe("Ended on 10 Nov 2026 at 10:00 am. Download only for 24 hours.");
+    expect(plan.notice).toEqual({
+      title: "Your PRO has ended",
+      body: "You can view and download your saved results until 11 Nov 2026 at 10:00 am. Renew to use AutoFix, Magic Write and Re-score again.",
+    });
+    // The server says nothing can be bought for that plan right now: the plan picker instead.
+    expect(plan.action).toEqual({ href: "/billing/plans", label: "Renew" });
+  });
+
+  it("offers a retry instead of guessing when an answer is missing", () => {
+    expect(accountPlan({ user: free })).toBeUndefined();
+    expect(accountPlan({ user: pro("monthly", "2026-12-10T12:00:00.000Z") })).toBeUndefined();
+  });
+
+  it("shows no payment history and no Update card until their endpoints exist", () => {
+    const ends = "2026-12-10T12:00:00.000Z";
+    const html = renderToStaticMarkup(
+      createElement(BillingBody, {
+        plan: must({
+          user: pro("monthly", ends),
+          plans: plans("USD", { plan: "monthly", ends_at: ends, renews: true }, "current"),
+        }),
+        onCancelRenewal: noop,
+      }),
+    );
+    expect(html).not.toContain("Payment history");
+    expect(html).not.toContain("No payments yet");
+    expect(html).not.toContain("Update card");
+    expect(html).toContain(">Cancel renewal</button>");
+    expect(html).toContain('href="/contact"');
+    expect(html).toContain("Charged twice, or paid and no access?");
+
+    const cancelled = renderToStaticMarkup(
+      createElement(BillingBody, {
+        plan: must({
+          user: pro("monthly", ends),
+          plans: plans("USD", { plan: "monthly", ends_at: ends, renews: false }, "current"),
+        }),
+        onCancelRenewal: noop,
+      }),
+    );
+    expect(cancelled).toMatch(/<button[^>]*disabled=""[^>]*>Resume renewal<\/button>/);
+  });
+
+  it("is private (noindex, not in the sitemap) and uses the plain app nav", () => {
+    expect(billingMetadata.robots).toEqual({ index: false, follow: false });
+    expect(sitemap().some(({ url }) => new URL(url).pathname.startsWith("/billing"))).toBe(false);
+    const source = readFileSync(join(ROOT, "components", "billing", "BillingScreen.tsx"), "utf8");
+    expect(source).toMatch(/<AppTopBar\s+variant="plain"/);
+  });
+});
+
+describe("F7 Cancel renewal", () => {
+  it("asks once with a POST and sends no plan, price or date", async () => {
+    const fetchFn = vi.fn<typeof fetch>(
+      async () =>
+        new Response(JSON.stringify({ renews: false, pro_until: "2026-12-10T12:00:00.000Z" }), {
+          status: 200,
+        }),
+    );
+    const answer = await cancelRenewal(fetchFn);
+    expect(answer).toEqual({
+      kind: "ok",
+      data: { renews: false, pro_until: "2026-12-10T12:00:00.000Z" },
+    });
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+    expect(String(fetchFn.mock.calls[0]?.[0])).toMatch(/\/api\/billing\/cancel-renewal$/);
+    expect(fetchFn.mock.calls[0]?.[1]?.method).toBe("POST");
+    expect(fetchFn.mock.calls[0]?.[1]?.body).toBeUndefined();
+  });
+
+  it("moves the page to Renewal cancelled from the server's answer, keeping PRO to pro_until", () => {
+    const ends = "2026-12-10T12:00:00.000Z";
+    const input: AccountInput = {
+      user: pro("monthly", ends),
+      plans: plans("USD", { plan: "monthly", ends_at: ends, renews: true }, "current"),
+    };
+    expect(afterCancel(input, { renews: false, pro_until: ends })).toEqual({
+      state: "cancelled",
+      name: "PRO Monthly",
+      line: "PRO until 10 Dec 2026. Renewal is off.",
+      resume: { label: "Resume renewal" },
+    });
+  });
+
+  it("says the plan has not changed when cancelling fails, never the payment wording", () => {
+    const failed =
+      "We couldn't cancel your renewal just now. Your plan has not changed. Please try again soon.";
+    expect(cancelFailure({ kind: "error", code: "payment_unavailable" })).toBe(failed);
+    expect(cancelFailure({ kind: "error", code: "internal_error" })).toBe(failed);
+    expect(cancelFailure({ kind: "error", code: "renewal_not_active" })).toBe(
+      getContent("shared/errors").byCode.renewal_not_active,
+    );
+    expect(cancelFailure({ kind: "network" })).toBe(getContent("shared/errors").network);
+  });
+
+  it("shows the popup wording, with Keep my plan as the main button", () => {
+    const html = renderToStaticMarkup(
+      createElement(CancelRenewalPopup, {
+        until: "2026-12-10T12:00:00.000Z",
+        onClose: noop,
+        onCancelled: noop,
+      }),
+    );
+    expect(html).toContain('role="dialog"');
+    expect(html).toContain("Cancel renewal?");
+    expect(html).toContain(
+      "You keep PRO until 10 Dec 2026. After that you won&#x27;t be charged, and your plan moves to Free. You can resume any time before then.",
+    );
+    expect(html).toMatch(/class="[^"]*quiet[^"]*"[^>]*>Cancel renewal<\/button>/);
+    expect(html).toMatch(/class="[^"]*primary[^"]*"[^>]*>Keep my plan<\/button>/);
+  });
+});
+
+describe("E8 Plan ending", () => {
+  const ends = "2026-12-15T12:00:00.000Z";
+  const at = (iso: string) => new Date(iso);
+
+  it("warns a Day Pass in its last hour only", () => {
+    const user = pro("day_pass", ends);
+    expect(endingBanner(user, at("2026-12-15T10:59:00.000Z"), false)).toBeUndefined();
+    expect(endingBanner(user, at("2026-12-15T11:00:00.000Z"), false)?.kind).toBe("ending");
+    expect(endingBanner(user, at("2026-12-15T11:59:00.000Z"), false)).toMatchObject({
+      kind: "ending",
+      title: "Your Day Pass ends in 1 hour.",
+      body: "Renew to keep AutoFix, Magic Write and your saved results.",
+    });
+    expect(endingBanner(user, at("2026-12-15T12:00:00.000Z"), false)).toBeUndefined();
+    // Other plans have their reminder email instead.
+    expect(endingBanner(pro("weekly", ends), at("2026-12-15T11:30:00.000Z"), false)).toBe(
+      undefined,
+    );
+  });
+
+  it("in grace: the download deadline from the server, with its time", () => {
+    const banner = endingBanner(
+      { ...free, subscription_status: "grace", grace_until: "2026-11-11T09:00:00.000Z" },
+      at("2026-11-10T12:00:00.000Z"),
+      true,
+    );
+    expect(banner).toEqual({
+      kind: "grace",
+      title: "Your PRO has ended",
+      body: "You can view and download your saved results until 11 Nov 2026 at 10:00 am.",
+      action: "Renew",
+    });
+  });
+
+  it("after grace: saved results locked; a Free account that never had PRO sees nothing", () => {
+    expect(endingBanner(free, at("2026-12-15T10:00:00.000Z"), true)).toEqual({
+      kind: "locked",
+      title: "Your PRO has ended",
+      body: "Your saved results are locked. They open again when you get PRO.",
+    });
+    expect(endingBanner(free, at("2026-12-15T10:00:00.000Z"), false)).toBeUndefined();
+  });
+
+  it("shows Renew only when the page gives it somewhere to go, and close only on the warning", () => {
+    const warning = endingBanner(pro("day_pass", ends), at("2026-12-15T11:30:00.000Z"), false);
+    if (warning === undefined) throw new Error("no banner");
+    const unlinked = renderToStaticMarkup(createElement(PlanEndingBanner, { banner: warning }));
+    expect(unlinked).not.toContain(">Renew<");
+    expect(unlinked).toContain('aria-label="Close this message"');
+    const linked = renderToStaticMarkup(
+      createElement(PlanEndingBanner, { banner: warning, renewHref: "/billing/plans" }),
+    );
+    expect(linked).toMatch(/<a[^>]*href="\/billing\/plans"[^>]*>Renew<\/a>/);
+
+    const locked = endingBanner(free, at("2026-12-15T10:00:00.000Z"), true);
+    if (locked === undefined) throw new Error("no banner");
+    const html = renderToStaticMarkup(
+      createElement(PlanEndingBanner, { banner: locked, renewHref: "/billing/plans" }),
+    );
+    expect(html).not.toContain("<a");
+    expect(html).not.toContain("<button");
+  });
+});
+
+describe("E9 Renewal problem", () => {
+  it("has the exact wording, and Update card's Continue stays off until Bachs confirms it", () => {
+    const banner = renderToStaticMarkup(createElement(RenewalProblemBanner));
+    expect(banner).toContain("We couldn&#x27;t charge your card for PRO");
+    expect(banner).toContain("Fix your payment method to keep PRO. We will try again.");
+    expect(banner).toContain(">Fix payment method</button>");
+
+    const popup = renderToStaticMarkup(createElement(UpdateCardPopup, { onClose: noop }));
+    expect(popup).toContain("Update your card");
+    expect(popup).toContain(
+      "We&#x27;ll take you to our payment partner to enter a new card. We&#x27;ll try the charge again today.",
+    );
+    expect(popup).toMatch(/<button[^>]*disabled=""[^>]*>Continue<\/button>/);
+    expect(popup).toContain(">Cancel</button>");
+  });
+});
+
+describe("F6, F7, E8 and E9 copy", () => {
+  it("has no em dashes, colons or semicolons", () => {
+    const strings: string[] = [];
+    const walk = (value: unknown) => {
+      if (typeof value === "string") strings.push(value);
+      else if (value !== null && typeof value === "object") Object.values(value).forEach(walk);
+    };
+    walk(getContent("app/billing-account"));
+    walk(getContent("app/plan-banners"));
+    const banned = new RegExp(`[${String.fromCharCode(0x2014)};:]`);
+    expect(strings.filter((value) => banned.test(value))).toEqual([]);
+  });
+});
