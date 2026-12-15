@@ -104,6 +104,8 @@ function plansAnswer(
     current_plan: null,
     launch_offer: null,
     ...rest,
+    // The default for where the person is: the same as the prices unless a test says otherwise.
+    default_currency: rest.default_currency ?? currency,
     plans: PLAN_ORDER.map((plan) => ({
       plan,
       price: (currency === "NGN" ? NAIRA : DOLLARS)[plan],

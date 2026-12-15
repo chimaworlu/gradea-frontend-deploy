@@ -63,6 +63,7 @@ function plans(
 ): BillingPlansResponse {
   return {
     currency,
+    default_currency: currency,
     current_plan: current,
     launch_offer: null,
     plans: PLAN_ORDER.map((plan) => ({
