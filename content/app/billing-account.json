@@ -1,0 +1,53 @@
+{
+  "id": "F6-F7",
+  "title": "Billing and cancel renewal",
+  "meta": { "title": "Billing | Gradea" },
+  "heading": "Billing",
+  "yourPlan": "Your plan",
+  "proPlan": "PRO {plan}",
+  "dateAtTime": "{date} at {time}",
+  "free": {
+    "name": "Free plan",
+    "line": "5 General scans and 1 Job-specific scan each month.",
+    "action": "Get PRO"
+  },
+  "ends": {
+    "line": "Ends on {date}. This plan does not renew automatically.",
+    "action": "Renew"
+  },
+  "renews": {
+    "line": "Your next charge is {price} on {date}.",
+    "cancel": "Cancel renewal"
+  },
+  "cancelled": {
+    "line": "PRO until {date}. Renewal is off.",
+    "resume": "Resume renewal"
+  },
+  "grace": {
+    "noticeTitle": "Your PRO has ended",
+    "noticeBody": "You can view and download your saved results until {date}. Renew to use AutoFix, Magic Write and Re-score again.",
+    "line": "Ended on {date}. Download only for 24 hours.",
+    "action": "Renew"
+  },
+  "expired": {
+    "name": "Your PRO has ended",
+    "locked": "Your past results are locked.",
+    "savedUntil": "They are saved until {date}.",
+    "action": "Get PRO again"
+  },
+  "help": {
+    "question": "Charged twice, or paid and no access?",
+    "contact": "Contact us"
+  },
+  "retry": "Try again",
+  "cancelPopup": {
+    "heading": "Cancel renewal?",
+    "body": "You keep PRO until {date}. After that you won't be charged, and your plan moves to Free. You can resume any time before then.",
+    "confirm": {
+      "default": "Cancel renewal",
+      "loading": "Cancelling renewal"
+    },
+    "keep": "Keep my plan",
+    "failed": "We couldn't cancel your renewal just now. Your plan has not changed. Please try again soon."
+  }
+}

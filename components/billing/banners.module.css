@@ -1,0 +1,99 @@
+/* E8 Plan ending and E9 Renewal problem: a full-width bar under the top bar, a calm navy tint
+   with a navy icon (not amber or red: these are notices, design-system-rules section 2). On the
+   1440 frames: 24 high padding, the page gutter at the sides, the icon 16 from the text, the
+   button on the right. Token variables only. */
+
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12) var(--space-16);
+  padding: var(--space-16) var(--space-page-gutter);
+  background: var(--color-primary-soft);
+  color: var(--color-on-surface);
+}
+
+.banner > svg {
+  flex: none;
+  align-self: flex-start;
+  margin-top: var(--space-4);
+  color: var(--color-primary);
+}
+
+/* The text takes the room left; on a phone the button drops under it. */
+.text {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--font-label-large-letter-spacing);
+}
+
+.body {
+  margin: var(--space-4) 0 0;
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+.action {
+  flex: none;
+}
+
+.dismiss {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-touch-target);
+  height: var(--size-touch-target);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-on-surface-variant);
+  cursor: pointer;
+}
+
+.dismiss:hover {
+  background: var(--color-primary-container);
+}
+
+/* Phones: the button sits under the text, lined up with it, at full width. */
+@media (width < 40rem) {
+  .text {
+    flex-basis: calc(100% - var(--size-icon) - var(--space-16));
+  }
+
+  .action {
+    flex: 1 1 100%;
+    margin-left: calc(var(--size-icon) + var(--space-16));
+  }
+
+  /* The last-hour warning keeps its close button on the first row, beside the text. */
+  .banner[data-banner="ending"] .text {
+    flex-basis: calc(100% - var(--size-icon) - var(--size-touch-target) - 2 * var(--space-16));
+  }
+
+  /* Pinned to the top row, its middle level with the title. */
+  .dismiss {
+    order: 1;
+    align-self: flex-start;
+    margin-top: calc(var(--space-12) * -1);
+  }
+
+  .action {
+    order: 2;
+  }
+}
+
+/* Desktop: the same 48 sides as the top bar, so the icon sits under the logo. */
+@media (width >= 64rem) {
+  .banner {
+    padding-inline: var(--space-48);
+  }
+}

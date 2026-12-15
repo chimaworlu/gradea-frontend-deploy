@@ -4,16 +4,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { AuthUser } from "../../lib/api/shared";
 import { LOGIN_PATH } from "../../lib/auth/forms";
-import {
-  activePlan,
-  currencyForRegion,
-  currentPlanFrom,
-  fetchQuote,
-  planPicker,
-  type PlanCard,
-  type PlanPicker,
-} from "../../lib/billing";
-import { LAUNCH_OFFER_SPOTS_LEFT, MARKETING_LAUNCH_OFFER_SHOWN } from "../../lib/config";
+import { fetchPlans, planPicker, type PlanCard, type PlanPicker } from "../../lib/billing";
+import { MARKETING_LAUNCH_OFFER_SHOWN } from "../../lib/config";
 import { getContent } from "../../lib/content";
 import { fetchViewer } from "../../lib/scan/upload";
 import { AppTopBar } from "../app/AppTopBar";
@@ -26,11 +18,11 @@ type View =
   | { kind: "failed"; user?: AuthUser; message: string };
 
 /**
- * E1 Plan picker (Build Plan Phase 7, PRD FR-41 to FR-44). Signed-in only. One GET
- * /api/auth/me, and for someone with PRO one quote for their current plan, so the server says
- * whether it can be renewed (AGENTS.md section 5). No currency switch here (founder, 13 Dec):
- * the page shows the currency the server prices in. The offer and the spots line stay off until
- * the plans endpoint can say they are true (content-and-copy section 3).
+ * E1 Plan picker (Build Plan Phase 7, PRD FR-41 to FR-44 and FR-58). Signed-in only. GET
+ * /api/auth/me (for the account menu) and GET /api/billing/plans, asked together once per load
+ * (AGENTS.md section 5). The plans answer decides the currency, the prices, each plan's state and
+ * the launch offer; nothing is worked out here. No currency switch (founder, 13 Dec). The offer
+ * also stays behind the homepage launch pill setting (MARKETING_LAUNCH_OFFER_SHOWN).
  */
 export function PlanPickerScreen() {
   const text = getContent("app/billing").plans;
@@ -41,11 +33,13 @@ export function PlanPickerScreen() {
   useEffect(() => {
     let current = true;
     void (async () => {
-      const me = await fetchViewer();
+      const [me, plans] = await Promise.all([fetchViewer(), fetchPlans()]);
       if (!current) return;
-      if (me.kind === "error" && me.code === "not_signed_in") {
-        window.location.assign(LOGIN_PATH);
-        return;
+      for (const answer of [me, plans]) {
+        if (answer.kind === "error" && answer.code === "not_signed_in") {
+          window.location.assign(LOGIN_PATH);
+          return;
+        }
       }
       if (me.kind !== "ok") {
         setView({
@@ -55,23 +49,18 @@ export function PlanPickerScreen() {
         return;
       }
       const user = me.data.user;
-      const active = activePlan(user);
-      const plan =
-        active === undefined ? undefined : currentPlanFrom(active, await fetchQuote(active.plan));
-      if (!current) return;
-      if (active !== undefined && plan === undefined) {
-        setView({ kind: "failed", user, message: errors.byCode.internal_error });
+      if (plans.kind !== "ok") {
+        setView({
+          kind: "failed",
+          user,
+          message: plans.kind === "network" ? errors.network : errors.byCode[plans.code],
+        });
         return;
       }
       setView({
         kind: "ready",
         user,
-        picker: planPicker({
-          currency: plan?.currency ?? currencyForRegion(user.region),
-          ...(plan === undefined ? {} : { current: plan }),
-          offerLive: MARKETING_LAUNCH_OFFER_SHOWN,
-          spotsLeft: LAUNCH_OFFER_SPOTS_LEFT,
-        }),
+        picker: planPicker({ plans: plans.data, offerOn: MARKETING_LAUNCH_OFFER_SHOWN }),
       });
     })();
     return () => {

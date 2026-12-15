@@ -205,15 +205,6 @@ export const HOW_READING_LINE = 0.4;
 
 // ---- Billing, E1 to E5 (Build Plan Phase 7, PRD FR-41 to FR-46 and FR-58) --------------------
 
-/** The launch offer's cap: the first 20 Monthly or 3-Month customers (PRD FR-58). */
-export const LAUNCH_OFFER_CAP = 20;
-
-/**
- * E1 "x of 20 launch-offer spots left." The number comes from the plans endpoint, which is not
- * built yet, so it is unknown (null) and the line is not shown. Never type a number in here.
- */
-export const LAUNCH_OFFER_SPOTS_LEFT: number | null = null;
-
 /**
  * E3 Confirming your payment: how often GET /api/billing/payment-status is asked, in ms. It starts
  * at first, grows by factor after each pending answer and never goes past max (AGENTS.md section
@@ -229,3 +220,9 @@ export const PAYMENT_TAKING_LONGER_SECONDS = 60;
  * ("We're still waiting to hear about your payment"), with Check again for one more check.
  */
 export const PAYMENT_WAIT_LIMIT_MINUTES = 10;
+
+/**
+ * E8: how long before a Day Pass ends the "Your Day Pass ends in 1 hour." warning shows. The
+ * end time is the server's (subscription_expires_at); this only decides when the warning starts.
+ */
+export const DAY_PASS_WARNING_MINUTES = 60;

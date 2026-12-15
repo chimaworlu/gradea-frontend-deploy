@@ -1,0 +1,30 @@
+{
+  "id": "E8-E9",
+  "title": "Plan ending and renewal problem banners",
+  "ending": {
+    "title": "Your Day Pass ends in 1 hour.",
+    "body": "Renew to keep AutoFix, Magic Write and your saved results.",
+    "action": "Renew",
+    "dismiss": "Close this message"
+  },
+  "grace": {
+    "title": "Your PRO has ended",
+    "body": "You can view and download your saved results until {date}.",
+    "action": "Renew"
+  },
+  "locked": {
+    "title": "Your PRO has ended",
+    "body": "Your saved results are locked. They open again when you get PRO."
+  },
+  "renewal": {
+    "title": "We couldn't charge your card for PRO",
+    "body": "Fix your payment method to keep PRO. We will try again.",
+    "action": "Fix payment method",
+    "popup": {
+      "heading": "Update your card",
+      "body": "We'll take you to our payment partner to enter a new card. We'll try the charge again today.",
+      "cancel": "Cancel",
+      "continue": "Continue"
+    }
+  }
+}
