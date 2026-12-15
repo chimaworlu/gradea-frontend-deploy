@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { OrderSummaryScreen } from "../../../components/billing/OrderSummaryScreen";
-import { parsePlan } from "../../../lib/billing";
+import { parseCurrency, parsePlan } from "../../../lib/billing";
 import { getContent } from "../../../lib/content";
 
 // E2 Order summary (Build Plan Phase 7): signed-in people only. A private page, kept out of search.
@@ -14,8 +14,8 @@ export const metadata: Metadata = {
 export default async function OrderPage({
   searchParams,
 }: {
-  searchParams: Promise<{ plan?: string | string[] }>;
+  searchParams: Promise<{ plan?: string | string[]; currency?: string | string[] }>;
 }) {
-  const { plan } = await searchParams;
-  return <OrderSummaryScreen plan={parsePlan(plan)} />;
+  const { plan, currency } = await searchParams;
+  return <OrderSummaryScreen plan={parsePlan(plan)} currency={parseCurrency(currency)} />;
 }

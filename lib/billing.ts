@@ -4,9 +4,9 @@ import {
   BillingPaymentStatusResponse,
   BillingPlansResponse,
   BillingQuoteResponse,
+  Currency,
   SubscriptionPlan,
   type AuthUser,
-  type Currency,
 } from "./api/shared";
 import {
   LAUNCH_OFFER_PERCENT,
@@ -21,20 +21,34 @@ import { formatPrice } from "./marketing/pricing";
 // E1 to E5 (Build Plan Phase 7, PRD FR-41 to FR-46 and FR-58, SRS Section 9): the rules behind
 // the plan picker, the order summary and the return from Bachs, kept apart from the screens so
 // they can be tested without a browser. The server owns the money (money-and-billing section 1):
-// E2's amounts are the quote's, the browser sends only the plan, and PRO turns on only from the
-// verified webhook, never from the return to the site.
+// E2's amounts are the quote's, the browser sends only the plan and the currency picked on E1's
+// NGN | USD switch (15 Dec, PRD FR-21), never a price, and PRO turns on only from the verified
+// webhook, never from the return to the site.
 
 export const PLANS_PATH = "/billing/plans";
 export const ORDER_PATH = "/billing/order";
 /** Where Bachs sends the browser back. Must match CHECKOUT_RETURN_PATH in gradea-backend. */
 export const CONFIRMING_PATH = "/billing/confirming";
 
-export function orderPath(plan: SubscriptionPlan): string {
-  return `${ORDER_PATH}?plan=${plan}`;
+/** E1, opened on a currency when the person picked one (so Back to plans keeps it). */
+export function plansPath(currency?: Currency): string {
+  return currency === undefined ? PLANS_PATH : `${PLANS_PATH}?currency=${currency}`;
+}
+
+/** E2 for a plan, in the currency picked on E1 when there is one. */
+export function orderPath(plan: SubscriptionPlan, currency?: Currency): string {
+  const base = `${ORDER_PATH}?plan=${plan}`;
+  return currency === undefined ? base : `${base}&currency=${currency}`;
 }
 
 export function confirmingPath(reference: string): string {
   return `${CONFIRMING_PATH}/${encodeURIComponent(reference)}`;
+}
+
+/** The currency in an address, or undefined when it is missing or not NGN or USD. */
+export function parseCurrency(value: unknown): Currency | undefined {
+  const parsed = Currency.safeParse(value);
+  return parsed.success ? parsed.data : undefined;
 }
 
 /** The plan in an address, or undefined when it is missing or not a plan. */
@@ -59,28 +73,36 @@ export function planLabel(plan: SubscriptionPlan): string {
 
 // ---- Requests ----------------------------------------------------------------------------------
 
-/** GET /api/billing/quote?plan= : E2's lines, priced on the server. */
+/**
+ * GET /api/billing/quote?plan=&currency= : E2's lines, priced on the server in the picked
+ * currency (the server's default without one, and the paid currency while a plan is active).
+ */
 export function fetchQuote(
   plan: SubscriptionPlan,
   fetchFn?: typeof fetch,
+  currency?: Currency,
 ): Promise<ApiResult<BillingQuoteResponse>> {
   return apiRequest({
     method: "GET",
-    path: `/api/billing/quote?plan=${plan}`,
+    path: `/api/billing/quote?plan=${plan}${currency === undefined ? "" : `&currency=${currency}`}`,
     response: BillingQuoteResponse,
     fetchFn,
   });
 }
 
-/** POST /api/billing/checkout with the plan only: the server decides currency and price. */
+/**
+ * POST /api/billing/checkout with the plan and the picked currency only: the server decides the
+ * price (money-and-billing section 1), so the person pays in the currency they chose.
+ */
 export function startCheckout(
   plan: SubscriptionPlan,
   fetchFn?: typeof fetch,
+  currency?: Currency,
 ): Promise<ApiResult<BillingCheckoutResponse>> {
   return apiRequest({
     method: "POST",
     path: "/api/billing/checkout",
-    body: { plan },
+    body: currency === undefined ? { plan } : { plan, currency },
     response: BillingCheckoutResponse,
     fetchFn,
   });
@@ -136,11 +158,18 @@ export function currentPlanFrom(
 
 // ---- E1 Plan picker ----------------------------------------------------------------------------
 
-/** GET /api/billing/plans: E1's currency, prices, plan states and launch offer, all decided on the server. */
-export function fetchPlans(fetchFn?: typeof fetch): Promise<ApiResult<BillingPlansResponse>> {
+/**
+ * GET /api/billing/plans?currency= : E1's currency, prices, plan states and launch offer, all
+ * decided on the server. Without a currency the server answers in the default for where the
+ * person is (default_currency); while a plan is active, always in the currency it was paid in.
+ */
+export function fetchPlans(
+  fetchFn?: typeof fetch,
+  currency?: Currency,
+): Promise<ApiResult<BillingPlansResponse>> {
   return apiRequest({
     method: "GET",
-    path: "/api/billing/plans",
+    path: currency === undefined ? "/api/billing/plans" : `/api/billing/plans?currency=${currency}`,
     response: BillingPlansResponse,
     fetchFn,
   });
@@ -164,6 +193,13 @@ export type PlanCard = {
 
 export type PlanPicker = {
   currency: Currency;
+  /**
+   * The NGN | USD switch: on the answer's currency. Fixed while a plan is active, because the
+   * server then answers only in the currency that plan was paid in (PRD FR-46).
+   */
+  currencySwitch: { selected: Currency; fixed: boolean };
+  /** Someone on a plan: "You're on Monthly. Other plans open when it ends." */
+  planLine?: string;
   lead: string;
   cards: PlanCard[];
   spotsLine?: string;
@@ -176,13 +212,15 @@ export type PlanPicker = {
  * that checkout would refuse. States: available (Choose), renew (the current plan, bought again),
  * current (a plan that renews itself, a switched-off "Current plan") and after_plan_ends (greyed,
  * Day Pass included, billing notes E1, 14 Dec). The launch offer also stays behind the same
- * setting as the homepage launch pill (`offerOn`), so it shows only when both say so.
+ * setting as the homepage launch pill (`offerOn`), so it shows only when both say so, and only in
+ * naira: the dollar launch prices are not decided (billing notes section 1). Order links carry
+ * the answer's currency, so E2 and checkout are priced in the currency the person sees here.
  */
 export function planPicker(input: { plans: BillingPlansResponse; offerOn: boolean }): PlanPicker {
   const { plans, offerOn } = input;
   const { currency } = plans;
   const current = plans.current_plan;
-  const offerLive = offerOn && plans.launch_offer !== null;
+  const offerLive = offerOn && plans.launch_offer !== null && currency === "NGN";
   const plansText = text.plans;
   const price = (minor: number) => formatPrice(currency, minor);
 
@@ -220,13 +258,18 @@ export function planPicker(input: { plans: BillingPlansResponse; offerOn: boolea
       case "available":
         action = {
           kind: "link",
-          href: orderPath(plan),
+          href: orderPath(plan, currency),
           label: fillPlaceholders(plansText.choose, { plan: name }),
           renew: false,
         };
         break;
       case "renew":
-        action = { kind: "link", href: orderPath(plan), label: plansText.renew, renew: true };
+        action = {
+          kind: "link",
+          href: orderPath(plan, currency),
+          label: plansText.renew,
+          renew: true,
+        };
         break;
       case "current":
         action = { kind: "disabled", label: plansText.currentPlan };
@@ -255,6 +298,10 @@ export function planPicker(input: { plans: BillingPlansResponse; offerOn: boolea
   const offerShown = cards.some((card) => card.tag?.kind === "offer");
   return {
     currency,
+    currencySwitch: { selected: currency, fixed: current !== null },
+    ...(current === null
+      ? {}
+      : { planLine: fillPlaceholders(plansText.onPlan, { plan: planLabel(current.plan) }) }),
     lead: plansText.lead[currency],
     cards,
     ...(offerShown && plans.launch_offer !== null

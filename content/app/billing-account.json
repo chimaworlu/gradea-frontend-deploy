@@ -35,6 +35,28 @@
     "savedUntil": "They are saved until {date}.",
     "action": "Get PRO again"
   },
+  "seePlans": "See plans",
+  "history": {
+    "heading": "Payment history",
+    "columns": {
+      "date": "Date",
+      "plan": "Plan",
+      "method": "Method",
+      "amount": "Amount",
+      "status": "Status"
+    },
+    "status": {
+      "successful": "Paid",
+      "failed": "Failed"
+    },
+    "methods": {
+      "card": "Card",
+      "transfer": "Bank transfer"
+    },
+    "empty": "No payments yet.",
+    "failed": "We couldn't load your payments just now.",
+    "retry": "Try again"
+  },
   "help": {
     "question": "Charged twice, or paid and no access?",
     "contact": "Contact us"

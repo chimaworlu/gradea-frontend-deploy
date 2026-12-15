@@ -80,6 +80,7 @@
   font: var(--font-label-large);
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--font-label-large-letter-spacing);
+  text-decoration: none;
   cursor: pointer;
 }
 
@@ -91,6 +92,60 @@
 .quiet:disabled {
   cursor: progress;
   opacity: var(--opacity-disabled);
+}
+
+/* ---- F6 Payment history (F6 frames): the label 16 above the column names, rows 48 tall with a
+   hairline between them, Amount and Status to the right; on phones each payment is two lines. */
+.history {
+  width: 100%;
+  margin-top: var(--space-16);
+  border-collapse: collapse;
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+  font-variant-numeric: tabular-nums;
+}
+
+.history th {
+  padding: 0 0 var(--space-12);
+  border-bottom: var(--border-width) solid var(--color-border-card);
+  color: var(--color-on-surface-variant);
+  font: var(--font-label-medium);
+  letter-spacing: var(--font-label-medium-letter-spacing);
+  text-align: left;
+}
+
+.history td {
+  padding: var(--space-12) 0;
+  color: var(--color-on-surface);
+  text-align: left;
+}
+
+.history tbody tr + tr td {
+  border-top: var(--border-width) solid var(--color-border-card);
+}
+
+.history .cellAmount,
+.history .cellStatus {
+  text-align: right;
+}
+
+.history .cellStatus {
+  padding-left: var(--space-24);
+}
+
+.history .cellMethod {
+  color: var(--color-on-surface-variant);
+}
+
+.historyNote {
+  margin: var(--space-16) 0 0;
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}
+
+.historyNote p {
+  margin: 0;
 }
 
 /* Grace: "Your PRO has ended", a calm navy tint with a clock, not amber or red (nothing failed). */
@@ -209,6 +264,63 @@
 }
 
 /* Phones: the two choices stack, the main one on top and full width. */
+/* Phones: each payment on two lines, date and amount, then plan and status (method under the
+   plan when shown). The column names stay for screen readers only. */
+@media (width < 40rem) {
+  .history thead {
+    position: absolute;
+    width: var(--border-width);
+    height: var(--border-width);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .history tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--space-16);
+    padding: var(--space-12) 0;
+  }
+
+  .history tbody tr + tr {
+    border-top: var(--border-width) solid var(--color-border-card);
+  }
+
+  .history td,
+  .history tbody tr + tr td {
+    padding: 0;
+    border-top: 0;
+  }
+
+  .history .cellDate {
+    grid-area: 1 / 1;
+  }
+
+  .history .cellAmount {
+    grid-area: 1 / 2;
+  }
+
+  .history .cellPlan {
+    grid-area: 2 / 1;
+    color: var(--color-on-surface-variant);
+  }
+
+  .history .cellStatus {
+    grid-area: 2 / 2;
+    padding-left: 0;
+    color: var(--color-on-surface-variant);
+  }
+
+  .history .cellMethod {
+    grid-area: 3 / 1;
+  }
+
+  .history .cellMethod:empty {
+    display: none;
+  }
+}
+
 @media (width < 40rem) {
   .popupActions {
     flex-direction: column-reverse;
