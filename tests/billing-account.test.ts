@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import sitemap from "../app/sitemap";
 import { metadata as billingMetadata } from "../app/billing/page";
 import { BillingBody, CancelRenewalPopup } from "../components/billing/BillingScreen";
+import { ResultsPlanBanner } from "../components/results/ResultsScreen";
 import {
   PlanEndingBanner,
   RenewalProblemBanner,
@@ -21,7 +22,7 @@ import {
   type AccountPlan,
 } from "../lib/billing-account";
 import { getContent } from "../lib/content";
-import { endingBanner } from "../lib/plan-banners";
+import { endingBanner, renewalProblemShown } from "../lib/plan-banners";
 
 // F6 Billing, F7 Cancel renewal, E8 and E9 (Build Plan Phase 7). Fake server answers only.
 
@@ -379,7 +380,63 @@ describe("E8 Plan ending", () => {
   });
 });
 
+describe("E8 on the result screens", () => {
+  const ends = "2026-12-15T12:00:00.000Z";
+  const at = (iso: string) => new Date(iso);
+  const banner = (user: AuthUser | undefined, now: string) =>
+    renderToStaticMarkup(
+      createElement(ResultsPlanBanner, {
+        viewer: user === undefined ? { kind: "guest" } : { kind: "signedIn", user },
+        now: at(now),
+      }),
+    );
+
+  it("a Day Pass in its last hour: the warning with Renew to the plan picker", () => {
+    const page = banner(pro("day_pass", ends), "2026-12-15T11:30:00.000Z");
+    expect(page).toContain('data-banner="ending"');
+    expect(page).toMatch(/<a class="[^"]*" href="\/billing\/plans">Renew<\/a>/);
+  });
+
+  it("the 24-hour grace: the download-only line with Renew to the plan picker", () => {
+    const grace: AuthUser = {
+      ...free,
+      subscription_status: "grace",
+      subscription_plan: "monthly",
+      grace_until: "2026-12-16T12:00:00.000Z",
+    };
+    const page = banner(grace, "2026-12-15T13:00:00.000Z");
+    expect(page).toContain('data-banner="grace"');
+    expect(page).toMatch(/<a class="[^"]*" href="\/billing\/plans">Renew<\/a>/);
+  });
+
+  it("nothing for a guest, Free, a PRO plan with time left, or before the session answers", () => {
+    expect(banner(undefined, "2026-12-15T11:30:00.000Z")).toBe("");
+    expect(banner(free, "2026-12-15T11:30:00.000Z")).toBe("");
+    expect(banner(pro("day_pass", ends), "2026-12-15T10:00:00.000Z")).toBe("");
+    expect(banner(pro("monthly", ends), "2026-12-15T11:30:00.000Z")).toBe("");
+    expect(
+      renderToStaticMarkup(
+        createElement(ResultsPlanBanner, {
+          viewer: undefined,
+          now: at("2026-12-15T11:30:00.000Z"),
+        }),
+      ),
+    ).toBe("");
+  });
+});
+
 describe("E9 Renewal problem", () => {
+  it("shows only while PRO is on, set to renew and the server says the charge failed", () => {
+    const on: AuthUser = { ...pro("monthly", "2026-12-20T10:00:00.000Z"), auto_renew: true };
+    expect(renewalProblemShown({ ...on, renewal_failed: true })).toBe(true);
+    expect(renewalProblemShown(on)).toBe(false);
+    expect(renewalProblemShown({ ...on, renewal_failed: true, auto_renew: false })).toBe(false);
+    expect(renewalProblemShown({ ...on, renewal_failed: true, subscription_status: "grace" })).toBe(
+      false,
+    );
+    expect(renewalProblemShown({ ...free, renewal_failed: true })).toBe(false);
+  });
+
   it("has the exact wording, and Update card's Continue stays off until Bachs confirms it", () => {
     const banner = renderToStaticMarkup(createElement(RenewalProblemBanner));
     expect(banner).toContain("We couldn&#x27;t charge your card for PRO");

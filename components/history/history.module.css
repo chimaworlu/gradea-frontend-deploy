@@ -362,6 +362,14 @@
   color: var(--color-on-surface-variant);
 }
 
+/* Get PRO inside the line: a tap area at least 24 tall (1.5rem). Padding above and below an
+   inline link widens what can be tapped on every line it wraps onto without moving any text,
+   and the equal negative margin keeps it that way should the link ever become a block. */
+.upgradeLink {
+  padding-block: calc((var(--space-24) - 1em) / 2);
+  margin-block: calc((var(--space-24) - 1em) / -2);
+}
+
 /* Phones (not designed yet): one column inside the page gutter, the phone headline, the
    switch across the width with 44 touch targets, and Get PRO again across the width. */
 @media (width < 640px) {

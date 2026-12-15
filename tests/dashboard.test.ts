@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { metadata } from "../app/dashboard/page";
 import {
   DashboardCards,
+  DashboardRenewalBanner,
   DashboardScreen,
   DashboardTopBar,
 } from "../components/dashboard/DashboardScreen";
@@ -134,7 +135,7 @@ describe("the three states", () => {
     expect(page).toContain(">Entry level<");
     expect(page).toMatch(/<a[^>]*href="\/profile"[^>]*>Edit<\/a>/);
     expect(page).not.toContain(text.plan.label);
-    // Every Get PRO opens B7 (information only until billing exists, Build Plan Phase 7).
+    // Every Get PRO opens B7, whose See PRO plans goes to the plan picker (Build Plan Phase 7).
     expect(page.match(/<button[^>]*aria-haspopup="dialog"[^>]*>Get PRO<\/button>/g)).toHaveLength(2);
     expect(page).not.toMatch(/<button[^>]*disabled=""[^>]*>Get PRO<\/button>/);
   });
@@ -376,5 +377,43 @@ describe("the top bar's Scan a CV button", () => {
     }
     // The first render (the server's HTML) has no button either.
     expect(html(renderToStaticMarkup(createElement(DashboardScreen)))).not.toContain(scanCv);
+  });
+});
+
+describe("E9 on the dashboard", () => {
+  const renewal = getContent("app/plan-banners").renewal;
+  const banner = (view: DashboardView) =>
+    html(renderToStaticMarkup(createElement(DashboardRenewalBanner, { view })));
+  const dollar: AuthUser = {
+    ...user,
+    subscription_status: "pro",
+    subscription_plan: "monthly",
+    subscription_expires_at: "2026-12-20T10:00:00.000Z",
+    auto_renew: true,
+  };
+
+  it("shows when the session says a dollar renewal failed, with Update card still off", () => {
+    const page = banner({
+      kind: "ready",
+      user: { ...dollar, renewal_failed: true },
+      dashboard: pro,
+    });
+    expect(page).toContain('data-banner="renewal"');
+    expect(page).toContain(renewal.title);
+    expect(page).toContain(`>${renewal.action}</button>`);
+    expect(page).not.toContain("href=");
+  });
+
+  it("does not show without a failed renewal, with renewal off, after PRO ends, or before the answer", () => {
+    expect(banner({ kind: "ready", user: dollar, dashboard: pro })).toBe("");
+    const failed = { ...dollar, renewal_failed: true };
+    expect(banner({ kind: "ready", user: { ...failed, auto_renew: false }, dashboard: pro })).toBe(
+      "",
+    );
+    expect(
+      banner({ kind: "ready", user: { ...failed, subscription_status: "grace" }, dashboard: free }),
+    ).toBe("");
+    expect(banner({ kind: "loading" })).toBe("");
+    expect(banner({ kind: "checking" })).toBe("");
   });
 });

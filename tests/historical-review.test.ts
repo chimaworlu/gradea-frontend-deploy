@@ -379,7 +379,7 @@ describe("refusals, failures and loading", () => {
     }
   });
 
-  it("an ended plan: Your PRO has ended, the saved-until date and Get PRO again switched off", () => {
+  it("an ended plan: Your PRO has ended, the saved-until date and Get PRO again going to E1", () => {
     const history = ok({
       scans: [],
       change: null,
@@ -393,7 +393,7 @@ describe("refusals, failures and loading", () => {
     const page = html(createElement(RefusedView, { refused: { reason: "pro_required", ended } }));
     expect(page).toContain(`>${getContent("app/history").ended.title}<`);
     expect(page).toContain("Your past results are saved until 12 Nov 2027.");
-    expect(page).toMatch(/<button[^>]*disabled=""[^>]*>Get PRO again<\/button>/);
+    expect(page).toMatch(/<a class="[^"]*primary[^"]*" href="\/billing\/plans">Get PRO again<\/a>/);
     expect(page).toMatch(/href="\/history"/);
   });
 

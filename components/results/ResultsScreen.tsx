@@ -10,6 +10,8 @@ import type {
   ScoreCategory,
 } from "../../lib/api/shared";
 import { LOGIN_PATH, problemMessage } from "../../lib/auth/forms";
+import { PLANS_PATH } from "../../lib/billing";
+import { endingBanner } from "../../lib/plan-banners";
 import {
   fillPlaceholders,
   getContent,
@@ -42,6 +44,7 @@ import { readScanFileInfo, type ScanFileInfo } from "../../lib/scan/scan-file-in
 import { UPLOAD_PATH, fetchViewer, viewerFrom, type Viewer } from "../../lib/scan/upload";
 import { AppTopBar } from "../app/AppTopBar";
 import { ViewerTopBar } from "../app/ViewerTopBar";
+import { PlanEndingBanner } from "../billing/PlanBanners";
 import { FieldIcon } from "../icons/FieldIcon";
 import { ProcessingMain } from "../scan/ScanProcessing";
 import { SessionExpired } from "../scan/SessionExpired";
@@ -115,7 +118,12 @@ export function ResultsScreen({ scanSessionId }: { scanSessionId: string }) {
   });
   const paused = pauseShown(autoFixPlan(viewer), pause.until);
   const pausedProps = { paused, onPaused: pause.pauseUntil, onActionDone: afterAction };
-  const banner = paused && pause.until !== undefined ? <FairUseBanner until={pause.until} /> : null;
+  const banner = (
+    <>
+      <ResultsPlanBanner viewer={viewer} now={new Date()} />
+      {paused && pause.until !== undefined ? <FairUseBanner until={pause.until} /> : null}
+    </>
+  );
 
   useEffect(() => {
     const startedAt = Date.now();
@@ -283,6 +291,18 @@ export function ResultsScreen({ scanSessionId }: { scanSessionId: string }) {
       )}
     </div>
   );
+}
+
+/**
+ * E8 under the result screens' top bar, from the session the page already has (billing notes E8):
+ * a Day Pass in its last hour, or the 24-hour grace, with Renew to the plan picker (E1). Saved
+ * results locked needs GET /api/history, which these pages do not ask, so it is left to History
+ * and F4, which show their own "Your PRO has ended".
+ */
+export function ResultsPlanBanner({ viewer, now }: { viewer: Viewer | undefined; now: Date }) {
+  const ending = viewer?.kind === "signedIn" ? endingBanner(viewer.user, now, false) : undefined;
+  if (ending === undefined) return null;
+  return <PlanEndingBanner banner={ending} renewHref={PLANS_PATH} />;
 }
 
 /**

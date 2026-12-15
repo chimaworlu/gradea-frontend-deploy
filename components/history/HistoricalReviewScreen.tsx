@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { HistoricalReviewResponse } from "../../lib/api/shared";
 import { LOGIN_PATH } from "../../lib/auth/forms";
+import { PLANS_PATH } from "../../lib/billing";
 import { errorMessage, getContent } from "../../lib/content";
 import { DASHBOARD_PATH } from "../../lib/dashboard";
 import { resultsFeedbackPage } from "../../lib/feedback";
@@ -279,9 +280,9 @@ export function RefusedView({ refused }: { refused: Refused }) {
       ) : null}
       <div className={resultStyles.actions}>
         {ended !== undefined ? (
-          <button type="button" className={dashStyles.primary} disabled>
+          <Link className={dashStyles.primary} href={PLANS_PATH}>
             {text.getProAgain}
-          </button>
+          </Link>
         ) : null}
         <Link className={resultStyles.textLink} href={HISTORY_PATH}>
           {text.backToHistory}

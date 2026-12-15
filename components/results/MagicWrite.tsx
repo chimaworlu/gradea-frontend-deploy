@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
   useEffect,
   useRef,
@@ -14,6 +15,7 @@ import {
   type PlacementTarget,
   type ReplacedLine,
 } from "../../lib/api/shared";
+import { PLANS_PATH } from "../../lib/billing";
 import { fillPlaceholders, getContent } from "../../lib/content";
 import { problemText, type AutoFixPlan } from "../../lib/scan/autofix";
 import {
@@ -636,16 +638,10 @@ export function MagicWritePopup({
 }
 
 /**
- * C9 Magic Write locked (Free): the labeled example, and no request at all. "Unlock with PRO"
- * opens B7 Get PRO over it, and focus comes back to the button when B7 closes.
+ * C9 Magic Write locked (Free): the labeled example, and no request at all. "Unlock with PRO" goes
+ * straight to the plan picker (E1, Build Plan Phase 7), with no B7 in between.
  */
-export function MagicWriteLockedPopup({
-  onClose,
-  onUnlock,
-}: {
-  onClose: () => void;
-  onUnlock: (opener: HTMLElement) => void;
-}) {
+export function MagicWriteLockedPopup({ onClose }: { onClose: () => void }) {
   const text = getContent("app/magic-write").locked;
   return (
     <Popup labelledBy="magic-write-locked-title" onClose={onClose} focusKey="locked">
@@ -667,14 +663,9 @@ export function MagicWriteLockedPopup({
       </p>
       <p className={styles.note}>{text.note}</p>
       <div className={styles.buttons}>
-        <button
-          type="button"
-          className={uploadStyles.primary}
-          aria-haspopup="dialog"
-          onClick={(event) => onUnlock(event.currentTarget)}
-        >
+        <Link className={`${uploadStyles.primary} ${mwStyles.unlockLink}`} href={PLANS_PATH}>
           {text.unlock}
-        </button>
+        </Link>
         <button type="button" className={uploadStyles.textButton} onClick={onClose} data-autofocus>
           {text.later}
         </button>

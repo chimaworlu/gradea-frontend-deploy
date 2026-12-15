@@ -365,22 +365,21 @@ describe("Free: C9, and no request at all", () => {
     }
   });
 
-  it("C9 shows the labeled example, Unlock with PRO opening B7, and sends nothing", () => {
+  it("C9 shows the labeled example, Unlock with PRO going to the plan picker, and sends nothing", () => {
     const spy = vi.spyOn(globalThis, "fetch");
     const locked = html(
       renderToStaticMarkup(
         createElement(MagicWriteLockedPopup, {
           onClose: () => undefined,
-          onUnlock: () => undefined,
         }),
       ),
     );
     expect(locked).toContain(text.locked.example);
     expect(locked).toContain(text.locked.exampleFacts);
     expect(locked).toContain(text.locked.exampleBullet);
-    // Phase 6: Unlock with PRO opens B7 Get PRO; it was switched off before.
-    expect(locked).toMatch(/<button[^>]*aria-haspopup="dialog"[^>]*>Unlock with PRO<\/button>/);
-    expect(locked).not.toMatch(/<button[^>]*disabled=""[^>]*>Unlock with PRO<\/button>/);
+    // Phase 7: Unlock with PRO is a link to the plan picker, no longer B7.
+    expect(locked).toMatch(/<a [^>]*href="\/billing\/plans">Unlock with PRO<\/a>/);
+    expect(locked).not.toMatch(/<button[^>]*>Unlock with PRO<\/button>/);
     expect(locked).toContain(text.locked.later);
     expect(spy).not.toHaveBeenCalled();
     spy.mockRestore();

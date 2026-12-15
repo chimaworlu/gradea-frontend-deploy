@@ -293,7 +293,7 @@
 
 /* ---- Links and buttons ---- */
 
-/* Get PRO inside a line: a navy semibold text link, switched off (dimmed) until billing exists. */
+/* Get PRO inside a line: a navy semibold text link, a button (opens B7) or a link (E1). */
 .textLink {
   display: inline;
   padding: 0;
@@ -303,6 +303,7 @@
   font: inherit;
   font-weight: var(--font-weight-semibold);
   letter-spacing: inherit;
+  text-decoration: none;
   cursor: pointer;
 }
 

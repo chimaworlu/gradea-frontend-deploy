@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { DashboardScan, HistoryResponse } from "../../lib/api/shared";
 import { LOGIN_PATH } from "../../lib/auth/forms";
+import { PLANS_PATH } from "../../lib/billing";
 import { getContent } from "../../lib/content";
 import { dayMonthYear } from "../../lib/dashboard";
 import { historicalReviewPath } from "../../lib/historical-review";
@@ -192,9 +193,9 @@ function EndedBanner({ savedUntil }: { savedUntil: string | null }) {
         </h2>
         <p className={styles.muted}>{endedLine(savedUntil)}</p>
       </div>
-      <button type="button" className={dashStyles.primary} disabled>
+      <Link className={dashStyles.primary} href={PLANS_PATH}>
         {text.getProAgain}
-      </button>
+      </Link>
     </section>
   );
 }
@@ -368,10 +369,9 @@ function ScanList({
       {version === "free" ? (
         <p className={styles.upgrade}>
           {text.upgrade}{" "}
-          {/* Billing is not built (Build Plan Phase 7): Get PRO is shown switched off. */}
-          <button type="button" className={dashStyles.textLink} disabled>
+          <Link className={`${dashStyles.textLink} ${styles.upgradeLink}`} href={PLANS_PATH}>
             {text.getPro}
-          </button>
+          </Link>
         </p>
       ) : null}
     </section>

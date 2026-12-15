@@ -43,7 +43,11 @@
 }
 
 /* The full-width primary, dimmed while billing does not exist. */
+/* A link drawn as the full-width navy button. */
 .seePlans {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   min-height: var(--size-touch-target);
   margin-top: var(--space-24);
@@ -54,11 +58,7 @@
   color: var(--color-on-primary);
   font: var(--font-label-large);
   letter-spacing: var(--font-label-large-letter-spacing);
-}
-
-.seePlans:disabled {
-  opacity: var(--opacity-disabled);
-  cursor: not-allowed;
+  text-decoration: none;
 }
 
 /* Desktop with an anchor (the top bar's Get PRO): a popover hung under the button and lined up
