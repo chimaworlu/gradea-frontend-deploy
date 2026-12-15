@@ -375,10 +375,7 @@ export function useAutoFix({
         />
       ) : null}
       {magicWrite?.kind === "locked" ? (
-        <MagicWriteLockedPopup
-          onClose={() => setMagicWrite(undefined)}
-          onUnlock={(opener) => context.openGetPro(opener)}
-        />
+        <MagicWriteLockedPopup onClose={() => setMagicWrite(undefined)} />
       ) : null}
       {magicWrite?.kind === "keyword" ? (
         <MissingKeywordPopup

@@ -369,7 +369,7 @@ function ScanList({
       {version === "free" ? (
         <p className={styles.upgrade}>
           {text.upgrade}{" "}
-          <Link className={dashStyles.textLink} href={PLANS_PATH}>
+          <Link className={`${dashStyles.textLink} ${styles.upgradeLink}`} href={PLANS_PATH}>
             {text.getPro}
           </Link>
         </p>

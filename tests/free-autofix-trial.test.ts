@@ -170,14 +170,14 @@ describe("the used trial (C4 Applied) and B7 Get PRO", () => {
     expect(fixed).not.toContain('data-autofix="locked"');
   });
 
-  it("C9's Unlock with PRO opens B7, and Maybe later stays", () => {
-    const onUnlock = vi.fn();
-    const popup = MagicWriteLockedPopup({ onClose: () => undefined, onUnlock });
-    const markup = html(popup);
+  it("C9's Unlock with PRO is a link straight to the plan picker, with no B7, and Maybe later stays", () => {
+    const markup = html(MagicWriteLockedPopup({ onClose: () => undefined }));
     expect(markup).toContain(getContent("app/magic-write").locked.later);
-    const opener = { id: "unlock" };
-    press(popup, (props) => props["aria-haspopup"] === "dialog", opener);
-    expect(onUnlock).toHaveBeenCalledWith(opener);
+    expect(markup).toMatch(
+      /<a class="[^"]*primary[^"]*unlockLink[^"]*" href="\/billing\/plans">Unlock with PRO<\/a>/,
+    );
+    expect(markup).not.toContain('aria-haspopup="dialog"');
+    expect(markup).not.toContain(getContent("app/get-pro").popover.seePlans);
   });
 
   it("B7 lists what PRO adds, with See PRO plans going to E1, no price and no offer counter", () => {

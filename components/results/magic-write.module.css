@@ -109,6 +109,11 @@
 
 /* ---- C9 locked ---- */
 
+/* C9's Unlock with PRO is a link drawn as the primary button: no underline. */
+.unlockLink {
+  text-decoration: none;
+}
+
 .lockedTitle {
   display: flex;
   align-items: center;
