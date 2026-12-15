@@ -1526,20 +1526,33 @@ export const CV_DOWNLOAD_SKIPPED_SYMBOLS_HEADER = "x-skipped-symbols";
 
 // ---- Billing (13 Dec, Phase 7, PRD FR-41 to FR-46 and FR-58, SRS Section 9) ------------------
 
-// Signed-in only. The plan is the only thing the browser chooses: the currency, the price, the
+export const Currency = z.enum(["NGN", "USD"]);
+export type Currency = z.infer<typeof Currency>;
+
+// The currency the person picked on the plan picker's NGN | USD switch (15 Dec, PRD FR-21).
+// Optional: without it, the default for where the person is. While a plan is active it is
+// ignored and the answer is in the currency that plan was paid in (PRD FR-46). Any other value
+// is refused (400 validation_failed).
+export const BillingCurrencyChoice = z.strictObject({ currency: Currency.optional() });
+export type BillingCurrencyChoice = z.infer<typeof BillingCurrencyChoice>;
+
+// Signed-in only. The browser chooses the plan and, optionally, the currency. The price, the
 // launch offer and the dates are decided on the server (money-and-billing.md section 1).
-export const BillingPlanRequest = z.strictObject({ plan: SubscriptionPlan });
+export const BillingPlanRequest = z.strictObject({
+  plan: SubscriptionPlan,
+  currency: Currency.optional(),
+});
 export type BillingPlanRequest = z.infer<typeof BillingPlanRequest>;
 
 // GET /api/billing/payment-status/:reference. Gradea's own payment reference.
 export const BillingReferenceParams = z.strictObject({ reference: z.string().min(1).max(100) });
 export type BillingReferenceParams = z.infer<typeof BillingReferenceParams>;
 
-export const Currency = z.enum(["NGN", "USD"]);
-export type Currency = z.infer<typeof Currency>;
-
-// GET /api/billing/plans (E1 plan picker, 14 Dec). currency: decided on the server, from where the
-// person is, or the currency of their active plan (PRD FR-46). Amounts in kobo or cents.
+// GET /api/billing/plans?currency= (E1 plan picker, 14 Dec). currency: the one the prices are in,
+// decided on the server: the person's choice (15 Dec), else the default for where they are, or
+// while a plan is active the currency it was paid in (PRD FR-46). default_currency: the default
+// for where the person is, so the NGN | USD switch starts on the right side. Amounts in kobo or
+// cents.
 // current_plan: the active plan, null without active PRO; renews true when it renews itself and
 // the renewal is on ("Renews on"), false otherwise ("Ends on"). state per plan: available (can be
 // bought); renew (the current plan, bought again: the days go on after ends_at); current (the
@@ -1552,6 +1565,7 @@ export type BillingPlanState = z.infer<typeof BillingPlanState>;
 
 export const BillingPlansResponse = z.strictObject({
   currency: Currency,
+  default_currency: Currency,
   current_plan: z
     .strictObject({
       plan: SubscriptionPlan,
