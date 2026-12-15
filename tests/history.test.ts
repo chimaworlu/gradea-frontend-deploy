@@ -135,14 +135,18 @@ describe("the versions", () => {
     expect(page).toContain(">Job-specific<");
   });
 
-  it("Free: no chevrons and no links, with the upgrade note and Get PRO switched off", () => {
+  it("Free: no chevrons and no links to scans, with the upgrade note and Get PRO going to E1", () => {
     expect(historyVersion(free)).toBe("free");
     const page = cards(free);
     expect(page).not.toContain(CHEVRON);
     expect(page).not.toContain(LOCK);
-    expect(page).not.toMatch(/<a /);
+    // The one link is Get PRO, to the plan picker; no row opens a scan.
+    expect(page.match(/<a [^>]*>/g)).toEqual([
+      expect.stringMatching(/class="[^"]*textLink[^"]*" href="\/billing\/plans"/),
+    ]);
     expect(page).toContain(text.list.upgrade);
-    expect(page).toMatch(/<button[^>]*disabled=""[^>]*>Get PRO<\/button>/);
+    expect(page).toMatch(/href="\/billing\/plans">Get PRO<\/a>/);
+    expect(page).not.toContain("disabled");
   });
 
   it("PRO ended, only when the server says so: the banner and muted, locked rows", () => {
@@ -152,7 +156,7 @@ describe("the versions", () => {
     expect(page).toContain(
       "Your past results are saved until 12 Nov 2027. Get PRO again to open them.",
     );
-    expect(page).toMatch(/<button[^>]*disabled=""[^>]*>Get PRO again<\/button>/);
+    expect(page).toMatch(/<a class="[^"]*primary[^"]*" href="\/billing\/plans">Get PRO again<\/a>/);
     expect(page.match(/<li class="[^"]*rowLocked/g)).toHaveLength(5);
     expect(page.match(new RegExp(LOCK, "g"))).toHaveLength(6);
     expect(page.match(new RegExp(`>${text.list.locked}<`, "g"))).toHaveLength(5);

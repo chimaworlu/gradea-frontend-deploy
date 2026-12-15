@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useLayoutEffect, useState, type CSSProperties } from "react";
+import { PLANS_PATH } from "../../lib/billing";
 import { getContent } from "../../lib/content";
 import type { AutoFixPlan } from "../../lib/scan/autofix";
 import appStyles from "../app/AppTopBar.module.css";
@@ -64,8 +66,8 @@ export function placeUnder(anchor: Anchor): Place {
  * The design's price rows (Day Pass, Weekly) and launch offer box are not drawn: prices come in
  * the visitor's own currency from the plans endpoint and the offer line from the real
  * redemption counter, both Phase 7 billing (Build Plan Phase 7), and a price or a counter is
- * never typed into the page (content-and-copy section 3). "See PRO plans" stays off until the
- * plan picker exists, like the other Get PRO buttons.
+ * never typed into the page (content-and-copy section 3). "See PRO plans" goes to the plan picker
+ * (E1), where the prices and the offer come from the server.
  */
 export function GetProPopup({ onClose, anchor }: { onClose: () => void; anchor?: Anchor }) {
   const text = getContent("app/get-pro").popover;
@@ -102,10 +104,9 @@ export function GetProPopup({ onClose, anchor }: { onClose: () => void; anchor?:
           </li>
         ))}
       </ul>
-      {/* Off until billing exists (Build Plan Phase 7): it leads nowhere yet. */}
-      <button type="button" className={styles.seePlans} disabled>
+      <Link className={styles.seePlans} href={PLANS_PATH}>
         {text.seePlans}
-      </button>
+      </Link>
     </Popup>
   );
 }

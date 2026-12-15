@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { AccountMenu, AppTopBar } from "../components/app/AppTopBar";
+import { ACCOUNT_MENU_PATHS, AccountMenu, AppTopBar } from "../components/app/AppTopBar";
 import { avatarInitial, menuStep, signOut } from "../lib/auth/session";
 import { getContent } from "../lib/content";
 
@@ -46,7 +46,7 @@ describe("S2 account menu", () => {
     expect(guest).not.toContain('aria-haspopup="menu"');
   });
 
-  it("shows the email, Dashboard, History, Profile and Sign out on, Billing off (B3 Avatar menu)", () => {
+  it("shows the email and every entry switched on, Billing going to /billing (B3 Avatar menu)", () => {
     const html = renderToStaticMarkup(
       createElement(AccountMenu, { email: user.email, initiallyOpen: true }),
     );
@@ -62,10 +62,14 @@ describe("S2 account menu", () => {
       text.menu.billing,
       text.menu.signOut.default,
     ]);
-    // Dashboard (F1), History (F2) and Profile (F5) work now; Billing comes later (Phase 7).
-    expect(items[3]).toContain('aria-disabled="true"');
-    for (const index of [0, 1, 2]) expect(items[index]).not.toContain("aria-disabled");
-    expect(items[4]).not.toContain("aria-disabled");
+    // Every entry works, Billing (F6) included (Phase 7), for Free and PRO alike.
+    for (const item of items) expect(item).not.toContain("aria-disabled");
+    expect(ACCOUNT_MENU_PATHS).toEqual({
+      dashboard: "/dashboard",
+      history: "/history",
+      profile: "/profile",
+      billing: "/billing",
+    });
     // A line under the email and one before Sign out.
     expect(html.match(/role="separator"|role="presentation"/g)).toHaveLength(2);
   });

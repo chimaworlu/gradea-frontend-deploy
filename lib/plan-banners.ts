@@ -46,3 +46,12 @@ export function endingBanner(
   }
   return proEnded ? { kind: "locked", ...text.locked } : undefined;
 }
+
+/**
+ * E9: the session says a dollar renewal charge failed while PRO is still on and still set to
+ * renew. A failed renewal never ends PRO early (money-and-billing section 3); once the plan ends,
+ * E8's grace takes over, and with renewal cancelled nothing is tried again, so E9 would be untrue.
+ */
+export function renewalProblemShown(user: AuthUser): boolean {
+  return user.subscription_status === "pro" && user.auto_renew && user.renewal_failed;
+}

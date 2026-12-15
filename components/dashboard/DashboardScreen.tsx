@@ -22,9 +22,11 @@ import {
   type DashboardView,
 } from "../../lib/dashboard";
 import { historicalReviewPath } from "../../lib/historical-review";
+import { renewalProblemShown } from "../../lib/plan-banners";
 import { PROFILE_PATH } from "../../lib/profile";
 import { fetchViewer, UPLOAD_PATH } from "../../lib/scan/upload";
 import { AppTopBar, ScanCvButton } from "../app/AppTopBar";
+import { RenewalProblemBanner } from "../billing/PlanBanners";
 import { FieldIcon } from "../icons/FieldIcon";
 import { GetProPopup } from "../results/GetPro";
 import scanStyles from "../scan/scan.module.css";
@@ -63,6 +65,7 @@ export function DashboardScreen() {
   return (
     <>
       <DashboardTopBar view={view} />
+      <DashboardRenewalBanner view={view} />
       <main className={styles.page}>
         <div className={styles.column}>
           {view.kind === "checking" ? null : <h1 className={styles.headline}>{text.headline}</h1>}
@@ -103,6 +106,11 @@ export function DashboardTopBar({ view }: { view: DashboardView }) {
   );
 }
 
+/** E9 under the top bar when the session says a dollar renewal failed (billing notes E9). */
+export function DashboardRenewalBanner({ view }: { view: DashboardView }) {
+  return view.kind === "ready" && renewalProblemShown(view.user) ? <RenewalProblemBanner /> : null;
+}
+
 /** Empty card shapes where the first row will be, so the page does not jump when it arrives. */
 function Loading() {
   const text = getContent("app/dashboard");
@@ -123,7 +131,7 @@ type OpenGetPro = (opener: HTMLButtonElement) => void;
 
 /**
  * The cards of the state the server's answer is in: New user, Free or PRO. Every Get PRO opens
- * B7, which is information only until billing exists (Build Plan Phase 7).
+ * B7, whose See PRO plans goes to the plan picker (Build Plan Phase 7).
  */
 export function DashboardCards({ dashboard }: { dashboard: DashboardResponse }) {
   const state = dashboardState(dashboard);

@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { LOGIN_PATH, problemMessage } from "../../lib/auth/forms";
+import { BILLING_PATH } from "../../lib/billing-account";
 import { avatarInitial, menuStep, signOut, type MenuEvent } from "../../lib/auth/session";
 import { getContent } from "../../lib/content";
 import { DASHBOARD_PATH } from "../../lib/dashboard";
@@ -79,11 +80,18 @@ export function AppTopBar({
 
 export type TopBarVariant = "default" | "plain";
 
+/** Where each account menu entry goes. */
+export const ACCOUNT_MENU_PATHS = {
+  dashboard: DASHBOARD_PATH,
+  history: HISTORY_PATH,
+  profile: PROFILE_PATH,
+  billing: BILLING_PATH,
+} as const;
+
 /**
  * The avatar and its menu (B3 "Avatar menu"): the email, then Dashboard, History, Profile and
- * Billing, then Sign out. Dashboard, History, Profile and Sign out work; Billing comes later
- * (Build Plan Phase 7), so it is shown switched off and does nothing. The email is shown to its owner only,
- * never logged.
+ * Billing, then Sign out. Billing goes to F6 for everyone signed in (Build Plan Phase 7); a person
+ * with no plan sees F6's Free state (F9 notes). The email is shown to its owner only, never logged.
  */
 export function AccountMenu({
   email,
@@ -122,30 +130,36 @@ export function AccountMenu({
     return () => document.removeEventListener("pointerdown", outside);
   }, [open]);
 
-  // Pages still to come are shown switched off, in the design's order and icons.
+  // In the design's order and icons.
   const entries: MenuEntry[] = [
     {
       key: "dashboard",
       label: text.menu.dashboard,
       icon: "layoutDashboard",
       enabled: true,
-      onSelect: () => window.location.assign(DASHBOARD_PATH),
+      onSelect: () => window.location.assign(ACCOUNT_MENU_PATHS.dashboard),
     },
     {
       key: "history",
       label: text.menu.history,
       icon: "history",
       enabled: true,
-      onSelect: () => window.location.assign(HISTORY_PATH),
+      onSelect: () => window.location.assign(ACCOUNT_MENU_PATHS.history),
     },
     {
       key: "profile",
       label: text.menu.profile,
       icon: "user",
       enabled: true,
-      onSelect: () => window.location.assign(PROFILE_PATH),
+      onSelect: () => window.location.assign(ACCOUNT_MENU_PATHS.profile),
     },
-    { key: "billing", label: text.menu.billing, icon: "creditCard", enabled: false },
+    {
+      key: "billing",
+      label: text.menu.billing,
+      icon: "creditCard",
+      enabled: true,
+      onSelect: () => window.location.assign(ACCOUNT_MENU_PATHS.billing),
+    },
     {
       key: "signOut",
       label: signingOut ? text.menu.signOut.loading : text.menu.signOut.default,

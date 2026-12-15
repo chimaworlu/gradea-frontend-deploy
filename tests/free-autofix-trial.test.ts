@@ -180,7 +180,7 @@ describe("the used trial (C4 Applied) and B7 Get PRO", () => {
     expect(onUnlock).toHaveBeenCalledWith(opener);
   });
 
-  it("B7 lists what PRO adds, with See PRO plans dimmed, no price and no offer counter", () => {
+  it("B7 lists what PRO adds, with See PRO plans going to E1, no price and no offer counter", () => {
     const popup = html(createElement(GetProPopup, { onClose: () => undefined }));
     expect(popup).toContain('role="dialog"');
     expect(popup).toContain('aria-modal="true"');
@@ -188,7 +188,10 @@ describe("the used trial (C4 Applied) and B7 Get PRO", () => {
     expect(popup).toContain(`id="get-pro-title"`);
     expect(popup).toContain(`>${getPro.title}<`);
     for (const benefit of getPro.benefits) expect(popup).toContain(benefit);
-    expect(popup).toMatch(new RegExp(`<button[^>]*disabled=""[^>]*>${getPro.seePlans}</button>`));
+    expect(popup).toMatch(
+      new RegExp(`<a class="[^"]*seePlans[^"]*" href="/billing/plans">${getPro.seePlans}</a>`),
+    );
+    expect(popup).not.toContain("disabled");
     // Prices and the launch offer come with Phase 7 billing, from the server, never typed in.
     expect(popup).not.toMatch(/₦|\$\d|spots left|Launch offer/);
   });
