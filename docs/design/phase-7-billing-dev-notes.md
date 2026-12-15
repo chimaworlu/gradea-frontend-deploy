@@ -145,7 +145,7 @@ Shown when the user returns from Bachs while we wait for the webhook. Wording ch
 
 - H3 dollar: frame "H3 / Plan renews reminder email (dollars)". Headline "Your plan renews in 3 days". Plan box: Monthly, "Renews on <date>", "$9.99 to your card ending <last four>". Button "Manage plan". The last four digits depend on whether Bachs exposes them. If not, drop that line.
 - H3b naira: frame "H3b / Plan ending reminder email (naira)". Headline "Your plan ends in 3 days". Intro "Your Monthly plan does not renew by itself. Here are the details." Plan box: Monthly, "Ends on <date>", "One payment, no renewal". Button "Renew plan". Note "Renew before it ends if you want to keep PRO. If it ends, you will have 24 hours to download your CV."
-- H4 (renewal failed) is dollar plans only. "We will try again on <date>" and "Try 1 of 2 failed" wait for how Bachs retries.
+- H4 (renewal failed) is dollar plans only. Bachs retries a failed dollar renewal 3 times over about 9 days, and we only know the next retry date when Bachs sends one, so the email never states a number of tries. Remove "Try 1 of 2 failed". The copy is "Your payment for PRO did not go through. We will try it again automatically. Your plan stays on in the meantime." Add "The next try is on <date>." only when Bachs gives a retry date. No Update card button or link, because update card is not built.
 - H5 (payment confirmed late) stays as designed for a naira bank transfer.
 
 ## 4. Waiting for Bachs (email support@bachs.io)
