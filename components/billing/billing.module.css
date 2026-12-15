@@ -161,6 +161,69 @@
   align-items: center;
 }
 
+/* E1's NGN | USD switch: two 40-tall outlined buttons 8 apart, 32 under the lead; the picked one
+   has the navy outline on the soft navy tint (E1 frames). */
+.currencySwitch {
+  display: inline-flex;
+  gap: var(--space-8);
+  margin-top: var(--space-32);
+}
+
+.currencyOption {
+  min-width: var(--space-64);
+  min-height: var(--size-button-marketing);
+  padding: 0 calc(var(--space-24) - var(--border-width));
+  border: var(--border-width) solid var(--color-border-input);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container-lowest);
+  color: var(--color-on-surface);
+  font: var(--font-label-large);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--font-label-large-letter-spacing);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--easing-standard);
+}
+
+.currencyOption:hover:not(:disabled) {
+  background: var(--color-primary-soft);
+}
+
+.currencyOption[aria-pressed="true"] {
+  border-color: var(--color-primary);
+  background: var(--color-primary-container);
+  color: var(--color-primary);
+}
+
+.currencyOption[aria-busy="true"] {
+  cursor: progress;
+}
+
+/* Fixed while a plan is active: the other currency is dimmed and switched off. */
+.currencyOption:disabled {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}
+
+/* "You're on Monthly. Other plans open when it ends." under the switch. */
+.planLine {
+  margin: var(--space-16) 0 0;
+  color: var(--color-on-surface-variant);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}
+
+/* A switch that could not load: one line, kept empty (and so out of the way) otherwise. */
+.switchError {
+  margin: var(--space-12) 0 0;
+  color: var(--color-error);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
+}
+
+.switchError:empty {
+  display: none;
+}
+
 .cards {
   display: flex;
   flex-wrap: wrap;
@@ -430,7 +493,8 @@
 @media (width < 40rem) {
   .primary,
   .outline,
-  .waiting {
+  .waiting,
+  .currencyOption {
     min-height: var(--size-touch-target);
   }
 }

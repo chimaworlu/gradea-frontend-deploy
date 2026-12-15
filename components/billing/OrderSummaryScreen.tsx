@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import type { AuthUser, SubscriptionPlan } from "../../lib/api/shared";
+import type { AuthUser, Currency, SubscriptionPlan } from "../../lib/api/shared";
 import type { ApiResult } from "../../lib/api/client";
 import { LOGIN_PATH } from "../../lib/auth/forms";
 import {
   fetchQuote,
   orderSummary,
   PLANS_PATH,
+  plansPath,
   startCheckout,
   type OrderSummary,
 } from "../../lib/billing";
@@ -33,10 +34,18 @@ function problem(result: Exclude<ApiResult<unknown>, { kind: "ok" }>): string {
 /**
  * E2 Order summary (Build Plan Phase 7, PRD FR-46), for everyone, every plan and both
  * currencies. Every amount and line is the server's quote, never worked out here (money-and-
- * billing section 4). "Continue to payment" sends only the plan; the server starts the payment
- * and answers with Bachs's page, and the button locks after one tap so it cannot start two.
+ * billing section 4). "Continue to payment" sends only the plan and the currency picked on E1;
+ * the server prices it, starts the payment and answers with Bachs's page, and the button locks
+ * after one tap so it cannot start two.
  */
-export function OrderSummaryScreen({ plan }: { plan: SubscriptionPlan | undefined }) {
+export function OrderSummaryScreen({
+  plan,
+  currency,
+}: {
+  plan: SubscriptionPlan | undefined;
+  /** From E1's switch, in the address. Without it the server uses its default. */
+  currency?: Currency;
+}) {
   const text = getContent("app/billing").order;
   const [user, setUser] = useState<AuthUser | undefined>(undefined);
   const [view, setView] = useState<View>({ kind: "loading" });
@@ -52,7 +61,7 @@ export function OrderSummaryScreen({ plan }: { plan: SubscriptionPlan | undefine
       return undefined;
     }
     let current = true;
-    void Promise.all([fetchViewer(), fetchQuote(plan)]).then(([me, quote]) => {
+    void Promise.all([fetchViewer(), fetchQuote(plan, undefined, currency)]).then(([me, quote]) => {
       if (!current) return;
       const signedOut = (result: ApiResult<unknown>) =>
         result.kind === "error" && result.code === "not_signed_in";
@@ -74,14 +83,14 @@ export function OrderSummaryScreen({ plan }: { plan: SubscriptionPlan | undefine
     return () => {
       current = false;
     };
-  }, [plan, attempt]);
+  }, [plan, currency, attempt]);
 
   async function onContinue() {
     if (plan === undefined || locked.current) return;
     locked.current = true;
     setPaying(true);
     setPayError(undefined);
-    const answer = await startCheckout(plan);
+    const answer = await startCheckout(plan, undefined, currency);
     if (answer.kind === "ok") {
       window.location.assign(answer.data.checkout_url);
       return;
@@ -100,7 +109,7 @@ export function OrderSummaryScreen({ plan }: { plan: SubscriptionPlan | undefine
       />
       <main className={styles.page}>
         <div className={styles.column}>
-          <Link className={`${styles.textLink} ${styles.back}`} href={PLANS_PATH}>
+          <Link className={`${styles.textLink} ${styles.back}`} href={plansPath(currency)}>
             <FieldIcon name="chevronLeft" />
             {text.back}
           </Link>

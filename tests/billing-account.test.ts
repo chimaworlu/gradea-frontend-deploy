@@ -5,19 +5,25 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import sitemap from "../app/sitemap";
 import { metadata as billingMetadata } from "../app/billing/page";
-import { BillingBody, CancelRenewalPopup } from "../components/billing/BillingScreen";
+import {
+  BillingBody,
+  CancelRenewalPopup,
+  PaymentHistory,
+} from "../components/billing/BillingScreen";
 import { ResultsPlanBanner } from "../components/results/ResultsScreen";
 import {
   PlanEndingBanner,
   RenewalProblemBanner,
   UpdateCardPopup,
 } from "../components/billing/PlanBanners";
-import type { AuthUser, BillingPlansResponse } from "../lib/api/shared";
+import type { AuthUser, BillingHistoryResponse, BillingPlansResponse } from "../lib/api/shared";
 import {
   accountPlan,
   afterCancel,
   cancelFailure,
   cancelRenewal,
+  fetchBillingHistory,
+  paymentRows,
   type AccountInput,
   type AccountPlan,
 } from "../lib/billing-account";
@@ -235,6 +241,130 @@ describe("F6 Billing", () => {
     expect(sitemap().some(({ url }) => new URL(url).pathname.startsWith("/billing"))).toBe(false);
     const source = readFileSync(join(ROOT, "components", "billing", "BillingScreen.tsx"), "utf8");
     expect(source).toMatch(/<AppTopBar\s+variant="plain"/);
+  });
+});
+
+describe("F6 Payment history and See plans", () => {
+  const payment = (
+    over: Partial<BillingHistoryResponse["payments"][number]>,
+  ): BillingHistoryResponse["payments"][number] => ({
+    reference: "ref_1",
+    date: "2026-11-10T10:00:00.000Z",
+    plan: "monthly",
+    amount: 999,
+    currency: "USD",
+    method: null,
+    status: "successful",
+    ...over,
+  });
+  const card = (history: BillingHistoryResponse) =>
+    renderToStaticMarkup(
+      createElement(PaymentHistory, { payments: { kind: "ready", ...paymentRows(history) } }),
+    );
+
+  it("asks GET /api/billing/history and shows date, plan, amount in its currency and status", async () => {
+    const history: BillingHistoryResponse = {
+      payments: [
+        payment({ reference: "r3" }),
+        payment({
+          reference: "r2",
+          date: "2026-10-10T10:00:00.000Z",
+          plan: "weekly",
+          amount: 150000,
+          currency: "NGN",
+          status: "failed",
+        }),
+      ],
+    };
+    const fetchFn = vi.fn<typeof fetch>(
+      async () => new Response(JSON.stringify(history), { status: 200 }),
+    );
+    const answer = await fetchBillingHistory(fetchFn);
+    expect(String(fetchFn.mock.calls[0]?.[0])).toMatch(/\/api\/billing\/history$/);
+    if (answer.kind !== "ok") throw new Error("no answer");
+    expect(paymentRows(answer.data)).toEqual({
+      showMethod: false,
+      rows: [
+        {
+          reference: "r3",
+          date: "10 Nov 2026",
+          plan: "Monthly",
+          amount: "$9.99",
+          status: "Paid",
+          failed: false,
+        },
+        {
+          reference: "r2",
+          date: "10 Oct 2026",
+          plan: "Weekly",
+          amount: "₦1,500",
+          status: "Failed",
+          failed: true,
+        },
+      ],
+    });
+    const html = card(answer.data);
+    expect(html).toContain(">Payment history</h2>");
+    expect(
+      html.match(/<th scope="col"[^>]*>([^<]+)</g)?.map((th) => th.replace(/.*>|<$/g, "")),
+    ).toEqual(["Date", "Plan", "Amount", "Status"]);
+    expect(html).toContain(">$9.99</td>");
+    expect(html).toContain(">₦1,500</td>");
+    expect(html).toMatch(/data-status="failed"[^>]*>.*>Failed<\/td>/);
+    expect(html).not.toContain("Method");
+  });
+
+  it("shows the method column only when the server names a method", () => {
+    const html = card({
+      payments: [
+        payment({ reference: "a", method: "card" }),
+        payment({ reference: "b", method: "transfer", currency: "NGN", amount: 400000 }),
+        payment({ reference: "c", method: null, currency: "NGN", amount: 400000 }),
+      ],
+    });
+    expect(html).toContain(">Method</th>");
+    expect(html).toContain(">Card</td>");
+    expect(html).toContain(">Bank transfer</td>");
+    // A payment the provider did not describe stays blank rather than guessed.
+    expect(html.match(/<td class="[^"]*cellMethod[^"]*"><\/td>/g)).toHaveLength(1);
+  });
+
+  it("says No payments yet. when there are none, and offers Try again when it could not load", () => {
+    const empty = card({ payments: [] });
+    expect(empty).toContain(">No payments yet.</p>");
+    expect(empty).not.toContain("<table");
+    const failed = renderToStaticMarkup(
+      createElement(PaymentHistory, { payments: { kind: "failed" }, onRetry: noop }),
+    ).replaceAll("&#x27;", "'");
+    expect(failed).toContain('role="alert"');
+    expect(failed).toContain("We couldn't load your payments just now.");
+    expect(failed).toContain(">Try again</button>");
+    // Nothing at all while it loads, so the card never flashes empty.
+    expect(
+      renderToStaticMarkup(createElement(PaymentHistory, { payments: { kind: "loading" } })),
+    ).toBe("");
+  });
+
+  it("links See plans to the plan picker, except where the main button already goes there", () => {
+    const ends = "2026-12-10T12:00:00.000Z";
+    const renews = renderToStaticMarkup(
+      createElement(BillingBody, {
+        plan: must({
+          user: pro("monthly", ends),
+          plans: plans("USD", { plan: "monthly", ends_at: ends, renews: true }, "current"),
+        }),
+        onCancelRenewal: noop,
+      }),
+    );
+    expect(renews).toMatch(/<a class="[^"]*quiet[^"]*" href="\/billing\/plans">See plans<\/a>/);
+    const freePage = renderToStaticMarkup(
+      createElement(BillingBody, {
+        plan: must({ user: free, history: { pro_ended: false, saved_until: null } }),
+        onCancelRenewal: noop,
+      }),
+    );
+    expect(freePage).toMatch(/href="\/billing\/plans">Get PRO<\/a>/);
+    expect(freePage).not.toContain("See plans");
   });
 });
 

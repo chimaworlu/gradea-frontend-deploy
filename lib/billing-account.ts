@@ -1,6 +1,7 @@
 import { apiRequest, type ApiResult } from "./api/client";
 import {
   BillingCancelRenewalResponse,
+  BillingHistoryResponse,
   type AuthUser,
   type BillingPlansResponse,
   type HistoryResponse,
@@ -19,6 +20,53 @@ import { formatPrice } from "./marketing/pricing";
 // is not at launch (15 Dec): Bachs cannot undo a cancel, so a cancelled plan is bought again.
 
 export const BILLING_PATH = "/billing";
+
+/** GET /api/billing/history: the person's own payments, newest first (F6, 15 Dec). */
+export function fetchBillingHistory(
+  fetchFn?: typeof fetch,
+): Promise<ApiResult<BillingHistoryResponse>> {
+  return apiRequest({
+    method: "GET",
+    path: "/api/billing/history",
+    response: BillingHistoryResponse,
+    fetchFn,
+  });
+}
+
+export type PaymentRow = {
+  reference: string;
+  date: string;
+  plan: string;
+  /** In the currency it was charged in, as the server says (kobo or cents). */
+  amount: string;
+  status: string;
+  failed: boolean;
+  /** Only when the server says how it was paid. */
+  method?: string;
+};
+
+/**
+ * F6's payment history rows, exactly as the server sent them: the date, the plan, the amount in
+ * the currency charged, and paid or failed. The method column shows only when the server named
+ * the method for at least one payment; a naira payment the provider did not describe stays blank.
+ */
+export function paymentRows(history: BillingHistoryResponse): {
+  rows: PaymentRow[];
+  showMethod: boolean;
+} {
+  const rows = history.payments.map((payment): PaymentRow => {
+    const row: PaymentRow = {
+      reference: payment.reference,
+      date: dayMonthYear(payment.date),
+      plan: planLabel(payment.plan),
+      amount: formatPrice(payment.currency, payment.amount),
+      status: text.history.status[payment.status],
+      failed: payment.status === "failed",
+    };
+    return payment.method === null ? row : { ...row, method: text.history.methods[payment.method] };
+  });
+  return { rows, showMethod: rows.some((row) => row.method !== undefined) };
+}
 
 const text = getContent("app/billing-account");
 

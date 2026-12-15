@@ -28,6 +28,12 @@
         "three_month": "Renews every 3 months"
       }
     },
+    "currency": {
+      "label": "Currency",
+      "options": { "NGN": "NGN", "USD": "USD" }
+    },
+    "switchFailed": "We couldn't show the prices in that currency just now. Please try again.",
+    "onPlan": "You're on {plan}. Other plans open when it ends.",
     "tags": {
       "offer": "Launch offer",
       "yourPlan": "Your plan"

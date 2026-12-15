@@ -4,15 +4,18 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { AuthUser } from "../../lib/api/shared";
 import { LOGIN_PATH } from "../../lib/auth/forms";
-import { fetchPlans } from "../../lib/billing";
+import { fetchPlans, PLANS_PATH } from "../../lib/billing";
 import {
   accountPlan,
   afterCancel,
   cancelBody,
   cancelFailure,
   cancelRenewal,
+  fetchBillingHistory,
+  paymentRows,
   type AccountInput,
   type AccountPlan,
+  type PaymentRow,
 } from "../../lib/billing-account";
 import { getContent } from "../../lib/content";
 import { fetchHistory } from "../../lib/history";
@@ -28,14 +31,21 @@ type View =
   | { kind: "ready"; user: AuthUser; input: AccountInput; plan: AccountPlan }
   | { kind: "failed"; user?: AuthUser; message: string };
 
+/** F6's payment history card: its own answer, so a problem there never hides the plan. */
+export type Payments =
+  | { kind: "loading" }
+  | { kind: "ready"; rows: PaymentRow[]; showMethod: boolean }
+  | { kind: "failed" };
+
 const FOCUSABLE = "button:not([disabled]), a[href], [tabindex]:not([tabindex='-1'])";
 const PLAN_NAME_ID = "billing-plan-name";
 
 /**
  * F6 Billing (Build Plan Phase 7, PRD Section 15) with F7 Cancel renewal. Signed-in only. GET
  * /api/auth/me, then GET /api/billing/plans for PRO or grace (currency, price, renewal) or GET
- * /api/history for Free (to tell Free from Expired): two requests a load. Payment history and
- * Update card wait for their endpoints, so they are not shown. Cancelling changes nothing on this
+ * /api/history for Free (to tell Free from Expired), and GET /api/billing/history (15 Dec) for
+ * the payment history card, asked alongside the session. Update card waits for its endpoint, so
+ * it is not shown. Cancelling changes nothing on this
  * page until the server says it is done, and PRO stays until the paid period ends (FR-42). There
  * is no Resume renewal at launch (15 Dec): a cancel is final with Bachs.
  */
@@ -45,6 +55,23 @@ export function BillingScreen() {
   const [view, setView] = useState<View>({ kind: "loading" });
   const [attempt, setAttempt] = useState(0);
   const [confirming, setConfirming] = useState(false);
+  const [payments, setPayments] = useState<Payments>({ kind: "loading" });
+  const [paymentsAttempt, setPaymentsAttempt] = useState(0);
+
+  // The payment history, asked at the same time as the plan, and on its own Try again.
+  useEffect(() => {
+    let current = true;
+    void fetchBillingHistory().then((answer) => {
+      if (!current) return;
+      if (answer.kind === "error" && answer.code === "not_signed_in") return;
+      setPayments(
+        answer.kind === "ok" ? { kind: "ready", ...paymentRows(answer.data) } : { kind: "failed" },
+      );
+    });
+    return () => {
+      current = false;
+    };
+  }, [paymentsAttempt]);
 
   useEffect(() => {
     let current = true;
@@ -106,6 +133,11 @@ export function BillingScreen() {
           {view.kind === "ready" ? (
             <BillingBody
               plan={view.plan}
+              payments={payments}
+              onRetryPayments={() => {
+                setPayments({ kind: "loading" });
+                setPaymentsAttempt((count) => count + 1);
+              }}
               onCancelRenewal={() => {
                 setConfirming(true);
               }}
@@ -155,12 +187,18 @@ export function BillingScreen() {
 /** The plan card (one of the seven F6 frames) and the help line. */
 export function BillingBody({
   plan,
+  payments = { kind: "loading" },
+  onRetryPayments,
   onCancelRenewal,
 }: {
   plan: AccountPlan;
+  payments?: Payments;
+  onRetryPayments?: () => void;
   onCancelRenewal: () => void;
 }) {
   const text = getContent("app/billing-account");
+  // See plans (15 Dec), unless the main button already goes to the plan picker (Get PRO).
+  const seePlans = plan.action?.href !== PLANS_PATH;
   return (
     <>
       {plan.notice === undefined ? null : (
@@ -183,7 +221,7 @@ export function BillingBody({
             {plan.confirmation}
           </p>
         )}
-        {plan.action === undefined && plan.cancel === undefined ? null : (
+        {plan.action === undefined && plan.cancel === undefined && !seePlans ? null : (
           <div className={styles.actions}>
             {plan.action === undefined ? null : (
               <Link className={shared.primary} href={plan.action.href}>
@@ -195,9 +233,15 @@ export function BillingBody({
                 {plan.cancel.label}
               </button>
             )}
+            {seePlans ? (
+              <Link className={styles.quiet} href={PLANS_PATH}>
+                {text.seePlans}
+              </Link>
+            ) : null}
           </div>
         )}
       </section>
+      <PaymentHistory payments={payments} onRetry={onRetryPayments} />
       <p className={styles.help}>
         {text.help.question}{" "}
         <Link className={shared.textLink} href={MARKETING_PATHS.contact}>
@@ -205,6 +249,80 @@ export function BillingBody({
         </Link>
       </p>
     </>
+  );
+}
+
+const HISTORY_ID = "billing-payment-history";
+
+/**
+ * F6 Payment history (F6 frames): Date, Plan, Amount and Status, newest first, with Method only
+ * when the server named one. "No payments yet." when there are none (F9 notes). Nothing shows
+ * while it loads, and a failed answer offers its own Try again.
+ */
+export function PaymentHistory({
+  payments,
+  onRetry,
+}: {
+  payments: Payments;
+  onRetry?: () => void;
+}) {
+  const text = getContent("app/billing-account").history;
+  if (payments.kind === "loading") return null;
+  return (
+    <section className={styles.card} aria-labelledby={HISTORY_ID}>
+      <h2 id={HISTORY_ID} className={styles.label}>
+        {text.heading}
+      </h2>
+      {payments.kind === "failed" ? (
+        <div className={styles.historyNote} role="alert">
+          <p>{text.failed}</p>
+          {onRetry === undefined ? null : (
+            <button type="button" className={styles.quiet} onClick={onRetry}>
+              {text.retry}
+            </button>
+          )}
+        </div>
+      ) : payments.rows.length === 0 ? (
+        <p className={styles.historyNote}>{text.empty}</p>
+      ) : (
+        <table className={styles.history} data-method={payments.showMethod ? "" : undefined}>
+          <thead>
+            <tr>
+              <th scope="col" className={styles.cellDate}>
+                {text.columns.date}
+              </th>
+              <th scope="col" className={styles.cellPlan}>
+                {text.columns.plan}
+              </th>
+              {payments.showMethod ? (
+                <th scope="col" className={styles.cellMethod}>
+                  {text.columns.method}
+                </th>
+              ) : null}
+              <th scope="col" className={styles.cellAmount}>
+                {text.columns.amount}
+              </th>
+              <th scope="col" className={styles.cellStatus}>
+                {text.columns.status}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {payments.rows.map((row) => (
+              <tr key={row.reference} data-status={row.failed ? "failed" : "paid"}>
+                <td className={styles.cellDate}>{row.date}</td>
+                <td className={styles.cellPlan}>{row.plan}</td>
+                {payments.showMethod ? (
+                  <td className={styles.cellMethod}>{row.method ?? ""}</td>
+                ) : null}
+                <td className={styles.cellAmount}>{row.amount}</td>
+                <td className={styles.cellStatus}>{row.status}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </section>
   );
 }
 

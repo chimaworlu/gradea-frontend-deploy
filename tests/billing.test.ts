@@ -7,7 +7,7 @@ import sitemap from "../app/sitemap";
 import { metadata as orderMetadata } from "../app/billing/order/page";
 import { metadata as plansMetadata } from "../app/billing/plans/page";
 import { metadata as returnMetadata } from "../app/billing/confirming/[reference]/page";
-import { OrderBody } from "../components/billing/OrderSummaryScreen";
+import { OrderBody, OrderSummaryScreen } from "../components/billing/OrderSummaryScreen";
 import { Confirming, SettledView } from "../components/billing/PaymentReturnScreen";
 import { PickerBody } from "../components/billing/PlanPickerScreen";
 import type { ApiResult } from "../lib/api/client";
@@ -21,8 +21,12 @@ import {
   checkPayment,
   CONFIRMING_PATH,
   fetchPlans,
+  fetchQuote,
   currentPlanFrom,
+  orderPath,
   orderSummary,
+  parseCurrency,
+  plansPath,
   planPicker,
   pollDelay,
   startCheckout,
@@ -136,7 +140,7 @@ describe("E1 Plan picker", () => {
     expect(picker.cards.every((card) => card.tag === undefined)).toBe(true);
     expect(picker.cards[2]?.action).toEqual({
       kind: "link",
-      href: "/billing/order?plan=monthly",
+      href: "/billing/order?plan=monthly&currency=NGN",
       label: "Choose Monthly",
       renew: false,
     });
@@ -222,7 +226,7 @@ describe("E1 Plan picker", () => {
     expect(monthly?.notes).toEqual(["Ends on 10 Dec 2026"]);
     expect(monthly?.action).toEqual({
       kind: "link",
-      href: "/billing/order?plan=monthly",
+      href: "/billing/order?plan=monthly&currency=NGN",
       label: "Renew",
       renew: true,
     });
@@ -300,7 +304,7 @@ describe("E1 Plan picker", () => {
     ]);
     expect(picker.cards[0]?.action).toEqual({
       kind: "link",
-      href: "/billing/order?plan=day_pass",
+      href: "/billing/order?plan=day_pass&currency=NGN",
       label: "Renew",
       renew: true,
     });
@@ -320,7 +324,7 @@ describe("E1 Plan picker", () => {
     expect(currentPlanFrom(active, { kind: "error", code: "internal_error" })).toBeUndefined();
   });
 
-  it("asks GET /api/billing/plans once, and shows its currency with no switch on the page", async () => {
+  it("asks GET /api/billing/plans once with no currency, and the switch starts on the default", async () => {
     const fetchFn = vi.fn<typeof fetch>(
       async () => new Response(JSON.stringify(plansAnswer()), { status: 200 }),
     );
@@ -328,16 +332,130 @@ describe("E1 Plan picker", () => {
     expect(answer.kind).toBe("ok");
     expect(fetchFn).toHaveBeenCalledTimes(1);
     expect(String(fetchFn.mock.calls[0]?.[0])).toMatch(/\/api\/billing\/plans$/);
-    const html = renderToStaticMarkup(
-      createElement(PickerBody, { picker: planPicker({ plans: plansAnswer(), offerOn: false }) }),
-    );
-    expect(html).not.toMatch(/>USD<|>NGN</);
+    const picker = planPicker({ plans: plansAnswer(), offerOn: false });
+    expect(picker.currencySwitch).toEqual({ selected: "NGN", fixed: false });
+    expect(picker.planLine).toBeUndefined();
+    const html = renderToStaticMarkup(createElement(PickerBody, { picker }));
+    expect(html).toMatch(/role="group" aria-label="Currency"/);
+    expect(html).toMatch(/<button[^>]*aria-pressed="true"[^>]*>NGN<\/button>/);
+    expect(html).toMatch(/<button[^>]*aria-pressed="false"[^>]*>USD<\/button>/);
+    expect(html).not.toContain("disabled");
     expect(html).toContain("PRO includes");
     expect(html.match(/<li class="[^"]*card/g)).toHaveLength(4);
+    // A default of dollars (outside Nigeria) starts on USD.
+    const usd = planPicker({
+      plans: plansAnswer({ currency: "USD", default_currency: "USD" }),
+      offerOn: false,
+    });
+    expect(usd.currencySwitch.selected).toBe("USD");
+  });
+
+  it("switching asks the server for that currency, and the plans follow its rules", async () => {
+    const fetchFn = vi.fn<typeof fetch>(
+      async () =>
+        new Response(JSON.stringify(plansAnswer({ currency: "USD", default_currency: "NGN" })), {
+          status: 200,
+        }),
+    );
+    const answer = await fetchPlans(fetchFn, "USD");
+    expect(String(fetchFn.mock.calls[0]?.[0])).toMatch(/\/api\/billing\/plans\?currency=USD$/);
+    if (answer.kind !== "ok") throw new Error("no answer");
+    // The launch offer is on and the server sent offer prices, but dollars never show it.
+    const picker = planPicker({
+      plans: {
+        ...answer.data,
+        launch_offer: { spots_left: 14, cap: 20 },
+        plans: answer.data.plans.map((option) => ({ ...option, launch_offer_price: 1 })),
+      },
+      offerOn: true,
+    });
+    expect(picker.currencySwitch).toEqual({ selected: "USD", fixed: false });
+    expect(picker.lead).toBe("Pick the plan that fits you. Cancel renewal any time.");
+    expect(picker.cards.map((card) => [card.caption, card.price])).toEqual([
+      ["One day, no renewal", "$2.99"],
+      ["One week, no renewal", "$4.99"],
+      ["Renews every month", "$9.99"],
+      ["Renews every 3 months", "$24.99"],
+    ]);
+    expect(picker.cards.every((card) => card.tag === undefined)).toBe(true);
+    expect(picker.spotsLine).toBeUndefined();
+    expect(picker.footnote).toBe(
+      "Purchases are non-refundable. Cancel renewal any time and keep PRO until your period ends.",
+    );
+    // Every order link carries the currency shown, so E2 and checkout are priced in it.
+    expect(picker.cards.map((card) => card.action.kind === "link" && card.action.href)).toEqual([
+      "/billing/order?plan=day_pass&currency=USD",
+      "/billing/order?plan=weekly&currency=USD",
+      "/billing/order?plan=monthly&currency=USD",
+      "/billing/order?plan=three_month&currency=USD",
+    ]);
+    const html = renderToStaticMarkup(createElement(PickerBody, { picker }));
+    expect(html).toMatch(/<button[^>]*aria-pressed="true"[^>]*>USD<\/button>/);
+  });
+
+  it("with an active plan, the switch is fixed on the paid currency and the plan line shows", () => {
+    const picker = planPicker({
+      plans: plansAnswer({
+        default_currency: "USD",
+        current_plan: { plan: "monthly", ends_at: "2026-12-10T12:00:00.000Z", renews: false },
+        states: {
+          day_pass: "after_plan_ends",
+          weekly: "after_plan_ends",
+          monthly: "renew",
+          three_month: "after_plan_ends",
+        },
+      }),
+      offerOn: false,
+    });
+    expect(picker.currencySwitch).toEqual({ selected: "NGN", fixed: true });
+    expect(picker.planLine).toBe("You're on Monthly. Other plans open when it ends.");
+    expect(picker.planLine).not.toMatch(/[:;\u2014]/);
+    const html = renderToStaticMarkup(createElement(PickerBody, { picker })).replaceAll(
+      "&#x27;",
+      "'",
+    );
+    expect(html).toMatch(/<button[^>]*aria-pressed="true"[^>]*>NGN<\/button>/);
+    expect(html).toMatch(/<button[^>]*aria-pressed="false"[^>]*disabled=""[^>]*>USD<\/button>/);
+    expect(html).toContain(">You're on Monthly. Other plans open when it ends.</p>");
+    expect(html.match(/>After your plan ends<\/button>/g)).toHaveLength(3);
+  });
+
+  it("reads the currency from the address, and the paths carry it", () => {
+    expect(parseCurrency("USD")).toBe("USD");
+    expect(parseCurrency("NGN")).toBe("NGN");
+    expect(parseCurrency("EUR")).toBeUndefined();
+    expect(parseCurrency(["USD"])).toBeUndefined();
+    expect(parseCurrency(undefined)).toBeUndefined();
+    expect(plansPath()).toBe("/billing/plans");
+    expect(plansPath("USD")).toBe("/billing/plans?currency=USD");
+    expect(orderPath("weekly")).toBe("/billing/order?plan=weekly");
+    expect(orderPath("weekly", "USD")).toBe("/billing/order?plan=weekly&currency=USD");
   });
 });
 
 describe("E2 Order summary", () => {
+  it("asks for the quote in the picked currency, and Back to plans keeps it", async () => {
+    const fetchFn = vi.fn<typeof fetch>(
+      async () =>
+        new Response(JSON.stringify({ ...quote, currency: "USD", plan_price: 999 }), {
+          status: 200,
+        }),
+    );
+    await fetchQuote("monthly", fetchFn, "USD");
+    expect(String(fetchFn.mock.calls[0]?.[0])).toMatch(
+      /\/api\/billing\/quote\?plan=monthly&currency=USD$/,
+    );
+    await fetchQuote("monthly", fetchFn);
+    expect(String(fetchFn.mock.calls[1]?.[0])).toMatch(/\/api\/billing\/quote\?plan=monthly$/);
+    const page = renderToStaticMarkup(
+      createElement(OrderSummaryScreen, { plan: "monthly", currency: "USD" }),
+    );
+    expect(page).toContain('href="/billing/plans?currency=USD"');
+    expect(renderToStaticMarkup(createElement(OrderSummaryScreen, { plan: "monthly" }))).toContain(
+      'href="/billing/plans"',
+    );
+  });
+
   it("shows the server's amounts as they are, with no fee amount and no offer line without one", () => {
     const summary = orderSummary(quote);
     expect(summary.caption).toBe("30 days. One payment, no renewal.");
@@ -383,7 +501,7 @@ describe("E2 Order summary", () => {
     expect(summary.paysWith).toBe("You'll pay securely with Bachs by card.");
   });
 
-  it("sends only the plan to checkout, never an amount or currency", async () => {
+  it("sends only the plan to checkout, never an amount, and the currency only when picked", async () => {
     const sent: unknown[] = [];
     const fetchFn: typeof fetch = async (_url, init) => {
       sent.push(JSON.parse(String(init?.body)));
@@ -394,7 +512,9 @@ describe("E2 Order summary", () => {
     };
     const answer = await startCheckout("three_month", fetchFn);
     expect(answer.kind).toBe("ok");
-    expect(sent).toEqual([{ plan: "three_month" }]);
+    await startCheckout("monthly", fetchFn, "USD");
+    // The currency picked on E1 goes through, so the person pays in it; never a price or amount.
+    expect(sent).toEqual([{ plan: "three_month" }, { plan: "monthly", currency: "USD" }]);
   });
 
   it("locks the button while the payment starts", () => {
