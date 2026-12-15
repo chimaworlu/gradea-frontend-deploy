@@ -431,3 +431,14 @@ Noted 10 December 2026 on branch `feat/phase-9-about` (local, not yet on `origin
   - "Plan changes while PRO (13 Dec): ... The plan picker shows the current plan and greys out the other plans ("After your plan ends") until the plan ends. Only a dollar Monthly or 3-Month current card shows a disabled "Current plan" ...": the frontend now takes this from `GET /api/billing/plans`. Tick if the backend side is ticked.
   - "Launch offer sold out: offer tags and "spots left" text disappear at 20 redemptions.": E1 shows them only from the server's `launch_offer`, which is null at 20. Tick for E1; the marketing pages still use their own setting.
   - "Expiry handling: ... Banner with deadline and Renew action ...": the banner is built (E8 grace) but not placed yet. Do not tick until it is placed on the result screens.
+
+## Phase 7: Billing, no Resume renewal at launch (15 Dec)
+
+- ✅ **Decision (founder, 15 Dec):** Resume renewal is not at launch. Bachs has no way to undo a cancel, so a cancelled subscription is final: the person keeps PRO until the paid end date, then buys the plan again. Revisit once Bachs confirms a cancel can be reversed.
+- ✅ **F6 Renewal cancelled:** the switched-off "Resume renewal" button is gone, with its field, its wording and its tests. The card shows "PRO until <date>. Renewal is off." and no button.
+- ✅ **F7 Cancel renewal:** the popup no longer says "You can resume any time before then." It now reads "You keep PRO until <date>. After that you won't be charged, and your plan moves to Free."
+- ✅ **After a cancel:** the page shows a calm line under the plan, "Your plan stays on until <date>. After that you can choose a plan again.", in ink with no colour or icon, announced to screen readers. The date is the server's `pro_until` from the cancel answer.
+- ✅ **Notes updated** (`docs/design/phase-7-billing-dev-notes.md`): the 15 Dec line in section 1, the F6 Renewal cancelled line, the F7 popup line and the new line after confirming, and item 8 in "Waiting for Bachs" (whether a cancel can be reversed). The F6 Monthly card line now has the built wording "Your next charge is $9.99 on <date>." so the notes match the page.
+- ✅ **Untouched:** Update card, every other page and every shared component (`AppTopBar`, `ScanCvButton` and `FieldIcon` are used as they are).
+- ✅ **Checked** against a stand-in API at 320, 375, 390 and 1440: Renewal cancelled has no button and no resume wording, F7 shows the new line, confirming sends one request and shows the calm line with the server's date, a failure keeps the popup open. No sideways drag, 44 to tap on phones, no console errors. E1 to E5, the payment flow and all 48 page loads are unchanged.
+- ⚠️ **Build Plan (backend master):** the "Auto-renewal logic" item still names `resume-renewal` among the dollar endpoints; it is not at launch (15 Dec), so that item needs the same change in the backend master. No item to tick from this change.

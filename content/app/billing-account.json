@@ -21,7 +21,7 @@
   },
   "cancelled": {
     "line": "PRO until {date}. Renewal is off.",
-    "resume": "Resume renewal"
+    "confirmation": "Your plan stays on until {date}. After that you can choose a plan again."
   },
   "grace": {
     "noticeTitle": "Your PRO has ended",
@@ -42,7 +42,7 @@
   "retry": "Try again",
   "cancelPopup": {
     "heading": "Cancel renewal?",
-    "body": "You keep PRO until {date}. After that you won't be charged, and your plan moves to Free. You can resume any time before then.",
+    "body": "You keep PRO until {date}. After that you won't be charged, and your plan moves to Free.",
     "confirm": {
       "default": "Cancel renewal",
       "loading": "Cancelling renewal"

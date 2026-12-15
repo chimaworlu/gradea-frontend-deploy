@@ -145,7 +145,7 @@ describe("F6 Billing", () => {
     expect(plan.action).toBeUndefined();
   });
 
-  it("a dollar plan with renewal off: PRO until, and Resume renewal (switched off)", () => {
+  it("a dollar plan with renewal off: PRO until, and nothing offers to undo it (15 Dec)", () => {
     const ends = "2026-12-10T12:00:00.000Z";
     const plan = must({
       user: pro("monthly", ends),
@@ -155,7 +155,6 @@ describe("F6 Billing", () => {
       state: "cancelled",
       name: "PRO Monthly",
       line: "PRO until 10 Dec 2026. Renewal is off.",
-      resume: { label: "Resume renewal" },
     });
   });
 
@@ -222,7 +221,11 @@ describe("F6 Billing", () => {
         onCancelRenewal: noop,
       }),
     );
-    expect(cancelled).toMatch(/<button[^>]*disabled=""[^>]*>Resume renewal<\/button>/);
+    // Resume renewal is not at launch (15 Dec): no button, switched off or not, and no promise.
+    expect(cancelled).toContain("PRO until 10 Dec 2026. Renewal is off.");
+    expect(cancelled).not.toMatch(/resum/i);
+    expect(cancelled).not.toContain("<button");
+    expect(cancelled).not.toContain('role="status"');
   });
 
   it("is private (noindex, not in the sitemap) and uses the plain app nav", () => {
@@ -252,7 +255,7 @@ describe("F7 Cancel renewal", () => {
     expect(fetchFn.mock.calls[0]?.[1]?.body).toBeUndefined();
   });
 
-  it("moves the page to Renewal cancelled from the server's answer, keeping PRO to pro_until", () => {
+  it("moves the page to Renewal cancelled with a calm line, using the server's end date", () => {
     const ends = "2026-12-10T12:00:00.000Z";
     const input: AccountInput = {
       user: pro("monthly", ends),
@@ -262,8 +265,24 @@ describe("F7 Cancel renewal", () => {
       state: "cancelled",
       name: "PRO Monthly",
       line: "PRO until 10 Dec 2026. Renewal is off.",
-      resume: { label: "Resume renewal" },
+      confirmation: "Your plan stays on until 10 Dec 2026. After that you can choose a plan again.",
     });
+    // The server's pro_until wins over the date the page loaded with.
+    const later = afterCancel(input, { renews: false, pro_until: "2026-12-12T12:00:00.000Z" });
+    expect(later?.line).toBe("PRO until 12 Dec 2026. Renewal is off.");
+    expect(later?.confirmation).toBe(
+      "Your plan stays on until 12 Dec 2026. After that you can choose a plan again.",
+    );
+    const html = renderToStaticMarkup(
+      createElement(BillingBody, {
+        plan: afterCancel(input, { renews: false, pro_until: ends }) ?? must(input),
+        onCancelRenewal: noop,
+      }),
+    );
+    expect(html).toMatch(
+      /<p[^>]*role="status"[^>]*>Your plan stays on until 10 Dec 2026\. After that you can choose a plan again\.<\/p>/,
+    );
+    expect(html).not.toMatch(/resum/i);
   });
 
   it("says the plan has not changed when cancelling fails, never the payment wording", () => {
@@ -288,8 +307,9 @@ describe("F7 Cancel renewal", () => {
     expect(html).toContain('role="dialog"');
     expect(html).toContain("Cancel renewal?");
     expect(html).toContain(
-      "You keep PRO until 10 Dec 2026. After that you won&#x27;t be charged, and your plan moves to Free. You can resume any time before then.",
+      "You keep PRO until 10 Dec 2026. After that you won&#x27;t be charged, and your plan moves to Free.</p>",
     );
+    expect(html).not.toMatch(/resum/i);
     expect(html).toMatch(/class="[^"]*quiet[^"]*"[^>]*>Cancel renewal<\/button>/);
     expect(html).toMatch(/class="[^"]*primary[^"]*"[^>]*>Keep my plan<\/button>/);
   });

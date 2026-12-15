@@ -34,10 +34,10 @@ const PLAN_NAME_ID = "billing-plan-name";
 /**
  * F6 Billing (Build Plan Phase 7, PRD Section 15) with F7 Cancel renewal. Signed-in only. GET
  * /api/auth/me, then GET /api/billing/plans for PRO or grace (currency, price, renewal) or GET
- * /api/history for Free (to tell Free from Expired): two requests a load. Payment history,
- * Resume renewal and Update card wait for their endpoints, so the history card and Update card
- * are not shown and Resume renewal is switched off. Cancelling changes nothing on this page until
- * the server says it is done, and PRO stays until the paid period ends (FR-42).
+ * /api/history for Free (to tell Free from Expired): two requests a load. Payment history and
+ * Update card wait for their endpoints, so they are not shown. Cancelling changes nothing on this
+ * page until the server says it is done, and PRO stays until the paid period ends (FR-42). There
+ * is no Resume renewal at launch (15 Dec): a cancel is final with Bachs.
  */
 export function BillingScreen() {
   const text = getContent("app/billing-account");
@@ -178,9 +178,12 @@ export function BillingBody({
           {plan.name}
         </h2>
         <p className={styles.line}>{plan.line}</p>
-        {plan.action === undefined &&
-        plan.cancel === undefined &&
-        plan.resume === undefined ? null : (
+        {plan.confirmation === undefined ? null : (
+          <p className={styles.confirmation} role="status">
+            {plan.confirmation}
+          </p>
+        )}
+        {plan.action === undefined && plan.cancel === undefined ? null : (
           <div className={styles.actions}>
             {plan.action === undefined ? null : (
               <Link className={shared.primary} href={plan.action.href}>
@@ -190,12 +193,6 @@ export function BillingBody({
             {plan.cancel === undefined ? null : (
               <button type="button" className={styles.quiet} onClick={onCancelRenewal}>
                 {plan.cancel.label}
-              </button>
-            )}
-            {plan.resume === undefined ? null : (
-              // No resume endpoint yet, so the button is shown switched off (billing notes F6).
-              <button type="button" className={shared.waiting} disabled>
-                {plan.resume.label}
               </button>
             )}
           </div>

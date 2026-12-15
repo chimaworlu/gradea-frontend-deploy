@@ -52,6 +52,14 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Right after a cancel: one calm line in ink, no colour or icon (nothing went wrong). */
+.confirmation {
+  margin: var(--space-12) 0 0;
+  color: var(--color-on-surface);
+  font: var(--font-body-medium);
+  letter-spacing: var(--font-body-medium-letter-spacing);
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;

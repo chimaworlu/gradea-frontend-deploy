@@ -15,7 +15,8 @@ import { formatPrice } from "./marketing/pricing";
 // notes 13 Dec). Every fact on the page is the server's: the plan and its dates from GET
 // /api/auth/me, the currency, the price and whether it renews from GET /api/billing/plans, and
 // whether PRO has ended from GET /api/history. Nothing is worked out here that the server did not
-// say. Payment history, Resume renewal and Update card wait for their endpoints (see the notes).
+// say. Payment history and Update card wait for their endpoints (see the notes). Resume renewal
+// is not at launch (15 Dec): Bachs cannot undo a cancel, so a cancelled plan is bought again.
 
 export const BILLING_PATH = "/billing";
 
@@ -57,8 +58,8 @@ export type AccountPlan = {
   action?: { href: string; label: string };
   /** A dollar plan that renews: Cancel renewal opens F7, which needs the date PRO stays until. */
   cancel?: { label: string; until: string };
-  /** Renewal cancelled: Resume renewal, switched off until the server has a resume endpoint. */
-  resume?: { label: string };
+  /** Right after F7: the calm confirmation, with the end date from the server's answer. */
+  confirmation?: string;
 };
 
 export type AccountInput = {
@@ -157,7 +158,6 @@ export function accountPlan(input: AccountInput): AccountPlan | undefined {
       state: "cancelled",
       name: proName(plan),
       line: fillPlaceholders(text.cancelled.line, { date: dayMonthYear(endsAt) }),
-      resume: { label: text.cancelled.resume },
     };
   }
   return {
@@ -173,7 +173,8 @@ export function accountPlan(input: AccountInput): AccountPlan | undefined {
 
 /**
  * After F7 succeeds: the same page in the Renewal cancelled state, from the server's answer (PRO
- * stays until pro_until), without asking again.
+ * stays until pro_until), without asking again, with the confirmation line. Nothing offers to
+ * undo the cancel: it is final with Bachs (15 Dec), so the person chooses a plan again later.
  */
 export function afterCancel(
   input: AccountInput,
@@ -181,17 +182,23 @@ export function afterCancel(
 ): AccountPlan | undefined {
   const { plans } = input;
   if (plans?.current_plan == null) return undefined;
-  return accountPlan({
+  const until = answer.pro_until ?? plans.current_plan.ends_at;
+  const plan = accountPlan({
     ...input,
     plans: {
       ...plans,
       current_plan: {
         ...plans.current_plan,
         renews: answer.renews,
-        ends_at: answer.pro_until ?? plans.current_plan.ends_at,
+        ends_at: until,
       },
     },
   });
+  if (plan === undefined || until === null) return plan;
+  return {
+    ...plan,
+    confirmation: fillPlaceholders(text.cancelled.confirmation, { date: dayMonthYear(until) }),
+  };
 }
 
 /** F7's line: "You keep PRO until 10 Dec 2026. ..." */

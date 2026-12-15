@@ -25,6 +25,8 @@ No mid-plan upgrade or downgrade at launch (FR-44 is dropped for launch):
 
 Cancel means cancel the renewal (dollar plans only). Purchases stay non-refundable. There is no cancel button on naira plans because nothing renews.
 
+Resume renewal is not at launch (15 Dec). Bachs has no way to undo a cancel, so a cancelled subscription is final: the person keeps PRO until the paid end date, then buys the plan again. Revisit once Bachs confirms a cancel can be reversed.
+
 Launch offer: 50% off the first payment for the first 20 customers, Monthly and 3-Month only. Wording is "first payment" in both currencies. Hidden behind the same setting as the homepage launch pill, so it is off until billing goes live. Naira first-payment prices: Monthly N2,000 and 3-Month N4,500. Dollar launch prices are undecided, so the dollar offer note stays hidden until they are set.
 
 Prices: NGN 900 / 1,500 / 4,000 / 9,000. USD 2.99 / 4.99 / 9.99 / 24.99. Pages start in NGN for everyone. Location detection comes with this phase.
@@ -118,8 +120,8 @@ Shown when the user returns from Bachs while we wait for the webhook. Wording ch
 
 - Free: unchanged.
 - Day Pass and "Naira plan ends" (was "Paid by transfer"): "Ends on <date>. This plan does not renew automatically." and a navy "Renew". This is the standard state for every naira plan.
-- Monthly card (dollar plans only): "Next charge: $9.99 on <date>." with "Cancel renewal" and "Update card". Payment history amounts in dollars.
-- Renewal cancelled (dollar plans only): "PRO until <date>. Renewal is off." with "Resume renewal".
+- Monthly card (dollar plans only): "Your next charge is $9.99 on <date>." (no colon in page copy) with "Cancel renewal" and "Update card". Payment history amounts in dollars.
+- Renewal cancelled (dollar plans only): "PRO until <date>. Renewal is off." No button: there is no "Resume renewal" at launch (15 Dec, section 1).
 - Grace: unchanged. Naira plan ended, 24-hour download only, "Renew".
 - Expired: unchanged. "Get PRO again".
 - "Update card" depends on how Bachs lets a customer change a saved card. Build it as "to be confirmed with Bachs".
@@ -128,7 +130,8 @@ Shown when the user returns from Bachs while we wait for the webhook. Wording ch
 ### F7 Cancel renewal (dollar plans only)
 
 - Same page as the F6 Monthly card with the confirm popup open. Amounts in dollars ($9.99).
-- Popup text unchanged: "Cancel renewal?" "You keep PRO until <date>. After that you won't be charged, and your plan moves to Free. You can resume any time before then." Buttons "Cancel renewal" and "Keep my plan".
+- Popup text: "Cancel renewal?" "You keep PRO until <date>. After that you won't be charged, and your plan moves to Free." Buttons "Cancel renewal" and "Keep my plan". The line "You can resume any time before then." is removed (15 Dec), because a cancel cannot be undone.
+- After confirming: the page moves to Renewal cancelled and shows "Your plan stays on until <date>. After that you can choose a plan again." The date is the server's (pro_until from the cancel answer).
 - Remove any mention of USSD from the older F7 notes.
 
 ### E8 Plan ending and E9 Renewal problem
@@ -155,6 +158,7 @@ Do not hard-code these. Build each as a setting or a clearly marked placeholder:
 5. Whether we can show the last four digits of a card.
 6. Payout time for naira and dollars, and any wording or policy pages Bachs requires on our site.
 7. Whether Bachs supports a mid-cycle plan change (for a later upgrade feature).
+8. Whether a cancelled subscription can be reversed. Until then there is no Resume renewal (15 Dec).
 
 ## 5. Checks for the agent
 
