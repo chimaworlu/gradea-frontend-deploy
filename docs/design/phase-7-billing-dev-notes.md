@@ -27,7 +27,7 @@ Cancel means cancel the renewal (dollar plans only). Purchases stay non-refundab
 
 Resume renewal is not at launch (15 Dec). Bachs has no way to undo a cancel, so a cancelled subscription is final: the person keeps PRO until the paid end date, then buys the plan again. Revisit once Bachs confirms a cancel can be reversed.
 
-Launch offer: 50% off the first payment for the first 20 customers, Monthly and 3-Month only. Wording is "first payment" in both currencies. Hidden behind the same setting as the homepage launch pill, so it is off until billing goes live. Naira first-payment prices: Monthly N2,000 and 3-Month N4,500. Dollar launch prices are undecided, so the dollar offer note stays hidden until they are set.
+Launch offer: 50% off the first payment for the first 20 customers, Monthly and 3-Month only. Wording is "first payment" in both currencies. Hidden behind the same setting as the homepage launch pill, so it is off until billing goes live. Naira first-payment prices: Monthly N2,000 and 3-Month N4,500. Dollar first-payment prices (decided 17 Dec): Monthly $4.99 and 3-Month $12.49. In both currencies the offer is one payment for 30 or 90 days that does not renew, because Bachs cannot discount only the first payment of a renewing plan. After it ends the person buys again at the full price and can choose the renewing plan then. The 20 spots are counted across both currencies. Follow the backend: when an offer applies, `launch_offer_price` is set and `renews_itself` is false for that card.
 
 Prices: NGN 900 / 1,500 / 4,000 / 9,000. USD 2.99 / 4.99 / 9.99 / 24.99. Pages start in NGN for everyone. Location detection comes with this phase.
 
@@ -66,7 +66,7 @@ Dollar copy (build in code):
 - Day Pass and Weekly captions as in naira.
 - Monthly "Renews every month". 3-Month "Renews every 3 months".
 - Bottom note "Purchases are non-refundable. Cancel renewal any time and keep PRO until your period ends."
-- Launch offer note: hidden until the dollar launch prices are decided.
+- Launch offer (17 Dec): on Monthly and 3-Month when `launch_offer_price` is set, the same tag and note as naira ("50% off your first payment. Usually $9.99." and "Usually $24.99."), and the caption "One payment, no renewal" instead of "Renews every month" or "Renews every 3 months", since `renews_itself` is false.
 
 PRO current plan frame (a user with active PRO):
 - Current plan card has the "Your plan" tag and shows "Ends on <date>" (naira) or "Renews on <date>" (dollars).
@@ -81,7 +81,7 @@ Shown to everyone, every plan, both currencies, new or renewing. Centered column
 - Back link "Back to plans".
 - Order card: plan name, the Launch offer tag if the offer applies, caption.
 - Naira caption: "30 days. One payment, no renewal." (Day Pass "24 hours", Weekly "7 days", 3-Month "90 days".)
-- Dollar caption for Monthly and 3-Month: "Renews every month. Cancel renewal any time." (or "every 3 months").
+- Dollar caption for Monthly and 3-Month: "Renews every month. Cancel renewal any time." (or "every 3 months"). With the launch offer (17 Dec), or on a Renew, use the naira caption instead ("30 days. One payment, no renewal."), since `renews_automatically` is false.
 - Breakdown lines, label left and amount right:
   - "<Plan> plan", the full price.
   - "Launch offer, 50% off your first payment", negative amount, green. Only when the offer applies.
