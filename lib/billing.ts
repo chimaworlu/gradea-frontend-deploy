@@ -422,6 +422,8 @@ export type PaymentCheck =
   | { kind: "pending" }
   | { kind: "success"; line: string }
   | { kind: "failed" }
+  /** The checkout closed unpaid (17 Dec). Like failed, not final: a late payment still lands. */
+  | { kind: "expired" }
   | { kind: "notFound" }
   | { kind: "signedOut" };
 
@@ -430,6 +432,8 @@ export type PaymentCheck =
  * server's payment status says success, and E4 shows only once the account itself is PRO, which
  * the verified webhook alone switches on. Until both are true the page keeps waiting. A network
  * or server problem is also "keep waiting", never a failure: the person may well have paid.
+ * Failed and expired end the waiting at once (E5). Neither is final on the server, so any later
+ * check that finds success still goes to E4. No reason for a failure is ever shown.
  */
 export async function checkPayment(
   reference: string,
@@ -444,6 +448,7 @@ export async function checkPayment(
   if (status.kind === "error" && status.code === "not_found") return { kind: "notFound" };
   if (status.kind !== "ok" || status.data.status === "pending") return { kind: "pending" };
   if (status.data.status === "failed") return { kind: "failed" };
+  if (status.data.status === "expired") return { kind: "expired" };
 
   const me = await steps.fetchMe();
   if (me.kind === "error" && me.code === "not_signed_in") return { kind: "signedOut" };
@@ -461,6 +466,33 @@ export async function checkPayment(
 
 /** A settled answer: E4, E5, an unknown reference, or signed out. */
 export type SettledCheck = Exclude<PaymentCheck, { kind: "pending" }>;
+
+/**
+ * On E5 (failed or expired): one more check each time the person comes back to the tab, for
+ * example after sending a bank transfer, and E4 if the payment has now succeeded. Nothing runs
+ * while the tab is hidden and nothing is scheduled, so it never polls. Returns a stop function.
+ */
+export function checkOnReturn(handlers: {
+  page: Pick<Document, "visibilityState" | "addEventListener" | "removeEventListener">;
+  check: () => Promise<PaymentCheck>;
+  onSuccess: (answer: Extract<PaymentCheck, { kind: "success" }>) => void;
+}): () => void {
+  let live = true;
+  let inFlight = false;
+  const onChange = () => {
+    if (!live || inFlight || handlers.page.visibilityState !== "visible") return;
+    inFlight = true;
+    void handlers.check().then((answer) => {
+      inFlight = false;
+      if (live && answer.kind === "success") handlers.onSuccess(answer);
+    });
+  };
+  handlers.page.addEventListener("visibilitychange", onChange);
+  return () => {
+    live = false;
+    handlers.page.removeEventListener("visibilitychange", onChange);
+  };
+}
 
 export type PaymentWatch = {
   /** "Check again": one check now. After the end state it checks once and does not restart. */

@@ -41,7 +41,6 @@
     "columns": {
       "date": "Date",
       "plan": "Plan",
-      "method": "Method",
       "amount": "Amount",
       "status": "Status"
     },

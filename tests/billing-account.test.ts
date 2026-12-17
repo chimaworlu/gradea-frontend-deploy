@@ -305,7 +305,6 @@ describe("F6 Payment history and See plans", () => {
     expect(String(fetchFn.mock.calls[0]?.[0])).toMatch(/\/api\/billing\/history$/);
     if (answer.kind !== "ok") throw new Error("no answer");
     expect(paymentRows(answer.data)).toEqual({
-      showMethod: false,
       rows: [
         {
           reference: "r3",
@@ -336,7 +335,7 @@ describe("F6 Payment history and See plans", () => {
     expect(html).not.toContain("Method");
   });
 
-  it("shows the method column only when the server names a method", () => {
+  it("shows Card or Bank transfer as a small line under the plan, and nothing when it is empty", () => {
     const html = card({
       payments: [
         payment({ reference: "a", method: "card" }),
@@ -344,11 +343,16 @@ describe("F6 Payment history and See plans", () => {
         payment({ reference: "c", method: null, currency: "NGN", amount: 400000 }),
       ],
     });
-    expect(html).toContain(">Method</th>");
-    expect(html).toContain(">Card</td>");
-    expect(html).toContain(">Bank transfer</td>");
-    // A payment the provider did not describe stays blank rather than guessed.
-    expect(html.match(/<td class="[^"]*cellMethod[^"]*"><\/td>/g)).toHaveLength(1);
+    // No new column: the method sits inside the plan cell.
+    expect(html).not.toContain("Method");
+    expect(html.match(/<th /g)).toHaveLength(4);
+    expect(html).toMatch(/>Monthly<span class="[^"]*method[^"]*">Card<\/span><\/td>/);
+    expect(html).toMatch(/>Monthly<span class="[^"]*method[^"]*">Bank transfer<\/span><\/td>/);
+    // An older payment the provider did not describe shows nothing extra.
+    expect(html).toMatch(
+      /data-status="paid"><td[^>]*>[^<]+<\/td><td class="[^"]*cellPlan[^"]*">Monthly<\/td>/,
+    );
+    expect(html.match(/<span class="[^"]*method/g)).toHaveLength(2);
   });
 
   it("says No payments yet. when there are none, and offers Try again when it could not load", () => {
