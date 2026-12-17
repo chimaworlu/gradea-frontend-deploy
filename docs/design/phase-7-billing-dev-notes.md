@@ -29,6 +29,8 @@ Resume renewal is not at launch (15 Dec). Bachs has no way to undo a cancel, so 
 
 Launch offer: 50% off the first payment for the first 20 customers, Monthly and 3-Month only. Wording is "first payment" in both currencies. Hidden behind the same setting as the homepage launch pill, so it is off until billing goes live. Naira first-payment prices: Monthly N2,000 and 3-Month N4,500. Dollar first-payment prices (decided 17 Dec): Monthly $4.99 and 3-Month $12.49. In both currencies the offer is one payment for 30 or 90 days that does not renew, because Bachs cannot discount only the first payment of a renewing plan. After it ends the person buys again at the full price and can choose the renewing plan then. The 20 spots are counted across both currencies. Follow the backend: when an offer applies, `launch_offer_price` is set and `renews_itself` is false for that card.
 
+Launch offer settings: two settings turn the offer on, and they must be switched on together, never one without the other. The frontend's `MARKETING_LAUNCH_OFFER_SHOWN` in `lib/config.ts` (off by default) shows the pills, the Pricing page offer and the offer on E1. The backend's `LAUNCH_OFFER_ENABLED` (off unless set) makes the plans list, the quote and checkout apply the offer price. With only one on, the prices shown and the charge at checkout disagree.
+
 Prices: NGN 900 / 1,500 / 4,000 / 9,000. USD 2.99 / 4.99 / 9.99 / 24.99. Pages start in NGN for everyone. Location detection comes with this phase.
 
 Customers pay the processing fee (8 Dec decision). The fee amount is a sample until Bachs confirms it.

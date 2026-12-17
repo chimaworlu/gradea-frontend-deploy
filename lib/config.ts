@@ -123,10 +123,11 @@ export const PRO_FAIR_USE = { scans: 20, actions: 40 } as const;
 export const LAUNCH_OFFER_PERCENT = 50;
 
 /**
- * The launch offer: the pill on Monthly and 3-Month (G1 and G4), and G4's offer section and
- * question. It may show only while the offer is real (the
- * first 20, read live from the server, PRD and G1 notes), so it stays off until the plans
- * endpoint exists in Phase 7. Never switch it on by hand.
+ * The launch offer: the pill on Monthly and 3-Month (G1 and G4), G4's offer section and
+ * question, and the offer on the plan picker (E1). It may show only while the offer is real (the
+ * first 20, read live from the server, PRD FR-58 and G1 notes). Switch it on together with the
+ * backend's LAUNCH_OFFER_ENABLED, never one without the other: with only one on, the prices
+ * shown and the charge at checkout disagree.
  */
 export const MARKETING_LAUNCH_OFFER_SHOWN = false;
 
