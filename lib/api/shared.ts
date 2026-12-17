@@ -1621,9 +1621,12 @@ export const BillingCheckoutResponse = z.strictObject({
 });
 export type BillingCheckoutResponse = z.infer<typeof BillingCheckoutResponse>;
 
-// GET /api/billing/payment-status/:reference (E3). The caller's own payments only.
+// GET /api/billing/payment-status/:reference (E3). The caller's own payments only. failed: a
+// payment attempt failed (the provider may let the customer try again on the same checkout).
+// expired (17 Dec): the checkout closed unpaid. Neither is final: a late payment still moves it
+// to success, so E3 may keep a way back to it.
 export const BillingPaymentStatusResponse = z.strictObject({
-  status: z.enum(["pending", "success", "failed"]),
+  status: z.enum(["pending", "success", "failed", "expired"]),
 });
 export type BillingPaymentStatusResponse = z.infer<typeof BillingPaymentStatusResponse>;
 
