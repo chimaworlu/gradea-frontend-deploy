@@ -139,30 +139,37 @@ Shown when the user returns from Bachs while we wait for the webhook. Wording ch
 - No change in Figma or in wording.
 - E8 (1-hour warning for Day Pass, download only grace, locked scan) shows on result-style screens, so it keeps the current nav.
 - E9 is dollar plans only ("We couldn't charge your card for PRO. Fix your payment method to keep PRO. We will try again."). Dashboard-style page, so it takes the new nav.
-- Two lines depend on Bachs: "We will try again" (how failed renewals retry) and the Update card popup ("We'll take you to our payment partner to enter a new card.").
+- "We will try again" is confirmed: Bachs retries a failed renewal itself (section 4). The Update card popup ("We'll take you to our payment partner to enter a new card.") still depends on Bachs.
+- The Update card button stays switched off until Bachs confirms how a card is updated.
 
 ### Emails
 
-- H3 dollar: frame "H3 / Plan renews reminder email (dollars)". Headline "Your plan renews in 3 days". Plan box: Monthly, "Renews on <date>", "$9.99 to your card ending <last four>". Button "Manage plan". The last four digits depend on whether Bachs exposes them. If not, drop that line.
-- H3b naira: frame "H3b / Plan ending reminder email (naira)". Headline "Your plan ends in 3 days". Intro "Your Monthly plan does not renew by itself. Here are the details." Plan box: Monthly, "Ends on <date>", "One payment, no renewal". Button "Renew plan". Note "Renew before it ends if you want to keep PRO. If it ends, you will have 24 hours to download your CV."
+- H3 dollar: frame "H3 / Plan renews reminder email (dollars)". Headline "Your plan renews in 3 days". Plan box: Monthly, "Renews on <date>", "$9.99 to your card ending <last four>". Button "Manage plan". The last four digits depend on whether Bachs exposes them. If not, drop that line. Sent only to renewing dollar plans (Monthly and 3-Month with renewal on).
+- H3b naira: frame "H3b / Plan ending reminder email (naira)". Headline "Your plan ends in 3 days". Intro "Your Monthly plan does not renew by itself. Here are the details." Plan box: Monthly, "Ends on <date>", "One payment, no renewal". Button "Renew plan". Note "Renew before it ends if you want to keep PRO. If it ends, you will have 24 hours to download your CV." Also sent to a dollar launch offer plan, which is one payment with no renewal (17 Dec).
+- Weekly 1-day reminder: subject "Your Gradea plan ends tomorrow". Headline "Your plan ends tomorrow". Intro "Your Weekly plan does not renew by itself. Here are the details." Plan box: Weekly, "Ends on <date>", "One payment, no renewal". Button "Renew plan" to the plan picker. Note "Renew before it ends if you want to keep PRO. If it ends, you will have 24 hours to download your CV." Sent once per Weekly plan period, about 1 day before it ends. Day Pass gets no reminder.
 - H4 (renewal failed) is dollar plans only. Bachs retries a failed dollar renewal 3 times over about 9 days, and we only know the next retry date when Bachs sends one, so the email never states a number of tries. Remove "Try 1 of 2 failed". The copy is "Your payment for PRO did not go through. We will try it again automatically. Your plan stays on in the meantime." Add "The next try is on <date>." only when Bachs gives a retry date. No Update card button or link, because update card is not built.
-- H5 (payment confirmed late) stays as designed for a naira bank transfer.
+- H5 (payment confirmed late): sent only for a naira payment confirmed more than 10 minutes after its checkout started, once per payment. The box line is "Paid ₦1,500" (the plan price), with no payment method until Bachs can tell us how the person paid.
 
 ## 4. Waiting for Bachs (email support@bachs.io)
 
-Do not hard-code these. Build each as a setting or a clearly marked placeholder:
-1. The processing fee amount and who it is charged to.
-2. Whether the hosted page shows an order summary, and whether we can set a plan name and line items.
-3. How bank transfer works on the hosted page, and what happens if it fails after money leaves the account.
-4. How a customer updates a saved card, and how failed renewals retry.
-5. Whether we can show the last four digits of a card.
-6. Payout time for naira and dollars, and any wording or policy pages Bachs requires on our site.
-7. Whether Bachs supports a mid-cycle plan change (for a later upgrade feature).
-8. Whether a cancelled subscription can be reversed. Until then there is no Resume renewal (15 Dec).
+Known:
+- Failed renewals: Bachs retries a failed dollar renewal itself, 3 times over about 9 days. We only know the next retry date when Bachs sends one.
+
+Asked on 17 Dec, still open. Do not hard-code these. Build each as a setting or a clearly marked placeholder:
+1. Which events Bachs sends when a one-time payment is declined or the card has expired.
+2. Whether the naira success event says if the person paid by card or bank transfer.
+3. Whether a subscription cancelled at the end of its period can be undone. Until then there is no Resume renewal (15 Dec).
+4. Whether a discount can be applied to a recurring product.
+5. Whether the processing fee is added to renewals.
+6. Whether Bachs supports a mid-cycle plan change, and how credit for unused time works (for a later upgrade feature).
+7. How a customer updates a saved card.
+8. Whether we can show the last four digits of a card.
+9. The fees, and the payout times for naira and dollars.
+10. Any wording or pages Bachs requires on our site.
 
 ## 5. Checks for the agent
 
 - Targeted tests of the changed files and key cases only. Full check once at the end.
 - Verify phones at 320, 375 and 390 wide.
 - Every built page still loads with no console errors, no missing icons or images and no unintended changes. Name any shared component touched (the app nav, buttons, cards). Result screens and marketing pages stay untouched.
-- Provider-neutral layer: checkout, webhooks and cancel sit behind one interface. Webhooks (`collection.succeeded`, `invoice.paid`, `subscription.canceled`) are the source of truth. Sandbox keys (`sk_sandbox_`) first, then small live payments. Keys go in environment settings only, never in the repo, chat or prompts.
+- Provider-neutral layer: checkout, webhooks and cancel sit behind one interface. Webhooks are the source of truth. Subscribe to all five events: `checkout.completed`, `collection.succeeded`, `invoice.paid`, `invoice.payment_failed` and `customer.subscription.deleted`. Sandbox keys (`sk_sandbox_`) first, then small live payments. Keys go in environment settings only, never in the repo, chat or prompts.
