@@ -11,8 +11,8 @@
     "meta": { "title": "Choose your plan | Gradea" },
     "heading": "Choose your plan",
     "lead": {
-      "NGN": "Pick the plan that fits you. You pay once and nothing renews.",
-      "USD": "Pick the plan that fits you. Cancel renewal any time."
+      "once": "Pick the plan that fits you. You pay once and nothing renews.",
+      "renews": "Pick the plan that fits you. Cancel renewal any time."
     },
     "captions": {
       "NGN": {
@@ -26,7 +26,8 @@
         "weekly": "One week, no renewal",
         "monthly": "Renews every month",
         "three_month": "Renews every 3 months"
-      }
+      },
+      "oneOff": "One payment, no renewal"
     },
     "currency": {
       "label": "Currency",
@@ -58,8 +59,8 @@
       ]
     },
     "footnote": {
-      "NGN": "Purchases are non-refundable.",
-      "USD": "Purchases are non-refundable. Cancel renewal any time and keep PRO until your period ends."
+      "once": "Purchases are non-refundable.",
+      "renews": "Purchases are non-refundable. Cancel renewal any time and keep PRO until your period ends."
     },
     "retry": "Try again"
   },

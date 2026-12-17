@@ -129,6 +129,28 @@ describe("F6 Billing", () => {
     });
   });
 
+  it("a dollar plan bought on the launch offer: Ends on and Renew, no next charge or Cancel renewal", () => {
+    const ends = "2026-12-10T12:00:00.000Z";
+    const answer = plans("USD", { plan: "monthly", ends_at: ends, renews: false });
+    // As the server sends it: a Renew of a one-off plan is one payment (17 Dec).
+    const once = {
+      ...answer,
+      plans: answer.plans.map((option) =>
+        option.plan === "monthly" ? { ...option, renews_itself: false } : option,
+      ),
+    };
+    const plan = must({ user: pro("monthly", ends), plans: once });
+    expect(plan).toEqual({
+      state: "ends",
+      name: "PRO Monthly",
+      line: "Ends on 10 Dec 2026. This plan does not renew automatically.",
+      action: { href: "/billing/order?plan=monthly", label: "Renew" },
+    });
+    const html = renderToStaticMarkup(createElement(BillingBody, { plan, onCancelRenewal: noop }));
+    expect(html).not.toContain("Cancel renewal");
+    expect(html).not.toContain("next charge");
+  });
+
   it("a Day Pass: the end has its time, in Lagos time", () => {
     const ends = "2026-11-11T13:30:00.000Z";
     const plan = must({

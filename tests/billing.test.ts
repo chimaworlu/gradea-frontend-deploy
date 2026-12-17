@@ -114,7 +114,13 @@ function plansAnswer(
       plan,
       price: (currency === "NGN" ? NAIRA : DOLLARS)[plan],
       duration_hours: HOURS[plan],
-      renews_itself: currency === "USD" && (plan === "monthly" || plan === "three_month"),
+      // As the server says it (17 Dec): what this person would buy now. A launch offer or a
+      // Renew is one payment, so only a full-price dollar Monthly or 3-Month renews.
+      renews_itself:
+        currency === "USD" &&
+        (plan === "monthly" || plan === "three_month") &&
+        offerPrices[plan] === undefined &&
+        states[plan] !== "renew",
       state: states[plan] ?? "available",
       launch_offer_price: offerPrices[plan] ?? null,
     })),
@@ -360,15 +366,8 @@ describe("E1 Plan picker", () => {
     const answer = await fetchPlans(fetchFn, "USD");
     expect(String(fetchFn.mock.calls[0]?.[0])).toMatch(/\/api\/billing\/plans\?currency=USD$/);
     if (answer.kind !== "ok") throw new Error("no answer");
-    // The launch offer is on and the server sent offer prices, but dollars never show it.
-    const picker = planPicker({
-      plans: {
-        ...answer.data,
-        launch_offer: { spots_left: 14, cap: 20 },
-        plans: answer.data.plans.map((option) => ({ ...option, launch_offer_price: 1 })),
-      },
-      offerOn: true,
-    });
+    // No offer from the server: plain dollar prices, and Monthly and 3-Month renew.
+    const picker = planPicker({ plans: answer.data, offerOn: true });
     expect(picker.currencySwitch).toEqual({ selected: "USD", fixed: false });
     expect(picker.lead).toBe("Pick the plan that fits you. Cancel renewal any time.");
     expect(picker.cards.map((card) => [card.caption, card.price])).toEqual([
@@ -391,6 +390,101 @@ describe("E1 Plan picker", () => {
     ]);
     const html = renderToStaticMarkup(createElement(PickerBody, { picker }));
     expect(html).toMatch(/<button[^>]*aria-pressed="true"[^>]*>USD<\/button>/);
+  });
+
+  it("shows the dollar launch offer as one payment when the server sends it (17 Dec)", () => {
+    const usdOffer = plansAnswer({
+      currency: "USD",
+      launch_offer: { spots_left: 14, cap: 20 },
+      offerPrices: { monthly: 499, three_month: 1249 },
+    });
+    const picker = planPicker({ plans: usdOffer, offerOn: true });
+    expect(
+      picker.cards.map((card) => [card.caption, card.tag?.label, card.price, card.notes]),
+    ).toEqual([
+      ["One day, no renewal", undefined, "$2.99", []],
+      ["One week, no renewal", undefined, "$4.99", []],
+      [
+        "One payment, no renewal",
+        "Launch offer",
+        "$4.99",
+        ["50% off your first payment. Usually $9.99."],
+      ],
+      [
+        "One payment, no renewal",
+        "Launch offer",
+        "$12.49",
+        ["50% off your first payment. Usually $24.99."],
+      ],
+    ]);
+    expect(picker.spotsLine).toBe("14 of 20 launch-offer spots left.");
+    // Nothing on the page renews, so nothing says "Cancel renewal any time".
+    expect(picker.lead).toBe("Pick the plan that fits you. You pay once and nothing renews.");
+    expect(picker.footnote).toBe("Purchases are non-refundable.");
+    const copy = [
+      picker.lead,
+      picker.footnote,
+      ...picker.cards.flatMap((c) => [c.caption, ...c.notes]),
+    ];
+    expect(copy.join(" ")).not.toMatch(/[:;\u2014]/);
+    const html = renderToStaticMarkup(createElement(PickerBody, { picker }));
+    expect(html.match(/>Launch offer</g)).toHaveLength(2);
+    expect(html).toContain("50% off your first payment. Usually $9.99.");
+  });
+
+  it("shows nothing about the dollar offer without the server's offer or with the launch setting off", () => {
+    const plain = planPicker({ plans: plansAnswer({ currency: "USD" }), offerOn: true });
+    const settingOff = planPicker({
+      plans: plansAnswer({
+        currency: "USD",
+        launch_offer: { spots_left: 14, cap: 20 },
+        offerPrices: { monthly: 499, three_month: 1249 },
+      }),
+      offerOn: false,
+    });
+    for (const picker of [plain, settingOff]) {
+      expect(picker.cards.every((card) => card.tag === undefined)).toBe(true);
+      expect(picker.cards.flatMap((card) => card.notes).join(" ")).not.toContain("first payment");
+      expect(picker.cards.map((card) => card.price)).toEqual(["$2.99", "$4.99", "$9.99", "$24.99"]);
+      expect(picker.spotsLine).toBeUndefined();
+    }
+    expect(plain.cards.map((card) => card.caption).slice(2)).toEqual([
+      "Renews every month",
+      "Renews every 3 months",
+    ]);
+    expect(plain.lead).toBe("Pick the plan that fits you. Cancel renewal any time.");
+  });
+
+  it("a dollar plan bought on the offer is renewed as one payment: Renew, Ends on, no renewal", () => {
+    const picker = planPicker({
+      plans: plansAnswer({
+        currency: "USD",
+        current_plan: { plan: "monthly", ends_at: "2026-12-10T12:00:00.000Z", renews: false },
+        states: {
+          day_pass: "after_plan_ends",
+          weekly: "after_plan_ends",
+          monthly: "renew",
+          three_month: "after_plan_ends",
+        },
+      }),
+      offerOn: true,
+    });
+    const monthly = picker.cards[2];
+    expect([monthly?.caption, monthly?.tag?.label, monthly?.price, monthly?.notes]).toEqual([
+      "One payment, no renewal",
+      "Your plan",
+      "$9.99",
+      ["Ends on 10 Dec 2026"],
+    ]);
+    expect(monthly?.action).toEqual({
+      kind: "link",
+      href: "/billing/order?plan=monthly&currency=USD",
+      label: "Renew",
+      renew: true,
+    });
+    // The 3-Month waiting for later is the renewing product, so the usual dollar lead stays.
+    expect(picker.cards[3]?.caption).toBe("Renews every 3 months");
+    expect(picker.lead).toBe("Pick the plan that fits you. Cancel renewal any time.");
   });
 
   it("with an active plan, the switch is fixed on the paid currency and the plan line shows", () => {
@@ -434,6 +528,26 @@ describe("E1 Plan picker", () => {
 });
 
 describe("E2 Order summary", () => {
+  it("a dollar launch offer: the server's price, the offer line and one payment with no renewal", () => {
+    const summary = orderSummary({
+      ...quote,
+      currency: "USD",
+      plan_price: 999,
+      launch_offer_discount: 500,
+      total_before_fee: 499,
+      renews_automatically: false,
+    });
+    expect(summary.offerTag).toBe("Launch offer");
+    expect(summary.caption).toBe("30 days. One payment, no renewal.");
+    expect(summary.lines).toEqual([
+      { label: "Monthly plan", amount: "$9.99", offer: false },
+      { label: "Launch offer, 50% off your first payment", amount: "\u2212$5", offer: true },
+    ]);
+    expect(summary.total).toBe("$4.99");
+    expect(summary.term).toBe("Your plan lasts 30 days and does not renew.");
+    expect(summary.paysWith).toBe("You'll pay securely with Bachs by card.");
+  });
+
   it("asks for the quote in the picked currency, and Back to plans keeps it", async () => {
     const fetchFn = vi.fn<typeof fetch>(
       async () =>
@@ -566,6 +680,14 @@ describe("E3 to E5 after Bachs", () => {
       line: "Your Monthly plan is on and renews on 10 Dec 2026. You can see this payment on your Billing page.",
     });
     expect(await checkPayment("ref_1", steps("failed", proUser))).toEqual({ kind: "failed" });
+  });
+
+  it("a dollar plan bought on the offer says it is on until its end, never a renewal date", async () => {
+    const usdOnce = ok({ ...quote, currency: "USD" as const, is_renew: true, plan_price: 999 });
+    expect(await checkPayment("ref_1", steps("success", proUser, usdOnce))).toEqual({
+      kind: "success",
+      line: "Your Monthly plan is on until 10 Dec 2026. You can see this payment on your Billing page.",
+    });
   });
 
   it("keeps waiting on a network or server problem, never calls it a failure", async () => {
