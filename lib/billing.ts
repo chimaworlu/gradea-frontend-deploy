@@ -212,22 +212,31 @@ export type PlanPicker = {
  * that checkout would refuse. States: available (Choose), renew (the current plan, bought again),
  * current (a plan that renews itself, a switched-off "Current plan") and after_plan_ends (greyed,
  * Day Pass included, billing notes E1, 14 Dec). The launch offer also stays behind the same
- * setting as the homepage launch pill (`offerOn`), so it shows only when both say so, and only in
- * naira: the dollar launch prices are not decided (billing notes section 1). Order links carry
- * the answer's currency, so E2 and checkout are priced in the currency the person sees here.
+ * setting as the homepage launch pill (`offerOn`), so it shows only when both say so, in naira or
+ * dollars (17 Dec, PRD FR-58). Whether a plan renews is the server's `renews_itself` for what the
+ * person would buy now: false for a launch offer or a Renew, which are one payment in either
+ * currency (PRD FR-41). Order links carry the answer's currency, so E2 and checkout are priced in
+ * the currency the person sees here.
  */
 export function planPicker(input: { plans: BillingPlansResponse; offerOn: boolean }): PlanPicker {
   const { plans, offerOn } = input;
   const { currency } = plans;
   const current = plans.current_plan;
-  const offerLive = offerOn && plans.launch_offer !== null && currency === "NGN";
+  const offerLive = offerOn && plans.launch_offer !== null;
   const plansText = text.plans;
   const price = (minor: number) => formatPrice(currency, minor);
 
   const cards = plans.plans.map((option): PlanCard => {
     const { plan } = option;
     const name = planLabel(plan);
-    const caption = currency === "NGN" ? nairaCaptions[plan] : dollarCaptions[plan];
+    // A dollar Monthly or 3-Month bought now as one payment (the launch offer, or a Renew) does
+    // not renew, so it says so rather than "Renews every month" (billing notes E1, 17 Dec).
+    const caption =
+      currency === "NGN"
+        ? nairaCaptions[plan]
+        : (plan === "monthly" || plan === "three_month") && !option.renews_itself
+          ? plansText.captions.oneOff
+          : dollarCaptions[plan];
     const offerPrice = offerLive ? option.launch_offer_price : null;
     const isCurrent = current?.plan === plan;
 
@@ -296,13 +305,17 @@ export function planPicker(input: { plans: BillingPlansResponse; offerOn: boolea
   });
 
   const offerShown = cards.some((card) => card.tag?.kind === "offer");
+  // "Cancel renewal any time" only while a plan on the page renews: never on a page where every
+  // plan is one payment (naira, or dollars with the launch offer, PRD FR-41).
+  const anyRenews = plans.plans.some((option) => option.renews_itself);
+  const terms = anyRenews ? "renews" : "once";
   return {
     currency,
     currencySwitch: { selected: currency, fixed: current !== null },
     ...(current === null
       ? {}
       : { planLine: fillPlaceholders(plansText.onPlan, { plan: planLabel(current.plan) }) }),
-    lead: plansText.lead[currency],
+    lead: plansText.lead[terms],
     cards,
     ...(offerShown && plans.launch_offer !== null
       ? {
@@ -312,7 +325,7 @@ export function planPicker(input: { plans: BillingPlansResponse; offerOn: boolea
           }),
         }
       : {}),
-    footnote: plansText.footnote[currency],
+    footnote: plansText.footnote[terms],
   };
 }
 
