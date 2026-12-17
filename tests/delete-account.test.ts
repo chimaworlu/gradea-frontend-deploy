@@ -170,6 +170,14 @@ describe("the request", () => {
     });
     expect(deleteOutcome({ kind: "error", code: "not_signed_in" })).toEqual({ kind: "signedOut" });
   });
+
+  it("says the account was not deleted when the renewal could not be turned off", () => {
+    expect(deleteOutcome({ kind: "error", code: "renewal_cancel_failed" })).toEqual({
+      kind: "failed",
+      message:
+        "We couldn't turn off your plan's renewal, so your account was not deleted. Please try again in a few minutes, or contact us.",
+    });
+  });
 });
 
 describe("Confirm with Google: coming back to /profile", () => {
