@@ -137,6 +137,9 @@ export const ErrorCode = z.enum([
   "renewal_not_active",
   // Update card: not built until Bachs confirms how a saved card is changed.
   "billing_not_available",
+  // Account deletion (17 Dec): the plan's automatic renewal could not be cancelled with the
+  // payment provider, so the account was not deleted and nothing was removed.
+  "renewal_cancel_failed",
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 
@@ -208,6 +211,7 @@ export const ERROR_STATUSES = {
   webhook_invalid: [400],
   renewal_not_active: [409],
   billing_not_available: [501],
+  renewal_cancel_failed: [503],
 } as const satisfies Record<ErrorCode, readonly number[]>;
 
 // Every error from every route has this body. `message` is safe to show, but the frontend
