@@ -33,9 +33,7 @@ type View =
 
 /** F6's payment history card: its own answer, so a problem there never hides the plan. */
 export type Payments =
-  | { kind: "loading" }
-  | { kind: "ready"; rows: PaymentRow[]; showMethod: boolean }
-  | { kind: "failed" };
+  { kind: "loading" } | { kind: "ready"; rows: PaymentRow[] } | { kind: "failed" };
 
 const FOCUSABLE = "button:not([disabled]), a[href], [tabindex]:not([tabindex='-1'])";
 const PLAN_NAME_ID = "billing-plan-name";
@@ -285,7 +283,7 @@ export function PaymentHistory({
       ) : payments.rows.length === 0 ? (
         <p className={styles.historyNote}>{text.empty}</p>
       ) : (
-        <table className={styles.history} data-method={payments.showMethod ? "" : undefined}>
+        <table className={styles.history}>
           <thead>
             <tr>
               <th scope="col" className={styles.cellDate}>
@@ -294,11 +292,6 @@ export function PaymentHistory({
               <th scope="col" className={styles.cellPlan}>
                 {text.columns.plan}
               </th>
-              {payments.showMethod ? (
-                <th scope="col" className={styles.cellMethod}>
-                  {text.columns.method}
-                </th>
-              ) : null}
               <th scope="col" className={styles.cellAmount}>
                 {text.columns.amount}
               </th>
@@ -311,10 +304,12 @@ export function PaymentHistory({
             {payments.rows.map((row) => (
               <tr key={row.reference} data-status={row.failed ? "failed" : "paid"}>
                 <td className={styles.cellDate}>{row.date}</td>
-                <td className={styles.cellPlan}>{row.plan}</td>
-                {payments.showMethod ? (
-                  <td className={styles.cellMethod}>{row.method ?? ""}</td>
-                ) : null}
+                <td className={styles.cellPlan}>
+                  {row.plan}
+                  {row.method === undefined ? null : (
+                    <span className={styles.method}>{row.method}</span>
+                  )}
+                </td>
                 <td className={styles.cellAmount}>{row.amount}</td>
                 <td className={styles.cellStatus}>{row.status}</td>
               </tr>

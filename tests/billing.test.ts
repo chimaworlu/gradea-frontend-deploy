@@ -18,6 +18,7 @@ import type {
   BillingQuoteResponse,
 } from "../lib/api/shared";
 import {
+  checkOnReturn,
   checkPayment,
   CONFIRMING_PATH,
   fetchPlans,
@@ -690,6 +691,61 @@ describe("E3 to E5 after Bachs", () => {
     });
   });
 
+  it("stops waiting at once on failed or expired, and shows E5 (17 Dec)", async () => {
+    expect(await checkPayment("ref_1", steps("failed", proUser))).toEqual({ kind: "failed" });
+    expect(await checkPayment("ref_1", steps("expired", proUser))).toEqual({ kind: "expired" });
+    vi.useFakeTimers();
+    try {
+      for (const kind of ["failed", "expired"] as const) {
+        const check = vi.fn(async (): Promise<PaymentCheck> => ({ kind }));
+        const onSettled = vi.fn();
+        const onEnded = vi.fn();
+        watchPayment({ check, onSettled, onTakingLonger: vi.fn(), onEnded });
+        await vi.advanceTimersByTimeAsync(PAYMENT_WAIT_LIMIT_MINUTES * 60 * 1000 + 1000);
+        // One check, then nothing more: no polling and no waiting end state after E5.
+        expect(check).toHaveBeenCalledTimes(1);
+        expect(onSettled).toHaveBeenCalledWith({ kind });
+        expect(onEnded).not.toHaveBeenCalled();
+      }
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("a late success after failed or expired still reaches E4 on reopening or coming back", async () => {
+    // Reopening the page asks again from the start: the server now says success and PRO.
+    expect(await checkPayment("ref_1", steps("success", proUser))).toEqual({
+      kind: "success",
+      line: "Your Monthly plan is on until 10 Dec 2026. You can see this payment on your Billing page.",
+    });
+    // Coming back to the tab on E5: one check, only while the tab is visible, never on a timer.
+    const start: { visibilityState: DocumentVisibilityState } = { visibilityState: "hidden" };
+    const page = Object.assign(new EventTarget(), start);
+    const answers: PaymentCheck[] = [
+      { kind: "expired" },
+      { kind: "success", line: "Your Monthly plan is on until 10 Dec 2026." },
+    ];
+    const check = vi.fn(async () => answers.shift() ?? { kind: "pending" as const });
+    const onSuccess = vi.fn();
+    const stop = checkOnReturn({ page, check, onSuccess });
+    page.dispatchEvent(new Event("visibilitychange"));
+    expect(check).not.toHaveBeenCalled();
+    page.visibilityState = "visible";
+    page.dispatchEvent(new Event("visibilitychange"));
+    await vi.waitFor(() => expect(check).toHaveBeenCalledTimes(1));
+    expect(onSuccess).not.toHaveBeenCalled();
+    page.dispatchEvent(new Event("visibilitychange"));
+    await vi.waitFor(() =>
+      expect(onSuccess).toHaveBeenCalledWith({
+        kind: "success",
+        line: "Your Monthly plan is on until 10 Dec 2026.",
+      }),
+    );
+    stop();
+    page.dispatchEvent(new Event("visibilitychange"));
+    expect(check).toHaveBeenCalledTimes(2);
+  });
+
   it("keeps waiting on a network or server problem, never calls it a failure", async () => {
     const base = steps("pending", proUser);
     expect(
@@ -771,6 +827,24 @@ describe("E3 to E5 after Bachs", () => {
       createElement(SettledView, { settled: { kind: "failed" } }),
     );
     expect(failed).toMatch(/href="\/billing\/plans">Try again</);
+  });
+
+  it("E5 for an expired checkout: its own two lines, the same buttons, no failure reason", () => {
+    const html = renderToStaticMarkup(
+      createElement(SettledView, { settled: { kind: "expired" } }),
+    ).replaceAll("&#x27;", "'");
+    expect(html).toContain(">Your checkout expired</h1>");
+    expect(html).toContain(
+      ">You were not charged. If you already sent a bank transfer, your plan turns on as soon as we hear from your bank.</p>",
+    );
+    expect(html).toMatch(/href="\/billing\/plans">Try again</);
+    expect(html).toMatch(/href="\/billing\/plans">Choose another plan</);
+    const copy = getContent("app/billing").expired;
+    expect(`${copy.heading} ${copy.body}`).not.toMatch(/[:;\u2014]/);
+    const failed = renderToStaticMarkup(
+      createElement(SettledView, { settled: { kind: "failed" } }),
+    );
+    expect(failed).not.toContain("expired");
   });
 
   it("E5 says nothing was charged, with Try again and Choose another plan", () => {

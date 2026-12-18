@@ -133,8 +133,12 @@
   padding-left: var(--space-24);
 }
 
-.history .cellMethod {
+/* How it was paid, a small grey line under the plan name (only when the server names it). */
+.history .method {
+  display: block;
   color: var(--color-on-surface-variant);
+  font: var(--font-body-small);
+  letter-spacing: var(--font-body-small-letter-spacing);
 }
 
 .historyNote {
@@ -264,8 +268,8 @@
 }
 
 /* Phones: the two choices stack, the main one on top and full width. */
-/* Phones: each payment on two lines, date and amount, then plan and status (method under the
-   plan when shown). The column names stay for screen readers only. */
+/* Phones: each payment on two lines, date and amount, then plan and status (the method line
+   under the plan when there is one). The column names stay for screen readers only. */
 @media (width < 40rem) {
   .history thead {
     position: absolute;
@@ -310,14 +314,6 @@
     grid-area: 2 / 2;
     padding-left: 0;
     color: var(--color-on-surface-variant);
-  }
-
-  .history .cellMethod {
-    grid-area: 3 / 1;
-  }
-
-  .history .cellMethod:empty {
-    display: none;
   }
 }
 

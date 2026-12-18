@@ -126,5 +126,9 @@
     "body": "You were not charged.",
     "tryAgain": "Try again",
     "another": "Choose another plan"
+  },
+  "expired": {
+    "heading": "Your checkout expired",
+    "body": "You were not charged. If you already sent a bank transfer, your plan turns on as soon as we hear from your bank."
   }
 }
