@@ -477,3 +477,12 @@ Noted 10 December 2026 on branch `feat/phase-9-about` (local, not yet on `origin
 - ⚠️ **"−$5"**: the shared price formatter (`lib/marketing/pricing.ts`, also used on the marketing pages) leaves off ".00", so E2's dollar offer line reads "−$5", not "−$5.00". Left as it is because changing it changes the marketing pages.
 - ⚠️ **Settings:** while the server's offer is on and the frontend launch setting is off, E1 shows full prices but checkout charges the offer price, and the captions already say "One payment, no renewal". The two settings must be switched on together.
 - ⚠️ **Build Plan (backend master):** under "Decide the dollar first-payment prices ...", the Progress note says "Left (frontend): show the dollar offer note and say "One payment, no renewal" on an offer card". That part is now done. The item itself is already ticked.
+
+## Phase 7: E9 card link line and E1 phone list (18 Dec)
+
+- ✅ **E9** (billing notes E9, 18 Dec): after "Fix your payment method to keep PRO. We will try again." the banner now says "Our payment partner Bachs has emailed you a secure link to update your card. The link works for 30 days." as plain text, with no button or link. The title and message are unchanged. The text is `renewal.cardLink` in `content/app/plan-banners.json`. Tested.
+- ✅ **E1 PRO includes on phones** (under 640 wide): one column centred under the heading, the ticks lined up on the left, 12 between items, and 32 above and below "Purchases are non-refundable." (the page's bottom space on the plan picker only, through its own `pickerPage` class). Desktop and tablet are unchanged. The list is only on the plan picker. Tested.
+- ✅ **Billing dev notes:** the seven Bachs webhook events are listed (adding `collection.failed` and `checkout.expired`), and the E9 line is added. The Weekly 1-day reminder wording ("Your plan ends tomorrow") was already in the notes.
+- ✅ **Shared components touched:** the renewal banner (`PlanBanners.tsx`, shown on the Dashboard) and the plan picker's PRO includes list (`PlanPickerScreen.tsx`, `billing.module.css`).
+- ✅ **Checked** against a stand-in API: E9 on the Dashboard and E1 at 320, 375, 390 and 1440, all 48 page loads unchanged, and the 22 billing states and the payment flow.
+- ⚠️ **Build Plan (backend master):** nothing new to tick.

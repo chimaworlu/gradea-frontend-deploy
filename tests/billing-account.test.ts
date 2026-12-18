@@ -597,6 +597,22 @@ describe("E9 Renewal problem", () => {
       /Update your card|Fix payment method/,
     );
   });
+
+  it("adds the Bachs card link line after the message, as plain text with no button (18 Dec)", () => {
+    const banner = renderToStaticMarkup(createElement(RenewalProblemBanner)).replaceAll(
+      "&#x27;",
+      "'",
+    );
+    const line =
+      "Our payment partner Bachs has emailed you a secure link to update your card. The link works for 30 days.";
+    expect(banner).toContain(`We will try again.</p><p class="`);
+    expect(banner.match(/<p class="[^"]*body[^"]*">([^<]+)<\/p>/g)).toEqual([
+      expect.stringContaining("Fix your payment method to keep PRO. We will try again."),
+      expect.stringContaining(line),
+    ]);
+    expect(banner).not.toMatch(/<button|<a /);
+    expect(getContent("app/plan-banners").renewal.cardLink).not.toMatch(/[:;\u2014]/);
+  });
 });
 
 describe("F6, F7, E8 and E9 copy", () => {

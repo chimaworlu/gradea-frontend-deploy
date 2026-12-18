@@ -55,7 +55,7 @@ export function PlanEndingBanner({
 /**
  * E9 Renewal problem, dollar plans only (billing notes E9). The page shows it only when the server
  * says a renewal charge failed. There is no Update card at launch (the backend removed it), so the
- * banner has no button.
+ * banner has no button: Bachs emails the person a link to update their card (18 Dec).
  */
 export function RenewalProblemBanner() {
   const text = getContent("app/plan-banners").renewal;
@@ -65,6 +65,7 @@ export function RenewalProblemBanner() {
       <div className={styles.text}>
         <p className={styles.title}>{text.title}</p>
         <p className={styles.body}>{text.body}</p>
+        <p className={styles.body}>{text.cardLink}</p>
       </div>
     </div>
   );

@@ -497,6 +497,25 @@
   .currencyOption {
     min-height: var(--size-touch-target);
   }
+
+  /* E1's PRO includes: one column, centred as a block under its heading, the ticks lined up on
+     the left and an even gap between items (the desktop row wraps unevenly this narrow). */
+  .includesList {
+    flex-direction: column;
+    align-items: flex-start;
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+
+  /* The same space above "Purchases are non-refundable." as below it, at the end of the page. */
+  .footnote {
+    margin-top: var(--space-32);
+  }
+
+  .pickerPage {
+    padding-bottom: var(--space-32);
+  }
 }
 
 /* Tablets: two plan cards a row. */
