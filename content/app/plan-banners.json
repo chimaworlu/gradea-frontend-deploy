@@ -18,6 +18,7 @@
   },
   "renewal": {
     "title": "We couldn't charge your card for PRO",
-    "body": "Fix your payment method to keep PRO. We will try again."
+    "body": "Fix your payment method to keep PRO. We will try again.",
+    "cardLink": "Our payment partner Bachs has emailed you a secure link to update your card. The link works for 30 days."
   }
 }

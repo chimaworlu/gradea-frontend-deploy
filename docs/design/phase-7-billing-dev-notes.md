@@ -145,7 +145,8 @@ Shown when the user returns from Bachs while we wait for the webhook. Wording ch
 - E8 (1-hour warning for Day Pass, download only grace, locked scan) shows on result-style screens, so it keeps the current nav.
 - E9 is dollar plans only ("We couldn't charge your card for PRO. Fix your payment method to keep PRO. We will try again."). Dashboard-style page, so it takes the new nav.
 - "We will try again" is confirmed: Bachs retries a failed renewal itself (section 4).
-- The banner has no button at launch (18 Dec). Its title and line stay as they are until new wording is confirmed.
+- The banner has no button at launch (18 Dec). Its title and line stay as they are.
+- After that line, a plain sentence with no button (18 Dec): "Our payment partner Bachs has emailed you a secure link to update your card. The link works for 30 days."
 
 ### Emails
 
@@ -177,4 +178,4 @@ Asked on 17 Dec, still open. Do not hard-code these. Build each as a setting or 
 - Targeted tests of the changed files and key cases only. Full check once at the end.
 - Verify phones at 320, 375 and 390 wide.
 - Every built page still loads with no console errors, no missing icons or images and no unintended changes. Name any shared component touched (the app nav, buttons, cards). Result screens and marketing pages stay untouched.
-- Provider-neutral layer: checkout, webhooks and cancel sit behind one interface. Webhooks are the source of truth. Subscribe to all five events: `checkout.completed`, `collection.succeeded`, `invoice.paid`, `invoice.payment_failed` and `customer.subscription.deleted`. Sandbox keys (`sk_sandbox_`) first, then small live payments. Keys go in environment settings only, never in the repo, chat or prompts.
+- Provider-neutral layer: checkout, webhooks and cancel sit behind one interface. Webhooks are the source of truth. Subscribe to all seven events Bachs sends us: `checkout.completed`, `collection.succeeded`, `collection.failed`, `checkout.expired`, `invoice.paid`, `invoice.payment_failed` and `customer.subscription.deleted`. Sandbox keys (`sk_sandbox_`) first, then small live payments. Keys go in environment settings only, never in the repo, chat or prompts.

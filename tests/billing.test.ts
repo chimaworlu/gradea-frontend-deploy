@@ -528,6 +528,42 @@ describe("E1 Plan picker", () => {
   });
 });
 
+describe("E1 PRO includes", () => {
+  it("lists the five PRO features in order, each with its tick", () => {
+    const html = renderToStaticMarkup(
+      createElement(PickerBody, { picker: planPicker({ plans: plansAnswer(), offerOn: false }) }),
+    );
+    const list = html.slice(html.indexOf('aria-labelledby="pro-includes"'));
+    const items = [...list.matchAll(/<li><svg[^>]*>.*?<\/svg>([^<]+)<\/li>/g)].map((m) => m[1]);
+    expect(items).toEqual(getContent("app/billing").plans.includes.items);
+    expect(items).toHaveLength(5);
+  });
+
+  it("is one left-aligned column on phones, and the desktop row is unchanged", () => {
+    const css = readFileSync(join(ROOT, "components", "billing", "billing.module.css"), "utf8");
+    const phones = css.slice(css.indexOf("@media (width < 40rem)"));
+    const phoneList = phones.slice(
+      phones.indexOf(".includesList {"),
+      phones.indexOf("}", phones.indexOf(".includesList {")),
+    );
+    expect(phoneList).toContain("flex-direction: column;");
+    expect(phoneList).toContain("align-items: flex-start;");
+    expect(phoneList).toContain("margin-inline: auto;");
+    // Desktop: the wrapped, centred row as before.
+    const desktop = css.slice(
+      css.indexOf(".includesList {"),
+      css.indexOf("}", css.indexOf(".includesList {")),
+    );
+    expect(desktop).toContain("flex-wrap: wrap;");
+    expect(desktop).toContain("justify-content: center;");
+    expect(desktop).not.toContain("flex-direction");
+    // The page spacing change is the plan picker's own class, never the shared page class.
+    expect(
+      readFileSync(join(ROOT, "components", "billing", "PlanPickerScreen.tsx"), "utf8"),
+    ).toContain("styles.pickerPage");
+  });
+});
+
 describe("E2 Order summary", () => {
   it("a dollar launch offer: the server's price, the offer line and one payment with no renewal", () => {
     const summary = orderSummary({

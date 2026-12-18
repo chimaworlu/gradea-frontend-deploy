@@ -114,7 +114,7 @@ export function PlanPickerScreen({ currency: asked }: { currency?: Currency } = 
         variant="plain"
         viewer={user === undefined ? undefined : { kind: "signedIn", user }}
       />
-      <main className={styles.page}>
+      <main className={`${styles.page} ${styles.pickerPage}`}>
         <div className={styles.picker}>
           <h1 className={styles.heading}>{text.heading}</h1>
           {view.kind === "ready" ? (
