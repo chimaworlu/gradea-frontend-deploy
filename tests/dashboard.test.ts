@@ -136,7 +136,9 @@ describe("the three states", () => {
     expect(page).toMatch(/<a[^>]*href="\/profile"[^>]*>Edit<\/a>/);
     expect(page).not.toContain(text.plan.label);
     // Every Get PRO opens B7, whose See PRO plans goes to the plan picker (Build Plan Phase 7).
-    expect(page.match(/<button[^>]*aria-haspopup="dialog"[^>]*>Get PRO<\/button>/g)).toHaveLength(2);
+    expect(page.match(/<button[^>]*aria-haspopup="dialog"[^>]*>Get PRO<\/button>/g)).toHaveLength(
+      2,
+    );
     expect(page).not.toMatch(/<button[^>]*disabled=""[^>]*>Get PRO<\/button>/);
   });
 
@@ -392,7 +394,7 @@ describe("E9 on the dashboard", () => {
     auto_renew: true,
   };
 
-  it("shows when the session says a dollar renewal failed, with Update card still off", () => {
+  it("shows when the session says a dollar renewal failed, with no Update card button", () => {
     const page = banner({
       kind: "ready",
       user: { ...dollar, renewal_failed: true },
@@ -400,7 +402,8 @@ describe("E9 on the dashboard", () => {
     });
     expect(page).toContain('data-banner="renewal"');
     expect(page).toContain(renewal.title);
-    expect(page).toContain(`>${renewal.action}</button>`);
+    expect(page).toContain(renewal.body);
+    expect(page).not.toContain("<button");
     expect(page).not.toContain("href=");
   });
 
