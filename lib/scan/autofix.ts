@@ -1,10 +1,14 @@
 import { apiRequest, type ApiResult } from "../api/client";
 import {
+  AutoFixLinesResponse,
   AutoFixRespondResponse,
   AutoFixResponse,
   AutoFixLinkKey,
+  AutoFixSkipResponse,
   CATEGORY_ISSUES,
   UndoChangeResponse,
+  type AutoFixAnswer,
+  type AutoFixAnswersRequest,
   type AutoFixChange,
   type AutoFixRequest,
   type AutoFixRespondRequest,
@@ -113,13 +117,23 @@ export function changedLines(workingCopy: readonly WorkingCopyChange[]): Map<str
 }
 
 /**
+ * A draft whose line is whole: no blank part is open, so it has its text (18 Dec, draft first). Only
+ * such a draft can be shown as "After", approved or put in the working copy.
+ */
+export type ReadyChange = AutoFixChange & { draft_text: string };
+
+export function readyChange(change: AutoFixChange): ReadyChange | undefined {
+  return change.draft_text === null ? undefined : { ...change, draft_text: change.draft_text };
+}
+
+/**
  * The working copy after "Use this version": the change replaces any earlier one of its line.
  * `category` is the one whose card the line was approved from (null for a line to tailor); the
  * server stores the same one, and sends it with the next result.
  */
 export function withApproved(
   workingCopy: readonly WorkingCopyChange[],
-  change: AutoFixChange,
+  change: ReadyChange,
   category: ScoreCategory | null,
 ): WorkingCopyChange[] {
   return [
@@ -235,25 +249,84 @@ export function cvLinesById(cv: readonly CvPanelSection[]): Map<string, AutoFixL
 /**
  * POST /api/scan/:id/autofix/:lineId: a draft, or one question. After C5 the answer goes in
  * `facts`, used as written, or for a link with no address one address per box in `links`;
- * `category` says which of the line's flags to fix (PRO, General only).
+ * `category` says which of the line's flags to fix (PRO, General only). `addFact` is "Add a fact"
+ * (18 Dec): it reopens the line's questions once (no screen sends it yet).
  * Asking again for the same line gives another version.
  */
 export function requestAutoFix(
   scanSessionId: string,
   lineId: string,
-  options: { facts?: readonly string[]; links?: LinkAnswers; category?: ScoreCategory },
+  options: {
+    facts?: readonly string[];
+    links?: LinkAnswers;
+    category?: ScoreCategory;
+    addFact?: true;
+  },
   fetchFn?: typeof fetch,
 ): Promise<ApiResult<AutoFixResponse>> {
   const body: AutoFixRequest = {
     ...(options.facts === undefined ? {} : { facts: [...options.facts] }),
     ...(options.links === undefined ? {} : { links: options.links }),
     ...(options.category === undefined ? {} : { category: options.category }),
+    ...(options.addFact === undefined ? {} : { add_fact: options.addFact }),
   };
   return apiRequest({
     method: "POST",
     path: `/api/scan/${encodeURIComponent(scanSessionId)}/autofix/${encodeURIComponent(lineId)}`,
     body,
     response: AutoFixResponse,
+    fetchFn,
+  });
+}
+
+/**
+ * POST /api/scan/:id/autofix/:lineId/answers (18 Dec): the answers to an open draft's blanks, by
+ * blank id, in one round. The server answers like the main route, with a draft with no blank or
+ * kept_original. No screen sends it yet (the blank fields are the next step).
+ */
+export function answerAutoFixBlanks(
+  scanSessionId: string,
+  lineId: string,
+  changeId: string,
+  answers: readonly AutoFixAnswer[],
+  fetchFn?: typeof fetch,
+): Promise<ApiResult<AutoFixResponse>> {
+  const body: AutoFixAnswersRequest = { change_id: changeId, answers: [...answers] };
+  return apiRequest({
+    method: "POST",
+    path: `/api/scan/${encodeURIComponent(scanSessionId)}/autofix/${encodeURIComponent(lineId)}/answers`,
+    body,
+    response: AutoFixResponse,
+    fetchFn,
+  });
+}
+
+/** POST /api/scan/:id/autofix/:lineId/skip (18 Dec, "Skip this line"). No screen sends it yet. */
+export function skipAutoFixLine(
+  scanSessionId: string,
+  lineId: string,
+  fetchFn?: typeof fetch,
+): Promise<ApiResult<AutoFixSkipResponse>> {
+  return apiRequest({
+    method: "POST",
+    path: `/api/scan/${encodeURIComponent(scanSessionId)}/autofix/${encodeURIComponent(lineId)}/skip`,
+    response: AutoFixSkipResponse,
+    fetchFn,
+  });
+}
+
+/**
+ * GET /api/scan/:id/autofix/lines (18 Dec): which lines were asked, skipped, or can still "Add a
+ * fact". No screen reads it yet.
+ */
+export function autoFixLines(
+  scanSessionId: string,
+  fetchFn?: typeof fetch,
+): Promise<ApiResult<AutoFixLinesResponse>> {
+  return apiRequest({
+    method: "GET",
+    path: `/api/scan/${encodeURIComponent(scanSessionId)}/autofix/lines`,
+    response: AutoFixLinesResponse,
     fetchFn,
   });
 }
@@ -295,9 +368,14 @@ export function undoChange(
 export type LinkField = { key: AutoFixLinkKey; label: string };
 
 export type AutoFixOutcome =
-  | { kind: "draft"; change: AutoFixChange; freeTriesLeft: number | null }
+  | { kind: "draft"; change: ReadyChange; freeTriesLeft: number | null }
   | { kind: "question"; question: string; fields?: LinkField[] }
-  | { kind: "failed" }
+  /**
+   * No draft to show: no safe draft (autofix_failed), the line kept as it is (kept_original), or,
+   * until the blank fields are built, a draft with blanks. `trySpent` is true only for a Free
+   * draft with blanks: the server counts it as the try, so the page must not say it was not used.
+   */
+  | { kind: "failed"; trySpent: boolean }
   /** The PRO fair-use pause began: the popup closes and the page shows the D2 banner. */
   | { kind: "paused"; until: string }
   /** An address the server refused, said under the box it names (C5 link boxes). */
@@ -308,17 +386,30 @@ export type AutoFixOutcome =
 export function autoFixOutcome(result: ApiResult<AutoFixResponse>): AutoFixOutcome {
   if (result.kind === "ok") {
     const data = result.data;
-    return data.outcome === "draft"
-      ? { kind: "draft", change: data.change, freeTriesLeft: data.free_tries_left }
-      : data.fields === undefined
-        ? { kind: "question", question: data.question }
-        : { kind: "question", question: data.question, fields: data.fields };
+    switch (data.outcome) {
+      case "draft": {
+        const change = readyChange(data.change);
+        // A draft with blanks (18 Dec) has no line to show until its blanks are answered. The
+        // blank fields are not built yet, so it falls back to C6 for now.
+        if (change === undefined)
+          return { kind: "failed", trySpent: data.free_tries_left !== null };
+        return { kind: "draft", change, freeTriesLeft: data.free_tries_left };
+      }
+      // The line stays as it is and no try was spent (18 Dec). The server's `message` is not
+      // shown: page wording lives in content, and C6 already says the line stays as it is.
+      case "kept_original":
+        return { kind: "failed", trySpent: false };
+      case "question":
+        return data.fields === undefined
+          ? { kind: "question", question: data.question }
+          : { kind: "question", question: data.question, fields: data.fields };
+    }
   }
   if (result.kind === "network") {
     return { kind: "error", message: getContent("shared/errors").network };
   }
   // No safe draft: nothing changed and no try was used (C6).
-  if (result.code === "autofix_failed") return { kind: "failed" };
+  if (result.code === "autofix_failed") return { kind: "failed", trySpent: false };
   if (result.code === "fair_use_paused" && result.pauseUntil !== undefined) {
     return { kind: "paused", until: result.pauseUntil };
   }

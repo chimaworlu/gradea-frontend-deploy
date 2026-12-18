@@ -21,7 +21,7 @@ import {
 } from "../components/results/ResultsScreen";
 import type {
   AuthUser,
-  AutoFixChange,
+  AutoFixPart,
   FlaggedLine,
   ScanResultResponse,
   ScoreCategory,
@@ -41,11 +41,16 @@ import {
   dontKnowOffersMagicWrite,
   fixedInCode,
   freeTrial,
+  answerAutoFixBlanks,
+  autoFixLines,
+  readyChange,
   requestAutoFix,
   respondAutoFix,
+  skipAutoFixLine,
   undoChange,
   withApproved,
   type AutoFixLine,
+  type ReadyChange,
   withoutChange,
 } from "../lib/scan/autofix";
 import { categoryDetail, categoryRows, type ScoredJobResult } from "../lib/scan/result";
@@ -178,7 +183,7 @@ function user(status: AuthUser["subscription_status"]): AuthUser {
   };
 }
 
-const change: AutoFixChange = {
+const change: ReadyChange = {
   change_id: "ch1",
   line_id: "c0l0",
   original_text: "Line 0 of category 0.",
@@ -186,6 +191,25 @@ const change: AutoFixChange = {
   status: "draft",
   in_working_copy: false,
 };
+
+// A draft with no blank is one text part holding its line (18 Dec, draft first).
+const parts: AutoFixPart[] = [{ kind: "text", text: change.draft_text }];
+
+// The same line with one blank open: no draft_text until it is answered.
+const blankParts: AutoFixPart[] = [
+  { kind: "text", text: "Cut support tickets" },
+  {
+    kind: "blank",
+    id: "b1",
+    blank_kind: "percentage",
+    lead: "by",
+    label: "By how much?",
+    choices: ["10%", "20%"],
+    allow_not_sure: true,
+    allow_typed: true,
+  },
+];
+const withBlanks = { ...change, draft_text: null };
 
 const autofixLine = { lineId: "c0l0", meta: "Experience", text: "Line 0 of category 0." };
 
@@ -352,10 +376,13 @@ describe("the free try (C3)", () => {
     expect(
       autoFixOutcome({
         kind: "ok",
-        data: { outcome: "draft", change, free_tries_left: 1 },
+        data: { outcome: "draft", change, parts, free_tries_left: 1 },
       }),
     ).toEqual({ kind: "draft", change, freeTriesLeft: 1 });
-    expect(autoFixOutcome({ kind: "error", code: "autofix_failed" })).toEqual({ kind: "failed" });
+    expect(autoFixOutcome({ kind: "error", code: "autofix_failed" })).toEqual({
+      kind: "failed",
+      trySpent: false,
+    });
     expect(autoFixOutcome({ kind: "error", code: "autofix_trial_used" })).toEqual({
       kind: "trialUsed",
       message: getContent("shared/errors").byCode.autofix_trial_used,
@@ -374,10 +401,10 @@ describe("which flag to fix, and drafts made in code", () => {
     expect(autoFixCategory("pro", flagged)).toBe("ats_formatting");
     expect(autoFixCategory("free", flagged)).toBeUndefined();
     expect(autoFixCategory("pro", autofixLine)).toBeUndefined();
-    const pro = answer(200, { outcome: "draft", change, free_tries_left: null });
+    const pro = answer(200, { outcome: "draft", change, parts, free_tries_left: null });
     await requestAutoFix("scan1", "c0l0", { category: autoFixCategory("pro", flagged) }, pro);
     expect(sent(pro).body).toEqual({ category: "ats_formatting" });
-    const free = answer(200, { outcome: "draft", change, free_tries_left: 1 });
+    const free = answer(200, { outcome: "draft", change, parts, free_tries_left: 1 });
     await requestAutoFix("scan1", "c0l0", { category: autoFixCategory("free", flagged) }, free);
     expect(sent(free).body).toEqual({});
   });
@@ -613,7 +640,7 @@ describe("C5 question", () => {
   });
 
   it("sends the answer as the one fact; a first ask sends no fact", async () => {
-    const draft = answer(200, { outcome: "draft", change, free_tries_left: null });
+    const draft = answer(200, { outcome: "draft", change, parts, free_tries_left: null });
     await requestAutoFix("scan1", "c0l0", { facts: ["Cut support tickets by 30%"] }, draft);
     expect(sent(draft)).toEqual({
       path: "/api/scan/scan1/autofix/c0l0",
@@ -633,6 +660,83 @@ describe("C5 question", () => {
       createElement(Results, { result: result("pro"), autofix: context({ dontKnow: true }) }),
     );
     expect(html).toContain(text.dontKnow.title);
+  });
+});
+
+describe("draft first (18 Dec), until the blank fields are built", () => {
+  it("a draft with blanks falls back to C6, and on Free says the try was used", () => {
+    const free = autoFixOutcome({
+      kind: "ok",
+      data: { outcome: "draft", change: withBlanks, parts: blankParts, free_tries_left: 1 },
+    });
+    expect(free).toEqual({ kind: "failed", trySpent: true });
+    const pro = autoFixOutcome({
+      kind: "ok",
+      data: { outcome: "draft", change: withBlanks, parts: blankParts, free_tries_left: null },
+    });
+    expect(pro).toEqual({ kind: "failed", trySpent: false });
+    // C6 on Free never says the try was kept when the server counted it.
+    const page = popup({ kind: "failed", trySpent: true }, "free");
+    expect(page).toContain(text.failed.heading);
+    expect(page).not.toContain(text.failed.freeTry);
+    expect(page).not.toContain("By how much?");
+  });
+
+  it("kept_original is C6 with the try kept, and the server's message is not shown", () => {
+    const kept = autoFixOutcome({
+      kind: "ok",
+      data: { outcome: "kept_original", line_id: "c0l0", message: "Kept.", can_add_fact: true },
+    });
+    expect(kept).toEqual({ kind: "failed", trySpent: false });
+    const page = popup({ kind: "failed", trySpent: false }, "free");
+    expect(page).toContain(text.failed.freeTry);
+    expect(page).not.toContain("Kept.");
+  });
+
+  it("only a draft with its whole line can be approved", () => {
+    expect(readyChange(withBlanks)).toBeUndefined();
+    expect(readyChange(change)).toEqual(change);
+    expect(getContent("shared/errors").byCode.draft_has_blanks).not.toMatch(/[:;\u2014]/);
+    expect(getContent("shared/errors").byCode.autofix_add_fact_used).not.toMatch(/[:;\u2014]/);
+  });
+
+  it("sends add_fact, the answers by blank id, a skip, and reads the lines' state", async () => {
+    const draft = answer(200, { outcome: "draft", change, parts, free_tries_left: null });
+    await requestAutoFix("scan1", "c0l0", { addFact: true }, draft);
+    expect(sent(draft).body).toEqual({ add_fact: true });
+
+    const filled = answer(200, { outcome: "draft", change, parts, free_tries_left: null });
+    const result = await answerAutoFixBlanks(
+      "scan1",
+      "c0l0",
+      "ch1",
+      [
+        { blank_id: "b1", type: "choice", value: "20%" },
+        { blank_id: "b2", type: "not_sure" },
+      ],
+      filled,
+    );
+    expect(result.kind).toBe("ok");
+    expect(sent(filled)).toEqual({
+      path: "/api/scan/scan1/autofix/c0l0/answers",
+      method: "POST",
+      body: {
+        change_id: "ch1",
+        answers: [
+          { blank_id: "b1", type: "choice", value: "20%" },
+          { blank_id: "b2", type: "not_sure" },
+        ],
+      },
+    });
+
+    const skip = answer(200, { line_id: "c0l0", skipped: true });
+    expect((await skipAutoFixLine("scan1", "c0l0", skip)).kind).toBe("ok");
+    expect(sent(skip)).toMatchObject({ path: "/api/scan/scan1/autofix/c0l0/skip", method: "POST" });
+
+    const state = { lines: [{ line_id: "c0l0", asked: true, skipped: false, can_add_fact: true }] };
+    const lines = answer(200, state);
+    expect(await autoFixLines("scan1", lines)).toEqual({ kind: "ok", data: state });
+    expect(sent(lines)).toMatchObject({ path: "/api/scan/scan1/autofix/lines", method: "GET" });
   });
 });
 
@@ -823,7 +927,7 @@ describe("C5 link boxes (link_without_address)", () => {
     expect(filledLinks({ linkedin: " linkedin.com/in/ada ", behance: "" })).toEqual({
       linkedin: "linkedin.com/in/ada",
     });
-    const fetchFn = answer(200, { outcome: "draft", change, free_tries_left: null });
+    const fetchFn = answer(200, { outcome: "draft", change, parts, free_tries_left: null });
     await requestAutoFix(
       "scan1",
       "c0l0",

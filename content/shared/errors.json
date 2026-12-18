@@ -43,6 +43,8 @@
     "autofix_trial_used": "No free tries left. Get PRO to AutoFix more lines.",
     "autofix_line_changed": "This line already has a change you approved. Refresh the page to see it.",
     "autofix_draft_closed": "This version is already closed. Refresh the page to see the latest one.",
+    "draft_has_blanks": "This rewrite still has a missing detail, so it can't go into your CV yet. Fill in the detail or leave it out, then try again.",
+    "autofix_add_fact_used": "You've already added a fact to this line, and you can only do that once. Pick another flagged line to keep going.",
     "change_not_applied": "This change can't be undone because it was never applied.",
     "autofix_line_not_fixable": "This line can't be rewritten. Pick another flagged line.",
     "pro_required": "This is a PRO feature.",

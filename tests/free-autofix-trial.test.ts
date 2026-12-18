@@ -110,7 +110,10 @@ describe("picking a line and confirming (C3)", () => {
 
 describe("a failed draft keeps the trial (C6)", () => {
   it("503 autofix_failed is the C6 screen, says the try was not used, and leaves it available", () => {
-    expect(autoFixOutcome({ kind: "error", code: "autofix_failed" })).toEqual({ kind: "failed" });
+    expect(autoFixOutcome({ kind: "error", code: "autofix_failed" })).toEqual({
+      kind: "failed",
+      trySpent: false,
+    });
     const popup = html(
       createElement(AutoFixPopup, {
         scanSessionId: "scan1",
