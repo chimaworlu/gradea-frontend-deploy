@@ -426,6 +426,55 @@ export function passwordByteLength(password: string): number {
 
 const trim = (value: unknown) => (typeof value === "string" ? value.trim() : value);
 
+// Invisible and blank-looking characters, by one general rule (eighth review, 18 Dec), applied the
+// same way to AI answers, typed results, typed facts and CV text at extraction, so none can reach a
+// draft, an approval or a download:
+// - removed: every format character (Unicode category Cf: zero-width, bidi, soft hyphen, word
+//   joiner, BOM, tags, interlinear annotation), every variation selector, the combining grapheme
+//   joiner, the Khmer inherent vowels, the Mongolian selectors and the object replacement mark;
+// - made a normal space: every control character, line and paragraph separator and other space
+//   (no-break, ideographic, hair), and the letters that look blank (Hangul fillers, braille blank).
+// A normal space stays. Text that is empty once cleaned is empty. `keepTabs` (CV text only) leaves
+// a tab as it is, since lines are grouped by them.
+// Since the ninth review (18 Dec) a removed character that separates text (the zero-width space,
+// the Mongolian vowel separator and the bidi marks) leaves one normal space when it sits between
+// two letters or digits, so "saved" + zero-width space + "time" is "saved time", never
+// "savedtime". Next to a space or a punctuation mark, or at the start or end, it is simply
+// removed. Every other one (the word joiner and byte order mark, which mean no break, the soft
+// hyphen, the joiners, the variation selectors, tags) sits inside a word and is always removed, so
+// "manage" + soft hyphen + "ment" stays one word.
+const INVISIBLE_CHARACTERS =
+  /[\p{Cf}\u034F\u17B4\u17B5\u180B-\u180F\uFE00-\uFE0F\uFFFC\u{E0100}-\u{E01EF}]+/gu;
+const SEPARATING_CHARACTERS = /[\u200B\u180E\u200E\u200F\u061C\u202A-\u202E\u2066-\u2069]/u;
+const BLANK_CHARACTERS = /[\p{Cc}\p{Zl}\p{Zp}\p{Zs}\u115F\u1160\u2800\u3164\uFFA0]/gu;
+export function cleanTypedText(text: string, keepTabs = false): string {
+  return text
+    .replace(BLANK_CHARACTERS, (character) => (keepTabs && character === "\t" ? "\t" : " "))
+    .replace(INVISIBLE_CHARACTERS, (run: string, at: number, whole: string) => {
+      const between =
+        /[\p{L}\p{N}]/u.test(whole[at - 1] ?? "") &&
+        /[\p{L}\p{N}]/u.test(whole[at + run.length] ?? "");
+      return between && SEPARATING_CHARACTERS.test(run) ? " " : "";
+    });
+}
+// Whether text holds a bidi control character: a left-to-right or right-to-left mark, the Arabic
+// letter mark, an embedding, an override or an isolate. A link answer with one is refused before it
+// is cleaned (tenth review, 18 Dec): cleaning would remove it and accept a different address from
+// the one the person saw.
+export function hasBidiControls(text: string): boolean {
+  return /[\u200E\u200F\u061C\u202A-\u202E\u2066-\u2069]/u.test(text);
+}
+// Whether text holds a character the cleaning rule removes or makes a space, other than a normal
+// space: a web address with one is refused (ninth review, 18 Dec).
+export function hasHiddenCharacters(text: string): boolean {
+  return /[\p{Cf}\p{Cc}\p{Zl}\p{Zp}\u034F\u17B4\u17B5\u180B-\u180F\uFE00-\uFE0F\uFFFC\u{E0100}-\u{E01EF}\u115F\u1160\u2800\u3164\uFFA0]|(?! )\p{Zs}/u.test(
+    text,
+  );
+}
+// A request value cleaned, then trimmed.
+const cleanTrim = (value: unknown) =>
+  typeof value === "string" ? cleanTypedText(value).trim() : value;
+
 // Trimmed and lowercased before it is checked, so " Foo@X.com" and "foo@x.com" are one account.
 export const Email = z.preprocess(
   (value) => (typeof value === "string" ? value.trim().toLowerCase() : value),
@@ -1152,7 +1201,7 @@ export const AutoFixRequest = z.strictObject({
   facts: z
     .array(
       z.preprocess(
-        trim,
+        cleanTrim,
         z.string().min(1).max(AUTOFIX_FACT_MAX_LENGTH).refine(factTextOk, "validation_failed"),
       ),
     )
@@ -1160,20 +1209,36 @@ export const AutoFixRequest = z.strictObject({
     .max(AUTOFIX_FACTS_MAX)
     .optional(),
   links: z
-    .partialRecord(AutoFixLinkKey, z.preprocess(trim, z.string().max(AUTOFIX_LINK_MAX_LENGTH)))
+    // Cleaned by the one general rule, as every other answer (ninth review, 18 Dec), after a
+    // link with a bidi control character is refused (tenth review, 18 Dec).
+    .partialRecord(
+      AutoFixLinkKey,
+      z
+        .string()
+        .refine((value) => !hasBidiControls(value))
+        .transform((value) => cleanTypedText(value).trim())
+        .pipe(z.string().max(AUTOFIX_LINK_MAX_LENGTH)),
+    )
     .optional(),
   category: ScoreCategory.optional(),
   add_fact: z.literal(true).optional(),
 });
 export type AutoFixRequest = z.input<typeof AutoFixRequest>;
 
-// The four kinds of missing detail an AutoFix draft may ask for (18 Dec, code-built draft first,
+// The kinds of missing detail an AutoFix draft may ask for (18 Dec, code-built draft first,
 // docs/screens/autofix-magic-write-questions-dev-notes.md decision 2). Each has a fixed template
 // owned by code, carrying no claim: a number goes before a word of the line, a time period is
 // "for {answer}", a team size "in a team of {answer}", and a percentage "by {answer}", only right
-// after a word that already says a result. The blanks are structure (AutoFixPart), never
-// characters in the text.
-export const AUTOFIX_BLANK_KINDS = ["number", "percentage", "time_period", "team_size"] as const;
+// after a word that already says a result. A result (18 Dec, follow-up) is ", {answer}" at the end
+// of the line, in the person's own typed words, with no choices. The blanks are structure
+// (AutoFixPart), never characters in the text.
+export const AUTOFIX_BLANK_KINDS = [
+  "number",
+  "percentage",
+  "time_period",
+  "team_size",
+  "result",
+] as const;
 export const AutoFixBlankKind = z.enum(AUTOFIX_BLANK_KINDS);
 export type AutoFixBlankKind = z.infer<typeof AutoFixBlankKind>;
 
@@ -1189,6 +1254,7 @@ export type AutoFixBlankKind = z.infer<typeof AutoFixBlankKind>;
 //    in any case or spacing, or with any symbol right against it on both sides (◁number▷,
 //    |number|); or a fill-in line: three or more underscores, dots or middle dots, two or more
 //    dashes, hashes, asterisks or question marks in a row, or a question mark on its own.
+
 export function plainForm(text: string): string {
   return text.normalize("NFKC").replace(/\p{Cf}/gu, "");
 }
@@ -1246,14 +1312,23 @@ function tokenCore(token: string): string {
 // a tab), an underscore, a run of one symbol (==, ~~; but C++ and a web address's // are fine), a
 // run of one letter three times or more, the words tbd, tba, tbc, n/a, na, n.a., none, unknown,
 // nil and null, a lone symbol or dash, a single letter on its own other than a, A and I, and one
-// letter repeated (xx, XXX).
-const FILLER_WORD =
-  /(?<![\p{L}\p{N}])(?:tb[dac]|n\/a|n\.a\.?|na|none|unknown|nil|null)(?![\p{L}\p{N}])/iu;
-function fillerIn(text: string): boolean {
+// letter repeated (xx, XXX). In a typed result (eighth review, 18 Dec) none, unknown, nil and null
+// are refused only as the whole answer: inside a longer result they are the person's own words
+// ("which made unknown risks visible"). The placeholder fillers stay refused anywhere.
+const PLACEHOLDER_FILLER = /(?<![\p{L}\p{N}])(?:tb[dac]|n\/a|n\.a\.?|na)(?![\p{L}\p{N}])/iu;
+const WORD_FILLER = /(?<![\p{L}\p{N}])(?:none|unknown|nil|null)(?![\p{L}\p{N}])/iu;
+function fillerIn(text: string, result = false): boolean {
   const plain = plainForm(text);
   if (/[\p{Cc}\p{Cf}]/u.test(text) || plain.includes("_")) return true;
   if (/([^\p{L}\p{N}\s+/])\1/u.test(plain) || /(\p{L})\1{2,}/iu.test(plain)) return true;
-  if (FILLER_WORD.test(plain)) return true;
+  if (PLACEHOLDER_FILLER.test(plain)) return true;
+  if (
+    result
+      ? WORD_FILLER.test(tokenCore(plain.trim())) && !/\s/u.test(plain.trim())
+      : WORD_FILLER.test(plain)
+  ) {
+    return true;
+  }
   return plain
     .split(/\s+/)
     .filter((token) => token !== "")
@@ -1268,8 +1343,8 @@ function fillerIn(text: string): boolean {
 }
 
 // A typed fact: no odd bracket, nothing blank-like and no filler.
-function factTextOk(text: string): boolean {
-  return typedTextOk(text) && !fillerIn(text);
+function factTextOk(text: string, result = false): boolean {
+  return typedTextOk(text) && !fillerIn(text, result);
 }
 
 // An answer to a blank (18 Dec) goes into the line whole, so it is held tighter than a fact: on
@@ -1277,10 +1352,11 @@ function factTextOk(text: string): boolean {
 // of three spaces, no word mixing Latin with Cyrillic or Greek letters, nothing with no letter or
 // digit at all, nothing starting with # or ?, and no x, xx or xxx.
 const PLACEHOLDER_WORD = /(?<![\p{L}\p{N}])x{1,3}(?![\p{L}\p{N}])/iu;
-export function answerTextOk(text: string): boolean {
+// `result`: the text is a typed result, so none, unknown, nil and null count as fillers only alone.
+export function answerTextOk(text: string, result = false): boolean {
   const plain = plainForm(text);
   return (
-    factTextOk(text) &&
+    factTextOk(text, result) &&
     !/[\uFF01-\uFF5E]/u.test(text) &&
     !/[[\]{}<>]/.test(plain) &&
     !/\s{3,}/.test(text) &&
@@ -1317,7 +1393,8 @@ const WORDS = `(?:(?:a|an)\\s+)?${NUMBER_WORD}(?:[\\s-]+(?:and\\s+)?${NUMBER_WOR
 const AMOUNT = `(?:${DIGITS}|${WORDS})`;
 const QUALIFIER =
   "(?:(?:about|around|over|under|nearly|almost|more\\s+than|less\\s+than|up\\s+to)\\s+)?";
-const KIND_SHAPES: Record<AutoFixBlankKind, RegExp> = {
+type AmountKind = Exclude<AutoFixBlankKind, "result">;
+const KIND_SHAPES: Record<AmountKind, RegExp> = {
   time_period: new RegExp(
     `^${QUALIFIER}(?<amount>${AMOUNT}|a|an)\\s+(?<unit>day|week|month|year)s?(?<half>\\s+and\\s+a\\s+half)?$`,
     "iu",
@@ -1332,7 +1409,7 @@ const KIND_SHAPES: Record<AutoFixBlankKind, RegExp> = {
   ),
   number: new RegExp(`^${QUALIFIER}(?<amount>${AMOUNT})$`, "iu"),
 };
-const KIND_LIMITS: Record<AutoFixBlankKind, [number, number]> = {
+const KIND_LIMITS: Record<AmountKind, [number, number]> = {
   time_period: [1, 50 * 365],
   team_size: [2, 10_000],
   percentage: [1, 100],
@@ -1431,7 +1508,243 @@ export function kindAnswer(text: string): string {
   return text.trim().replace(/\s+/g, " ").replace(/\.$/, "");
 }
 
+// A result (18 Dec, follow-up on the keep fallback): the person's own short text, 3 to 80
+// characters, one line, at least one letter, no filler, placeholder, bracket or control character
+// (answerTextOk), with a leading comma or full stop trimmed. It goes into the line as typed.
+export const AUTOFIX_RESULT_MIN_LENGTH = 3;
+export const AUTOFIX_RESULT_MAX_LENGTH = 80;
+// The most a typed answer may hold in a request; the route holds each kind to its own length.
+export const AUTOFIX_TYPED_MAX_LENGTH = 200;
+
+// The answer as it goes into its blank: kindAnswer, and for a result also no leading comma or
+// full stop (the template adds the comma) and no closing , ; : ! ? or full stops (sixth review,
+// 18 Dec), so the line's own ending is its only mark: never "time,." or "time!.".
+export function blankAnswer(kind: AutoFixBlankKind, text: string): string {
+  const answer = kindAnswer(text);
+  return kind === "result"
+    ? withoutLeadingStop(answer)
+        .replace(/[\s,;:!?.]+$/u, "")
+        .trim()
+    : answer;
+}
+
+// A typed result that means "not sure" removes its unit, as the Not sure chip does (eighth review,
+// 18 Dec). Only the whole answer counts, after tidying (case, accents, apostrophes, spaces and
+// punctuation ignored): one of these phrases, each at most six words. "not sure which saved time"
+// or "which won a Not Sure award" is a real result.
+const NOT_SURE_PHRASES: ReadonlySet<string> = new Set([
+  "not sure",
+  "im not sure",
+  "i am not sure",
+  "not really sure",
+  "unsure",
+  "i dont know",
+  "dont know",
+  "i do not know",
+  "do not know",
+  "dunno",
+  "idk",
+  "no idea",
+  "i have no idea",
+  "no clue",
+  "i have no clue",
+  "not certain",
+  "im not certain",
+  "i am not certain",
+  "cant remember",
+  "i cant remember",
+  "cannot remember",
+  "i cannot remember",
+  "cant say",
+  "cannot say",
+  "i cannot say",
+  "not known",
+  "no answer",
+  "nope",
+  "not applicable",
+  "nothing",
+  "none",
+  "nil",
+  "n/a",
+  "na",
+  "n a",
+  "unknown",
+  "skip",
+  "for example",
+  "for instance",
+  "eg",
+  "e g",
+  // Ninth review (18 Dec).
+  "not too sure",
+  "dont remember",
+  "i dont remember",
+  "i forget",
+  "no data",
+  "not available",
+  "hard to say",
+  "nah",
+  "pass",
+  "no comment",
+  "maybe",
+  "not yet known",
+  "dunno lol",
+  "for ex",
+  "for eg",
+  "for e g",
+]);
+// Words that may follow a phrase and leave it a phrase ("i don't know yet", "no idea really").
+const SOFTENERS =
+  /(?: (?:yet|really|sorry|honestly|tbh|now|for now|right now|at all|at the moment))+$/u;
+// An answer that starts with one of these is the example, never a result: "eg" and "e.g." only as
+// the whole answer or its start, never inside a real result ("met the deadline, e.g. Q3").
+// "for ex" and "for eg" too (ninth review, 18 Dec). An opener followed by "of" is a real result
+// ("for example of good practice the audit cited it"), and "for ex-clients" is a word, not "for ex".
+const EXAMPLE_OPENERS = [
+  "for example",
+  "for instance",
+  "for ex",
+  "for eg",
+  "for e g",
+  "eg",
+  "e g",
+] as const;
+// The example's own verb said another way, read as the example's verb, so "which grew bookings by
+// 30%" is a copy of "which increased bookings by 30%" (ninth review, 18 Dec).
+const SAME_VERBS: ReadonlyMap<string, string> = new Map([
+  ["grew", "increased"],
+  ["raised", "increased"],
+  ["boosted", "increased"],
+  ["lifted", "increased"],
+]);
+// Words that end the head of an example's phrase: "increased bookings" in "increased bookings by
+// 30%", "saved the team" in "saved the team two hours a week".
+const HEAD_ENDS: ReadonlySet<string> = new Set(
+  "by for to in of with on at from one two three four five six seven eight nine ten".split(" "),
+);
+
+// The tidy form: NFKC, accents off, lower case, apostrophes off, anything but letters, digits and
+// a slash made a single space.
+function notSureForm(text: string): string {
+  return plainForm(text)
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/['’‘`]/gu, "")
+    .replace(/[^\p{L}\p{N}/]+/gu, " ")
+    .trim();
+}
+function opensWithExample(form: string, text: string): boolean {
+  const joined = form.replace(/ /gu, "");
+  if (/^[^\p{L}\p{N}]*for\s+ex-/iu.test(text)) return false;
+  const opener = EXAMPLE_OPENERS.find((word) => form === word || form.startsWith(`${word} `));
+  if (opener !== undefined) return !form.startsWith(`${opener} of `);
+  return (
+    (joined.startsWith("forexample") && !joined.startsWith("forexampleof")) ||
+    (joined.startsWith("forinstance") && !joined.startsWith("forinstanceof"))
+  );
+}
+// The form used to compare with the example: "percent" or "per cent" after a number read as the %
+// the tidy form drops, and the example's verb said another way read as that verb.
+function copyForm(text: string): string {
+  return notSureForm(text)
+    .replace(/(\d) (?:per ?cent|pct)\b/gu, "$1")
+    .split(" ")
+    .map((word) => SAME_VERBS.get(word) ?? word)
+    .join(" ");
+}
+// The words of a phrase without a leading "which".
+function phraseWords(form: string): string[] {
+  const words = form.split(" ").filter((word) => word !== "");
+  return words[0] === "which" ? words.slice(1) : words;
+}
+// Whether `answer` is a clear copy of one phrase of the example: all of it, its head (the words
+// before its first preposition or number), or its last two words or more.
+function copiesPhrase(answer: readonly string[], phrase: readonly string[]): boolean {
+  const text = answer.join(" ");
+  const headLength = phrase.findIndex((word) => HEAD_ENDS.has(word) || /\d/u.test(word));
+  const head = phrase.slice(0, headLength < 0 ? phrase.length : headLength);
+  const suffix = phrase.slice(phrase.length - answer.length);
+  return (
+    answer.length > 0 &&
+    (text === phrase.join(" ") ||
+      (head.length >= 2 && text === head.join(" ")) ||
+      (answer.length >= 2 && text === suffix.join(" ")))
+  );
+}
+
+// A not sure phrase, or text starting with "for example", "for instance" or "eg": the request lets
+// it through to the route's not sure check, whatever its length or fillers.
+export function typedNotSure(text: string): boolean {
+  const form = notSureForm(text);
+  return NOT_SURE_PHRASES.has(form.replace(SOFTENERS, "")) || opensWithExample(form, text);
+}
+// A typed result that is the Not sure chip: typedNotSure, text holding the whole example, or the
+// example's phrases or a clear copy of most of one ("which increased bookings", "increased
+// bookings by 30") when that is all the answer holds. Sharing a few words with the example is fine ("which increased bookings by
+// 25%", "which saved the team two hours").
+export function resultNotSure(text: string, helperText: string): boolean {
+  if (typedNotSure(text)) return true;
+  const helper = copyForm(helperText);
+  const opener = EXAMPLE_OPENERS.find((word) => helper.startsWith(`${word} `));
+  const example = (opener === undefined ? helper : helper.slice(opener.length)).trim();
+  const form = copyForm(text);
+  if (example !== "" && form.includes(example)) return true;
+  const phrases = example.split(" or ").map((phrase) => phraseWords(phrase.trim()));
+  const pieces = form.split(" or ").map((piece) => phraseWords(piece.trim()));
+  return pieces.every((piece) => phrases.some((phrase) => copiesPhrase(piece, phrase)));
+}
+
+// What a typed result may not hold (sixth review, 18 Dec), on top of answerTextOk: a link, a web
+// address or an email, a phone number or any run of 7 or more digits (a thousands comma is fine),
+// a word over 30 characters, a letter of any script but Latin (CVs are English only), an
+// unbalanced bracket or quote, and placeholder-like words.
+const RESULT_WORD_MAX_LENGTH = 30;
+const LINK =
+  /(?:https?:\/\/|www\.|@|\b[\p{L}\p{N}-]+\.(?:com|org|net|io|co|ng|uk|dev|app|ai|me|info|biz)\b)/iu;
+const PHONE = /\+?\d[\d\s().-]{5,}\d/u;
+const RESULT_PLACEHOLDER = /\b(?:insert|placeholder|your result|x{3,})\b/iu;
+function balanced(text: string): boolean {
+  let depth = 0;
+  for (const match of text.matchAll(/[()]/gu)) {
+    depth += match[0] === "(" ? 1 : -1;
+    if (depth < 0) return false;
+  }
+  const count = (mark: RegExp) => (text.match(mark) ?? []).length;
+  return depth === 0 && count(/"/gu) % 2 === 0 && count(/“/gu) === count(/”/gu);
+}
+function resultTextOk(answer: string): boolean {
+  const phone = PHONE.exec(answer)?.[0];
+  return (
+    !LINK.test(answer) &&
+    !/\d{7,}/u.test(answer) &&
+    (phone === undefined || (phone.match(/\d/g) ?? []).length < 7) &&
+    answer.split(/\s+/).every((word) => word.length <= RESULT_WORD_MAX_LENGTH) &&
+    !/(?!\p{Script=Latin})\p{L}/u.test(answer) &&
+    balanced(answer) &&
+    !RESULT_PLACEHOLDER.test(answer)
+  );
+}
+
+// A leading comma or full stop before a word is dropped (", which saved time"), never one before a
+// digit (".5 years").
+export function withoutLeadingStop(text: string): string {
+  return text.trim().replace(/^(?:[,.]+\s*)+(?=\p{L})/u, "");
+}
+const trimAnswer = (value: unknown) =>
+  typeof value === "string" ? withoutLeadingStop(cleanTypedText(value)) : value;
+
 export function answerFitsKind(kind: AutoFixBlankKind, text: string): boolean {
+  if (kind === "result") {
+    const answer = blankAnswer(kind, text);
+    return (
+      !/[\r\n\t]/u.test(text) &&
+      answer.length >= AUTOFIX_RESULT_MIN_LENGTH &&
+      answer.length <= AUTOFIX_RESULT_MAX_LENGTH &&
+      /\p{L}/u.test(answer) &&
+      answerTextOk(answer, true) &&
+      resultTextOk(answer)
+    );
+  }
   const match = KIND_SHAPES[kind].exec(plainForm(kindAnswer(text)));
   const amount = match?.groups?.amount;
   if (amount === undefined) return false;
@@ -1518,7 +1831,9 @@ export const AUTOFIX_ANSWER_MAX_LENGTH = 40;
 // One part of an AutoFix draft (18 Dec, code-built draft first). A text part is the original
 // line's own text, exactly as written. A blank part is one missing detail: `blank_kind` picks the
 // fixed template, `lead` is its fixed words before the answer ("" for a number, "for", "in a team
-// of", "by"), `label` a short question and `choices` up to five answers to tap. "Not sure" and
+// of", "by", "," for a result), `label` a short question and `choices` up to five answers to tap,
+// none for a result, which is typed only. `helper_text` (a result only) is fixed example wording
+// from Gradea's content, shown under the question and never put into the line. "Not sure" and
 // typed text are always allowed. An answer goes in whole; "Not sure" or no answer removes the
 // whole unit. A draft with any blank part has no draft_text and can never be approved, put in the
 // working copy or downloaded (422 draft_has_blanks).
@@ -1526,19 +1841,27 @@ export const AutoFixTextPart = z.strictObject({
   kind: z.literal("text"),
   text: z.string().min(1),
 });
-export const AutoFixBlankPart = z.strictObject({
+// The blank without the choices rule, for lib/ai to extend (Zod cannot extend a refined object).
+export const AutoFixBlankPartBase = z.strictObject({
   kind: z.literal("blank"),
   id: z.string().min(1).max(16),
   blank_kind: AutoFixBlankKind,
   lead: z.string(),
   label: z.string().min(1).max(AUTOFIX_LABEL_MAX_LENGTH),
-  choices: z
-    .array(z.string().min(1).max(AUTOFIX_CHOICE_MAX_LENGTH))
-    .min(1)
-    .max(AUTOFIX_CHOICES_MAX),
+  choices: z.array(z.string().min(1).max(AUTOFIX_CHOICE_MAX_LENGTH)).max(AUTOFIX_CHOICES_MAX),
   allow_not_sure: z.literal(true),
   allow_typed: z.literal(true),
+  helper_text: z
+    .string()
+    .min(1)
+    .max(AUTOFIX_LABEL_MAX_LENGTH * 2)
+    .optional(),
 });
+export const AutoFixBlankPart = AutoFixBlankPartBase.refine(
+  // A result has no choices; every other kind has at least one.
+  (part) => (part.blank_kind === "result" ? part.choices.length === 0 : part.choices.length > 0),
+  "choices",
+);
 export type AutoFixBlankPart = z.infer<typeof AutoFixBlankPart>;
 export const AutoFixPart = z.discriminatedUnion("kind", [AutoFixTextPart, AutoFixBlankPart]);
 export type AutoFixPart = z.infer<typeof AutoFixPart>;
@@ -1611,8 +1934,8 @@ export type AutoFixRespondResponse = z.infer<typeof AutoFixRespondResponse>;
 
 // POST /api/scan/:id/autofix/:lineId/answers (18 Dec). Signed-in owner only. The answers to the
 // blanks of the open draft `change_id` of this line, in one round, by blank id: a tapped choice
-// (one of its `choices`, exactly), typed text (at most 40 characters, nothing blank-like, no
-// bracket, invisible character or placeholder), or not_sure. A blank left out is empty. Code
+// (one of its `choices`, exactly), typed text (at most 40 characters, or 80 for a result, nothing
+// blank-like, no bracket, invisible character or placeholder), or not_sure. A blank left out is empty. Code
 // builds the line, with no AI call: each answer goes whole into its blank's fixed template, and a
 // not_sure or empty blank removes its whole unit; nothing is reworded. The answer is a draft with
 // no blank (the draft with blanks is closed), or kept_original when no unit is left. It spends no
@@ -1625,16 +1948,29 @@ export const AutoFixAnswer = z.discriminatedUnion("type", [
     blank_id: z.string().min(1).max(16),
     type: z.literal("choice"),
     value: z.preprocess(
-      trim,
+      cleanTrim,
       z.string().min(1).max(AUTOFIX_ANSWER_MAX_LENGTH).refine(answerTextOk, "validation_failed"),
     ),
   }),
   z.strictObject({
     blank_id: z.string().min(1).max(16),
     type: z.literal("text"),
+    // Up to AUTOFIX_RESULT_MAX_LENGTH and the text rules; the route holds every kind but a result
+    // to AUTOFIX_ANSWER_MAX_LENGTH. A typed not sure phrase or text with "for example" (sixth
+    // review, 18 Dec) passes here, up to AUTOFIX_TYPED_MAX_LENGTH, so the route can treat it as
+    // the Not sure chip on a result blank; on any other kind the route refuses it.
     value: z.preprocess(
-      trim,
-      z.string().min(1).max(AUTOFIX_ANSWER_MAX_LENGTH).refine(answerTextOk, "validation_failed"),
+      trimAnswer,
+      z
+        .string()
+        .min(1)
+        .max(AUTOFIX_TYPED_MAX_LENGTH)
+        .refine(
+          (value) =>
+            typedNotSure(value) ||
+            (value.length <= AUTOFIX_RESULT_MAX_LENGTH && answerTextOk(value, true)),
+          "validation_failed",
+        ),
     ),
   }),
   z.strictObject({ blank_id: z.string().min(1).max(16), type: z.literal("not_sure") }),
@@ -1684,7 +2020,7 @@ export type UndoChangeParams = z.infer<typeof UndoChangeParams>;
 export const MAGIC_WRITE_FACT_MAX_LENGTH = 300;
 export const MAGIC_WRITE_KEYWORD_MAX_LENGTH = 100;
 const optionalFact = z.preprocess(
-  (value) => (typeof value === "string" && value.trim() === "" ? undefined : trim(value)),
+  (value) => (typeof value === "string" && cleanTrim(value) === "" ? undefined : cleanTrim(value)),
   z
     .string()
     .min(1)
@@ -1697,7 +2033,7 @@ const optionalFact = z.preprocess(
 // written and never added to.
 export const MagicWriteFacts = z.strictObject({
   what: z.preprocess(
-    trim,
+    cleanTrim,
     z.string().min(1).max(MAGIC_WRITE_FACT_MAX_LENGTH).refine(factTextOk, "validation_failed"),
   ),
   when: optionalFact,
