@@ -13,12 +13,11 @@ import {
   AUTOFIX_FACT_MAX_LENGTH,
   AUTOFIX_LINK_MAX_LENGTH,
   type AutoFixLinkKey,
-  type AutoFixChange,
   type CvPanelSection,
   type ScoreCategory,
   type WorkingCopyChange,
 } from "../../lib/api/shared";
-import { fillPlaceholders, getContent } from "../../lib/content";
+import { errorMessage, fillPlaceholders, getContent } from "../../lib/content";
 import {
   autoFixCategory,
   autoFixOutcome,
@@ -34,6 +33,7 @@ import {
   problemText,
   questionPlaceholder,
   requestAutoFix,
+  readyChange,
   respondAutoFix,
   undoChange,
   withApproved,
@@ -44,6 +44,7 @@ import {
   type LinkAnswers,
   type LinkField,
   type FreeTrial,
+  type ReadyChange,
 } from "../../lib/scan/autofix";
 import {
   addedBullets,
@@ -430,9 +431,10 @@ export function useAutoFix({
 export type AutoFixStep =
   | { kind: "confirm" }
   | { kind: "loading" }
-  | { kind: "draft"; change: AutoFixChange; freeTriesLeft: number | null }
+  | { kind: "draft"; change: ReadyChange; freeTriesLeft: number | null }
   | { kind: "question"; question: string; fields?: LinkField[] }
-  | { kind: "failed" }
+  /** `trySpent`: a Free draft with blanks, which the server counts as the try (see autoFixOutcome). */
+  | { kind: "failed"; trySpent?: boolean }
   | { kind: "error"; message: string };
 
 /** What a request answers with: nothing (a first ask), the C5 fact, or the link addresses. */
@@ -464,7 +466,7 @@ export function AutoFixPopup({
   confirmFirst: boolean;
   onDraftShown: () => void;
   onTrialUsed: () => void;
-  onApproved: (change: AutoFixChange) => void;
+  onApproved: (change: ReadyChange) => void;
   onDontKnow: () => void;
   onClose: () => void;
   /** Opens on a given step; for rendering each state on its own in tests. */
@@ -538,7 +540,9 @@ export function AutoFixPopup({
         setStep(lastQuestion.current ?? { kind: "error", message: outcome.message });
         return;
       case "failed":
-        setStep({ kind: "failed" });
+        // A Free draft with blanks used the try on the server, so the page shows it as used.
+        if (outcome.trySpent && plan === "free") onTrialUsed();
+        setStep({ kind: "failed", trySpent: outcome.trySpent });
         return;
       case "trialUsed":
         onTrialUsed();
@@ -589,7 +593,16 @@ export function AutoFixPopup({
       setActionError(problemText(result));
       return;
     }
-    if (decision === "approve") onApproved(result.data.change);
+    if (decision === "approve") {
+      // Approving a draft with an open blank is refused (draft_has_blanks), so an approved change
+      // always has its text; this only guards the type.
+      const approved = readyChange(result.data.change);
+      if (approved === undefined) {
+        setActionError(errorMessage("draft_has_blanks"));
+        return;
+      }
+      onApproved(approved);
+    }
     onClose();
   }
 
@@ -817,7 +830,9 @@ export function AutoFixPopup({
               {text.failed.heading}
             </p>
             <p className={styles.intro}>
-              {plan === "free" ? `${text.failed.body} ${text.failed.freeTry}` : text.failed.body}
+              {plan === "free" && step.trySpent !== true
+                ? `${text.failed.body} ${text.failed.freeTry}`
+                : text.failed.body}
             </p>
             <p className={styles.originalLabel}>{text.failed.originalLine}</p>
             <p className={styles.originalText}>{line.text}</p>
