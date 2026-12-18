@@ -42,7 +42,7 @@ const PLAN_NAME_ID = "billing-plan-name";
  * F6 Billing (Build Plan Phase 7, PRD Section 15) with F7 Cancel renewal. Signed-in only. GET
  * /api/auth/me, then GET /api/billing/plans for PRO or grace (currency, price, renewal) or GET
  * /api/history for Free (to tell Free from Expired), and GET /api/billing/history (15 Dec) for
- * the payment history card, asked alongside the session. Update card waits for its endpoint, so
+ * the payment history card, asked alongside the session. There is no Update card at launch, so
  * it is not shown. Cancelling changes nothing on this
  * page until the server says it is done, and PRO stays until the paid period ends (FR-42). There
  * is no Resume renewal at launch (15 Dec): a cancel is final with Bachs.

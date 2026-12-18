@@ -125,12 +125,11 @@ Shown when the user returns from Bachs while we wait for the webhook. Wording ch
 
 - Free: unchanged.
 - Day Pass and "Naira plan ends" (was "Paid by transfer"): "Ends on <date>. This plan does not renew automatically." and a navy "Renew". This is the standard state for every naira plan.
-- Monthly card (dollar plans only): "Your next charge is $9.99 on <date>." (no colon in page copy) with "Cancel renewal" and "Update card". Payment history amounts in dollars.
+- Monthly card (dollar plans only): "Your next charge is $9.99 on <date>." (no colon in page copy) with "Cancel renewal". Payment history amounts in dollars.
 - Payment history method (18 Dec): a small grey line under the plan name saying "Card" or "Bank transfer", from the `method` on each `GET /api/billing/history` row. Nothing extra when the method is empty (older payments). No Method column.
 - Renewal cancelled (dollar plans only): "PRO until <date>. Renewal is off." No button: there is no "Resume renewal" at launch (15 Dec, section 1).
 - Grace: unchanged. Naira plan ended, 24-hour download only, "Renew".
 - Expired: unchanged. "Get PRO again".
-- "Update card" depends on how Bachs lets a customer change a saved card. Build it as "to be confirmed with Bachs".
 - Look changes in section 2.
 
 ### F7 Cancel renewal (dollar plans only)
@@ -145,8 +144,8 @@ Shown when the user returns from Bachs while we wait for the webhook. Wording ch
 - No change in Figma or in wording.
 - E8 (1-hour warning for Day Pass, download only grace, locked scan) shows on result-style screens, so it keeps the current nav.
 - E9 is dollar plans only ("We couldn't charge your card for PRO. Fix your payment method to keep PRO. We will try again."). Dashboard-style page, so it takes the new nav.
-- "We will try again" is confirmed: Bachs retries a failed renewal itself (section 4). The Update card popup ("We'll take you to our payment partner to enter a new card.") still depends on Bachs.
-- The Update card button stays switched off until Bachs confirms how a card is updated.
+- "We will try again" is confirmed: Bachs retries a failed renewal itself (section 4).
+- The banner has no button at launch (18 Dec). Its title and line stay as they are until new wording is confirmed.
 
 ### Emails
 
