@@ -78,6 +78,11 @@ export const ErrorCode = z.enum([
   // autofix_link_required: every box was left empty.
   "autofix_link_invalid",
   "autofix_link_required",
+  // AutoFix draft first (18 Dec). draft_has_blanks: the draft still has an unresolved blank part,
+  // so it cannot be approved into the CV copy or put in a download. autofix_add_fact_used: "Add a
+  // fact" reopens a line's questions once, and it was already used for this line.
+  "draft_has_blanks",
+  "autofix_add_fact_used",
   // The PRO fair-use pause (1 Dec, FR-29): too many scans or AutoFix and Magic Write drafts in a
   // rolling 24 hours. The answer carries `pause_until`, when the person can keep going.
   "fair_use_paused",
@@ -186,6 +191,8 @@ export const ERROR_STATUSES = {
   autofix_line_changed: [409],
   autofix_line_not_fixable: [422],
   autofix_draft_closed: [409],
+  draft_has_blanks: [422],
+  autofix_add_fact_used: [409],
   change_not_applied: [409],
   pro_required: [403],
   magic_write_failed: [503],
@@ -1110,13 +1117,20 @@ export const AutoFixParams = z.strictObject({
 });
 export type AutoFixParams = z.infer<typeof AutoFixParams>;
 
-// POST /api/scan/:id/autofix/:lineId. Signed-in owner only. An empty body asks for a draft; after
-// a question (C5), `facts` carries what the person typed, used as written and never added to.
-// Asking again for a line that already has a draft gives another version (C4 "Try another
-// version"); the earlier draft is then closed. 403 autofix_trial_used when a Free user has no try
-// left, 409 autofix_line_changed when the line is already changed in the working copy, 409
-// scan_not_scored before the line detail is done, 503 autofix_failed when no safe draft could be
-// written. 404 not_found for any line the caller cannot see, or that no category flagged.
+// POST /api/scan/:id/autofix/:lineId. Signed-in owner only. An empty body asks for a draft. Draft
+// first (18 Dec, code-built): when the line needs a detail the CV does not give, the draft is the
+// original line with up to three blank parts placed by code (AutoFixPart), each with its question,
+// answered in one round at /answers. A line that needs no missing detail gets a full rewrite. Gradea asks about a line once: after its questions were shown, or after
+// it kept the line as it is, a later run never has questions, and when no safe stronger line can
+// be written without them the answer is kept_original (200), not an error. `add_fact` true
+// ("Add a fact", started by the person) reopens the questions once per line; 409
+// autofix_add_fact_used the second time. `facts` (older screens) is still accepted: what the
+// person typed, used as written and never added to. Asking again for a line that already has a
+// draft gives another version (C4 "Try another version"); the earlier draft is then closed. 403
+// autofix_trial_used when a Free user has no try left, 409 autofix_line_changed when the line is
+// already changed in the working copy, 409 scan_not_scored before the line detail is done, 503
+// autofix_failed when the AI could not be reached or answered wrongly. 404 not_found for any line
+// the caller cannot see, or that no category flagged.
 export const AUTOFIX_FACT_MAX_LENGTH = 300;
 export const AUTOFIX_FACTS_MAX = 3;
 // `category` (30 Nov, General scans only, ignored on a Job-specific one): which of the line's
@@ -1136,7 +1150,12 @@ export const AUTOFIX_LINK_MAX_LENGTH = 200;
 // for is validation_failed.
 export const AutoFixRequest = z.strictObject({
   facts: z
-    .array(z.preprocess(trim, z.string().min(1).max(AUTOFIX_FACT_MAX_LENGTH)))
+    .array(
+      z.preprocess(
+        trim,
+        z.string().min(1).max(AUTOFIX_FACT_MAX_LENGTH).refine(factTextOk, "validation_failed"),
+      ),
+    )
     .min(1)
     .max(AUTOFIX_FACTS_MAX)
     .optional(),
@@ -1144,41 +1163,432 @@ export const AutoFixRequest = z.strictObject({
     .partialRecord(AutoFixLinkKey, z.preprocess(trim, z.string().max(AUTOFIX_LINK_MAX_LENGTH)))
     .optional(),
   category: ScoreCategory.optional(),
+  add_fact: z.literal(true).optional(),
 });
 export type AutoFixRequest = z.input<typeof AutoFixRequest>;
+
+// The four kinds of missing detail an AutoFix draft may ask for (18 Dec, code-built draft first,
+// docs/screens/autofix-magic-write-questions-dev-notes.md decision 2). Each has a fixed template
+// owned by code, carrying no claim: a number goes before a word of the line, a time period is
+// "for {answer}", a team size "in a team of {answer}", and a percentage "by {answer}", only right
+// after a word that already says a result. The blanks are structure (AutoFixPart), never
+// characters in the text.
+export const AUTOFIX_BLANK_KINDS = ["number", "percentage", "time_period", "team_size"] as const;
+export const AutoFixBlankKind = z.enum(AUTOFIX_BLANK_KINDS);
+export type AutoFixBlankKind = z.infer<typeof AutoFixBlankKind>;
+
+// One normalisation for blank-like text, by a general rule (18 Dec). Blanks are structure now, so
+// this only refuses text that looks like a blank or a fill-in, in every input (typed facts,
+// answers, choices, Magic Write facts) and in all provider text (validate-output.ts), and backs
+// up the download guard.
+// 1. NFKC, then every invisible or format character (Unicode category Cf: zero-width space, soft
+//    hyphen, word joiner, BOM and the rest) is removed.
+// 2. Any open, close, initial or final punctuation (categories Ps, Pe, Pi, Pf: brackets of every
+//    script, guillemets, corner brackets and curly quotes) counts as a bracket, and so do < >.
+// 3. Blank-like: a marker word (number, percentage, time period, team size) inside any bracket,
+//    in any case or spacing, or with any symbol right against it on both sides (◁number▷,
+//    |number|); or a fill-in line: three or more underscores, dots or middle dots, two or more
+//    dashes, hashes, asterisks or question marks in a row, or a question mark on its own.
+export function plainForm(text: string): string {
+  return text.normalize("NFKC").replace(/\p{Cf}/gu, "");
+}
+
+// The plain form with every bracket made a plain [ or ].
+export function bracketForm(text: string): string {
+  return plainForm(text)
+    .replace(/[\p{Ps}\p{Pi}<]/gu, "[")
+    .replace(/[\p{Pe}\p{Pf}>]/gu, "]");
+}
+
+const MARKER_WORDS: ReadonlySet<string> = new Set([
+  "number",
+  "percentage",
+  "timeperiod",
+  "teamsize",
+]);
+const MARKER_WITH_SYMBOLS =
+  /[^\p{L}\p{N}\s](?:number|percentage|time[\s_-]?period|team[\s_-]?size)[^\p{L}\p{N}\s]/iu;
+const FILL_IN_LINE =
+  /(?:[_‗▁]\s*){3,}|(?:\.\s*){3,}|…|(?:[·•∙]\s*){3,}|[-‐‑‒–—―]{2,}|#{2,}|\*{2,}|\?{2,}|(?:^|\s)\?(?:\s|$)/u;
+
+// True when the text holds anything that looks like a blank or a fill-in line.
+export function isBlankLike(text: string): boolean {
+  const form = bracketForm(text);
+  if (FILL_IN_LINE.test(form) || MARKER_WITH_SYMBOLS.test(form)) return true;
+  return (form.match(/\[[^[\]]*\]/g) ?? []).some((segment) =>
+    MARKER_WORDS.has(
+      segment
+        .slice(1, -1)
+        .toLowerCase()
+        .replace(/[\s_-]+/g, ""),
+    ),
+  );
+}
+
+// A bracket other than the plain ( ) [ ] { } and the curly quotes a phone keyboard types. Never
+// allowed in a draft or typed text, blank or not (18 Dec review): it can only hide something.
+export function hasOddBracket(text: string): boolean {
+  return /[\p{Ps}\p{Pe}\p{Pf}\p{Pi}]/u.test(plainForm(text).replace(/[()[\]{}‘’“”]/g, ""));
+}
+
+// Typed text (facts) may hold no odd bracket and nothing blank-like.
+function typedTextOk(text: string): boolean {
+  return !hasOddBracket(text) && !isBlankLike(text);
+}
+
+// A word's core: the word without the quotes and brackets around it or its closing punctuation.
+function tokenCore(token: string): string {
+  return token.replace(/^[("'“‘]+/u, "").replace(/[)"'”’.,;:!?]+$/u, "");
+}
+
+// Fillers (fifth review, 18 Dec), refused in every typed fact (AutoFix and Magic Write) and every
+// answer to a blank, since each can reach a line: a control or invisible character (a line break,
+// a tab), an underscore, a run of one symbol (==, ~~; but C++ and a web address's // are fine), a
+// run of one letter three times or more, the words tbd, tba, tbc, n/a, na, n.a., none, unknown,
+// nil and null, a lone symbol or dash, a single letter on its own other than a, A and I, and one
+// letter repeated (xx, XXX).
+const FILLER_WORD =
+  /(?<![\p{L}\p{N}])(?:tb[dac]|n\/a|n\.a\.?|na|none|unknown|nil|null)(?![\p{L}\p{N}])/iu;
+function fillerIn(text: string): boolean {
+  const plain = plainForm(text);
+  if (/[\p{Cc}\p{Cf}]/u.test(text) || plain.includes("_")) return true;
+  if (/([^\p{L}\p{N}\s+/])\1/u.test(plain) || /(\p{L})\1{2,}/iu.test(plain)) return true;
+  if (FILLER_WORD.test(plain)) return true;
+  return plain
+    .split(/\s+/)
+    .filter((token) => token !== "")
+    .some((token) => {
+      const core = tokenCore(token);
+      return (
+        (!/[\p{L}\p{N}]/u.test(token) && token !== "&") ||
+        (/^\p{L}$/u.test(core) && !["a", "A", "I"].includes(core)) ||
+        /^(\p{L})\1+$/iu.test(core)
+      );
+    });
+}
+
+// A typed fact: no odd bracket, nothing blank-like and no filler.
+function factTextOk(text: string): boolean {
+  return typedTextOk(text) && !fillerIn(text);
+}
+
+// An answer to a blank (18 Dec) goes into the line whole, so it is held tighter than a fact: on
+// top of the fact rules, no full-width letter or digit, no square, curly or angle bracket, no run
+// of three spaces, no word mixing Latin with Cyrillic or Greek letters, nothing with no letter or
+// digit at all, nothing starting with # or ?, and no x, xx or xxx.
+const PLACEHOLDER_WORD = /(?<![\p{L}\p{N}])x{1,3}(?![\p{L}\p{N}])/iu;
+export function answerTextOk(text: string): boolean {
+  const plain = plainForm(text);
+  return (
+    factTextOk(text) &&
+    !/[\uFF01-\uFF5E]/u.test(text) &&
+    !/[[\]{}<>]/.test(plain) &&
+    !/\s{3,}/.test(text) &&
+    /[\p{L}\p{N}]/u.test(plain) &&
+    !/(?:^|\s)[#?]/u.test(plain) &&
+    !PLACEHOLDER_WORD.test(plain) &&
+    !text
+      .split(/\s+/)
+      .some(
+        (word) =>
+          /\p{Script=Latin}/u.test(word) && /[\p{Script=Cyrillic}\p{Script=Greek}]/u.test(word),
+      )
+  );
+}
+
+// The shape each kind of blank takes (fourth and fifth reviews, 18 Dec): a tapped choice or a
+// typed answer goes into the line only if it is one of these and nothing else, so a choice or an
+// answer can never carry a title, a company, a result or any other claim, and only within a
+// believable size. AI choices that do not fit are dropped (lib/ai/autofix.ts); a typed answer
+// that does not fit is 400 (scan/autofix.ts). One trailing full stop is allowed and trimmed.
+// - time_period: a number or number word with day, week, month or year, 1 day to 50 years.
+// - team_size: a number or number word, optionally with people, staff or members, 2 to 10,000.
+// - percentage: a number with % or percent, 1 to 100.
+// - number: a number or number word, 1 to 1,000,000.
+// Each may start with about, around, over, under, nearly, almost, more than, less than or up to.
+// Number words must read as one number: "a thousand" and "twenty-five" do, a bare "thousand",
+// "dozen" or "five five five" do not.
+const NUMBER_WORD =
+  "(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|" +
+  "fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|" +
+  "ninety|hundred|thousand|million|billion|dozen)";
+const DIGITS = "(?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d+)?\\+?";
+const WORDS = `(?:(?:a|an)\\s+)?${NUMBER_WORD}(?:[\\s-]+(?:and\\s+)?${NUMBER_WORD})*`;
+const AMOUNT = `(?:${DIGITS}|${WORDS})`;
+const QUALIFIER =
+  "(?:(?:about|around|over|under|nearly|almost|more\\s+than|less\\s+than|up\\s+to)\\s+)?";
+const KIND_SHAPES: Record<AutoFixBlankKind, RegExp> = {
+  time_period: new RegExp(
+    `^${QUALIFIER}(?<amount>${AMOUNT}|a|an)\\s+(?<unit>day|week|month|year)s?(?<half>\\s+and\\s+a\\s+half)?$`,
+    "iu",
+  ),
+  team_size: new RegExp(
+    `^${QUALIFIER}(?<amount>${AMOUNT})(?:\\s+(?:people|staff|members))?$`,
+    "iu",
+  ),
+  percentage: new RegExp(
+    `^${QUALIFIER}(?<amount>\\d+(?:\\.\\d+)?)\\s?(?:%|percent|per\\s+cent)$`,
+    "iu",
+  ),
+  number: new RegExp(`^${QUALIFIER}(?<amount>${AMOUNT})$`, "iu"),
+};
+const KIND_LIMITS: Record<AutoFixBlankKind, [number, number]> = {
+  time_period: [1, 50 * 365],
+  team_size: [2, 10_000],
+  percentage: [1, 100],
+  number: [1, 1_000_000],
+};
+const UNIT_DAYS: Record<string, number> = { day: 1, week: 7, month: 30, year: 365 };
+const ONES: ReadonlyMap<string, number> = new Map(
+  [
+    "zero",
+    "one",
+    "two",
+    "three",
+    "four",
+    "five",
+    "six",
+    "seven",
+    "eight",
+    "nine",
+    "ten",
+    "eleven",
+    "twelve",
+    "thirteen",
+    "fourteen",
+    "fifteen",
+    "sixteen",
+    "seventeen",
+    "eighteen",
+    "nineteen",
+  ].map((word, value) => [word, value]),
+);
+const TENS: ReadonlyMap<string, number> = new Map(
+  ["twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"].map(
+    (word, index) => [word, (index + 2) * 10],
+  ),
+);
+const SCALES: ReadonlyMap<string, number> = new Map([
+  ["thousand", 1_000],
+  ["million", 1_000_000],
+  ["billion", 1_000_000_000],
+]);
+
+// The value of number words, or null when they do not read as one number.
+function wordsValue(text: string): number | null {
+  const tokens = text
+    .toLowerCase()
+    .split(/[\s-]+/)
+    .filter((token) => token !== "");
+  let total = 0;
+  let current = 0;
+  let last: "start" | "a" | "one" | "ten" | "hundred" | "scale" | "and" = "start";
+  for (const [index, token] of tokens.entries()) {
+    const one = ONES.get(token);
+    const ten = TENS.get(token);
+    const scale = SCALES.get(token);
+    if (token === "a" || token === "an") {
+      if (index !== 0) return null;
+      current = 1;
+      last = "a";
+    } else if (token === "and") {
+      if (last !== "hundred" && last !== "scale") return null;
+      last = "and";
+    } else if (last === "a" && token !== "hundred" && token !== "dozen" && scale === undefined) {
+      return null;
+    } else if (one !== undefined) {
+      if (last === "one" || (last === "ten" && one >= 10)) return null;
+      current += one;
+      last = "one";
+    } else if (ten !== undefined) {
+      if (last === "one" || last === "ten") return null;
+      current += ten;
+      last = "ten";
+    } else if (token === "hundred" || token === "dozen") {
+      if (current === 0 || last === "hundred") return null;
+      current *= token === "hundred" ? 100 : 12;
+      last = "hundred";
+    } else if (scale !== undefined) {
+      if (current === 0) return null;
+      total += current * scale;
+      current = 0;
+      last = "scale";
+    } else {
+      return null;
+    }
+  }
+  return last === "and" || last === "a" ? null : total + current;
+}
+
+function amountValue(amount: string): number | null {
+  if (/^(?:a|an)$/i.test(amount)) return 1;
+  if (/^\d/.test(amount)) return Number(amount.replace(/[,+]/g, ""));
+  return wordsValue(amount);
+}
+
+// The answer as it goes into the line: trimmed, single spaces, one trailing full stop removed.
+export function kindAnswer(text: string): string {
+  return text.trim().replace(/\s+/g, " ").replace(/\.$/, "");
+}
+
+export function answerFitsKind(kind: AutoFixBlankKind, text: string): boolean {
+  const match = KIND_SHAPES[kind].exec(plainForm(kindAnswer(text)));
+  const amount = match?.groups?.amount;
+  if (amount === undefined) return false;
+  const value = amountValue(amount);
+  if (value === null || !Number.isFinite(value)) return false;
+  const unit = match?.groups?.unit?.toLowerCase();
+  const size =
+    kind === "time_period"
+      ? (value + (match?.groups?.half === undefined ? 0 : 0.5)) * (UNIT_DAYS[unit ?? ""] ?? 0)
+      : value;
+  const [low, high] = KIND_LIMITS[kind];
+  return size >= low && size <= high;
+}
+
+// A placeholder in a line (fourth and fifth reviews, 18 Dec), the one shared check for provider
+// text (validate-output.ts), the AutoFix and Magic Write approve guards and both download guards:
+// curly braces, angle brackets, an underscore, a placeholder in round brackets ("(amount)",
+// "(insert number)"), a lone symbol (other than & - – — / + · •), a single letter other than a, A
+// and I, one letter repeated (xx, XXX), and the words tbd, tba, tbc, n/a, na, n.a., insert and
+// placeholder. The one exception is a single capital letter or a roman numeral the person's CV
+// lines have (`cvLines`): "X" the platform, "C" and "R" the languages, "Engineer II". Typed facts
+// and answers can hold neither (fillerIn), so they never open the exception. A lone symbol may
+// stay only as often as the line being changed (`ownLine`) already has it, so a date fix keeps
+// "Developer | Rudratek | 2021"'s own separators, but a "|" from another CV line never comes in.
+const LONE_SYMBOLS_OK: ReadonlySet<string> = new Set(["&", "-", "–", "—", "/", "+", "·", "•"]);
+const PLACEHOLDER_TOKENS: ReadonlySet<string> = new Set([
+  "tbd",
+  "tba",
+  "tbc",
+  "n/a",
+  "na",
+  "n.a",
+  "insert",
+  "placeholder",
+]);
+const BRACKETED_PLACEHOLDER =
+  /\(\s*(?:insert\s+)?(?:amount|number|count|name|date|value|figure|n|num|qty|quantity|company|role|title|year|years|time\s*period|team\s*size|percentage|x+)\s*\)/iu;
+const ROMAN_NUMERAL =
+  /^(?=[IVXLCDM]+$)M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})$/u;
+
+export function placeholderIn(
+  text: string,
+  cvLines: readonly string[] = [],
+  ownLine = "",
+): boolean {
+  const plain = plainForm(text);
+  if (/[{}<>_]/.test(plain) || BRACKETED_PLACEHOLDER.test(plain)) return true;
+  const own = new Set(
+    cvLines
+      .flatMap((line) => plainForm(line).split(/\s+/).map(tokenCore))
+      .filter((core) => /^\p{Lu}$/u.test(core) || ROMAN_NUMERAL.test(core)),
+  );
+  // The lone symbols the line being changed already has, each as many times as it has it.
+  const symbolsLeft = new Map<string, number>();
+  for (const token of plainForm(ownLine).split(/\s+/)) {
+    if (token !== "" && !/[\p{L}\p{N}]/u.test(token)) {
+      symbolsLeft.set(token, (symbolsLeft.get(token) ?? 0) + 1);
+    }
+  }
+  return plain
+    .split(/\s+/)
+    .filter((token) => token !== "")
+    .some((token) => {
+      const core = tokenCore(token);
+      if (!/[\p{L}\p{N}]/u.test(token)) {
+        if (LONE_SYMBOLS_OK.has(token)) return false;
+        const left = symbolsLeft.get(token) ?? 0;
+        symbolsLeft.set(token, left - 1);
+        return left <= 0;
+      }
+      if (PLACEHOLDER_TOKENS.has(core.toLowerCase())) return true;
+      if (/^\p{L}$/u.test(core) && !["a", "A", "I"].includes(core)) return !own.has(core);
+      if (/^(\p{L})\1+$/iu.test(core)) return !own.has(core);
+      return false;
+    });
+}
+
+export const AUTOFIX_BLANKS_MAX = 3;
+export const AUTOFIX_CHOICES_MAX = 5;
+export const AUTOFIX_CHOICE_MAX_LENGTH = 40;
+export const AUTOFIX_LABEL_MAX_LENGTH = 80;
+export const AUTOFIX_ANSWER_MAX_LENGTH = 40;
+
+// One part of an AutoFix draft (18 Dec, code-built draft first). A text part is the original
+// line's own text, exactly as written. A blank part is one missing detail: `blank_kind` picks the
+// fixed template, `lead` is its fixed words before the answer ("" for a number, "for", "in a team
+// of", "by"), `label` a short question and `choices` up to five answers to tap. "Not sure" and
+// typed text are always allowed. An answer goes in whole; "Not sure" or no answer removes the
+// whole unit. A draft with any blank part has no draft_text and can never be approved, put in the
+// working copy or downloaded (422 draft_has_blanks).
+export const AutoFixTextPart = z.strictObject({
+  kind: z.literal("text"),
+  text: z.string().min(1),
+});
+export const AutoFixBlankPart = z.strictObject({
+  kind: z.literal("blank"),
+  id: z.string().min(1).max(16),
+  blank_kind: AutoFixBlankKind,
+  lead: z.string(),
+  label: z.string().min(1).max(AUTOFIX_LABEL_MAX_LENGTH),
+  choices: z
+    .array(z.string().min(1).max(AUTOFIX_CHOICE_MAX_LENGTH))
+    .min(1)
+    .max(AUTOFIX_CHOICES_MAX),
+  allow_not_sure: z.literal(true),
+  allow_typed: z.literal(true),
+});
+export type AutoFixBlankPart = z.infer<typeof AutoFixBlankPart>;
+export const AutoFixPart = z.discriminatedUnion("kind", [AutoFixTextPart, AutoFixBlankPart]);
+export type AutoFixPart = z.infer<typeof AutoFixPart>;
 
 export const AutoFixStatus = z.enum(["draft", "approved", "rejected"]);
 export type AutoFixStatus = z.infer<typeof AutoFixStatus>;
 
-// One AutoFix change. `draft_text` always passed the never-fabricate check. `in_working_copy`
-// is true while it is approved: the working copy shows it in place of the line, and the
-// original CV is never changed.
+// One AutoFix change. `draft_text` always passed the never-fabricate check; it is null while
+// the draft has a blank part (18 Dec), as the line is only assembled once every blank is
+// resolved. `in_working_copy` is true while it is approved: the working copy shows it in place
+// of the line, and the original CV is never changed.
 export const AutoFixChange = z.strictObject({
   change_id: z.string().min(1),
   line_id: z.string().min(1),
   original_text: z.string().min(1),
-  draft_text: z.string().min(1),
+  draft_text: z.string().min(1).nullable(),
   status: AutoFixStatus,
   in_working_copy: z.boolean(),
 });
 export type AutoFixChange = z.infer<typeof AutoFixChange>;
 
-// Either a draft (C4) or one question for a missing fact (C5). `free_tries_left` is for a Free
-// user's trial: 1 after the first draft (one other version left), 0 after that; null on PRO.
+// A draft (C4), the code-asked address boxes (the only question outcome, 1 Dec), or the line
+// kept as it is (18 Dec). A draft's `parts` (18 Dec) are the line to show, in order: one text
+// part holding draft_text for a draft with no blank, or the original line with up to three blank
+// parts placed by code. `free_tries_left` is for a Free user's trial: 1 after the
+// first draft (one other version left), 0 after that; null on PRO. A draft with blanks and the
+// answers that fill it are one try. kept_original: no safe stronger line could be written
+// without more facts; `message` says so in plain words and `can_add_fact` is true while "Add a
+// fact" is still open for the line. Nothing is stored and no try is spent.
 export const AutoFixResponse = z.discriminatedUnion("outcome", [
   z.strictObject({
     outcome: z.literal("draft"),
     change: AutoFixChange,
     free_tries_left: z.int().min(0).nullable(),
+    parts: z.array(AutoFixPart).min(1),
+  }),
+  z.strictObject({
+    outcome: z.literal("kept_original"),
+    line_id: z.string().min(1),
+    message: z.string().min(1),
+    can_add_fact: z.boolean(),
   }),
   z.strictObject({
     outcome: z.literal("question"),
     line_id: z.string().min(1),
     question: z.string().min(1),
-    // Only for a line flagged link_without_address (1 Dec): one address box per link word with no
-    // address, in line order. `key` is what `links` is keyed by; `label` is the word as written
-    // in the CV. Asked by code, with no AI call. Every other question has no `fields` and one box,
-    // answered with `facts`.
+    // For a line flagged link_without_address (1 Dec), and a Job-specific line to tailor with such
+    // words: one address box per link word with no address, in line order. `key` is what `links`
+    // is keyed by; `label` is the word as written in the CV. Asked by code, with no AI call. Since
+    // 18 Dec the AI never asks a question on its own: its questions sit under a draft.
     fields: z
       .array(z.strictObject({ key: AutoFixLinkKey, label: z.string().min(1) }))
       .min(1)
@@ -1199,6 +1609,65 @@ export type AutoFixRespondRequest = z.input<typeof AutoFixRespondRequest>;
 export const AutoFixRespondResponse = z.strictObject({ change: AutoFixChange });
 export type AutoFixRespondResponse = z.infer<typeof AutoFixRespondResponse>;
 
+// POST /api/scan/:id/autofix/:lineId/answers (18 Dec). Signed-in owner only. The answers to the
+// blanks of the open draft `change_id` of this line, in one round, by blank id: a tapped choice
+// (one of its `choices`, exactly), typed text (at most 40 characters, nothing blank-like, no
+// bracket, invisible character or placeholder), or not_sure. A blank left out is empty. Code
+// builds the line, with no AI call: each answer goes whole into its blank's fixed template, and a
+// not_sure or empty blank removes its whole unit; nothing is reworded. The answer is a draft with
+// no blank (the draft with blanks is closed), or kept_original when no unit is left. It spends no
+// further try, except that on Free a draft made while PRO follows the main route's trial rules.
+// 409 autofix_draft_closed when the draft is no longer open, 400 validation_failed for a draft
+// with no blank, an unknown blank id, a blank answered twice or a choice that is not one of its
+// own.
+export const AutoFixAnswer = z.discriminatedUnion("type", [
+  z.strictObject({
+    blank_id: z.string().min(1).max(16),
+    type: z.literal("choice"),
+    value: z.preprocess(
+      trim,
+      z.string().min(1).max(AUTOFIX_ANSWER_MAX_LENGTH).refine(answerTextOk, "validation_failed"),
+    ),
+  }),
+  z.strictObject({
+    blank_id: z.string().min(1).max(16),
+    type: z.literal("text"),
+    value: z.preprocess(
+      trim,
+      z.string().min(1).max(AUTOFIX_ANSWER_MAX_LENGTH).refine(answerTextOk, "validation_failed"),
+    ),
+  }),
+  z.strictObject({ blank_id: z.string().min(1).max(16), type: z.literal("not_sure") }),
+]);
+export type AutoFixAnswer = z.input<typeof AutoFixAnswer>;
+export const AutoFixAnswersRequest = z.strictObject({
+  change_id: z.string().regex(/^[a-z0-9]{1,64}$/),
+  answers: z.array(AutoFixAnswer).max(AUTOFIX_BLANKS_MAX),
+});
+export type AutoFixAnswersRequest = z.input<typeof AutoFixAnswersRequest>;
+
+// POST /api/scan/:id/autofix/:lineId/skip (18 Dec, "Skip this line"). Signed-in owner only, no
+// body, no AI call. Remembers the line as skipped, so Gradea does not ask about it again, and
+// closes its open draft. Skipping again answers the same.
+export const AutoFixSkipResponse = z.strictObject({
+  line_id: z.string().min(1),
+  skipped: z.literal(true),
+});
+export type AutoFixSkipResponse = z.infer<typeof AutoFixSkipResponse>;
+
+// GET /api/scan/:id/autofix/lines (18 Dec). Signed-in owner only. What AutoFix remembers about
+// each line of the scan it has dealt with: asked (its questions were shown, or it was kept as it
+// is), skipped, and whether "Add a fact" is still open. Lines never touched are not listed.
+export const AutoFixLineState = z.strictObject({
+  line_id: z.string().min(1),
+  asked: z.boolean(),
+  skipped: z.boolean(),
+  can_add_fact: z.boolean(),
+});
+export type AutoFixLineState = z.infer<typeof AutoFixLineState>;
+export const AutoFixLinesResponse = z.strictObject({ lines: z.array(AutoFixLineState) });
+export type AutoFixLinesResponse = z.infer<typeof AutoFixLinesResponse>;
+
 // POST /api/scan/:id/changes/:changeId/undo (30 Nov, B3 Changes made). Signed-in owner only, no
 // body. Takes the change out of the working copy, so the line shows its original text again; the
 // change itself is kept as history (approved, in_working_copy false), and the original CV is
@@ -1216,13 +1685,21 @@ export const MAGIC_WRITE_FACT_MAX_LENGTH = 300;
 export const MAGIC_WRITE_KEYWORD_MAX_LENGTH = 100;
 const optionalFact = z.preprocess(
   (value) => (typeof value === "string" && value.trim() === "" ? undefined : trim(value)),
-  z.string().min(1).max(MAGIC_WRITE_FACT_MAX_LENGTH).optional(),
+  z
+    .string()
+    .min(1)
+    .max(MAGIC_WRITE_FACT_MAX_LENGTH)
+    .refine((text) => factTextOk(text), "validation_failed")
+    .optional(),
 );
 
 // The C8 form: what they did (required), when, how big and what changed (optional). Used as
 // written and never added to.
 export const MagicWriteFacts = z.strictObject({
-  what: z.preprocess(trim, z.string().min(1).max(MAGIC_WRITE_FACT_MAX_LENGTH)),
+  what: z.preprocess(
+    trim,
+    z.string().min(1).max(MAGIC_WRITE_FACT_MAX_LENGTH).refine(factTextOk, "validation_failed"),
+  ),
   when: optionalFact,
   scale: optionalFact,
   outcome: optionalFact,
