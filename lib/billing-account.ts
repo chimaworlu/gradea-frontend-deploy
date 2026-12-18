@@ -16,7 +16,7 @@ import { formatPrice } from "./marketing/pricing";
 // notes 13 Dec). Every fact on the page is the server's: the plan and its dates from GET
 // /api/auth/me, the currency, the price and whether it renews from GET /api/billing/plans, and
 // whether PRO has ended from GET /api/history. Nothing is worked out here that the server did not
-// say. Payment history and Update card wait for their endpoints (see the notes). Resume renewal
+// say. There is no Update card at launch (see the notes). Resume renewal
 // is not at launch (15 Dec): Bachs cannot undo a cancel, so a cancelled plan is bought again.
 
 export const BILLING_PATH = "/billing";

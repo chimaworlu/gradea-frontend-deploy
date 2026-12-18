@@ -1,11 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useState } from "react";
 import { getContent } from "../../lib/content";
 import type { EndingBanner } from "../../lib/plan-banners";
 import { FieldIcon } from "../icons/FieldIcon";
-import popup from "./account.module.css";
 import shared from "./billing.module.css";
 import styles from "./banners.module.css";
 
@@ -54,96 +53,18 @@ export function PlanEndingBanner({
 }
 
 /**
- * E9 Renewal problem, dollar plans only (billing notes E9, wording unchanged). The page shows it
- * only when the server says a renewal charge failed. "Fix payment method" opens the Update card
- * popup; its Continue stays switched off until Bachs confirms how a saved card is changed (the
- * server's update-card answers billing_not_available for now).
+ * E9 Renewal problem, dollar plans only (billing notes E9). The page shows it only when the server
+ * says a renewal charge failed. There is no Update card at launch (the backend removed it), so the
+ * banner has no button.
  */
 export function RenewalProblemBanner() {
   const text = getContent("app/plan-banners").renewal;
-  const [open, setOpen] = useState(false);
-  const opener = useRef<HTMLButtonElement>(null);
   return (
-    <>
-      <div className={styles.banner} data-banner="renewal" role="status">
-        <FieldIcon name="alert" />
-        <div className={styles.text}>
-          <p className={styles.title}>{text.title}</p>
-          <p className={styles.body}>{text.body}</p>
-        </div>
-        <button
-          ref={opener}
-          type="button"
-          className={`${shared.primary} ${styles.action}`}
-          onClick={() => {
-            setOpen(true);
-          }}
-        >
-          {text.action}
-        </button>
-      </div>
-      {open ? (
-        <UpdateCardPopup
-          onClose={() => {
-            setOpen(false);
-            opener.current?.focus();
-          }}
-        />
-      ) : null}
-    </>
-  );
-}
-
-/** E9 Update card popup. Continue is switched off until the update-card flow exists. */
-export function UpdateCardPopup({ onClose }: { onClose: () => void }) {
-  const text = getContent("app/plan-banners").renewal.popup;
-  const cancel = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    cancel.current?.focus();
-  }, []);
-
-  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      onClose();
-    }
-    // The only control that can take focus is Cancel, so Tab stays on it.
-    if (event.key === "Tab") {
-      event.preventDefault();
-      cancel.current?.focus();
-    }
-  }
-
-  return (
-    <div
-      className={popup.scrim}
-      onKeyDown={onKeyDown}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-    >
-      <div
-        className={popup.popup}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="update-card-title"
-        aria-describedby="update-card-body"
-      >
-        <h2 id="update-card-title" className={popup.popupTitle}>
-          {text.heading}
-        </h2>
-        <p id="update-card-body" className={popup.popupBody}>
-          {text.body}
-        </p>
-        <div className={popup.popupActions}>
-          <button ref={cancel} type="button" className={popup.quiet} onClick={onClose}>
-            {text.cancel}
-          </button>
-          <button type="button" className={shared.waiting} disabled>
-            {text.continue}
-          </button>
-        </div>
+    <div className={styles.banner} data-banner="renewal" role="status">
+      <FieldIcon name="alert" />
+      <div className={styles.text}>
+        <p className={styles.title}>{text.title}</p>
+        <p className={styles.body}>{text.body}</p>
       </div>
     </div>
   );

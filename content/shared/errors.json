@@ -66,7 +66,6 @@
     "payment_unavailable": "We couldn't start the payment. You were not charged. Please try again soon.",
     "webhook_invalid": "Something went wrong on our side. Please try again in a moment.",
     "renewal_not_active": "Your plan doesn't renew by itself, so there is nothing to cancel.",
-    "billing_not_available": "Payments are not available yet. Please try again soon.",
     "renewal_cancel_failed": "We couldn't turn off your plan's renewal, so your account was not deleted. Please try again in a few minutes, or contact us."
   },
   "network": "We couldn't reach Gradea. Check your connection and try again.",

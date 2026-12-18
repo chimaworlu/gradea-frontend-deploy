@@ -11,11 +11,7 @@ import {
   PaymentHistory,
 } from "../components/billing/BillingScreen";
 import { ResultsPlanBanner } from "../components/results/ResultsScreen";
-import {
-  PlanEndingBanner,
-  RenewalProblemBanner,
-  UpdateCardPopup,
-} from "../components/billing/PlanBanners";
+import { PlanEndingBanner, RenewalProblemBanner } from "../components/billing/PlanBanners";
 import type { AuthUser, BillingHistoryResponse, BillingPlansResponse } from "../lib/api/shared";
 import {
   accountPlan,
@@ -224,7 +220,7 @@ describe("F6 Billing", () => {
     expect(accountPlan({ user: pro("monthly", "2026-12-10T12:00:00.000Z") })).toBeUndefined();
   });
 
-  it("shows no payment history and no Update card until their endpoints exist", () => {
+  it("shows no Update card (not at launch), and no payment history before it has loaded", () => {
     const ends = "2026-12-10T12:00:00.000Z";
     const html = renderToStaticMarkup(
       createElement(BillingBody, {
@@ -590,19 +586,16 @@ describe("E9 Renewal problem", () => {
     expect(renewalProblemShown({ ...free, renewal_failed: true })).toBe(false);
   });
 
-  it("has the exact wording, and Update card's Continue stays off until Bachs confirms it", () => {
+  it("keeps its wording, with no Update card button or popup (removed from the backend)", () => {
     const banner = renderToStaticMarkup(createElement(RenewalProblemBanner));
     expect(banner).toContain("We couldn&#x27;t charge your card for PRO");
     expect(banner).toContain("Fix your payment method to keep PRO. We will try again.");
-    expect(banner).toContain(">Fix payment method</button>");
-
-    const popup = renderToStaticMarkup(createElement(UpdateCardPopup, { onClose: noop }));
-    expect(popup).toContain("Update your card");
-    expect(popup).toContain(
-      "We&#x27;ll take you to our payment partner to enter a new card. We&#x27;ll try the charge again today.",
+    expect(banner).not.toContain("<button");
+    expect(banner).not.toContain("dialog");
+    expect(banner).not.toContain("Update your card");
+    expect(JSON.stringify(getContent("app/plan-banners"))).not.toMatch(
+      /Update your card|Fix payment method/,
     );
-    expect(popup).toMatch(/<button[^>]*disabled=""[^>]*>Continue<\/button>/);
-    expect(popup).toContain(">Cancel</button>");
   });
 });
 
