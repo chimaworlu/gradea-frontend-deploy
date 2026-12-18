@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import type { AuthUser } from "../../lib/api/shared";
 import { LOGIN_PATH } from "../../lib/auth/forms";
 import {
+  checkOnReturn,
   checkPayment,
   fetchPaymentStatus,
   fetchQuote,
@@ -27,7 +28,8 @@ type Settled = Exclude<PaymentCheck, { kind: "pending" } | { kind: "signedOut" }
  * where Bachs sends the browser back. It only reads: GET /api/billing/payment-status, with
  * backoff, until the payment is settled or the waiting time ends (AGENTS.md section 5). Coming back here never turns PRO
  * on; the verified webhook does (money-and-billing section 2), and E4 shows only once the server
- * says the account is PRO.
+ * says the account is PRO. Failed or expired shows E5 at once; a later success (a late bank
+ * transfer) still reaches E4 when the page is reopened or the person comes back to the tab.
  */
 export function PaymentReturnScreen({ reference }: { reference: string }) {
   const [user, setUser] = useState<AuthUser | undefined>(undefined);
@@ -37,6 +39,21 @@ export function PaymentReturnScreen({ reference }: { reference: string }) {
   const [checking, setChecking] = useState(false);
   /** Asks now, instead of waiting for the next scheduled check ("Check again"). */
   const checkNow = useRef<(() => Promise<void>) | undefined>(undefined);
+
+  const settledKind = settled?.kind;
+  useEffect(() => {
+    if (settledKind !== "failed" && settledKind !== "expired") return;
+    return checkOnReturn({
+      page: document,
+      check: () =>
+        checkPayment(reference, {
+          fetchStatus: (ref) => fetchPaymentStatus(ref),
+          fetchMe: () => fetchViewer(),
+          fetchQuote: (plan) => fetchQuote(plan),
+        }),
+      onSuccess: (answer) => setSettled(answer),
+    });
+  }, [settledKind, reference]);
 
   useEffect(() => {
     let live = true;
@@ -175,12 +192,14 @@ export function SettledView({ settled }: { settled: Settled }) {
       </section>
     );
   }
-  if (settled.kind === "failed") {
+  if (settled.kind === "failed" || settled.kind === "expired") {
+    // Expired keeps E5's layout and buttons with its own two lines (billing notes E5, 17 Dec).
+    const words = settled.kind === "failed" ? text.failed : text.expired;
     return (
       <section>
         <FieldIcon name="alert" className={`${styles.statusIcon} ${styles.failedIcon}`} />
-        <h1 className={styles.heading}>{text.failed.heading}</h1>
-        <p className={styles.lead}>{text.failed.body}</p>
+        <h1 className={styles.heading}>{words.heading}</h1>
+        <p className={styles.lead}>{words.body}</p>
         <div className={styles.actions}>
           <Link className={styles.primary} href={tryAgainHref}>
             {text.failed.tryAgain}

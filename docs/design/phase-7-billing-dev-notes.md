@@ -105,6 +105,7 @@ Shown when the user returns from Bachs while we wait for the webhook. Wording ch
 - End state (decided 14 Dec): after 10 minutes of waiting (`PAYMENT_WAIT_LIMIT_MINUTES` in `lib/config.ts`) the page stops checking. The checks before it and the "taking longer" stage at 60 seconds stay as they are. The spinner is replaced by a still, navy information icon (not red, because nothing is known to have failed).
 - End state heading: "We're still waiting to hear about your payment". Line: "We haven't had a final answer about this payment yet. If you were charged, PRO turns on by itself as soon as the payment is confirmed, and you don't need to pay again. If you weren't charged, you can choose a plan and try again."
 - End state actions: "Check again" is the only button (outline) and runs one more check. "Choose a plan" is a link to the plan picker (E1). "Contact us" is a link to the Contact page. If that check finds the payment succeeded or failed, the page moves to E4 or E5 as usual.
+- Failed and expired (18 Dec): `GET /api/billing/payment-status/:reference` can answer `failed` or `expired` straight away. E3 then stops checking at once and shows E5. Neither is final on the server, so a success that arrives later (a late bank transfer) still moves the page to E4 when the person reopens it or comes back to the tab, which makes one more check. The 10 minute end state above is unchanged.
 
 ### E4 Payment success
 
@@ -117,12 +118,15 @@ Shown when the user returns from Bachs while we wait for the webhook. Wording ch
 
 - No wording change. "You were not charged." Buttons "Try again" (back to E2) and "Choose another plan" (back to E1). Look changes in section 2.
 - Open with Bachs: a bank transfer that fails after the money leaves the account.
+- Failed: the wording above, and never a reason for the failure.
+- Expired (18 Dec, the checkout closed unpaid): the same layout and the same two buttons, with the title "Your checkout expired" and the line "You were not charged. If you already sent a bank transfer, your plan turns on as soon as we hear from your bank."
 
 ### F6 Billing (7 frames)
 
 - Free: unchanged.
 - Day Pass and "Naira plan ends" (was "Paid by transfer"): "Ends on <date>. This plan does not renew automatically." and a navy "Renew". This is the standard state for every naira plan.
 - Monthly card (dollar plans only): "Your next charge is $9.99 on <date>." (no colon in page copy) with "Cancel renewal". Payment history amounts in dollars.
+- Payment history method (18 Dec): a small grey line under the plan name saying "Card" or "Bank transfer", from the `method` on each `GET /api/billing/history` row. Nothing extra when the method is empty (older payments). No Method column.
 - Renewal cancelled (dollar plans only): "PRO until <date>. Renewal is off." No button: there is no "Resume renewal" at launch (15 Dec, section 1).
 - Grace: unchanged. Naira plan ended, 24-hour download only, "Renew".
 - Expired: unchanged. "Get PRO again".

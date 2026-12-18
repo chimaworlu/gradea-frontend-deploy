@@ -47,13 +47,10 @@ export type PaymentRow = {
 
 /**
  * F6's payment history rows, exactly as the server sent them: the date, the plan, the amount in
- * the currency charged, and paid or failed. The method column shows only when the server named
- * the method for at least one payment; a naira payment the provider did not describe stays blank.
+ * the currency charged, and paid or failed. The method (Card or Bank transfer) is a small line
+ * under the plan, only when the server names it; an older payment without one shows nothing.
  */
-export function paymentRows(history: BillingHistoryResponse): {
-  rows: PaymentRow[];
-  showMethod: boolean;
-} {
+export function paymentRows(history: BillingHistoryResponse): { rows: PaymentRow[] } {
   const rows = history.payments.map((payment): PaymentRow => {
     const row: PaymentRow = {
       reference: payment.reference,
@@ -65,7 +62,7 @@ export function paymentRows(history: BillingHistoryResponse): {
     };
     return payment.method === null ? row : { ...row, method: text.history.methods[payment.method] };
   });
-  return { rows, showMethod: rows.some((row) => row.method !== undefined) };
+  return { rows };
 }
 
 const text = getContent("app/billing-account");
